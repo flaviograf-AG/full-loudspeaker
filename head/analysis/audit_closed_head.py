@@ -456,6 +456,13 @@ def shoot(name, direction, scale=620.0, res=(900, 900), target=ctr):
     bpy.ops.render.render(write_still=True)
 
 
+# the head alone, with its ring and its tail, in all the pictures from here on (the cable guide comes back for 37 and 38): the
+# drilling guide and the cable guide lie on the bare box top. Until 2026-12-23 the drilling guide stood in these pictures round the
+# base plate, its two ribs out to the old cable holes' pilots like two small legs behind the plate (the owner asked that day about
+# "the little two legs that protrude rearwards"; which parts they meant is asked)
+for _n in ('CH_DrillGuide', 'CH_CableGuide'):
+    if _n in bpy.data.objects:
+        bpy.data.objects[_n].hide_render = True
 shoot('01_side_left', (-1, 0, 0))
 shoot('02_front', (0, -1, 0))
 shoot('03_rear', (0, 1, 0))
@@ -463,6 +470,12 @@ shoot('04_three_quarter', (-1, -1.2, 0.6), scale=700.0)
 shoot('05_three_quarter_rear', (1, 1.2, 0.5), scale=700.0)
 shoot('06_top', (0, 0, 1))
 shoot('09_underside', (0.0, 0.2, -1), scale=700.0)      # 2026-12-18: floor, lands, front face (closed head)
+# 2026-12-23 (owner: "gel pads for the front facing waveguide, where are the place holders? can't see them"): the faces that rest on
+# the box, seen from behind and below, with cavity shading so the pads' pockets and the groove round the lowest magnet's film show
+sh.show_cavity = True; sh.cavity_type = 'BOTH'; sh.cavity_ridge_factor = 1.5; sh.cavity_valley_factor = 2.0
+shoot('10_box_side_from_behind_below', (0.3, 1.0, -0.3), scale=430.0, res=(1100, 800),
+      target=Vector((0.0, -100.0, rep['params']['Z4'] - 115.0)))
+sh.show_cavity = False
 # sections: keep the -X half of copies, look from +X; the second between the ribs (x = 26)
 for name, x0 in (('07_section_centre', 0.6), ('12_section_x26', 26.0)):
     halves = []
@@ -486,6 +499,40 @@ for o in pics.values():
     o.hide_render = False
 shoot('23_driver_ring_from_front', (-0.3, -1, 0.15), scale=240.0, target=Vector((0.0, -105.0, rep['params']['Z4'])))
 shoot('33_head_cone_from_rear_side', (1, 0.9, 0.35), scale=640.0, target=Vector((0.0, -40.0, rep['params']['Z4'])))
+
+
+# ---- the ribs' snap-off support and the tail's fins (owner 2026-12-23: every feature gets a picture). 39: a cut through the top rib
+# (its plane is X = 0), the support orange: the rib's rear edge, the tabs across the gap, the plate below. 40: the head with its
+# support, from behind, into the joint opening. 41: the tail cut level with the top face of its fin at 180 degrees (that fin lies
+# flat, on the -X side), seen from above: the fin face-on with its eye, the fin at 300 degrees below it
+def section_copy(ob, x0, colour, normal=(1, 0, 0)):
+    bm = bm_of(ob)
+    co = tuple(x0 * n_ for n_ in normal) if normal == (1, 0, 0) else x0
+    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=co, plane_no=normal, clear_outer=True)
+    me = bpy.data.meshes.new('sec2_' + ob.name); bm.to_mesh(me); bm.free()
+    h = bpy.data.objects.new('sec2_' + ob.name, me); sc.collection.objects.link(h); h.color = colour
+    return h
+
+
+z4 = rep['params']['Z4']
+sup = bpy.data.objects['CH_HeadSupport']
+SUP_COL = (0.95, 0.5, 0.1, 1.0)
+was_r = {o.name: o.hide_render for o in sc.objects}
+for o in sc.objects:
+    o.hide_render = True
+secs = [section_copy(obs['head'], 0.05, cols['head']), section_copy(sup, 0.05, SUP_COL)]
+shoot('39_rib_support_section', (1, 0, 0), scale=80.0, res=(1000, 1000), target=Vector((0.0, 93.0, z4 + 45.0)))
+for h in secs:
+    bpy.data.objects.remove(h)
+obs['head'].hide_render = False; sup.hide_render = False; sup.color = SUP_COL
+shoot('40_rib_support_from_behind', (0.35, 1.0, 0.55), scale=200.0, res=(1000, 1000), target=Vector((0.0, 100.0, z4)))
+obs['head'].hide_render = True; sup.hide_render = True
+secs = [section_copy(bpy.data.objects['CH_Tail'], (0.0, 0.0, z4 + 0.5 * rep['wool']['t_mm'] + 0.1), (0.72, 0.76, 0.84, 1), (0, 0, 1))]
+shoot('41_tail_fins', (0.15, -0.25, 1.0), scale=170.0, res=(1000, 1000), target=Vector((-20.0, 150.0, z4)))
+for h in secs:
+    bpy.data.objects.remove(h)
+for o in sc.objects:
+    o.hide_render = was_r.get(o.name, True)
 
 
 # ---- the box and the feet's hardware, for the pictures only (head revision, Task 7): the box at its design size, and on each
@@ -579,7 +626,33 @@ if guard is not None:
 
 # ---- the four overview pictures (plan Task 11): the head on its box, the woofer's frame on the baffle; since the head revision
 # (Task 7) with the feet's hardware, from where the feet, the front feet's scoops and the cable bosses show
-shown = list(pics.values()) + [o for o in (tail, guard) if o is not None] + hardware
+cguide = bpy.data.objects.get('CH_CableGuide')   # the top cable guide on the box top (2026-12-23)
+if cguide is not None:
+    cguide.color = (0.35, 0.36, 0.40, 1)
+
+
+def tube_ob(name, a, b, r, colour):
+    """a round rod from a to b: a cord's stand-in in the pictures (a flat 8 x 4 cord, drawn round)"""
+    a, b = Vector(a), Vector(b)
+    q = Vector((0.0, 0.0, 1.0)).rotation_difference((b - a).normalized())
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=16, radius1=r, radius2=r, depth=(b - a).length,
+                          matrix=Matrix.Translation((a + b) / 2) @ q.to_matrix().to_4x4())
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    ob = bpy.data.objects.new(name, me); sc.collection.objects.link(ob); ob.color = colour
+    cord = bpy.data.materials.get('pic_cord') or bpy.data.materials.new('pic_cord')
+    cord.diffuse_color = colour; me.materials.append(cord)
+    return ob
+
+
+cords = []                                        # each cord from its pipe's mouth to its channel's top, then down through the guide
+for p in rep['cable']['pipe_list']:
+    way = [p['route_from_xyz']] + p['route_via_xyz'] + [p['route_to_xyz']]
+    cords += [tube_ob('pic_cord', a, b, 2.5, (0.12, 0.12, 0.13, 1)) for a, b in zip(way, way[1:])]
+    b = way[-1]
+    cords.append(tube_ob('pic_cord', b, (b[0], b[1], layout.BOX_TOP_Z - layout.MDF_T - layout.CABLE_GUIDE['proud'] - 15.0), 2.0,
+                         (0.12, 0.12, 0.13, 1)))
+shown = list(pics.values()) + [o for o in (tail, guard, cguide) if o is not None] + hardware + cords
 for o in sc.objects:                              # the assembly only: no guide, plugs or test pieces
     if o.type == 'MESH':
         o.hide_render = o not in shown + scene_extra
@@ -604,6 +677,21 @@ for h in halves:
     bpy.data.objects.remove(h)
 for ob in shown + scene_extra:
     ob.hide_render = False
+# the cords' way in (owner, 2026-12-23): each flank's letter by its pipe, and the guide on the box top from behind, its W and T and
+# its channels, the cords going in. Painted as the build painted them (the grooves dark), with cavity shading
+sh.color_type = 'MATERIAL'; sh.show_cavity = True
+shoot('37_cable_entry_left_W', (-1, 0.25, 0.3), scale=300.0, res=(1000, 800), target=Vector((-55.0, 120.0, layout.BOX_TOP_Z + 45.0)))
+shoot('37_cable_entry_right_T', (1, 0.25, 0.3), scale=300.0, res=(1000, 800), target=Vector((55.0, 120.0, layout.BOX_TOP_Z + 45.0)))
+cx, cy = layout.CABLE_HOLE
+# the guide itself: its letters, its channels and the putty pocket, from above and a little behind, on the bare box top. The tail
+# hangs 37.5 mm over it, so the head, its ring, the tail and the cords are hidden for this one (final review 2026-12-23, I1)
+over = [o for o in shown if o is not cguide and not o.hide_render]
+for o in over:
+    o.hide_render = True
+shoot('38_cable_guide_from_above', (0.0, 0.45, 1.0), scale=75.0, res=(1000, 800), target=Vector((cx, cy, layout.BOX_TOP_Z + 6.0)))
+for o in over:
+    o.hide_render = False
+sh.color_type = 'OBJECT'; sh.show_cavity = False
 moved = []                                        # exploded: tail 120 back, guide 150 down, ring and protector 120 forward
 for name, off in (('CH_Tail', (0, 120, 0)), ('CH_DrillGuide', (0, 0, -150)), ('CH_Ring', (0, -120, 0)), ('CH_Guard', (0, -120, 0))):
     ob = bpy.data.objects.get(name)
@@ -615,13 +703,13 @@ for name, off in (('CH_Tail', (0, 120, 0)), ('CH_DrillGuide', (0, 0, -150)), ('C
     if name == 'CH_Guard':
         ob.color = (0.95, 0.5, 0.1, 1.0)
     ob.location = Vector(off); moved.append(ob)
-for ob in scene_extra:
-    ob.hide_render = True
+for ob in scene_extra + cords + [o for o in (cguide,) if o is not None]:    # the box is hidden here, so the cords and the cable guide
+    ob.hide_render = True                                                    # on its top go with it (final review 2026-12-23, M6)
 # from the left, ahead and above: the left-hand feet on the plate, the front one's scoop, the left cable boss, and the tail's spigot
 shoot('closed_head_exploded', (-1, -0.6, 0.35), scale=850.0, res=(1200, 1200), target=Vector((0.0, 20.0, z4 - 60.0)))
 for ob in moved:
     ob.location = Vector((0, 0, 0))
-for ob in scene_extra + hardware:
+for ob in scene_extra + hardware + cords:
     bpy.data.objects.remove(ob)
 
 rep['audit'] = audit

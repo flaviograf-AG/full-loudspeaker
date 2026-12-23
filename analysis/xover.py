@@ -13,15 +13,16 @@ fixed topologies driving T/S models, cannot take traced FRD/ZMA per branch from 
 import json, math, os
 import numpy as np
 
-# the TL v2 project, checked out in the folder next to this one
-TL = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..',
-                                   'printed-transmission-line-speaker'))
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
-def sica_file(code, part, kind):
-    """a traced SICA curve: analysis/sica_<code>/<code>_<part>_traced.<kind> (written by sica_trace.py)"""
-    return os.path.join(HERE, 'sica_' + code.lower(), '%s_%s_traced.%s' % (code, part, kind))
+def sica_file(code, part, kind, measured=True):
+    """a SICA driver file: the measured one where SICA sent it (analysis/sica_<code>/<code>_<part>.<kind>, written by
+    sica_measured.py; the 5.5 since 2026-12-23), else the one traced from the data sheet (<code>_<part>_traced.<kind>,
+    sica_trace.py). measured=False: always the traced one."""
+    folder = os.path.join(HERE, 'sica_' + code.lower())
+    path = os.path.join(folder, '%s_%s.%s' % (code, part, kind))
+    return path if measured and os.path.exists(path) else os.path.join(folder, '%s_%s_traced.%s' % (code, part, kind))
 
 
 # ---------- parts: each is a function of frequency returning a complex impedance
@@ -80,7 +81,7 @@ def system(branches, f, rs=0.05):
     return dict(p=sum(each), each=each, zin=zin)
 
 
-# ---------- measured data (traced from SICA's data sheet in the TL v2 project)
+# ---------- driver files (FRD: Hz, dB, deg; ZMA: Hz, ohm, deg; lines starting with * are comments)
 def read_curve(path):
     rows = [l.split() for l in open(path, encoding='utf-8') if l.strip() and not l.startswith('*')]
     a = np.array(rows, dtype=float)
@@ -88,7 +89,7 @@ def read_curve(path):
 
 
 def on_grid(f, path, kind):
-    """Complex value of a traced FRD (dB, deg -> pressure in Pa) or ZMA (ohm, deg) on the grid f."""
+    """Complex value of an FRD (dB, deg -> pressure in Pa) or ZMA (ohm, deg) on the grid f (phase unwrapped first)."""
     q, mag, ph = read_curve(path)
     lg = np.log10(f)
     m = np.interp(lg, np.log10(q), mag)
@@ -109,12 +110,13 @@ SICA_XOVER = {'Z004102': dict(lw=1.6, rt=3.3, c1=2.2),      # ZC04102, 27/06/202
 
 
 def sica_check(code, dcr_coil=0.5):
-    """SICA's crossover for the coax on SICA's traced driver curves, against SICA's traced measurement of it.
+    """SICA's crossover for the coax on SICA's traced driver curves, against SICA's traced measurement of it (both from
+    the same data sheet, so the traced files even where measured ones exist).
     The tweeter's acoustic offset against the woofer is not in the traced (minimum-phase) curves, so it is fitted to
     the measured sum; it is returned with the errors."""
     f = np.logspace(math.log10(300), math.log10(15000), 200)
-    pw, pt = (on_grid(f, sica_file(code, part, 'frd'), 'frd') for part in ('woofer', 'tweeter'))
-    zw, zt = (on_grid(f, sica_file(code, part, 'zma'), 'zma') for part in ('woofer', 'tweeter'))
+    pw, pt = (on_grid(f, sica_file(code, part, 'frd', measured=False), 'frd') for part in ('woofer', 'tweeter'))
+    zw, zt = (on_grid(f, sica_file(code, part, 'zma', measured=False), 'zma') for part in ('woofer', 'tweeter'))
     x = SICA_XOVER[code]
     woofer = [series(L(x['lw'] * 1e-3, dcr_coil)), shunt(ser(C(4.7e-6), R(3.3)))]
     tweeter = [series(R(x['rt'])), series(C(x['c1'] * 1e-6)), shunt(L(0.36e-3, 0.2)), series(C(4.7e-6))]

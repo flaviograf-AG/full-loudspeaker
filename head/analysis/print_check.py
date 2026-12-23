@@ -9,6 +9,7 @@ Run headless, from the project folder (reads the .blend, writes closed_head_prin
 
 The parts are the ones the build reports (closed_head_report.json: its parts and its test pieces, and the guard's plugs and
 magnet test piece), each looked at in its print position (PRINT_UP, the way export_stl.py turns it): the head nose up (-Y up)
+with the ribs' snap-off support inside it, as its print file holds them (CH_HeadPrint, 2026-12-23)
 on its seam face (Y 110), the tail tip up (+Y up) on its spigot's front end (Y 82), the ring round the driver on its back, the
 drilling guide upside down (-Z up), the test pieces as the head prints. A part the report names and PRINT_UP does not stops the
 check. The 30-degree overhangs (flatter than 30 degrees from level) that need supports are also split three ways (design
@@ -21,8 +22,9 @@ check. The 30-degree overhangs (flatter than 30 degrees from level) that need su
          other_overhang_cm2         everything else
 Named, so the owner knows where to look (Task 3 review, P-T3-3): the O-ring groove's rear ledge on the tail (flat, facing the
 tail's bed), each seam countersink's front crescent on the head, and both again on the seam test piece; and the tail's 2 mm lip in
-front of the groove. The head's five ribs (Task 2 review, P-T2-6) are cut every half millimetre up from the bed: how high each
-stands before the hub ties them and before it reaches the wall, and its narrowest section.
+front of the groove. The ribs' rear edges stand on the snap-off support (owner 2026-12-23): their faces are summed apart
+(on_support), and each rib is cut every 0.1 mm up from the bed: the support's foot, the band where only its tabs cross, and where
+the rib runs whole onto the ring.
 
 Prior art checked: the overhang test is the one slicers and Blender's 3D-Print Toolbox use (a face whose normal
 points down within a threshold angle of straight down). Thresholds: 30 degrees from level, the default of
@@ -39,6 +41,7 @@ What it reports per part
                                  'supports on build plate only' supports these
                  over the part - something of the part underneath: left alone by that setting
                  bridges       - faces with a wall on both sides no more than BRIDGE_MAX apart: print without supports
+                 on_support    - (head) the ribs' rear edges, on the snap-off support's tabs and bridged between them
   support      volume of the columns from the bed to those overhangs (what supports would fill, before density)
 """
 import bpy, bmesh, os, sys, json, math
@@ -54,12 +57,30 @@ REP = json.load(open(os.path.join(HERE, 'closed_head_report.json')))
 IN_YR = np.array(REP['bubble']['inner_yr'])          # the bubble's inner outline (y, r), from the build
 SPIGOT = REP['tail']['spigot']                       # the tail's spigot as measured by the build (r_in, r_out, y0, y1)
 SEAM = REP['seam']
+# the head's print file is the head joined to the ribs' snap-off support (2026-12-23): what prints, so what is looked at here
+PRINT_SOURCE = {'CH_Head': REP['rib_support']['print_object']['name']}
+REAR_Y = REP['cage_ribs']['rear_y']   # the ribs' rear edges, on the support's tabs
+RIB_HALF_T = 1.5                      # half the ribs' thickness (RIB_T 3.0 in the build)
+
+
+def on_rib_rear_edge(c, n):
+    """a face facing the bed on a rib's rear edge: at Y REAR_Y, within a rib's thickness of its plane and within its rear edge's
+    radii (review 2026-12-23, M1: a face at that Y anywhere else is looked at like any other)"""
+    if abs(c.y - REAR_Y) >= 0.05 or n.y <= 0.99:
+        return False
+    x, z = c.x, c.z - layout.Z4
+    for rb in REP['cage_ribs']['ribs']:
+        th = math.radians(rb['azimuth_deg'])
+        v, w = x * math.sin(th) - z * math.cos(th), x * math.cos(th) + z * math.sin(th)
+        if abs(w) <= RIB_HALF_T + 0.05 and rb['rear_edge_r'][0] - 0.05 <= v <= rb['rear_edge_r'][1] + 0.05:
+            return True
+    return False
 BED = (420.0, 420.0, 500.0)
 BRIDGE_MAX = 35.0                 # mm; PETG bridges this far with little sag (the rear bend's ribs are 32.5 apart)
 BRIDGE_MAX_INSIDE = 40.0          # mm, inside the head's bubble: the wool holder's hoops run straight from strut to strut, and
                                   # TL v2's slicer check (2026-12-10, build_tl_v2.py) printed them as plain 16 to 40 mm strings;
                                   # hidden in the bubble, a little sag costs nothing, and supports there could not come out
-UP_Y, DOWN_Y, DOWN_Z = Vector((0, 1, 0)), Vector((0, -1, 0)), Vector((0, 0, -1))
+UP_Y, DOWN_Y, DOWN_Z, UP_Z = Vector((0, 1, 0)), Vector((0, -1, 0)), Vector((0, 0, -1)), Vector((0, 0, 1))
 PRINT_UP = {'CH_Head': ('head', DOWN_Y),               # nose up, on its seam face
             'CH_Tail': ('tail', UP_Y),                 # tip up, on its spigot's front end
             'CH_Ring': ('ring', DOWN_Y),               # ring round the driver: back on the bed, ES curve up
@@ -67,6 +88,7 @@ PRINT_UP = {'CH_Head': ('head', DOWN_Y),               # nose up, on its seam fa
             'CH_GuardPlugs': ('guard_plugs', UP_Y),    # its four plugs, on their flat ends
             'CH_MagnetTest': ('magnet_test', DOWN_Y),  # piece of the head round one magnet pocket, as the head prints
             'CH_DrillGuide': ('drill_guide', DOWN_Z),  # upside down: the frame's top on the bed
+            'CH_CableGuide': ('cable_guide', UP_Z),    # on its lip, as it lies on the box top (2026-12-23)
             'CH_FootTest': ('foot_test', DOWN_Y),      # pieces of the head (a front foot and its scoop; front corner), as it prints
             'CH_CornerTest': ('corner_test', DOWN_Y),
             'CH_SeamTest': ('seam_test', DOWN_Y)}      # the seam's two rings: the head's ring on its seam face, the tail's (turned
@@ -239,9 +261,10 @@ def groove_spots(F, up, to_tail=lambda p: p, n_to_tail=lambda n: n):
 
 
 def check(key, name, up):
-    if bpy.data.objects.get(name) is None:
-        raise RuntimeError('print_check: %s is not in the .blend' % name)
-    part = load((name,))
+    src = PRINT_SOURCE.get(name, name)
+    if bpy.data.objects.get(src) is None:
+        raise RuntimeError('print_check: %s is not in the .blend' % src)
+    part = load((src,))
     tree = BVHTree.FromBMesh(part)
     hs = [v.co.dot(up) for v in part.verts]; bed = min(hs); height = max(hs) - bed
     i1, i2 = level_axes(up)                        # the footprint's two axes; named x and z below, as TL v2 had them
@@ -268,7 +291,7 @@ def check(key, name, up):
     air = in_bubble if key == 'head' else in_tail if key == 'tail' else None
     for label, thr in (('30', 30.0), ('45', 45.0)):
         lim = -math.cos(math.radians(thr))
-        tot = dict(from_bed=0.0, over_part=0.0, bridges=0.0)
+        tot = dict(from_bed=0.0, over_part=0.0, bridges=0.0, **({'on_support': 0.0} if key == 'head' else {}))
         colv = dict(from_bed=0.0, over_part=0.0)
         tall = dict(from_bed=0.0, over_part=0.0)
         spots = {}
@@ -277,6 +300,9 @@ def check(key, name, up):
             if d >= lim or h < 0.5:
                 continue
             a = f.calc_area()
+            if key == 'head' and on_rib_rear_edge(c, f.normal):
+                tot['on_support'] += a             # a rib's rear edge: on the snap-off support's tabs, bridged between them
+                continue
             hit = tree.ray_cast(c + f.normal * 0.02 - up * 0.02, -up, 2000.0)
             drop = h if hit[0] is None else (c - hit[0]).length
             if hit[0] is not None and drop < 1.0:
@@ -303,7 +329,8 @@ def check(key, name, up):
                 elif inside and d < -math.cos(math.radians(44.5)):   # flatter than 44.5 deg from level
                     bins['inside45'] += a          # 0.5 deg of grace: the seat's run and the bosses' backs are cut at 45.0
                     worst45.append((round(a, 1), [round(c.x), round(c.y), round(c.z - layout.Z4)]))
-            cell = (k, round(c.x / 40.0), round(c.dot(up) / 40.0), round(c.z / 40.0))
+            cell = (k, round(c.x / 40.0), round(c.y / 40.0), round(c.z / 40.0))   # model X, Y, Z (final review 2026-12-23, M7: the
+                                                                                   # height along `up` stood in Y for Z-up parts)
             sp = spots.setdefault(cell, [0.0, 0.0])
             sp[0] += a; sp[1] = max(sp[1], drop)
         big = sorted(spots.items(), key=lambda kv: -kv[1][0])[:10]
@@ -311,7 +338,7 @@ def check(key, name, up):
             cm2={k: round(v / 100, 1) for k, v in tot.items()},
             support_column_litres={k: round(v / 1e6, 2) for k, v in colv.items()},
             tallest_mm={k: round(v) for k, v in tall.items()},
-            largest_spots=[dict(kind=k[0], x=k[1] * 40, y=round(k[2] * 40 if up.y > 0 else -k[2] * 40), z=k[3] * 40, cm2=round(v[0] / 100, 1), support_mm=round(v[1])) for k, v in big])
+            largest_spots=[dict(kind=k[0], x=k[1] * 40, y=k[2] * 40, z=k[3] * 40, cm2=round(v[0] / 100, 1), support_mm=round(v[1])) for k, v in big])
     if key == 'head':
         r.update(front_face_overhang_cm2=round(bins['front'] / 100, 1), other_overhang_cm2=round(bins['other'] / 100, 1),
                  inside_bubble_over_45_cm2=round(bins['inside45'] / 100, 1),
@@ -385,71 +412,57 @@ def plastic(seg, o, d):
     return None if len(a) % 2 else [(float(a[i]), float(a[i + 1])) for i in range(0, len(a), 2)]
 
 
-def rib_state(T, y, th):
-    """one rib (azimuth th from straight down, towards +X) in the cut at Y = y. Along its mid-plane from the axis outward: the hub's
-    interval holds the axis; the wall's is the last one, beginning where lines 3.5 mm either side of the rib meet the wall. The rib
-    is tied when the axis's interval reaches past the hub (6 mm), and on the wall when the last interval begins inside the wall's
-    radius. Its section: the plastic between, across (width) and, at the middle of its longest piece, through (thickness)"""
-    seg = cut(T, y)
-    V, W = np.array([math.sin(th), -math.cos(th)]), np.array([math.cos(th), math.sin(th)])
-    mid = plastic(seg, W * 0.0123, V)
-    sides = [plastic(seg, W * s, V) for s in (3.5, -3.5)]
-    if mid is None or None in sides:
+def pieces_along(seg, o, d, lo, hi):
+    """the plastic along o + a d in a cut, clipped to lo <= a <= hi: [(a0, a1)], or None if the line meets an odd count"""
+    iv = plastic(seg, o, d)
+    if iv is None:
         return None
-    r_wall = min(iv[-1][0] for iv in sides)
-    hub = [iv for iv in mid if iv[0] <= 0.0 <= iv[1]]
-    tied = bool(hub) and hub[0][1] > 8.0
-    on_wall = mid[-1][0] < r_wall - 0.25
-    pieces = [(max(a0, 6.5), min(a1, r_wall)) for a0, a1 in mid if a1 > 6.5 and a0 < r_wall - 0.25 and a1 > 0.0]
-    pieces = [p_ for p_ in pieces if p_[1] > p_[0]]
-    width = sum(a1 - a0 for a0, a1 in pieces) if not on_wall else None
-    thick = None
-    if pieces and not on_wall:
-        a0, a1 = max(pieces, key=lambda p_: p_[1] - p_[0])
-        across = [iv for iv in (plastic(seg, V * 0.5 * (a0 + a1), W) or []) if iv[0] <= 0.0 <= iv[1]]
-        thick = across[0][1] - across[0][0] if across else None
-    return dict(tied=tied, on_wall=on_wall, width=width, thick=thick)
+    return [(max(a0, lo), min(a1, hi)) for a0, a1 in iv if a1 > lo and a0 < hi]
 
 
-def ribs():
-    T = mesh_tris('CH_Head')
-    T = T[(T[:, :, 1].max(1) > 10.0) & (T[:, :, 1].min(1) < layout.Y_SEAM + 1.0)]
+def rib_supports():
+    """the ribs on their snap-off support (owner 2026-12-23), on the head's print file cut every 0.1 mm up from the bed along each
+    rib's mid-plane (r 0 to the socket's bore): the support's foot on the bed; the band where only the tabs cross, their number,
+    width and thickness (across the plane, at the middle of the band); and the first cut above it, where the rib runs whole from its
+    rear edge's inner end to the bore and on into the ring: it stands on the ring, anchored, from its first layer"""
+    sup, rr = REP['rib_support'], REP['cage_ribs']
+    T = mesh_tris(PRINT_SOURCE['CH_Head'])
+    T = T[(T[:, :, 1].max(1) > rr['rear_y'] - 6.0) & (T[:, :, 1].min(1) < layout.Y_SEAM + 1.0)]
+    r_bore = REP['params']['SOCKET_R']
     out = []
-    for m in REP['cage_ribs']['meets_wall']:
-        th = math.radians(m['azimuth_deg'])
-        hs = [0.05] + [0.5 * k + 0.0007 for k in range(1, 200)]        # print heights; off the half millimetres the vertices sit on
-        first = dict(tied=None, on_wall=None)
-        narrow = None
-        prev = 0.0
-        for h in hs:
-            st = rib_state(T, layout.Y_SEAM - h, th)
-            if st is None:
-                continue
-            for k in ('tied', 'on_wall'):
-                if st[k] and first[k] is None:
-                    lo, hi = prev, h                # between the last cut without and this one: halve six times
-                    for _ in range(6):
-                        mid_h = 0.5 * (lo + hi); s_ = rib_state(T, layout.Y_SEAM - mid_h, th)
-                        lo, hi = (lo, mid_h) if s_ is not None and s_[k] else (mid_h, hi)
-                    first[k] = round(hi, 2)
-            if first['on_wall'] is not None:
+    for rb in rr['ribs']:
+        th = math.radians(rb['azimuth_deg'])
+        V, W = np.array([math.sin(th), -math.cos(th)]), np.array([math.cos(th), math.sin(th)])
+        rows = []
+        for k in range(400):
+            h = 0.05 + 0.1 * k + 0.0007                     # print heights; off the tenths the vertices sit on
+            pc = pieces_along(cut(T, layout.Y_SEAM - h), W * 0.0123, V, 0.0, r_bore - 0.2)
+            rows.append((h, pc))
+            if pc is not None and len(pc) == 1 and pc[0][0] < rb['rear_edge_r'][0] + 0.5 and pc[0][1] > r_bore - 0.3 \
+                    and h > sup['tabs_below_seam_face_mm']:
                 break
-            if st['width'] is not None and st['thick'] is not None and (narrow is None or st['width'] < narrow['width_mm']):
-                narrow = dict(at_height_mm=round(h, 2), width_mm=round(st['width'], 2), thickness_mm=round(st['thick'], 2),
-                              area_mm2=round(st['width'] * st['thick'], 1))
-            prev = h
-        if first['on_wall'] is None or first['tied'] is None or narrow is None:
-            raise RuntimeError('print_check: the rib at %.0f deg never reaches the hub or the wall in the cuts' % m['azimuth_deg'])
-        out.append(dict(azimuth_deg=m['azimuth_deg'], tied_by_hub_at_mm=first['tied'], free_height_mm=first['on_wall'],
-                        narrowest=narrow))
+        else:
+            raise RuntimeError('print_check: the rib at %.0f deg never runs whole to the bore in the cuts' % rb['azimuth_deg'])
+        foot = rows[0][1]
+        band = [(h, pc) for h, pc in rows if pc is not None and len(pc) >= 2 and all(a1 - a0 < 3.0 for a0, a1 in pc)]
+        if not band or foot is None:
+            raise RuntimeError('print_check: no band of tabs under the rib at %.0f deg' % rb['azimuth_deg'])
+        hm, pm = band[len(band) // 2]
+        seg = cut(T, layout.Y_SEAM - hm)
+        thick = [pieces_along(seg, V * (0.5 * (a0 + a1)), W, -3.0, 3.0) for a0, a1 in pm]
+        out.append(dict(azimuth_deg=rb['azimuth_deg'], foot_width_mm=round(sum(a1 - a0 for a0, a1 in foot), 2),
+                        tabs=len(pm), tab_width_mm=[round(min(a1 - a0 for a0, a1 in pm), 2), round(max(a1 - a0 for a0, a1 in pm), 2)],
+                        tab_thickness_mm=round(min(sum(b1 - b0 for b0, b1 in t) for t in thick if t), 2),
+                        tabs_only_mm=[round(band[0][0], 2), round(band[-1][0], 2)], rib_whole_at_mm=round(rows[-1][0], 2)))
     return out
 
 
 out = {k: check(k, n, up) for (k, n, up) in PARTS}
-out['head']['ribs'] = ribs()
-out['head']['ribs_note'] = ('each rib stands on the bed in the socket\'s opening on a narrow foot, widening 1 mm per mm up its 45-degree '
-                            'edge; the hub ties the five at tied_by_hub_at_mm and each reaches the wall at free_height_mm (print '
-                            'heights from the bed). Slicer check: watch their first layers; a brim or mouse ears hold them (README)')
+out['head']['rib_supports'] = rib_supports()
+out['head']['rib_supports_note'] = ('each rib\'s rear edge stands on the snap-off support: a plate on the bed (foot_width_mm, tied to the '
+                                    'other four by a ring), then only the tabs cross the gap (tabs_only_mm, print heights from the bed), '
+                                    'and from rib_whole_at_mm the rib runs whole onto the ring. After printing: snip the tabs, lift the '
+                                    'support out (README)')
 print('PRINT head bins', json.dumps({k: out['head'][k] for k in ('front_face_overhang_cm2', 'other_overhang_cm2', 'inside_bubble_over_45_cm2')}))
 print('PRINT tail bins', json.dumps({k: out['tail'][k] for k in ('seam_ring_overhang_cm2', 'other_overhang_cm2', 'inside_over_45_cm2')}))
 json.dump(out, open(os.environ.get('CH_PRINT_CHECK_OUT', os.path.join(HERE, 'closed_head_print_check.json')), 'w'), indent=1)
@@ -464,5 +477,5 @@ for k, r in out.items():
     for x in ('seam_spots', 'front_lip', 'other_overhang_cells'):
         if x in r:
             print('PRINT %s %s %s' % (k, x, json.dumps(r[x])))
-for rb in out['head']['ribs']:
-    print('PRINT head rib', json.dumps(rb))
+for rb in out['head']['rib_supports']:
+    print('PRINT head rib on its support', json.dumps(rb))

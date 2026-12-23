@@ -1,0 +1,1301 @@
+{
+ "note": "Stocked crossover parts with their published values, coil resistances and sizes (research of 2026-12-23, each entry with its shop page). Sizes: coils D x H (axis along H), capacitors D x L (axial), resistors L x W x H. \"assumed\" marks what the sources did not give.",
+ "iron_coil": {
+  "unit": "mH",
+  "tolerance": 0.03,
+  "tolerance_source": "Jantzen: L +-3 %, DCR +-3 %",
+  "note": "Jantzen P-core (iron powder), 1.4 mm wire. No shop publishes a saturation current or a weight (open question for the supplier: the woofer coil carries up to about 5 A rms at 40 Hz from a 100 W amplifier).",
+  "parts": [
+   {
+    "label": "Jantzen P-core 1.4 mm 000-5228 3.9 mH",
+    "value": 3.9,
+    "dcr": 0.21,
+    "size": {
+     "d": 55,
+     "h": 46
+    },
+    "source": "https://www.soundimports.eu/en/jantzen-audio-000-5228.html"
+   },
+   {
+    "label": "Jantzen P-core 1.4 mm 000-5119 4.7 mH",
+    "value": 4.7,
+    "dcr": 0.23,
+    "size": {
+     "d": 55,
+     "h": 46
+    },
+    "source": "https://www.soundimports.eu/en/jantzen-audio-000-5119.html",
+    "assumed": "size not published: taken as its neighbours (55 x 46)"
+   },
+   {
+    "label": "Jantzen P-core 1.4 mm 000-5176 5.6 mH",
+    "value": 5.6,
+    "dcr": 0.26,
+    "size": {
+     "d": 55,
+     "h": 46
+    },
+    "source": "https://www.soundimports.eu/en/jantzen-audio-000-5176.html"
+   },
+   {
+    "label": "Jantzen P-core 1.4 mm 000-5173 6.8 mH",
+    "value": 6.8,
+    "dcr": 0.29,
+    "size": {
+     "d": 55,
+     "h": 46
+    },
+    "source": "https://www.parts-express.com/Jantzen-5173-6.8mH-15-AWG-P-Core-Inductor-255-120"
+   },
+   {
+    "label": "Jantzen P-core 1.4 mm 000-5329 8.2 mH",
+    "value": 8.2,
+    "dcr": 0.34,
+    "size": {
+     "d": 56,
+     "h": 46
+    },
+    "source": "https://www.soundimports.eu/en/jantzen-audio-000-5329.html"
+   },
+   {
+    "label": "Jantzen P-core 1.4 mm 000-5387 10.0 mH",
+    "value": 10.0,
+    "dcr": 0.4,
+    "size": {
+     "d": 63,
+     "h": 56
+    },
+    "source": "https://www.soundimports.eu/en/jantzen-audio-000-5387.html"
+   },
+   {
+    "label": "Jantzen P-core 1.4 mm 000-5356 12.0 mH",
+    "value": 12.0,
+    "dcr": 0.47,
+    "size": {
+     "d": 67,
+     "h": 46
+    },
+    "source": "https://www.soundimports.eu/en/jantzen-audio-000-5356.html"
+   },
+   {
+    "label": "Jantzen P-core 1.4 mm 000-5241 15.0 mH",
+    "value": 15.0,
+    "dcr": 0.55,
+    "size": {
+     "d": 70,
+     "h": 46
+    },
+    "source": "https://www.soundimports.eu/en/jantzen-audio-000-5241.html"
+   }
+  ]
+ },
+ "air_coil": {
+  "unit": "mH",
+  "tolerance": 0.03,
+  "tolerance_source": "Jantzen: +-3 %; Intertechnik air coils assumed the same",
+  "parts": [
+   {
+    "label": "Jantzen air 1.0 mm 1289 0.18 mH",
+    "value": 0.18,
+    "dcr": 0.2,
+    "size": {
+     "d": 33,
+     "h": 15
+    },
+    "source": "https://www.parts-express.com/Jantzen-1289-0.18mH-18-AWG-Air-Core-Inductor-255-208"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 000-1822 0.2 mH",
+    "value": 0.2,
+    "dcr": 0.2,
+    "size": {
+     "d": 39,
+     "h": 15
+    },
+    "source": "https://www.soundimports.eu/en/jantzen-audio-000-1822.html"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 000-1998 0.22 mH",
+    "value": 0.22,
+    "dcr": 0.23,
+    "size": {
+     "d": 26,
+     "h": 25
+    },
+    "source": "https://www.soundimports.eu/en/jantzen-audio-000-1998.html"
+   },
+   {
+    "label": "Intertechnik air 1.4 mm I-0050 0.22 mH",
+    "value": 0.22,
+    "dcr": 0.13,
+    "size": {
+     "d": 55,
+     "h": 30
+    },
+    "source": "https://lautsprechershop.de/hifi/intertechnik_coils_en.htm"
+   },
+   {
+    "label": "Intertechnik air 1.4 mm I-0054 0.47 mH",
+    "value": 0.47,
+    "dcr": 0.19,
+    "size": {
+     "d": 55,
+     "h": 30
+    },
+    "source": "https://lautsprechershop.de/hifi/intertechnik_coils_en.htm"
+   },
+   {
+    "label": "Intertechnik air 1.4 mm I-0055 0.56 mH",
+    "value": 0.56,
+    "dcr": 0.22,
+    "size": {
+     "d": 62,
+     "h": 41
+    },
+    "source": "https://lautsprechershop.de/hifi/intertechnik_coils_en.htm"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 1285 0.8 mH",
+    "value": 0.8,
+    "dcr": 0.43,
+    "size": {
+     "d": 51,
+     "h": 15
+    },
+    "source": "https://www.parts-express.com/Jantzen-1285-0.80mH-18-AWG-Air-Core-Inductor-255-242"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 000-1676 0.82 mH",
+    "value": 0.82,
+    "dcr": 0.439,
+    "size": {
+     "d": 50,
+     "h": 15
+    },
+    "source": "https://www.soundimports.eu/en/jantzen-audio-000-1676.html"
+   },
+   {
+    "label": "Jantzen air 1.4 mm 1862 0.91 mH",
+    "value": 0.91,
+    "dcr": 0.26,
+    "size": {
+     "d": 55,
+     "h": 30
+    },
+    "source": "https://www.parts-express.com/Jantzen-1862-0.91mH-15-AWG-Air-Core-Inductor-255-420"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 1954 0.95 mH",
+    "value": 0.95,
+    "dcr": 0.48,
+    "size": {
+     "d": 52,
+     "h": 15
+    },
+    "source": "https://www.parts-express.com/Jantzen-1954-0.95mH-18-AWG-Air-Core-Inductor-255-248"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 000-1239 1.0 mH",
+    "value": 1.0,
+    "dcr": 0.48,
+    "size": {
+     "d": 52,
+     "h": 15
+    },
+    "source": "https://www.soundimports.eu/en/jantzen-audio-000-1239.html"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 1063 2.0 mH",
+    "value": 2.0,
+    "dcr": 0.81,
+    "size": {
+     "d": 48,
+     "h": 30
+    },
+    "source": "https://www.parts-express.com/Jantzen-1063-2.0mH-18-AWG-Air-Core-Inductor-255-266"
+   },
+   {
+    "label": "Intertechnik air 1.4 mm I-0064 2.2 mH",
+    "value": 2.2,
+    "dcr": 0.46,
+    "size": {
+     "d": 78,
+     "h": 30
+    },
+    "source": "https://lautsprechershop.de/hifi/intertechnik_coils_en.htm"
+   },
+   {
+    "label": "Intertechnik air 1.4 mm I-0067 3.3 mH",
+    "value": 3.3,
+    "dcr": 0.6,
+    "size": {
+     "d": 92,
+     "h": 39
+    },
+    "source": "https://lautsprechershop.de/hifi/intertechnik_coils_en.htm"
+   },
+   {
+    "label": "Intertechnik air 1.4 mm I-0069 3.9 mH",
+    "value": 3.9,
+    "dcr": 0.67,
+    "size": {
+     "d": 92,
+     "h": 39
+    },
+    "source": "https://lautsprechershop.de/hifi/intertechnik_coils_en.htm"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 000-1930 3.9 mH",
+    "value": 3.9,
+    "dcr": 1.25,
+    "size": {
+     "d": 55,
+     "h": 30
+    },
+    "source": "https://www.soundimports.eu/en/jantzen-audio-000-1930.html"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 1956 4.0 mH",
+    "value": 4.0,
+    "dcr": 1.27,
+    "size": {
+     "d": 57,
+     "h": 30
+    },
+    "source": "https://www.parts-express.com/Jantzen-1956-4.0mH-18-AWG-Air-Core-Inductor-255-280"
+   },
+   {
+    "label": "Jantzen air 1.4 mm 1099 4.0 mH",
+    "value": 4.0,
+    "dcr": 0.72,
+    "size": {
+     "d": 66,
+     "h": 61
+    },
+    "source": "https://www.parts-express.com/Jantzen-1099-4.0mH-15-AWG-Air-Core-Inductor-255-440"
+   }
+  ]
+ },
+ "bipolar": {
+  "unit": "uF",
+  "tolerance": 0.1,
+  "tolerance_source": "assumed: +-10 %, usual for bipolar electrolytics (not in the pages read)",
+  "dissipation_factor": 0.1,
+  "df_source": "lautsprechershop.de capacitor guide: 0.08-0.12 (0.10 used); ESR = DF / (2 pi f C), so it is counted at every frequency",
+  "parts": [
+   {
+    "label": "Mundorf ECap 100 V 10 uF",
+    "value": 10.0,
+    "size": {
+     "d": 10,
+     "h": 30
+    },
+    "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
+   },
+   {
+    "label": "Mundorf ECap 100 V 15 uF",
+    "value": 15.0,
+    "size": {
+     "d": 10,
+     "h": 30
+    },
+    "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
+   },
+   {
+    "label": "Mundorf ECap 100 V 22 uF",
+    "value": 22.0,
+    "size": {
+     "d": 12,
+     "h": 30
+    },
+    "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
+   },
+   {
+    "label": "Mundorf ECap 100 V 33 uF",
+    "value": 33.0,
+    "size": {
+     "d": 12,
+     "h": 30
+    },
+    "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
+   },
+   {
+    "label": "Mundorf ECap 100 V 47 uF",
+    "value": 47.0,
+    "size": {
+     "d": 14,
+     "h": 37
+    },
+    "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
+   },
+   {
+    "label": "Mundorf ECap 100 V 56 uF",
+    "value": 56.0,
+    "size": {
+     "d": 14,
+     "h": 38
+    },
+    "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
+   },
+   {
+    "label": "Mundorf ECap 100 V 68 uF",
+    "value": 68.0,
+    "size": {
+     "d": 16,
+     "h": 39
+    },
+    "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
+   },
+   {
+    "label": "Mundorf ECap 100 V 82 uF",
+    "value": 82.0,
+    "size": {
+     "d": 18,
+     "h": 39
+    },
+    "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
+   },
+   {
+    "label": "Mundorf ECap 100 V 100 uF",
+    "value": 100.0,
+    "size": {
+     "d": 18,
+     "h": 39
+    },
+    "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
+   },
+   {
+    "label": "Mundorf ECap 63 V 150 uF",
+    "value": 150.0,
+    "size": {
+     "d": 14,
+     "h": 37
+    },
+    "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
+   },
+   {
+    "label": "Mundorf ECap 63 V 180 uF",
+    "value": 180.0,
+    "size": {
+     "d": 16,
+     "h": 39
+    },
+    "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
+   },
+   {
+    "label": "Mundorf ECap 63 V 220 uF",
+    "value": 220.0,
+    "size": {
+     "d": 16,
+     "h": 39
+    },
+    "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
+   },
+   {
+    "label": "Mundorf ECap 63 V 270 uF",
+    "value": 270.0,
+    "size": {
+     "d": 21,
+     "h": 36
+    },
+    "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
+   },
+   {
+    "label": "Mundorf ECap 63 V 330 uF",
+    "value": 330.0,
+    "size": {
+     "d": 21,
+     "h": 36
+    },
+    "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
+   },
+   {
+    "label": "Mundorf ECap 63 V 390 uF",
+    "value": 390.0,
+    "size": {
+     "d": 25,
+     "h": 38
+    },
+    "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
+   },
+   {
+    "label": "Mundorf ECap 63 V 470 uF",
+    "value": 470.0,
+    "size": {
+     "d": 25,
+     "h": 38
+    },
+    "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
+   },
+   {
+    "label": "Mundorf ECap 63 V 560 uF",
+    "value": 560.0,
+    "size": {
+     "d": 25,
+     "h": 38
+    },
+    "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
+   },
+   {
+    "label": "Mundorf ECap 63 V 680 uF",
+    "value": 680.0,
+    "size": {
+     "d": 25,
+     "h": 38
+    },
+    "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
+   },
+   {
+    "label": "JB bipolar 100 V 47 uF",
+    "value": 47.0,
+    "size": {
+     "d": 13,
+     "h": 27
+    },
+    "source": "https://lautsprechershop.de/hifi/jb_electrolytic_capacitors_en.htm"
+   },
+   {
+    "label": "JB bipolar 100 V 68 uF",
+    "value": 68.0,
+    "size": {
+     "d": 13,
+     "h": 32
+    },
+    "source": "https://lautsprechershop.de/hifi/jb_electrolytic_capacitors_en.htm"
+   },
+   {
+    "label": "JB bipolar 100 V 82 uF",
+    "value": 82.0,
+    "size": {
+     "d": 13,
+     "h": 32
+    },
+    "source": "https://lautsprechershop.de/hifi/jb_electrolytic_capacitors_en.htm"
+   },
+   {
+    "label": "JB bipolar 100 V 100 uF",
+    "value": 100.0,
+    "size": {
+     "d": 16,
+     "h": 34
+    },
+    "source": "https://lautsprechershop.de/hifi/jb_electrolytic_capacitors_en.htm"
+   },
+   {
+    "label": "JB bipolar 100 V 150 uF",
+    "value": 150.0,
+    "size": {
+     "d": 16,
+     "h": 34
+    },
+    "source": "https://lautsprechershop.de/hifi/jb_electrolytic_capacitors_en.htm"
+   },
+   {
+    "label": "JB bipolar 100 V 220 uF",
+    "value": 220.0,
+    "size": {
+     "d": 16,
+     "h": 43
+    },
+    "source": "https://lautsprechershop.de/hifi/jb_electrolytic_capacitors_en.htm"
+   }
+  ]
+ },
+ "film": {
+  "unit": "uF",
+  "tolerance": 0.05,
+  "tolerance_source": "Audaphon MKP: +-5 % (its page); Monacor MKP assumed the same",
+  "dissipation_factor": 0.0,
+  "df_source": "MKP: about 0.001, left out",
+  "parts": [
+   {
+    "label": "Audaphon MKP 400 V 0.22 uF",
+    "value": 0.22,
+    "size": {
+     "d": 9.5,
+     "h": 20.0
+    },
+    "source": "https://lautsprechershop.de/hifi/audaphon_capacitors_en.htm"
+   },
+   {
+    "label": "Audaphon MKP 400 V 0.33 uF",
+    "value": 0.33,
+    "size": {
+     "d": 8.0,
+     "h": 26.0
+    },
+    "source": "https://lautsprechershop.de/hifi/audaphon_capacitors_en.htm"
+   },
+   {
+    "label": "Audaphon MKP 400 V 0.47 uF",
+    "value": 0.47,
+    "size": {
+     "d": 9.5,
+     "h": 26.0
+    },
+    "source": "https://lautsprechershop.de/hifi/audaphon_capacitors_en.htm"
+   },
+   {
+    "label": "Audaphon MKP 400 V 0.68 uF",
+    "value": 0.68,
+    "size": {
+     "d": 11.0,
+     "h": 25.5
+    },
+    "source": "https://lautsprechershop.de/hifi/audaphon_capacitors_en.htm"
+   },
+   {
+    "label": "Monacor MKP 250 V 1 uF",
+    "value": 1.0,
+    "size": {
+     "d": 9.5,
+     "h": 31
+    },
+    "source": "https://lautsprechershop.de/hifi/monacor_capacitors_en.htm"
+   },
+   {
+    "label": "Monacor MKP 250 V 1.5 uF",
+    "value": 1.5,
+    "size": {
+     "d": 11,
+     "h": 31
+    },
+    "source": "https://lautsprechershop.de/hifi/monacor_capacitors_en.htm"
+   },
+   {
+    "label": "Monacor MKP 250 V 2.2 uF",
+    "value": 2.2,
+    "size": {
+     "d": 13.5,
+     "h": 31
+    },
+    "source": "https://lautsprechershop.de/hifi/monacor_capacitors_en.htm"
+   },
+   {
+    "label": "Monacor MKP 250 V 3.3 uF",
+    "value": 3.3,
+    "size": {
+     "d": 17,
+     "h": 31
+    },
+    "source": "https://lautsprechershop.de/hifi/monacor_capacitors_en.htm"
+   },
+   {
+    "label": "Monacor MKP 250 V 4.7 uF",
+    "value": 4.7,
+    "size": {
+     "d": 19,
+     "h": 31
+    },
+    "source": "https://lautsprechershop.de/hifi/monacor_capacitors_en.htm"
+   },
+   {
+    "label": "Audaphon MKP 400 V 5.6 uF",
+    "value": 5.6,
+    "size": {
+     "d": 22,
+     "h": 41
+    },
+    "source": "https://lautsprechershop.de/hifi/audaphon_capacitors_en.htm"
+   },
+   {
+    "label": "Monacor MKP 250 V 6.8 uF",
+    "value": 6.8,
+    "size": {
+     "d": 18,
+     "h": 45
+    },
+    "source": "https://lautsprechershop.de/hifi/monacor_capacitors_en.htm"
+   },
+   {
+    "label": "Monacor MKP 250 V 8.2 uF",
+    "value": 8.2,
+    "size": {
+     "d": 20,
+     "h": 46
+    },
+    "source": "https://lautsprechershop.de/hifi/monacor_capacitors_en.htm"
+   },
+   {
+    "label": "Monacor MKP 250 V 10 uF",
+    "value": 10.0,
+    "size": {
+     "d": 21.5,
+     "h": 46
+    },
+    "source": "https://lautsprechershop.de/hifi/monacor_capacitors_en.htm"
+   },
+   {
+    "label": "Monacor MKP 250 V 12 uF",
+    "value": 12.0,
+    "size": {
+     "d": 23.5,
+     "h": 46
+    },
+    "source": "https://lautsprechershop.de/hifi/monacor_capacitors_en.htm"
+   },
+   {
+    "label": "Monacor MKP 250 V 15 uF",
+    "value": 15.0,
+    "size": {
+     "d": 24.5,
+     "h": 56
+    },
+    "source": "https://lautsprechershop.de/hifi/monacor_capacitors_en.htm"
+   }
+  ]
+ },
+ "resistor_10w": {
+  "unit": "ohm",
+  "tolerance": 0.05,
+  "tolerance_source": "assumed: +-5 %, cement resistors",
+  "parts": [
+   {
+    "label": "Monacor LSR-10 1 ohm",
+    "value": 1.0,
+    "size": {
+     "l": 48,
+     "w": 10,
+     "h": 9
+    },
+    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
+   },
+   {
+    "label": "Monacor LSR-10 1.2 ohm",
+    "value": 1.2,
+    "size": {
+     "l": 48,
+     "w": 10,
+     "h": 9
+    },
+    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
+   },
+   {
+    "label": "Monacor LSR-10 1.5 ohm",
+    "value": 1.5,
+    "size": {
+     "l": 48,
+     "w": 10,
+     "h": 9
+    },
+    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
+   },
+   {
+    "label": "Monacor LSR-10 1.8 ohm",
+    "value": 1.8,
+    "size": {
+     "l": 48,
+     "w": 10,
+     "h": 9
+    },
+    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
+   },
+   {
+    "label": "Monacor LSR-10 2.2 ohm",
+    "value": 2.2,
+    "size": {
+     "l": 48,
+     "w": 10,
+     "h": 9
+    },
+    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
+   },
+   {
+    "label": "Monacor LSR-10 2.7 ohm",
+    "value": 2.7,
+    "size": {
+     "l": 48,
+     "w": 10,
+     "h": 9
+    },
+    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
+   },
+   {
+    "label": "Monacor LSR-10 3.3 ohm",
+    "value": 3.3,
+    "size": {
+     "l": 48,
+     "w": 10,
+     "h": 9
+    },
+    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
+   },
+   {
+    "label": "Monacor LSR-10 3.9 ohm",
+    "value": 3.9,
+    "size": {
+     "l": 48,
+     "w": 10,
+     "h": 9
+    },
+    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
+   },
+   {
+    "label": "Monacor LSR-10 4.7 ohm",
+    "value": 4.7,
+    "size": {
+     "l": 48,
+     "w": 10,
+     "h": 9
+    },
+    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
+   },
+   {
+    "label": "Monacor LSR-10 5.6 ohm",
+    "value": 5.6,
+    "size": {
+     "l": 48,
+     "w": 10,
+     "h": 9
+    },
+    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
+   },
+   {
+    "label": "Monacor LSR-10 6.8 ohm",
+    "value": 6.8,
+    "size": {
+     "l": 48,
+     "w": 10,
+     "h": 9
+    },
+    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
+   },
+   {
+    "label": "Monacor LSR-10 8.2 ohm",
+    "value": 8.2,
+    "size": {
+     "l": 48,
+     "w": 10,
+     "h": 9
+    },
+    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
+   },
+   {
+    "label": "Monacor LSR-10 10 ohm",
+    "value": 10.0,
+    "size": {
+     "l": 48,
+     "w": 10,
+     "h": 9
+    },
+    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
+   },
+   {
+    "label": "Monacor LSR-10 12 ohm",
+    "value": 12.0,
+    "size": {
+     "l": 48,
+     "w": 10,
+     "h": 9
+    },
+    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
+   },
+   {
+    "label": "Monacor LSR-10 15 ohm",
+    "value": 15.0,
+    "size": {
+     "l": 48,
+     "w": 10,
+     "h": 9
+    },
+    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
+   },
+   {
+    "label": "Monacor LSR-10 18 ohm",
+    "value": 18.0,
+    "size": {
+     "l": 48,
+     "w": 10,
+     "h": 9
+    },
+    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
+   },
+   {
+    "label": "Monacor LSR-10 22 ohm",
+    "value": 22.0,
+    "size": {
+     "l": 48,
+     "w": 10,
+     "h": 9
+    },
+    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
+   },
+   {
+    "label": "Monacor LSR-10 27 ohm",
+    "value": 27.0,
+    "size": {
+     "l": 48,
+     "w": 10,
+     "h": 9
+    },
+    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
+   },
+   {
+    "label": "Monacor LSR-10 33 ohm",
+    "value": 33.0,
+    "size": {
+     "l": 48,
+     "w": 10,
+     "h": 9
+    },
+    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
+   },
+   {
+    "label": "Monacor LSR-10 39 ohm",
+    "value": 39.0,
+    "size": {
+     "l": 48,
+     "w": 10,
+     "h": 9
+    },
+    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
+   },
+   {
+    "label": "Monacor LSR-10 47 ohm",
+    "value": 47.0,
+    "size": {
+     "l": 48,
+     "w": 10,
+     "h": 9
+    },
+    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
+   }
+  ]
+ },
+ "resistor_5w": {
+  "unit": "ohm",
+  "tolerance": 0.05,
+  "tolerance_source": "assumed: +-5 %",
+  "note": "assumed: the usual E12 values from 0.1 ohm (no 5 W series with sizes was found); sized as a generic 5 W cement resistor",
+  "parts": [
+   {
+    "label": "5 W cement 0.1 ohm",
+    "value": 0.1,
+    "size": {
+     "l": 22,
+     "w": 9.5,
+     "h": 9.5
+    },
+    "source": "https://ormix.lv/en/product/22711"
+   },
+   {
+    "label": "5 W cement 0.12 ohm",
+    "value": 0.12,
+    "size": {
+     "l": 22,
+     "w": 9.5,
+     "h": 9.5
+    },
+    "source": "https://ormix.lv/en/product/22711"
+   },
+   {
+    "label": "5 W cement 0.15 ohm",
+    "value": 0.15,
+    "size": {
+     "l": 22,
+     "w": 9.5,
+     "h": 9.5
+    },
+    "source": "https://ormix.lv/en/product/22711"
+   },
+   {
+    "label": "5 W cement 0.18 ohm",
+    "value": 0.18,
+    "size": {
+     "l": 22,
+     "w": 9.5,
+     "h": 9.5
+    },
+    "source": "https://ormix.lv/en/product/22711"
+   },
+   {
+    "label": "5 W cement 0.22 ohm",
+    "value": 0.22,
+    "size": {
+     "l": 22,
+     "w": 9.5,
+     "h": 9.5
+    },
+    "source": "https://ormix.lv/en/product/22711"
+   },
+   {
+    "label": "5 W cement 0.27 ohm",
+    "value": 0.27,
+    "size": {
+     "l": 22,
+     "w": 9.5,
+     "h": 9.5
+    },
+    "source": "https://ormix.lv/en/product/22711"
+   },
+   {
+    "label": "5 W cement 0.33 ohm",
+    "value": 0.33,
+    "size": {
+     "l": 22,
+     "w": 9.5,
+     "h": 9.5
+    },
+    "source": "https://ormix.lv/en/product/22711"
+   },
+   {
+    "label": "5 W cement 0.39 ohm",
+    "value": 0.39,
+    "size": {
+     "l": 22,
+     "w": 9.5,
+     "h": 9.5
+    },
+    "source": "https://ormix.lv/en/product/22711"
+   },
+   {
+    "label": "5 W cement 0.47 ohm",
+    "value": 0.47,
+    "size": {
+     "l": 22,
+     "w": 9.5,
+     "h": 9.5
+    },
+    "source": "https://ormix.lv/en/product/22711"
+   },
+   {
+    "label": "5 W cement 0.56 ohm",
+    "value": 0.56,
+    "size": {
+     "l": 22,
+     "w": 9.5,
+     "h": 9.5
+    },
+    "source": "https://ormix.lv/en/product/22711"
+   },
+   {
+    "label": "5 W cement 0.68 ohm",
+    "value": 0.68,
+    "size": {
+     "l": 22,
+     "w": 9.5,
+     "h": 9.5
+    },
+    "source": "https://ormix.lv/en/product/22711"
+   },
+   {
+    "label": "5 W cement 0.82 ohm",
+    "value": 0.82,
+    "size": {
+     "l": 22,
+     "w": 9.5,
+     "h": 9.5
+    },
+    "source": "https://ormix.lv/en/product/22711"
+   },
+   {
+    "label": "5 W cement 1 ohm",
+    "value": 1.0,
+    "size": {
+     "l": 22,
+     "w": 9.5,
+     "h": 9.5
+    },
+    "source": "https://ormix.lv/en/product/22711"
+   },
+   {
+    "label": "5 W cement 1.2 ohm",
+    "value": 1.2,
+    "size": {
+     "l": 22,
+     "w": 9.5,
+     "h": 9.5
+    },
+    "source": "https://ormix.lv/en/product/22711"
+   },
+   {
+    "label": "5 W cement 1.5 ohm",
+    "value": 1.5,
+    "size": {
+     "l": 22,
+     "w": 9.5,
+     "h": 9.5
+    },
+    "source": "https://ormix.lv/en/product/22711"
+   },
+   {
+    "label": "5 W cement 1.8 ohm",
+    "value": 1.8,
+    "size": {
+     "l": 22,
+     "w": 9.5,
+     "h": 9.5
+    },
+    "source": "https://ormix.lv/en/product/22711"
+   },
+   {
+    "label": "5 W cement 2.2 ohm",
+    "value": 2.2,
+    "size": {
+     "l": 22,
+     "w": 9.5,
+     "h": 9.5
+    },
+    "source": "https://ormix.lv/en/product/22711"
+   },
+   {
+    "label": "5 W cement 2.7 ohm",
+    "value": 2.7,
+    "size": {
+     "l": 22,
+     "w": 9.5,
+     "h": 9.5
+    },
+    "source": "https://ormix.lv/en/product/22711"
+   },
+   {
+    "label": "5 W cement 3.3 ohm",
+    "value": 3.3,
+    "size": {
+     "l": 22,
+     "w": 9.5,
+     "h": 9.5
+    },
+    "source": "https://ormix.lv/en/product/22711"
+   },
+   {
+    "label": "5 W cement 3.9 ohm",
+    "value": 3.9,
+    "size": {
+     "l": 22,
+     "w": 9.5,
+     "h": 9.5
+    },
+    "source": "https://ormix.lv/en/product/22711"
+   },
+   {
+    "label": "5 W cement 4.7 ohm",
+    "value": 4.7,
+    "size": {
+     "l": 22,
+     "w": 9.5,
+     "h": 9.5
+    },
+    "source": "https://ormix.lv/en/product/22711"
+   },
+   {
+    "label": "5 W cement 5.6 ohm",
+    "value": 5.6,
+    "size": {
+     "l": 22,
+     "w": 9.5,
+     "h": 9.5
+    },
+    "source": "https://ormix.lv/en/product/22711"
+   },
+   {
+    "label": "5 W cement 6.8 ohm",
+    "value": 6.8,
+    "size": {
+     "l": 22,
+     "w": 9.5,
+     "h": 9.5
+    },
+    "source": "https://ormix.lv/en/product/22711"
+   },
+   {
+    "label": "5 W cement 8.2 ohm",
+    "value": 8.2,
+    "size": {
+     "l": 22,
+     "w": 9.5,
+     "h": 9.5
+    },
+    "source": "https://ormix.lv/en/product/22711"
+   },
+   {
+    "label": "5 W cement 10 ohm",
+    "value": 10.0,
+    "size": {
+     "l": 22,
+     "w": 9.5,
+     "h": 9.5
+    },
+    "source": "https://ormix.lv/en/product/22711"
+   }
+  ]
+ },
+ "resistor_50w": {
+  "unit": "ohm",
+  "tolerance": 0.05,
+  "tolerance_source": "Arcol HS50: +-5 %",
+  "note": "aluminium-housed, screwed to a plate; rated 50 W on a 305 x 305 x 1.5 mm aluminium panel and about 20 W in free air (Vishay RH-50, the same class). Values: those seen on distributors' pages; Arcol makes the E12 series in between too (assumed).",
+  "parts": [
+   {
+    "label": "Arcol HS50 1 ohm",
+    "value": 1.0,
+    "size": {
+     "l": 72.5,
+     "w": 29.7,
+     "h": 14.8
+    },
+    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208"
+   },
+   {
+    "label": "Arcol HS50 1.2 ohm",
+    "value": 1.2,
+    "size": {
+     "l": 72.5,
+     "w": 29.7,
+     "h": 14.8
+    },
+    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208"
+   },
+   {
+    "label": "Arcol HS50 1.5 ohm",
+    "value": 1.5,
+    "size": {
+     "l": 72.5,
+     "w": 29.7,
+     "h": 14.8
+    },
+    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208"
+   },
+   {
+    "label": "Arcol HS50 1.8 ohm",
+    "value": 1.8,
+    "size": {
+     "l": 72.5,
+     "w": 29.7,
+     "h": 14.8
+    },
+    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208"
+   },
+   {
+    "label": "Arcol HS50 2.2 ohm",
+    "value": 2.2,
+    "size": {
+     "l": 72.5,
+     "w": 29.7,
+     "h": 14.8
+    },
+    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208"
+   },
+   {
+    "label": "Arcol HS50 2.5 ohm",
+    "value": 2.5,
+    "size": {
+     "l": 72.5,
+     "w": 29.7,
+     "h": 14.8
+    },
+    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208"
+   },
+   {
+    "label": "Arcol HS50 2.7 ohm",
+    "value": 2.7,
+    "size": {
+     "l": 72.5,
+     "w": 29.7,
+     "h": 14.8
+    },
+    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208"
+   },
+   {
+    "label": "Arcol HS50 3 ohm",
+    "value": 3.0,
+    "size": {
+     "l": 72.5,
+     "w": 29.7,
+     "h": 14.8
+    },
+    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208"
+   },
+   {
+    "label": "Arcol HS50 3.3 ohm",
+    "value": 3.3,
+    "size": {
+     "l": 72.5,
+     "w": 29.7,
+     "h": 14.8
+    },
+    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208"
+   },
+   {
+    "label": "Arcol HS50 3.9 ohm",
+    "value": 3.9,
+    "size": {
+     "l": 72.5,
+     "w": 29.7,
+     "h": 14.8
+    },
+    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208"
+   },
+   {
+    "label": "Arcol HS50 4 ohm",
+    "value": 4.0,
+    "size": {
+     "l": 72.5,
+     "w": 29.7,
+     "h": 14.8
+    },
+    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208"
+   },
+   {
+    "label": "Arcol HS50 4.7 ohm",
+    "value": 4.7,
+    "size": {
+     "l": 72.5,
+     "w": 29.7,
+     "h": 14.8
+    },
+    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208"
+   },
+   {
+    "label": "Arcol HS50 5 ohm",
+    "value": 5.0,
+    "size": {
+     "l": 72.5,
+     "w": 29.7,
+     "h": 14.8
+    },
+    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208"
+   },
+   {
+    "label": "Arcol HS50 5.6 ohm",
+    "value": 5.6,
+    "size": {
+     "l": 72.5,
+     "w": 29.7,
+     "h": 14.8
+    },
+    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208"
+   },
+   {
+    "label": "Arcol HS50 6.8 ohm",
+    "value": 6.8,
+    "size": {
+     "l": 72.5,
+     "w": 29.7,
+     "h": 14.8
+    },
+    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208"
+   },
+   {
+    "label": "Arcol HS50 8.2 ohm",
+    "value": 8.2,
+    "size": {
+     "l": 72.5,
+     "w": 29.7,
+     "h": 14.8
+    },
+    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208"
+   },
+   {
+    "label": "Arcol HS50 10 ohm",
+    "value": 10.0,
+    "size": {
+     "l": 72.5,
+     "w": 29.7,
+     "h": 14.8
+    },
+    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208"
+   }
+  ]
+ }
+}

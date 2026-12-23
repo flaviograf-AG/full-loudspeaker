@@ -3,10 +3,14 @@ docs/superpowers/specs/2026-12-19-driver-guards-design.md). Reads box/guards_rep
 import json
 import math
 import os
+import re
+import sys
 
 import pytest
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, HERE)
+import box_layout as B                                                # noqa: E402
 
 
 @pytest.fixture(scope='module')
@@ -55,7 +59,10 @@ def test_woofer_guard_clear_of_the_head(rep):
 
 def test_woofer_holes_inside_the_baffle(rep):
     w = rep['woofer']
-    assert w['hole_edge_to_side_panel_inner_face_mm'] >= 4.9   # if the baffle sits between 18 mm sides
+    # 5.0 with 18 mm sides; 4.0 with the owner's 19 mm. The box's baffle covers the sides' edges, so the 13 mm hole in the
+    # 22 mm baffle never meets a side (the 5 mm rule was for a baffle between the sides: build_guards.BAFFLE_BETWEEN_SIDES)
+    assert w['hole_edge_to_side_panel_inner_face_mm'] == pytest.approx(4.02, abs=0.01)
+    assert rep['socket']['hole_depth'] < 22.0                          # blind in the baffle
     assert w['flange_to_box_edge_mm'] >= 10.0
 
 
@@ -84,7 +91,15 @@ def test_socket_fits_its_hole(rep):
     assert s['hole_d'] == 10.0 and s['hole_depth'] == 13.0
     assert s['body_d'] < s['hole_d'] < s['rib_d']
     assert s['rib_d'] - s['hole_d'] == pytest.approx(0.6)
-    assert s['body_length'] < s['hole_depth'] <= 18.0 - 5.0
+    assert s['body_length'] < s['hole_depth'] <= B.T - 5.0                # 5 mm of the 19 mm side left behind a radiator socket
+
+
+def test_side_hole_rule_follows_the_box():
+    """build_guards enforces its 5 mm side-hole rule only for a baffle between the sides; box_layout's baffle covers them"""
+    src = open(os.path.join(HERE, 'build_guards.py'), encoding='utf-8').read()
+    flag = re.search(r'^BAFFLE_BETWEEN_SIDES = (True|False)$', src, re.M).group(1) == 'True'
+    baffle = [p for p in B.panels() if p.name == 'baffle'][0]
+    assert flag == (baffle.a < B.W)
 
 
 @pytest.mark.parametrize('key, n', [('woofer_template', 3), ('radiator_template', 4)])
@@ -127,10 +142,11 @@ def blender():
     pytest.skip('Blender not found')
 
 
-@pytest.mark.parametrize('width, says', [('240', 'under 250'), ('250', 'side panel')])
+@pytest.mark.parametrize('width, says', [('240', 'under 250'), ('250', 'belly')])
 def test_build_refuses_widths_the_guards_do_not_fit(width, says):
-    """final review 2026-12-19: W < 250 is refused by the width rule; at W 250 the T's upper holes would reach the
-    side panels' joint (5 mm wanted), so the build stops instead of writing them"""
+    """final review 2026-12-19: W < 250 is refused by the width rule. At W 250 the build stops too: the head's bubble
+    stands past the box's sides (until 2026-12-23 the T's 5 mm side-panel rule stopped it first; that rule now applies only
+    to a baffle between the sides, build_guards.BAFFLE_BETWEEN_SIDES, and the box's baffle covers them)"""
     import subprocess
     head_model = os.path.join(os.path.dirname(HERE), 'head', 'closed_head.blend')
     if not os.path.exists(head_model):   # the head's build writes it and git ignores it: a fresh clone has none until then

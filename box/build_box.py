@@ -1,0 +1,517 @@
+"""build_box.py - the whole speaker in 3D: the MDF box (box_layout.py), its braces, the drivers (simplified), the guards, the two
+printed crossover boards with their parts (as blocks), the hot resistor's plate, the binding posts and the head as built.
+
+Run headless from box/, on the head's own .blend (the head, tail, ring and protector come from it as they were built):
+  "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b ../head/closed_head.blend --python build_box.py
+Writes assembly.glb (the whole speaker, one colour per part, in metres), assembly_report.json and renders/assembly_*.png;
+changes nothing in the head's .blend (it is not saved). Raises on a clash between parts that must not touch.
+
+Frame: the head's (layout.py) - x across (-x on the left seen from the front), y towards the back, z up, millimetres; the box's
+front face at y = layout.BAFFLE_Y, its top face at z = layout.BOX_TOP_Z.
+The drivers are envelopes from their data sheets and SB's 3D model (flange, cone, basket, motor): enough to check clearances
+and to look at, not to measure the drivers by.
+Prior art checked: Blender's glTF exporter (as head/analysis/export_model.py); the head's helpers (head/build_closed_head.py:
+box_mesh, boolean with the MANIFOLD solver, part_bvh, volume) and the guards' builder (build_guards.py), reused as they are.
+"""
+import json
+import math
+import os
+import sys
+
+import bmesh
+import bpy
+from mathutils import Matrix, Vector
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, '..', 'head'))
+import box_layout as B                                                # noqa: E402
+import build_closed_head as bh                                        # noqa: E402
+import build_guards as bg                                             # noqa: E402
+
+LAY = json.load(open(os.path.join(HERE, 'board_layout.json'), encoding='utf-8'))
+REPORT = {}
+COL = dict(mdf=(0.78, 0.66, 0.48, 1), brace=(0.70, 0.58, 0.40, 1), driver=(0.18, 0.18, 0.20, 1), cone=(0.40, 0.40, 0.44, 1),
+           guard=(0.95, 0.50, 0.10, 1), board=(0.20, 0.45, 0.75, 1), coil=(0.72, 0.45, 0.20, 1), cap=(0.85, 0.85, 0.30, 1),
+           res=(0.30, 0.65, 0.35, 1), alu=(0.75, 0.76, 0.78, 1), red=(0.80, 0.10, 0.10, 1), black=(0.08, 0.08, 0.08, 1))
+HEAD_PARTS = {'CH_Head': (0.80, 0.80, 0.84, 1), 'CH_Tail': (0.72, 0.76, 0.84, 1), 'CH_Ring': (0.45, 0.47, 0.55, 1),
+              'CH_Guard': (0.70, 0.55, 0.30, 1), 'CH_CableGuide': (0.35, 0.36, 0.40, 1)}
+
+
+# ------------------------------------------------------------------ geometry helpers
+def link(ob, colour, group):
+    ob.color = colour
+    ob['group'] = group
+    return ob
+
+
+def lathe(name, prof, axis, centre, n=96):
+    """closed solid of revolution: prof = closed list of (r, a) with r >= 0, a along the axis ('x', 'y' or 'z') from centre;
+    a point with r = 0 becomes one vertex on the axis"""
+    bm = bmesh.new()
+    i, j, k = {'x': (1, 2, 0), 'y': (2, 0, 1), 'z': (0, 1, 2)}[axis]
+
+    def pt(r, a, t):
+        p = [0.0, 0.0, 0.0]
+        p[i], p[j], p[k] = r * math.cos(t), r * math.sin(t), a
+        return Vector(p) + Vector(centre)
+
+    rings = []
+    for r, a in prof:
+        if r < 1e-9:
+            rings.append([bm.verts.new(pt(0.0, a, 0.0))] * n)
+        else:
+            rings.append([bm.verts.new(pt(r, a, 2 * math.pi * s / n)) for s in range(n)])
+    m = len(prof)
+    for q in range(m):
+        ra, rb = rings[q], rings[(q + 1) % m]
+        for s in range(n):
+            vs = [ra[s], ra[(s + 1) % n], rb[(s + 1) % n], rb[s]]
+            uniq = []
+            for v in vs:
+                if v not in uniq:
+                    uniq.append(v)
+            if len(uniq) >= 3:
+                try:
+                    bm.faces.new(uniq)
+                except ValueError:
+                    pass
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bh.new_object(name, bm)
+
+
+def cylinder(name, centre, axis, r, a0, a1, n=48):
+    return lathe(name, [(0.0, a0), (r, a0), (r, a1), (0.0, a1)], axis, centre, n)
+
+
+def tube(name, centre, axis, r_out, r_in, a0, a1, n=96):
+    return lathe(name, [(r_in, a0), (r_out, a0), (r_out, a1), (r_in, a1)], axis, centre, n)
+
+
+def block(name, lo, hi):
+    return bh.box_mesh(name, tuple(lo), tuple(hi))
+
+
+def prism_z(name, rings, z0, z1, M=None):
+    """the outline [outer, hole...] (board u, v) extruded from z0 to z1 in the board's own frame, then M applied"""
+    from mathutils.geometry import tessellate_polygon
+    bm = bmesh.new()
+    flat = [p for r in rings for p in r]
+    tris = tessellate_polygon([[Vector((u, v, 0)) for u, v in r] for r in rings])
+    lo = [bm.verts.new((u, v, z0)) for u, v in flat]
+    hi = [bm.verts.new((u, v, z1)) for u, v in flat]
+    for a, b_, c in tris:
+        for f in ((lo[a], lo[c], lo[b_]), (hi[a], hi[b_], hi[c])):
+            try:
+                bm.faces.new(f)
+            except ValueError:
+                pass
+    off = 0
+    for r in rings:
+        n = len(r)
+        for s in range(n):
+            t = (s + 1) % n
+            bm.faces.new((lo[off + s], lo[off + t], hi[off + t], hi[off + s]))
+        off += n
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    ob = bh.new_object(name, bm)
+    if M is not None:
+        ob.data.transform(M)
+    return ob
+
+
+def join(objs, name):
+    bm = bmesh.new()
+    for o in objs:
+        bm.from_mesh(o.data)
+    for o in objs:
+        me = o.data
+        bpy.data.objects.remove(o)
+        bpy.data.meshes.remove(me)
+    return bh.new_object(name, bm)
+
+
+# ------------------------------------------------------------------ the box
+def panels():
+    out = {}
+    for p in B.panels():
+        ob = block('MDF_' + p.name, (p.x0, p.y0, p.z0), (p.x0 + p.dx, p.y0 + p.dy, p.z0 + p.dz))
+        axis = 'z' if p.name in ('top', 'bottom') else 'y' if p.name in ('baffle', 'back') else 'x'
+        lo = {'x': p.x0, 'y': p.y0, 'z': p.z0}[axis]
+        hi = lo + {'x': p.dx, 'y': p.dy, 'z': p.dz}[axis]
+        outer_is_hi = {'top': True, 'bottom': False, 'baffle': False, 'back': True, 'side_left': False, 'side_right': True}[p.name]
+        cutters = []
+        for h in B.holes():
+            if h.panel != p.name or h.d < 4.5:
+                continue
+            c = (h.x, h.y, h.z)
+            if not h.depth:
+                a0, a1 = lo - 1.0, hi + 1.0
+            else:
+                from_hi = (h.face == 'outer') == outer_is_hi
+                a0, a1 = (hi - h.depth, hi + 1.0) if from_hi else (lo - 1.0, lo + h.depth)
+            centre = list(c)
+            centre['xyz'.index(axis)] = 0.0
+            cutters.append(cylinder('cut', centre, axis, h.d / 2, a0, a1, 64 if h.d > 50 else 24))
+        if cutters:
+            bh.boolean(ob, join(cutters, 'cuts_' + p.name), 'DIFFERENCE')
+        out[p.name] = link(ob, COL['mdf'], 'box')
+    return out
+
+
+def rounded_rect(x0, y0, x1, y1, r, n=8):
+    pts = []
+    for cx, cy, a0 in ((x1 - r, y0 + r, -90), (x1 - r, y1 - r, 0), (x0 + r, y1 - r, 90), (x0 + r, y0 + r, 180)):
+        for s in range(n + 1):
+            t = math.radians(a0 + 90 * s / n)
+            pts.append((cx + r * math.cos(t), cy + r * math.sin(t)))
+    return pts
+
+
+def braces():
+    out = []
+    ww, wd = B.brace_window()
+    xi0, yi0 = -B.IW / 2, B.Y0 + B.TB
+    for name, top, bottom in B.braces():
+        outer = [(xi0, yi0), (xi0 + B.IW, yi0), (xi0 + B.IW, yi0 + B.ID), (xi0, yi0 + B.ID)]
+        win = rounded_rect(xi0 + B.BRACE_RAIL, yi0 + B.BRACE_RAIL, xi0 + B.BRACE_RAIL + ww, yi0 + B.BRACE_RAIL + wd, B.BRACE_CORNER_R)
+        ob = prism_z('Brace_' + name, [outer, list(reversed(win))], bottom, top)
+        hole = cylinder('wirehole', (0.0, yi0 + B.ID - B.BRACE_RAIL / 2, 0.0), 'z', B.WIRE_HOLE_D / 2, bottom - 1, top + 1, 24)
+        bh.boolean(ob, hole, 'DIFFERENCE')
+        out.append(link(ob, COL['brace'], 'box'))
+    return out
+
+
+def feet():
+    """the owner's feet: corner blocks glued on the floor (two 19 mm squares each), the rubber-metal buffers under the bottom"""
+    out = []
+    c, stack = B.CORNER_BLOCK['size'] / 2, B.CORNER_BLOCK['layers'] * B.CORNER_BLOCK['t']
+    for i, (x, y) in enumerate(B.feet_xy()):
+        blk = block('CornerBlock_%d' % i, (x - c, y - c, B.ZB + B.T), (x + c, y + c, B.ZB + B.T + stack))
+        bore = cylinder('bore', (x, y, 0.0), 'z', B.FEET['stud_clear_d'] / 2, B.ZB - 1.0, B.ZB + B.FEET['bore_depth'], 24)
+        bh.boolean(blk, bore, 'DIFFERENCE')
+        out.append(link(blk, COL['brace'], 'box'))
+        # the 2 deg backward tilt: the back feet fully in, the front ones out by tilt_front_out() and locked by a nut + washer
+        front = y < B.Y0 + B.D / 2
+        z0 = B.ZB - (B.tilt_front_out() if front else 0.0)
+        rubber = cylinder('rubber', (x, y, 0.0), 'z', B.FEET['buffer_d'] / 2, z0 - B.FEET['buffer_h'], z0 - 3.0, 48)
+        plate = cylinder('plate', (x, y, 0.0), 'z', B.FEET['buffer_d'] / 2 - 1.0, z0 - 3.0, z0, 48)
+        stud = cylinder('stud', (x, y, 0.0), 'z', 4.0, z0, z0 + B.FEET['stud_l'], 24)
+        bits = [rubber, plate, stud]
+        if front:
+            bits.append(cylinder('lock', (x, y, 0.0), 'z', 7.5, B.ZB - B.FEET['lock_nut'] - B.FEET['lock_washer'], B.ZB, 6))
+        out.append(link(join(bits, 'Foot_%d' % i), COL['black'], 'feet'))
+    return out
+
+
+# ------------------------------------------------------------------ drivers (envelopes)
+def woofer():
+    y0, c = B.Y0, (B.WOOFER_X, 0.0, B.WOOFER_Z)
+    parts = []
+    parts.append(tube('W_flange', c, 'y', B.WOOFER_FRAME_D / 2, 102.5, y0 - B.WOOFER_FLANGE_T, y0))
+    k = B.WOOFER_CONE
+    slope = k['dustcap_behind_face'] / (k['r_at_face'] - k['r_dustcap'])
+    prof = [(0.0, y0 + k['dustcap_behind_face'] - 12.0), (k['r_dustcap'], y0 + k['dustcap_behind_face']), (k['r_at_face'], y0),
+            (90.0, y0 - (90.0 - k['r_at_face']) * slope), (96.0, y0 - bg.WOOFER_PROUD), (102.5, y0 - B.WOOFER_FLANGE_T),
+            (102.5, y0 - B.WOOFER_FLANGE_T + 2.0), (96.0, y0 - bg.WOOFER_PROUD + 2.0), (90.0, y0 - (90.0 - k['r_at_face']) * slope + 2.0),
+            (k['r_at_face'], y0 + 2.0), (k['r_dustcap'], y0 + k['dustcap_behind_face'] + 2.0), (0.0, y0 + k['dustcap_behind_face'] + 2.0)]
+    parts.append(link(lathe('W_cone', prof, 'y', c), COL['cone'], 'woofer'))
+    motor_len = sum(l for _, l in B.WOOFER_MOTOR)
+    yb = y0 + B.WOOFER_BEHIND_FLANGE
+    parts.append(lathe('W_basket', [(B.WOOFER_BASKET_R, y0), (B.WOOFER_BASKET_R + 2.5, y0), (47.0, yb - motor_len),
+                                    (44.5, yb - motor_len)], 'y', c))
+    a = yb
+    for r, l in B.WOOFER_MOTOR:                                       # from the back
+        parts.append(cylinder('W_motor', c, 'y', r, a - l, a))
+        a -= l
+    cone = parts.pop(1)
+    ob = join(parts, 'Woofer')
+    return [link(ob, COL['driver'], 'woofer'), cone]
+
+
+def radiator(side):
+    """the passive radiator on a side panel: s = +1 on the right (outer face at x = +W/2), -1 on the left"""
+    s = 1.0 if side == 'right' else -1.0
+    xo = s * B.W / 2                                                  # outer face
+    xi = s * B.IW / 2                                                 # inner face
+    c = (0.0, B.RADIATOR_Y, B.radiator_z())
+    xs = lambda d: xo + s * d                                         # noqa: E731  d > 0 outwards
+    frame = tube('R_frame', c, 'x', B.RAD_FRAME_D / 2, 93.5, min(xs(0), xs(bg.RAD_FLANGE_T)), max(xs(0), xs(bg.RAD_FLANGE_T)))
+    inside_depth = B.RAD_BEHIND_OUTER - B.T
+    basket = lathe('R_basket', [(0.0, xi), (B.RAD_BASKET_D / 2, xi), (70.0, xi - s * inside_depth), (0.0, xi - s * inside_depth)], 'x', c)
+    mass = cylinder('R_mass', c, 'x', 20.0, min(xi - s * inside_depth, xi - s * (inside_depth + B.RAD_MASS_DEPTH)),
+                    max(xi - s * inside_depth, xi - s * (inside_depth + B.RAD_MASS_DEPTH)))
+    dia = cylinder('R_diaphragm_' + side, c, 'x', 85.0, min(xs(bg.RAD_PROUD - 3.0), xs(bg.RAD_PROUD)), max(xs(bg.RAD_PROUD - 3.0), xs(bg.RAD_PROUD)))
+    sur = tube('R_surround', c, 'x', 95.0, 85.0, min(xs(bg.RAD_FLANGE_T), xs(bg.RAD_PROUD)), max(xs(bg.RAD_FLANGE_T), xs(bg.RAD_PROUD)))
+    body = join([frame, basket, mass, sur], 'Radiator_' + side)
+    return [link(body, COL['driver'], 'radiator'), link(dia, COL['cone'], 'radiator')]
+
+
+def guards():
+    out = []
+    r_w = bg.WOOFER_FRAME_R + bg.ANCHOR_GAP + bg.FLANGE_D / 2
+    wg, _ = bg.build_guard('BX_WooferGuard', bg.WOOFER_AZ, r_w)
+    placed = bg.to_head(wg)
+    bpy.data.objects.remove(wg)
+    placed.name = 'Guard_woofer'
+    out.append(link(placed, COL['guard'], 'guard'))
+    r_r = bg.RAD_FRAME_R + bg.ANCHOR_GAP + bg.FLANGE_D / 2
+    rg, _ = bg.build_guard('BX_RadiatorGuard', bg.RAD_AZ, r_r)
+    zc, yc = B.radiator_z(), B.RADIATOR_Y
+    # print frame: the arms at z = 0, the MDF face at z = MDF_Z; (x, y) in the panel's plane. Proper rotations (det +1).
+    for side, M in (('left', Matrix(((0, 0, 1, -B.W / 2 - bg.MDF_Z), (1, 0, 0, yc), (0, 1, 0, zc), (0, 0, 0, 1)))),
+                    ('right', Matrix(((0, 0, -1, B.W / 2 + bg.MDF_Z), (-1, 0, 0, yc), (0, 1, 0, zc), (0, 0, 0, 1))))):
+        ob = bpy.data.objects.new('Guard_radiator_' + side, rg.data.copy())
+        bpy.context.scene.collection.objects.link(ob)
+        ob.data.transform(M)
+        out.append(link(ob, COL['guard'], 'guard'))
+    bpy.data.objects.remove(rg)
+    return out
+
+
+# ------------------------------------------------------------------ crossover, hot resistor, posts
+KIND_COL = {'L': 'coil', 'C': 'cap', 'R': 'res'}                  # by the part's name: coils, capacitors, resistors
+
+
+def boards():
+    out = []
+    for n, d in LAY['boards'].items():
+        bb = B.board_box(n)
+        w = d['w']
+        y_face = bb['y_back'] - B.BOARD_FEET_STANDOFF - B.BOARD['t']
+        path = os.path.join(HERE, 'print', 'XB_Board%s.stl' % n)
+        before = set(bpy.data.objects)
+        bpy.ops.wm.stl_import(filepath=path)
+        ob = (set(bpy.data.objects) - before).pop()
+        ob.name = 'Board_' + n
+        # print frame -> box: x = x0 + w - x_p, y = y_face + z_p, z = z0 + y_p (det +1)
+        ob.data.transform(Matrix(((-1, 0, 0, bb['x0'] + w), (0, 0, 1, y_face), (0, 1, 0, bb['z0']), (0, 0, 0, 1))))
+        ob.matrix_world = Matrix.Identity(4)
+        out.append(link(ob, COL['board'], 'crossover'))
+        # each part: its outline (seen from the front: u from the board's left, v up) raised to its height off the face
+        Mp = Matrix(((1, 0, 0, bb['x0']), (0, 0, -1, y_face), (0, 1, 0, bb['z0']), (0, 0, 0, 1)))    # (u, v, h) -> box; det +1
+        for p in d['parts']:
+            fp = p['footprint']
+            rings = fp[0] if isinstance(fp[0][0][0], list) else fp
+            part = prism_z('Part_%s_%s' % (n, p['id']), [list(map(tuple, r)) for r in rings], 0.0, float(p['height']), Mp)
+            out.append(link(part, COL[KIND_COL[p['id'][0]]], 'crossover'))
+    return out
+
+
+def hot_resistor():
+    hs = B.HEATSINK
+    s = 1.0 if hs['side'] == 'right' else -1.0
+    xin = s * B.IW / 2
+    yc, zc = B.Y0 + hs['from_front'], B.ZT - hs['centre_below_top']
+    x_plate_out = xin - s * hs['standoff']
+    x_plate_in = x_plate_out - s * hs['t']
+    plate = block('HeatsinkPlate', (min(x_plate_in, x_plate_out), yc - hs['w'] / 2, zc - hs['h'] / 2),
+                  (max(x_plate_in, x_plate_out), yc + hs['w'] / 2, zc + hs['h'] / 2))
+    r = block('Rz_HS50', (min(x_plate_in, x_plate_in - s * 14.8), yc - 72.5 / 2, zc - 29.7 / 2),
+              (max(x_plate_in, x_plate_in - s * 14.8), yc + 72.5 / 2, zc + 29.7 / 2))
+    spacers = [cylinder('spacer', (0.0, h.y, h.z), 'x', 3.5, min(xin, x_plate_out), max(xin, x_plate_out), 16)
+               for h in B.holes() if 'heat sink' in h.what]
+    return [link(join([plate] + spacers, 'HeatsinkPlate'), COL['alu'], 'crossover'), link(r, COL['res'], 'crossover')]
+
+
+def posts():
+    out = []
+    yb = B.Y0 + B.D
+    for h in sorted((h for h in B.holes() if 'binding post' in h.what), key=lambda h: h.x):
+        colour = COL['red'] if h.x < 0 else COL['black']            # red (+) on the right seen from behind: -x
+        body = cylinder('post', (h.x, 0.0, h.z), 'y', 7.0, yb, yb + 28.0, 32)
+        stud = cylinder('stud', (h.x, 0.0, h.z), 'y', 2.2, yb - B.POST_INSIDE, yb, 16)
+        nut = cylinder('nut', (h.x, 0.0, h.z), 'y', 4.5, yb - B.T - 4.0, yb - B.T, 6)
+        out.append(link(join([body, stud, nut], 'Post_%s' % ('plus' if h.x < 0 else 'minus')), colour, 'posts'))
+    return out
+
+
+def head_parts():
+    out = []
+    for o in list(bpy.data.objects):
+        if o.type != 'MESH':
+            continue
+        if o.name in HEAD_PARTS:
+            o.hide_render = False
+            o.hide_viewport = False
+            o.hide_set(False)
+            out.append(link(o, HEAD_PARTS[o.name], 'head'))
+        else:
+            bpy.data.objects.remove(o)
+    # the inner cable guide: the same part under the top, turned half round about the cable hole's across-axis (det +1)
+    g = bpy.data.objects['CH_CableGuide']
+    gy, zm = B.L.CABLE_HOLE[1], B.ZT - B.T / 2
+    inner = bpy.data.objects.new('CH_CableGuide_inner', g.data.copy())
+    bpy.context.scene.collection.objects.link(inner)
+    inner.data.transform(Matrix(((1, 0, 0, 0), (0, -1, 0, 2 * gy), (0, 0, -1, 2 * zm), (0, 0, 0, 1))))
+    out.append(link(inner, HEAD_PARTS['CH_CableGuide'], 'head'))
+    return out
+
+
+# ------------------------------------------------------------------ checks
+def gap(a, b):
+    """0 if they overlap, else the smallest vertex-to-surface distance either way (mm)"""
+    ba, bb_ = bh.part_bvh(a), bh.part_bvh(b)
+    if ba.overlap(bb_):
+        return 0.0
+    da = min(bb_.find_nearest(a.matrix_world @ v.co)[3] for v in a.data.vertices)
+    db = min(ba.find_nearest(b.matrix_world @ v.co)[3] for v in b.data.vertices)
+    return round(min(da, db), 2)
+
+
+def checks(objs):
+    by = {o.name: o for o in objs}
+    groups = {}
+    for o in objs:
+        groups.setdefault(o['group'], []).append(o)
+    pairs = []
+    braces_ = [by['Brace_upper'], by['Brace_lower']]
+    xo = groups['crossover']
+    inside_drivers = [by['Woofer'], by['Radiator_left'], by['Radiator_right']]
+    for a in xo:
+        for b_ in braces_ + inside_drivers:
+            pairs.append((a, b_, 5.0))
+    for a in inside_drivers:
+        for b_ in braces_:
+            pairs.append((a, b_, 3.0))
+    for a in (o for o in objs if o.name.startswith('CornerBlock_')):
+        for b_ in [by['Brace_lower'], by['Post_plus'], by['Post_minus']]:
+            pairs.append((a, b_, 20.0))
+    pairs.append((by['Radiator_left'], by['Radiator_right'], 100.0))
+    for a in (by['HeatsinkPlate'], by['Rz_HS50']):
+        for b_ in xo:
+            if b_.name.startswith(('Board_', 'Part_')):
+                pairs.append((a, b_, 5.0))
+    for a in groups['head']:
+        if a.name == 'CH_CableGuide_inner':
+            for b_ in xo + braces_:
+                pairs.append((a, b_, 3.0))
+            continue
+        if a.name == 'CH_CableGuide':                                 # glued on the top: it touches the MDF by design
+            continue
+        for b_ in (by['Guard_woofer'], by['W_cone'], by['MDF_top'], by['MDF_baffle']):
+            pairs.append((a, b_, 0.3))
+    found, bad = [], []
+    for a, b_, need in pairs:
+        g = gap(a, b_)
+        found.append(dict(a=a.name, b=b_.name, gap_mm=g, wanted_mm=need))
+        if g < need:
+            bad.append('%s - %s: %.1f mm (%.0f wanted)' % (a.name, b_.name, g, need))
+    # board parts against each other and their board: separate solids, apart (the layout checked their outlines)
+    tight = min((x['gap_mm'], x['a'], x['b']) for x in found)
+    REPORT['clearances'] = found
+    REPORT['tightest'] = dict(gap_mm=tight[0], a=tight[1], b=tight[2])
+    return bad
+
+
+def volumes(objs):
+    by = {o.name: o for o in objs}
+    braces_l = sum(bh.volume(by[n]) for n in ('Brace_upper', 'Brace_lower')) * 1e-6
+    blocks_l = sum(bh.volume(o) for o in objs if o.name.startswith('CornerBlock_')) * 1e-6
+    boards_l = sum(bh.volume(o) for o in objs if o.name.startswith('Board_')) * 1e-6
+    parts_l = sum(bh.volume(o) for o in objs if o.name.startswith('Part_')) * 1e-6
+    led = {i: v for i, v, _ in B.displacement_ledger()}
+    REPORT['volumes_l'] = dict(braces_mesh=round(braces_l, 3), braces_ledger=round(led['two window braces'], 3),
+                               boards_mesh=round(boards_l, 3), boards_ledger=round(led['crossover boards'], 3),
+                               corner_blocks_mesh=round(blocks_l, 3), corner_blocks_ledger=round(led['corner blocks under the feet'], 3),
+                               parts_outline_prisms=round(parts_l, 3), parts_ledger=round(led['crossover parts'], 3),
+                               net_air_ledger=round(B.net_air_l(), 3))
+    bad = []
+    if abs(braces_l - led['two window braces']) > 0.01:
+        bad.append('braces: mesh %.3f L, ledger %.3f L' % (braces_l, led['two window braces']))
+    if abs(blocks_l - led['corner blocks under the feet']) > 0.01:
+        bad.append('corner blocks: mesh %.3f L, ledger %.3f L' % (blocks_l, led['corner blocks under the feet']))
+    if abs(boards_l - led['crossover boards']) > 0.03:
+        bad.append('boards: mesh %.3f L, ledger %.3f L' % (boards_l, led['crossover boards']))
+    return bad
+
+
+# ------------------------------------------------------------------ outputs
+def export_glb(objs, path):
+    for o in bpy.context.scene.objects:
+        o.select_set(False)
+    for o in objs:
+        mat = bpy.data.materials.new('m_' + o.name)
+        mat.use_nodes = True
+        mat.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = tuple(o.color)
+        mat.diffuse_color = tuple(o.color)
+        o.data.materials.clear()
+        o.data.materials.append(mat)
+        o.scale = (0.001, 0.001, 0.001)
+        o.select_set(True)
+    bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_apply=True, export_normals=False,
+                              export_texcoords=False, export_materials='EXPORT', export_cameras=False, export_lights=False,
+                              export_extras=False, export_yup=True)
+    for o in objs:
+        o.scale = (1, 1, 1)
+
+
+def render(objs):
+    out = os.path.join(HERE, 'renders')
+    sc = bpy.context.scene
+    sc.render.engine = 'BLENDER_WORKBENCH'
+    for _p in sc.render.bl_rna.properties:
+        if _p.identifier.startswith('use_stamp'):
+            setattr(sc.render, _p.identifier, False)
+    sh = sc.display.shading
+    sh.light, sh.color_type, sh.show_cavity = 'STUDIO', 'OBJECT', True
+    sc.render.image_settings.file_format = 'PNG'
+    cam_d = bpy.data.cameras.new('a_cam')
+    cam = bpy.data.objects.new('a_cam', cam_d)
+    sc.collection.objects.link(cam)
+    cam_d.type, cam_d.clip_start, cam_d.clip_end = 'ORTHO', 1.0, 20000.0
+    sc.camera = cam
+    mid = Vector((0.0, B.Y0 + B.D / 2, B.ZB + B.H / 2 + 115.0))
+
+    def shoot(name, direction, scale, hide=()):
+        for o in sc.objects:
+            if o.type == 'MESH':
+                o.hide_render = o.name in hide
+        dv = Vector(direction).normalized()
+        cam.location = mid + dv * 5000.0
+        cam.rotation_euler = (-dv).to_track_quat('-Z', 'Y').to_euler()
+        cam_d.ortho_scale = scale
+        sc.render.resolution_x, sc.render.resolution_y = 1100, 1400
+        sc.render.filepath = os.path.join(out, 'assembly_%s.png' % name)
+        bpy.ops.render.render(write_still=True)
+
+    shoot('front_three_quarter', (0.75, -1.0, 0.45), 1380.0)
+    shoot('rear_three_quarter', (-0.8, 1.0, 0.4), 1380.0)
+    shoot('cutaway_left_side_off', (-1.0, -0.15, 0.12), 1300.0,
+          hide={'MDF_side_left', 'Radiator_left', 'R_diaphragm_left', 'Guard_radiator_left'})
+
+
+def main():
+    objs = head_parts()
+    pan = panels()
+    objs += list(pan.values())
+    objs += braces()
+    objs += feet()
+    objs += woofer()
+    for side in ('left', 'right'):
+        objs += radiator(side)
+    objs += guards()
+    objs += boards()
+    objs += hot_resistor()
+    objs += posts()
+    bad = checks(objs) + volumes(objs)
+    nm = {o.name: bh.nonmanifold(o) for o in objs if o['group'] in ('box',)}
+    REPORT['box_panels_nonmanifold'] = nm
+    if any(nm.values()):
+        bad.append('panels not closed: %s' % {k: v for k, v in nm.items() if v})
+    REPORT['parts'] = sorted(o.name for o in objs)
+    REPORT['note'] = ('build_box.py: the whole speaker in the head\'s frame (mm). Clearances: 0 = touching or overlapping. Volumes: '
+                      'the braces and boards measured on their meshes against box_layout\'s ledger; the board parts as outline '
+                      'prisms (a coil\'s round body counts as its full prism, so more than the ledger\'s own sizes).')
+    REPORT['problems'] = bad
+    with open(os.path.join(HERE, 'assembly_report.json'), 'w', encoding='utf-8', newline='\n') as fh:
+        json.dump(REPORT, fh, indent=1)
+    render(objs)
+    export_glb(objs, os.path.join(HERE, 'assembly.glb'))
+    print('ASSEMBLY', json.dumps({k: REPORT[k] for k in ('tightest', 'volumes_l', 'problems')}))
+    if bad:
+        raise RuntimeError('assembly: ' + '; '.join(bad))
+
+
+main()

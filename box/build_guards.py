@@ -57,6 +57,10 @@ PETG = bh.PETG                       # kg per mm3
 TPL_RING_W, TPL_RING_H, TPL_BUSH_R, TPL_BUSH_H, TPL_BORE_R = 5.0, 5.0, 8.0, 12.0, 5.1
 TPL_POINTER, TPL_NOTCH = 6.0, 2.0      # index marks (final review 2026-12-19): a pointer out at straight up, notches in at 90/270
 SIDE_HOLE_MIN, FLANGE_EDGE_MIN = 5.0, 10.0   # the T's upper holes off the side panels' inner faces; flanges off the box edge
+# The 5 mm rule guards a baffle that sits between the sides (design §3: the hole would meet the side's joint). The box
+# (box/box_layout.py, 2026-12-23) has the baffle over the sides' front edges: the 13 mm hole in the 22 mm baffle never
+# reaches a side, so there the clearance is reported and not enforced.
+BAFFLE_BETWEEN_SIDES = False
 
 REPORT = {}
 
@@ -322,7 +326,7 @@ def render_pictures(head, wg, rg, sk, wpts_front, rpts, wg_pts_print):
     head.hide_render = True
     # the radiator's X on a side panel (x = 0 plane, looking from +x): a panel, the frame, the guard and its sockets
     Mr = Matrix(((0, 0, 1, -MDF_Z), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1)))    # the panel's face at x = 0, outside at x < 0; det +1
-    made2 = [block('g_panel', (0.0, -180.0, -225.0), (18.0, 180.0, 225.0), (0.86, 0.86, 0.86, 1))]
+    made2 = [block('g_panel', (0.0, -180.0, -225.0), (layout.MDF_T, 180.0, 225.0), (0.86, 0.86, 0.86, 1))]
     bm = bmesh.new()
     n = 96
     rs = [[bm.verts.new((x, r * cos(2 * pi * k / n), r * sin(2 * pi * k / n))) for k in range(n)]
@@ -371,7 +375,7 @@ def width_problems():
     x = max(abs(r_w * sin(radians(a))) for a in WOOFER_AZ)
     side = layout.BOX_W / 2 - layout.MDF_T - x - HOLE_D / 2
     edge = layout.BOX_W / 2 - x - FLANGE_D / 2
-    if side < SIDE_HOLE_MIN:
+    if BAFFLE_BETWEEN_SIDES and side < SIDE_HOLE_MIN:
         out.append('at W %.0f the woofer T\'s upper holes come %.2f mm from the side panel inner face (%.0f wanted): '
                    'lower the side arms (WOOFER_AZ) for this width' % (layout.BOX_W, side, SIDE_HOLE_MIN))
     if edge < FLANGE_EDGE_MIN:

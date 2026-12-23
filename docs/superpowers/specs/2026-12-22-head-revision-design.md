@@ -218,6 +218,8 @@ with a 6 mm wall, without the plate, the scoops or the socket; the build recompu
     head about 5 mm proud on one side). They sit away from the ornament stripe. They show, flush. Where each clearance
     hole breaks into the socket's bore its edge is relieved, 45° to the bore and at least 0.5 mm deep, so the O-ring is
     not nicked as it slides over the opening (ruling T3-c10).
+  - Six since 2026-12-23: two more at ±72° from straight down hold the seam's bottom (owner: "decision: two more screws
+    low on the flanks"; `2026-12-23-rear-cap-lower-screws-design.md`).
 
 ### 5. Cables
 

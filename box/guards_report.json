@@ -28,7 +28,7 @@
   "flange_to_frame_mm": 0.5,
   "to_head_mm": 21.79,
   "overlaps_head": false,
-  "hole_edge_to_side_panel_inner_face_mm": 5.02,
+  "hole_edge_to_side_panel_inner_face_mm": 4.02,
   "flange_to_box_edge_mm": 21.02
  },
  "radiator": {

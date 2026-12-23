@@ -1,0 +1,1210 @@
+{
+ "outer_mm": {
+  "width": 260.0,
+  "depth": 360.0,
+  "height": 771.0
+ },
+ "inner_mm": {
+  "width": 222.0,
+  "depth": 319.0,
+  "height": 733.0
+ },
+ "head_coordinates": {
+  "front_face_y": -115.25738259351999,
+  "top_face_z": 382.6013113193157,
+  "bottom_face_z": -388.3986886806843
+ },
+ "gross_air_l": 51.91,
+ "net_air_l": 50.049,
+ "height_for_50l_mm": 770.3,
+ "ledger": [
+  {
+   "item": "two window braces",
+   "litres": 1.254,
+   "basis": "the drawing (rails 35 mm, window 152 x 249)"
+  },
+  {
+   "item": "woofer",
+   "litres": -0.179,
+   "basis": "SB's 3D model and data sheet; its cut-out's air counts for the box"
+  },
+  {
+   "item": "two radiators",
+   "litres": -0.838,
+   "basis": "drawing; their cut-outs' air counts for the box (cone level with the flange)"
+  },
+  {
+   "item": "crossover boards",
+   "litres": 0.248,
+   "basis": "board_layout.py: plates 210 x 106, 210 x 144, ribs, feet"
+  },
+  {
+   "item": "crossover parts",
+   "litres": 0.681,
+   "basis": "analysis/parts_bom.json (each stocked part's own size; the 50 W resistor below)"
+  },
+  {
+   "item": "hot resistor on its plate",
+   "litres": 0.093,
+   "basis": "plate 140 x 150 x 3 + resistor"
+  },
+  {
+   "item": "inner cable guide",
+   "litres": 0.015,
+   "basis": "CH_CableGuide outline"
+  },
+  {
+   "item": "corner blocks under the feet",
+   "litres": 0.547,
+   "basis": "owner: two 19 mm MDF squares 60 x 60 in each corner"
+  },
+  {
+   "item": "wires, binding posts' studs, screws",
+   "litres": 0.04,
+   "basis": "estimate"
+  },
+  {
+   "item": "wall lining",
+   "litres": 0.0,
+   "basis": "fibre: its fibres take about 1 % of its volume, and it makes the air behave slightly larger; counted as nothing"
+  }
+ ],
+ "woofer": {
+  "centre_below_top": 192.0,
+  "centre_from_bottom": 579.0,
+  "cutout_d": 205.0,
+  "displacement": {
+   "motor_l": 0.314,
+   "arms_l": 0.04,
+   "cutout_l": 0.726,
+   "cone_dish_l": 0.153,
+   "rim_l": 0.04,
+   "net_l": -0.179
+  }
+ },
+ "radiators": {
+  "centre_below_top": 433.5,
+  "centre_from_bottom": 337.5,
+  "centre_from_front": 181.5,
+  "cutout_d": 190.0,
+  "reach_in_mm": 49.4,
+  "gap_between_mm": 123.2,
+  "displacement": {
+   "cutout_l": 0.539,
+   "parts_l": 0.12,
+   "net_l": -0.419
+  }
+ },
+ "braces": [
+  {
+   "name": "upper",
+   "top_below_top": 303.5,
+   "bottom_below_top": 322.5,
+   "top_from_bottom": 467.5
+  },
+  {
+   "name": "lower",
+   "top_below_top": 544.5,
+   "bottom_below_top": 563.5,
+   "top_from_bottom": 226.5
+  }
+ ],
+ "brace_window": [
+  152.0,
+  249.0
+ ],
+ "brace_open_pct": 53.4,
+ "boards": {
+  "W": {
+   "title": "WOOFER",
+   "size": [
+    210.0,
+    106.0
+   ],
+   "top_below_inner_top": 170.5,
+   "bottom_from_bottom": 475.5,
+   "left_from_left_inner": 6.0,
+   "parts_to_motor_mm": 169.7
+  },
+  "C": {
+   "title": "COAX",
+   "size": [
+    210.0,
+    144.0
+   ],
+   "top_below_inner_top": 15.0,
+   "bottom_from_bottom": 593.0,
+   "left_from_left_inner": 6.0,
+   "parts_to_motor_mm": 169.7
+  }
+ },
+ "heatsink": {
+  "w": 140.0,
+  "h": 150.0,
+  "t": 3.0,
+  "standoff": 10.0,
+  "side": "right",
+  "from_front": 140.0,
+  "centre_below_top": 170.0
+ },
+ "feet": {
+  "buffer_d": 50.0,
+  "buffer_h": 30.0,
+  "stud": "M8",
+  "stud_l": 20.0,
+  "enut_l": 20.0,
+  "enut_drill": 11.0,
+  "stud_clear_d": 9.0,
+  "bore_depth": 32.0,
+  "lock_nut": 6.5,
+  "lock_washer": 1.6,
+  "at_from_left_front": [
+   [
+    49.0,
+    52.0
+   ],
+   [
+    49.0,
+    311.0
+   ],
+   [
+    211.0,
+    52.0
+   ],
+   [
+    211.0,
+    311.0
+   ]
+  ],
+  "span_front_back": 259.0,
+  "tilt_deg": 2.0,
+  "front_out_mm": 9.04,
+  "front_engaged_mm": 10.96
+ },
+ "holes": [
+  {
+   "panel": "top",
+   "what": "M6 E-nut for a head stud (drill through CH_DrillGuide)",
+   "d": 8.5,
+   "depth": 15.0,
+   "x": -100.0,
+   "y": 0.0,
+   "z": 382.6013113193157,
+   "face": "outer",
+   "from_left": 30.0,
+   "from_front": 115.26,
+   "from_bottom": 771.0
+  },
+  {
+   "panel": "top",
+   "what": "M6 E-nut for a head stud (drill through CH_DrillGuide)",
+   "d": 8.5,
+   "depth": 15.0,
+   "x": 100.0,
+   "y": 0.0,
+   "z": 382.6013113193157,
+   "face": "outer",
+   "from_left": 230.0,
+   "from_front": 115.26,
+   "from_bottom": 771.0
+  },
+  {
+   "panel": "top",
+   "what": "M6 E-nut for a head stud (drill through CH_DrillGuide)",
+   "d": 8.5,
+   "depth": 15.0,
+   "x": -100.0,
+   "y": 90.0,
+   "z": 382.6013113193157,
+   "face": "outer",
+   "from_left": 30.0,
+   "from_front": 205.26,
+   "from_bottom": 771.0
+  },
+  {
+   "panel": "top",
+   "what": "M6 E-nut for a head stud (drill through CH_DrillGuide)",
+   "d": 8.5,
+   "depth": 15.0,
+   "x": 100.0,
+   "y": 90.0,
+   "z": 382.6013113193157,
+   "face": "outer",
+   "from_left": 230.0,
+   "from_front": 205.26,
+   "from_bottom": 771.0
+  },
+  {
+   "panel": "top",
+   "what": "cable hole (the two coax cords; a printed guide glued on each face)",
+   "d": 12.0,
+   "depth": 0.0,
+   "x": 0.0,
+   "y": 165.0,
+   "z": 382.6013113193157,
+   "face": "outer",
+   "from_left": 130.0,
+   "from_front": 280.26,
+   "from_bottom": 771.0
+  },
+  {
+   "panel": "baffle",
+   "what": "woofer cut-out",
+   "d": 205.0,
+   "depth": 0.0,
+   "x": 0.0,
+   "y": -115.25738259351999,
+   "z": 190.6013113193157,
+   "face": "outer",
+   "from_left": 130.0,
+   "from_front": 0.0,
+   "from_bottom": 579.0
+  },
+  {
+   "panel": "baffle",
+   "what": "woofer screw: M4 T-nut pressed in from behind",
+   "d": 5.6,
+   "depth": 0.0,
+   "x": 41.90383584397733,
+   "y": -115.25738259351999,
+   "z": 291.7661201293016,
+   "face": "outer",
+   "from_left": 171.9,
+   "from_front": 0.0,
+   "from_bottom": 680.16
+  },
+  {
+   "panel": "baffle",
+   "what": "woofer screw: M4 T-nut pressed in from behind",
+   "d": 5.6,
+   "depth": 0.0,
+   "x": 101.1648088099859,
+   "y": -115.25738259351999,
+   "z": 232.50514716329303,
+   "face": "outer",
+   "from_left": 231.16,
+   "from_front": 0.0,
+   "from_bottom": 620.9
+  },
+  {
+   "panel": "baffle",
+   "what": "woofer screw: M4 T-nut pressed in from behind",
+   "d": 5.6,
+   "depth": 0.0,
+   "x": 101.1648088099859,
+   "y": -115.25738259351999,
+   "z": 148.69747547533836,
+   "face": "outer",
+   "from_left": 231.16,
+   "from_front": 0.0,
+   "from_bottom": 537.1
+  },
+  {
+   "panel": "baffle",
+   "what": "woofer screw: M4 T-nut pressed in from behind",
+   "d": 5.6,
+   "depth": 0.0,
+   "x": 41.90383584397734,
+   "y": -115.25738259351999,
+   "z": 89.4365025093298,
+   "face": "outer",
+   "from_left": 171.9,
+   "from_front": 0.0,
+   "from_bottom": 477.84
+  },
+  {
+   "panel": "baffle",
+   "what": "woofer screw: M4 T-nut pressed in from behind",
+   "d": 5.6,
+   "depth": 0.0,
+   "x": -41.90383584397732,
+   "y": -115.25738259351999,
+   "z": 89.43650250932978,
+   "face": "outer",
+   "from_left": 88.1,
+   "from_front": 0.0,
+   "from_bottom": 477.84
+  },
+  {
+   "panel": "baffle",
+   "what": "woofer screw: M4 T-nut pressed in from behind",
+   "d": 5.6,
+   "depth": 0.0,
+   "x": -101.16480880998591,
+   "y": -115.25738259351999,
+   "z": 148.6974754753384,
+   "face": "outer",
+   "from_left": 28.84,
+   "from_front": 0.0,
+   "from_bottom": 537.1
+  },
+  {
+   "panel": "baffle",
+   "what": "woofer screw: M4 T-nut pressed in from behind",
+   "d": 5.6,
+   "depth": 0.0,
+   "x": -101.16480880998589,
+   "y": -115.25738259351999,
+   "z": 232.50514716329306,
+   "face": "outer",
+   "from_left": 28.84,
+   "from_front": 0.0,
+   "from_bottom": 620.9
+  },
+  {
+   "panel": "baffle",
+   "what": "woofer screw: M4 T-nut pressed in from behind",
+   "d": 5.6,
+   "depth": 0.0,
+   "x": -41.903835843977305,
+   "y": -115.25738259351999,
+   "z": 291.7661201293016,
+   "face": "outer",
+   "from_left": 88.1,
+   "from_front": 0.0,
+   "from_bottom": 680.16
+  },
+  {
+   "panel": "baffle",
+   "what": "socket for the woofer guard (drill through BX_WooferTemplate)",
+   "d": 10.0,
+   "depth": 13.0,
+   "x": -101.984,
+   "y": -115.25738259351999,
+   "z": 262.012,
+   "face": "outer",
+   "from_left": 28.02,
+   "from_front": 0.0,
+   "from_bottom": 650.41
+  },
+  {
+   "panel": "baffle",
+   "what": "socket for the woofer guard (drill through BX_WooferTemplate)",
+   "d": 10.0,
+   "depth": 13.0,
+   "x": 101.984,
+   "y": -115.25738259351999,
+   "z": 262.012,
+   "face": "outer",
+   "from_left": 231.98,
+   "from_front": 0.0,
+   "from_bottom": 650.41
+  },
+  {
+   "panel": "baffle",
+   "what": "socket for the woofer guard (drill through BX_WooferTemplate)",
+   "d": 10.0,
+   "depth": 13.0,
+   "x": 0.0,
+   "y": -115.25738259351999,
+   "z": 66.101,
+   "face": "outer",
+   "from_left": 130.0,
+   "from_front": 0.0,
+   "from_bottom": 454.5
+  },
+  {
+   "panel": "side_left",
+   "what": "radiator cut-out",
+   "d": 190.0,
+   "depth": 0.0,
+   "x": -130.0,
+   "y": 66.24261740648001,
+   "z": -50.8986886806843,
+   "face": "outer",
+   "from_left": 0.0,
+   "from_front": 181.5,
+   "from_bottom": 337.5
+  },
+  {
+   "panel": "side_left",
+   "what": "radiator screw: M4 T-nut pressed in from inside",
+   "d": 5.6,
+   "depth": 0.0,
+   "x": -130.0,
+   "y": 105.85035265626681,
+   "z": 44.72284293423388,
+   "face": "outer",
+   "from_left": 0.0,
+   "from_front": 221.11,
+   "from_bottom": 433.12
+  },
+  {
+   "panel": "side_left",
+   "what": "radiator screw: M4 T-nut pressed in from inside",
+   "d": 5.6,
+   "depth": 0.0,
+   "x": -130.0,
+   "y": 161.8641490213982,
+   "z": -11.290953430897503,
+   "face": "outer",
+   "from_left": 0.0,
+   "from_front": 277.12,
+   "from_bottom": 377.11
+  },
+  {
+   "panel": "side_left",
+   "what": "radiator screw: M4 T-nut pressed in from inside",
+   "d": 5.6,
+   "depth": 0.0,
+   "x": -130.0,
+   "y": 161.8641490213982,
+   "z": -90.50642393047109,
+   "face": "outer",
+   "from_left": 0.0,
+   "from_front": 277.12,
+   "from_bottom": 297.89
+  },
+  {
+   "panel": "side_left",
+   "what": "radiator screw: M4 T-nut pressed in from inside",
+   "d": 5.6,
+   "depth": 0.0,
+   "x": -130.0,
+   "y": 105.85035265626681,
+   "z": -146.52022029560248,
+   "face": "outer",
+   "from_left": 0.0,
+   "from_front": 221.11,
+   "from_bottom": 241.88
+  },
+  {
+   "panel": "side_left",
+   "what": "radiator screw: M4 T-nut pressed in from inside",
+   "d": 5.6,
+   "depth": 0.0,
+   "x": -130.0,
+   "y": 26.63488215669323,
+   "z": -146.52022029560248,
+   "face": "outer",
+   "from_left": 0.0,
+   "from_front": 141.89,
+   "from_bottom": 241.88
+  },
+  {
+   "panel": "side_left",
+   "what": "radiator screw: M4 T-nut pressed in from inside",
+   "d": 5.6,
+   "depth": 0.0,
+   "x": -130.0,
+   "y": -29.378914208438175,
+   "z": -90.50642393047107,
+   "face": "outer",
+   "from_left": 0.0,
+   "from_front": 85.88,
+   "from_bottom": 297.89
+  },
+  {
+   "panel": "side_left",
+   "what": "radiator screw: M4 T-nut pressed in from inside",
+   "d": 5.6,
+   "depth": 0.0,
+   "x": -130.0,
+   "y": -29.37891420843816,
+   "z": -11.290953430897488,
+   "face": "outer",
+   "from_left": 0.0,
+   "from_front": 85.88,
+   "from_bottom": 377.11
+  },
+  {
+   "panel": "side_left",
+   "what": "radiator screw: M4 T-nut pressed in from inside",
+   "d": 5.6,
+   "depth": 0.0,
+   "x": -130.0,
+   "y": 26.634882156693237,
+   "z": 44.72284293423388,
+   "face": "outer",
+   "from_left": 0.0,
+   "from_front": 141.89,
+   "from_bottom": 433.12
+  },
+  {
+   "panel": "side_left",
+   "what": "socket for the radiator guard (drill through BX_RadiatorTemplate)",
+   "d": 10.0,
+   "depth": 13.0,
+   "x": -130.0,
+   "y": 148.62061740648,
+   "z": 31.4793113193157,
+   "face": "outer",
+   "from_left": 0.0,
+   "from_front": 263.88,
+   "from_bottom": 419.88
+  },
+  {
+   "panel": "side_left",
+   "what": "socket for the radiator guard (drill through BX_RadiatorTemplate)",
+   "d": 10.0,
+   "depth": 13.0,
+   "x": -130.0,
+   "y": 148.62061740648,
+   "z": -133.2766886806843,
+   "face": "outer",
+   "from_left": 0.0,
+   "from_front": 263.88,
+   "from_bottom": 255.12
+  },
+  {
+   "panel": "side_left",
+   "what": "socket for the radiator guard (drill through BX_RadiatorTemplate)",
+   "d": 10.0,
+   "depth": 13.0,
+   "x": -130.0,
+   "y": -16.135382593519992,
+   "z": -133.2766886806843,
+   "face": "outer",
+   "from_left": 0.0,
+   "from_front": 99.12,
+   "from_bottom": 255.12
+  },
+  {
+   "panel": "side_left",
+   "what": "socket for the radiator guard (drill through BX_RadiatorTemplate)",
+   "d": 10.0,
+   "depth": 13.0,
+   "x": -130.0,
+   "y": -16.135382593519992,
+   "z": 31.4793113193157,
+   "face": "outer",
+   "from_left": 0.0,
+   "from_front": 99.12,
+   "from_bottom": 419.88
+  },
+  {
+   "panel": "side_right",
+   "what": "radiator cut-out",
+   "d": 190.0,
+   "depth": 0.0,
+   "x": 130.0,
+   "y": 66.24261740648001,
+   "z": -50.8986886806843,
+   "face": "outer",
+   "from_left": 260.0,
+   "from_front": 181.5,
+   "from_bottom": 337.5
+  },
+  {
+   "panel": "side_right",
+   "what": "radiator screw: M4 T-nut pressed in from inside",
+   "d": 5.6,
+   "depth": 0.0,
+   "x": 130.0,
+   "y": 105.85035265626681,
+   "z": 44.72284293423388,
+   "face": "outer",
+   "from_left": 260.0,
+   "from_front": 221.11,
+   "from_bottom": 433.12
+  },
+  {
+   "panel": "side_right",
+   "what": "radiator screw: M4 T-nut pressed in from inside",
+   "d": 5.6,
+   "depth": 0.0,
+   "x": 130.0,
+   "y": 161.8641490213982,
+   "z": -11.290953430897503,
+   "face": "outer",
+   "from_left": 260.0,
+   "from_front": 277.12,
+   "from_bottom": 377.11
+  },
+  {
+   "panel": "side_right",
+   "what": "radiator screw: M4 T-nut pressed in from inside",
+   "d": 5.6,
+   "depth": 0.0,
+   "x": 130.0,
+   "y": 161.8641490213982,
+   "z": -90.50642393047109,
+   "face": "outer",
+   "from_left": 260.0,
+   "from_front": 277.12,
+   "from_bottom": 297.89
+  },
+  {
+   "panel": "side_right",
+   "what": "radiator screw: M4 T-nut pressed in from inside",
+   "d": 5.6,
+   "depth": 0.0,
+   "x": 130.0,
+   "y": 105.85035265626681,
+   "z": -146.52022029560248,
+   "face": "outer",
+   "from_left": 260.0,
+   "from_front": 221.11,
+   "from_bottom": 241.88
+  },
+  {
+   "panel": "side_right",
+   "what": "radiator screw: M4 T-nut pressed in from inside",
+   "d": 5.6,
+   "depth": 0.0,
+   "x": 130.0,
+   "y": 26.63488215669323,
+   "z": -146.52022029560248,
+   "face": "outer",
+   "from_left": 260.0,
+   "from_front": 141.89,
+   "from_bottom": 241.88
+  },
+  {
+   "panel": "side_right",
+   "what": "radiator screw: M4 T-nut pressed in from inside",
+   "d": 5.6,
+   "depth": 0.0,
+   "x": 130.0,
+   "y": -29.378914208438175,
+   "z": -90.50642393047107,
+   "face": "outer",
+   "from_left": 260.0,
+   "from_front": 85.88,
+   "from_bottom": 297.89
+  },
+  {
+   "panel": "side_right",
+   "what": "radiator screw: M4 T-nut pressed in from inside",
+   "d": 5.6,
+   "depth": 0.0,
+   "x": 130.0,
+   "y": -29.37891420843816,
+   "z": -11.290953430897488,
+   "face": "outer",
+   "from_left": 260.0,
+   "from_front": 85.88,
+   "from_bottom": 377.11
+  },
+  {
+   "panel": "side_right",
+   "what": "radiator screw: M4 T-nut pressed in from inside",
+   "d": 5.6,
+   "depth": 0.0,
+   "x": 130.0,
+   "y": 26.634882156693237,
+   "z": 44.72284293423388,
+   "face": "outer",
+   "from_left": 260.0,
+   "from_front": 141.89,
+   "from_bottom": 433.12
+  },
+  {
+   "panel": "side_right",
+   "what": "socket for the radiator guard (drill through BX_RadiatorTemplate)",
+   "d": 10.0,
+   "depth": 13.0,
+   "x": 130.0,
+   "y": 148.62061740648,
+   "z": 31.4793113193157,
+   "face": "outer",
+   "from_left": 260.0,
+   "from_front": 263.88,
+   "from_bottom": 419.88
+  },
+  {
+   "panel": "side_right",
+   "what": "socket for the radiator guard (drill through BX_RadiatorTemplate)",
+   "d": 10.0,
+   "depth": 13.0,
+   "x": 130.0,
+   "y": 148.62061740648,
+   "z": -133.2766886806843,
+   "face": "outer",
+   "from_left": 260.0,
+   "from_front": 263.88,
+   "from_bottom": 255.12
+  },
+  {
+   "panel": "side_right",
+   "what": "socket for the radiator guard (drill through BX_RadiatorTemplate)",
+   "d": 10.0,
+   "depth": 13.0,
+   "x": 130.0,
+   "y": -16.135382593519992,
+   "z": -133.2766886806843,
+   "face": "outer",
+   "from_left": 260.0,
+   "from_front": 99.12,
+   "from_bottom": 255.12
+  },
+  {
+   "panel": "side_right",
+   "what": "socket for the radiator guard (drill through BX_RadiatorTemplate)",
+   "d": 10.0,
+   "depth": 13.0,
+   "x": 130.0,
+   "y": -16.135382593519992,
+   "z": 31.4793113193157,
+   "face": "outer",
+   "from_left": 260.0,
+   "from_front": 99.12,
+   "from_bottom": 419.88
+  },
+  {
+   "panel": "back",
+   "what": "binding post",
+   "d": 4.5,
+   "depth": 0.0,
+   "x": -12.5,
+   "y": 244.74261740648,
+   "z": -288.3986886806843,
+   "face": "outer",
+   "from_left": 117.5,
+   "from_front": 360.0,
+   "from_bottom": 100.0
+  },
+  {
+   "panel": "back",
+   "what": "binding post",
+   "d": 4.5,
+   "depth": 0.0,
+   "x": 12.5,
+   "y": 244.74261740648,
+   "z": -288.3986886806843,
+   "face": "outer",
+   "from_left": 142.5,
+   "from_front": 360.0,
+   "from_bottom": 100.0
+  },
+  {
+   "panel": "back",
+   "what": "board W foot: 3.0 x 20 screw through a grommet",
+   "d": 2.0,
+   "depth": 14.0,
+   "x": -95.0,
+   "y": 225.74261740648,
+   "z": 97.1013113193157,
+   "face": "inner",
+   "from_left": 35.0,
+   "from_front": 341.0,
+   "from_bottom": 485.5
+  },
+  {
+   "panel": "back",
+   "what": "board W foot: 3.0 x 20 screw through a grommet",
+   "d": 2.0,
+   "depth": 14.0,
+   "x": 95.0,
+   "y": 225.74261740648,
+   "z": 97.1013113193157,
+   "face": "inner",
+   "from_left": 225.0,
+   "from_front": 341.0,
+   "from_bottom": 485.5
+  },
+  {
+   "panel": "back",
+   "what": "board W foot: 3.0 x 20 screw through a grommet",
+   "d": 2.0,
+   "depth": 14.0,
+   "x": -95.0,
+   "y": 225.74261740648,
+   "z": 183.1013113193157,
+   "face": "inner",
+   "from_left": 35.0,
+   "from_front": 341.0,
+   "from_bottom": 571.5
+  },
+  {
+   "panel": "back",
+   "what": "board W foot: 3.0 x 20 screw through a grommet",
+   "d": 2.0,
+   "depth": 14.0,
+   "x": 95.0,
+   "y": 225.74261740648,
+   "z": 183.1013113193157,
+   "face": "inner",
+   "from_left": 225.0,
+   "from_front": 341.0,
+   "from_bottom": 571.5
+  },
+  {
+   "panel": "back",
+   "what": "board C foot: 3.0 x 20 screw through a grommet",
+   "d": 2.0,
+   "depth": 14.0,
+   "x": -95.0,
+   "y": 225.74261740648,
+   "z": 214.6013113193157,
+   "face": "inner",
+   "from_left": 35.0,
+   "from_front": 341.0,
+   "from_bottom": 603.0
+  },
+  {
+   "panel": "back",
+   "what": "board C foot: 3.0 x 20 screw through a grommet",
+   "d": 2.0,
+   "depth": 14.0,
+   "x": 95.0,
+   "y": 225.74261740648,
+   "z": 214.6013113193157,
+   "face": "inner",
+   "from_left": 225.0,
+   "from_front": 341.0,
+   "from_bottom": 603.0
+  },
+  {
+   "panel": "back",
+   "what": "board C foot: 3.0 x 20 screw through a grommet",
+   "d": 2.0,
+   "depth": 14.0,
+   "x": -95.0,
+   "y": 225.74261740648,
+   "z": 338.6013113193157,
+   "face": "inner",
+   "from_left": 35.0,
+   "from_front": 341.0,
+   "from_bottom": 727.0
+  },
+  {
+   "panel": "back",
+   "what": "board C foot: 3.0 x 20 screw through a grommet",
+   "d": 2.0,
+   "depth": 14.0,
+   "x": 95.0,
+   "y": 225.74261740648,
+   "z": 338.6013113193157,
+   "face": "inner",
+   "from_left": 225.0,
+   "from_front": 341.0,
+   "from_bottom": 727.0
+  },
+  {
+   "panel": "side_right",
+   "what": "heat sink plate: 4 x 25 screw through a 10 mm spacer",
+   "d": 3.0,
+   "depth": 12.0,
+   "x": 111.0,
+   "y": -35.25738259351999,
+   "z": 147.6013113193157,
+   "face": "inner",
+   "from_left": 241.0,
+   "from_front": 80.0,
+   "from_bottom": 536.0
+  },
+  {
+   "panel": "side_right",
+   "what": "heat sink plate: 4 x 25 screw through a 10 mm spacer",
+   "d": 3.0,
+   "depth": 12.0,
+   "x": 111.0,
+   "y": -35.25738259351999,
+   "z": 277.6013113193157,
+   "face": "inner",
+   "from_left": 241.0,
+   "from_front": 80.0,
+   "from_bottom": 666.0
+  },
+  {
+   "panel": "side_right",
+   "what": "heat sink plate: 4 x 25 screw through a 10 mm spacer",
+   "d": 3.0,
+   "depth": 12.0,
+   "x": 111.0,
+   "y": 84.74261740648001,
+   "z": 147.6013113193157,
+   "face": "inner",
+   "from_left": 241.0,
+   "from_front": 200.0,
+   "from_bottom": 536.0
+  },
+  {
+   "panel": "side_right",
+   "what": "heat sink plate: 4 x 25 screw through a 10 mm spacer",
+   "d": 3.0,
+   "depth": 12.0,
+   "x": 111.0,
+   "y": 84.74261740648001,
+   "z": 277.6013113193157,
+   "face": "inner",
+   "from_left": 241.0,
+   "from_front": 200.0,
+   "from_bottom": 666.0
+  },
+  {
+   "panel": "bottom",
+   "what": "foot: stud clearance past the E-nut, into the corner block",
+   "d": 9.0,
+   "depth": 32.0,
+   "x": -81.0,
+   "y": -63.25738259351999,
+   "z": -388.3986886806843,
+   "face": "outer",
+   "from_left": 49.0,
+   "from_front": 52.0,
+   "from_bottom": 0.0
+  },
+  {
+   "panel": "bottom",
+   "what": "foot: M8 E-nut 20 long, flush",
+   "d": 11.0,
+   "depth": 20.0,
+   "x": -81.0,
+   "y": -63.25738259351999,
+   "z": -388.3986886806843,
+   "face": "outer",
+   "from_left": 49.0,
+   "from_front": 52.0,
+   "from_bottom": 0.0
+  },
+  {
+   "panel": "bottom",
+   "what": "foot: stud clearance past the E-nut, into the corner block",
+   "d": 9.0,
+   "depth": 32.0,
+   "x": -81.0,
+   "y": 195.74261740648,
+   "z": -388.3986886806843,
+   "face": "outer",
+   "from_left": 49.0,
+   "from_front": 311.0,
+   "from_bottom": 0.0
+  },
+  {
+   "panel": "bottom",
+   "what": "foot: M8 E-nut 20 long, flush",
+   "d": 11.0,
+   "depth": 20.0,
+   "x": -81.0,
+   "y": 195.74261740648,
+   "z": -388.3986886806843,
+   "face": "outer",
+   "from_left": 49.0,
+   "from_front": 311.0,
+   "from_bottom": 0.0
+  },
+  {
+   "panel": "bottom",
+   "what": "foot: stud clearance past the E-nut, into the corner block",
+   "d": 9.0,
+   "depth": 32.0,
+   "x": 81.0,
+   "y": -63.25738259351999,
+   "z": -388.3986886806843,
+   "face": "outer",
+   "from_left": 211.0,
+   "from_front": 52.0,
+   "from_bottom": 0.0
+  },
+  {
+   "panel": "bottom",
+   "what": "foot: M8 E-nut 20 long, flush",
+   "d": 11.0,
+   "depth": 20.0,
+   "x": 81.0,
+   "y": -63.25738259351999,
+   "z": -388.3986886806843,
+   "face": "outer",
+   "from_left": 211.0,
+   "from_front": 52.0,
+   "from_bottom": 0.0
+  },
+  {
+   "panel": "bottom",
+   "what": "foot: stud clearance past the E-nut, into the corner block",
+   "d": 9.0,
+   "depth": 32.0,
+   "x": 81.0,
+   "y": 195.74261740648,
+   "z": -388.3986886806843,
+   "face": "outer",
+   "from_left": 211.0,
+   "from_front": 311.0,
+   "from_bottom": 0.0
+  },
+  {
+   "panel": "bottom",
+   "what": "foot: M8 E-nut 20 long, flush",
+   "d": 11.0,
+   "depth": 20.0,
+   "x": 81.0,
+   "y": 195.74261740648,
+   "z": -388.3986886806843,
+   "face": "outer",
+   "from_left": 211.0,
+   "from_front": 311.0,
+   "from_bottom": 0.0
+  }
+ ],
+ "panel_modes_hz": [
+  {
+   "panel": "sides",
+   "section": "top section",
+   "span_mm": [
+    319.0,
+    284.5
+   ],
+   "t": 19.0,
+   "f_hz": 426
+  },
+  {
+   "panel": "back",
+   "section": "top section",
+   "span_mm": [
+    222.0,
+    284.5
+   ],
+   "t": 19.0,
+   "f_hz": 628
+  },
+  {
+   "panel": "baffle",
+   "section": "top section",
+   "span_mm": [
+    222.0,
+    284.5
+   ],
+   "t": 22.0,
+   "f_hz": 727
+  },
+  {
+   "panel": "sides",
+   "section": "middle section",
+   "span_mm": [
+    319.0,
+    222.0
+   ],
+   "t": 19.0,
+   "f_hz": 579
+  },
+  {
+   "panel": "back",
+   "section": "middle section",
+   "span_mm": [
+    222.0,
+    222.0
+   ],
+   "t": 19.0,
+   "f_hz": 780
+  },
+  {
+   "panel": "baffle",
+   "section": "middle section",
+   "span_mm": [
+    222.0,
+    222.0
+   ],
+   "t": 22.0,
+   "f_hz": 903
+  },
+  {
+   "panel": "sides",
+   "section": "bottom section",
+   "span_mm": [
+    319.0,
+    188.5
+   ],
+   "t": 19.0,
+   "f_hz": 730
+  },
+  {
+   "panel": "back",
+   "section": "bottom section",
+   "span_mm": [
+    222.0,
+    188.5
+   ],
+   "t": 19.0,
+   "f_hz": 931
+  },
+  {
+   "panel": "baffle",
+   "section": "bottom section",
+   "span_mm": [
+    222.0,
+    188.5
+   ],
+   "t": 22.0,
+   "f_hz": 1078
+  },
+  {
+   "panel": "top",
+   "section": "whole",
+   "span_mm": [
+    222.0,
+    319.0
+   ],
+   "t": 19.0,
+   "f_hz": 579
+  },
+  {
+   "panel": "bottom",
+   "section": "whole",
+   "span_mm": [
+    222.0,
+    319.0
+   ],
+   "t": 19.0,
+   "f_hz": 579
+  }
+ ],
+ "cut_list": [
+  {
+   "part": "top",
+   "qty": 1,
+   "a": 260.0,
+   "b": 360.0,
+   "t": 19.0,
+   "notes": "width x depth"
+  },
+  {
+   "part": "bottom",
+   "qty": 1,
+   "a": 260.0,
+   "b": 360.0,
+   "t": 19.0,
+   "notes": "width x depth"
+  },
+  {
+   "part": "baffle",
+   "qty": 1,
+   "a": 260.0,
+   "b": 733.0,
+   "t": 22.0,
+   "notes": "width x height"
+  },
+  {
+   "part": "back",
+   "qty": 1,
+   "a": 260.0,
+   "b": 733.0,
+   "t": 19.0,
+   "notes": "width x height"
+  },
+  {
+   "part": "side_left",
+   "qty": 1,
+   "a": 319.0,
+   "b": 733.0,
+   "t": 19.0,
+   "notes": "depth x height"
+  },
+  {
+   "part": "side_right",
+   "qty": 1,
+   "a": 319.0,
+   "b": 733.0,
+   "t": 19.0,
+   "notes": "depth x height"
+  },
+  {
+   "part": "brace",
+   "qty": 2,
+   "a": 222.0,
+   "b": 319.0,
+   "t": 19.0,
+   "notes": "width x depth; window 152 x 249, corners R6"
+  },
+  {
+   "part": "corner block",
+   "qty": 8,
+   "a": 60.0,
+   "b": 60.0,
+   "t": 19.0,
+   "notes": "two glued in each inner corner of the floor, under the feet"
+  }
+ ],
+ "problems": []
+}

@@ -14,6 +14,16 @@ import layout as L                                              # noqa: E402
 BAFFLE = -115.2574
 
 
+def test_seam_is_held_all_round():
+    # owner, 2026-12-23: the four upper screws left the bottom of the seam unheld (lessons 2026-12-23: report the largest
+    # unheld angle with a limit). Two more at +-72 bring the largest gap from 235 to 144 degrees
+    assert L.SEAM_SCREW_AZ == (-150.0, -117.5, -72.0, 72.0, 117.5, 150.0)
+    assert L.seam_largest_gap() == pytest.approx(144.0) and L.seam_largest_gap() <= L.SEAM_GAP_MAX < 180.0
+    assert L.seam_largest_gap((-150.0, -117.5, 117.5, 150.0)) == pytest.approx(235.0)
+    assert L.seam_largest_gap((0.0, 90.0, 180.0, 270.0)) == pytest.approx(90.0)
+    assert L.seam_largest_gap((10.0,)) == pytest.approx(360.0)
+
+
 def test_baffle_follows_the_flowers_lower_edge():
     assert L.BAFFLE_Y == pytest.approx(BAFFLE, abs=1e-3)
     assert L.baffle_y() == pytest.approx(BAFFLE, abs=1e-3)

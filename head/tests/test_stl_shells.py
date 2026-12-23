@@ -84,14 +84,15 @@ def test_hollows_face_their_air(path):
 
 
 def test_head_plastic_volume_is_the_print_files(report):
-    """the build's plastic volume counts the hollows as air: it equals the print file's signed volume"""
+    """the build's plastic volume counts the hollows as air: it equals the print file's signed volume. The print file holds the
+    head with the ribs' snap-off support inside it (2026-12-23), so it is the print object's volume"""
     T = load_stl(os.path.join(HERE, 'print', 'CH_Head.stl'))
-    assert abs(signed_volume(T) / 1000.0 - report['parts']['CH_Head']['plastic_cm3']) < 0.05
+    assert abs(signed_volume(T) / 1000.0 - report['rib_support']['print_object']['plastic_cm3']) < 0.05
 
 
 def test_tail_stands_on_its_spigot(report):
     """head revision, Task 7: CH_Tail.stl stands tip up on its spigot's front end (model Y = spigot y0 + z'), so what touches the bed
-    is the spigot's end ring out to its outside, with the feet of the four insert bosses inside it (they start on the same plane),
+    is the spigot's end ring out to its outside, with the feet of the six insert bosses inside it (they start on the same plane),
     and the file is as tall as the tail from that end to its tip"""
     T = load_stl(os.path.join(HERE, 'print', 'CH_Tail.stl'))
     t = report['tail']

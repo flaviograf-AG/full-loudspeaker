@@ -1,0 +1,639 @@
+{
+ "note": "The fitted crossover rounded to stocked parts (analysis/parts_catalogue.json), one part at a time with a refit of the rest; real coil resistances and capacitor ESR.",
+ "fitted": {
+  "level_db": 85.46,
+  "window_rms_db": 0.72,
+  "window_dev_db": 2.0,
+  "z_min_ohm": 2.98,
+  "x": [
+   5.8773,
+   170.0327,
+   187.9737,
+   3.7612,
+   0.8504,
+   5.0226,
+   0.5,
+   5.8727,
+   3.0804,
+   1.5904,
+   0.2411,
+   11.694,
+   3.7767,
+   15.0594,
+   580.9998
+  ]
+ },
+ "rounded": {
+  "level_db": 85.32,
+  "window_rms_db": 0.72,
+  "window_dev_db": 2.08,
+  "z_min_ohm": 2.87,
+  "x": [
+   5.5999,
+   179.9982,
+   150.0015,
+   4.0,
+   0.82,
+   5.1701,
+   0.47,
+   6.1001,
+   3.9,
+   1.72,
+   0.22,
+   12.0001,
+   3.3,
+   15.0001,
+   607.0061
+  ],
+  "pol": [
+   1,
+   -1,
+   -1
+  ]
+ },
+ "steps": [
+  {
+   "part": "Lz",
+   "fitted": 15.0594,
+   "chosen": 15.0,
+   "items": [
+    "Jantzen P-core 1.4 mm 000-5241 15.0 mH"
+   ],
+   "cost": 210.326,
+   "level": 85.438
+  },
+  {
+   "part": "L1",
+   "fitted": 5.5717,
+   "chosen": 5.6,
+   "items": [
+    "Jantzen P-core 1.4 mm 000-5176 5.6 mH"
+   ],
+   "cost": 212.569,
+   "level": 85.532
+  },
+  {
+   "part": "L2",
+   "fitted": 3.9911,
+   "chosen": 4.0,
+   "items": [
+    "Jantzen air 1.4 mm 1099 4.0 mH"
+   ],
+   "cost": 203.883,
+   "level": 85.408
+  },
+  {
+   "part": "L3",
+   "fitted": 0.8302,
+   "chosen": 0.82,
+   "items": [
+    "Jantzen air 1.0 mm 000-1676 0.82 mH"
+   ],
+   "cost": 204.367,
+   "level": 85.423
+  },
+  {
+   "part": "L4",
+   "fitted": 0.2406,
+   "chosen": 0.22,
+   "items": [
+    "Intertechnik air 1.4 mm I-0050 0.22 mH"
+   ],
+   "cost": 206.815,
+   "level": 85.421
+  },
+  {
+   "part": "Cz",
+   "fitted": 603.6671,
+   "chosen": 607.0,
+   "items": [
+    "Mundorf ECap 63 V 560 uF",
+    "JB bipolar 100 V 47 uF"
+   ],
+   "cost": 206.826,
+   "level": 85.418
+  },
+  {
+   "part": "C1",
+   "fitted": 168.8856,
+   "chosen": 180.0,
+   "items": [
+    "Mundorf ECap 63 V 180 uF"
+   ],
+   "cost": 208.168,
+   "level": 85.359
+  },
+  {
+   "part": "C2",
+   "fitted": 159.5126,
+   "chosen": 150.0,
+   "items": [
+    "Mundorf ECap 63 V 150 uF"
+   ],
+   "cost": 208.509,
+   "level": 85.341
+  },
+  {
+   "part": "C5",
+   "fitted": 12.8257,
+   "chosen": 12.0,
+   "items": [
+    "Monacor MKP 250 V 12 uF"
+   ],
+   "cost": 208.922,
+   "level": 85.339
+  },
+  {
+   "part": "C3",
+   "fitted": 5.2676,
+   "chosen": 5.17,
+   "items": [
+    "Audaphon MKP 400 V 0.47 uF",
+    "Monacor MKP 250 V 4.7 uF"
+   ],
+   "cost": 209.001,
+   "level": 85.34
+  },
+  {
+   "part": "C4",
+   "fitted": 1.7197,
+   "chosen": 1.72,
+   "items": [
+    "Audaphon MKP 400 V 0.22 uF",
+    "Monacor MKP 250 V 1.5 uF"
+   ],
+   "cost": 209.002,
+   "level": 85.34
+  },
+  {
+   "part": "Rz",
+   "fitted": 3.4544,
+   "chosen": 3.3,
+   "items": [
+    "Arcol HS50 3.3 ohm"
+   ],
+   "cost": 209.255,
+   "level": 85.334
+  },
+  {
+   "part": "Rm",
+   "fitted": 6.0977,
+   "chosen": 6.1,
+   "items": [
+    "Monacor LSR-10 2.2 ohm",
+    "Monacor LSR-10 3.9 ohm"
+   ],
+   "cost": 209.255,
+   "level": 85.334
+  },
+  {
+   "part": "Rt",
+   "fitted": 3.7329,
+   "chosen": 3.9,
+   "items": [
+    "Monacor LSR-10 3.9 ohm"
+   ],
+   "cost": 209.656,
+   "level": 85.319
+  },
+  {
+   "part": "R3",
+   "fitted": 0.5,
+   "chosen": 0.47,
+   "items": [
+    "5 W cement 0.47 ohm"
+   ],
+   "cost": 209.594,
+   "level": 85.323
+  }
+ ],
+ "parts": [
+  {
+   "part": "L1",
+   "family": "iron_coil",
+   "value": 5.6,
+   "unit": "mH",
+   "items": [
+    {
+     "label": "Jantzen P-core 1.4 mm 000-5176 5.6 mH",
+     "value": 5.6,
+     "size": {
+      "d": 55,
+      "h": 46
+     },
+     "source": "https://www.soundimports.eu/en/jantzen-audio-000-5176.html"
+    }
+   ],
+   "dcr": 0.26,
+   "tolerance": 0.03
+  },
+  {
+   "part": "C1",
+   "family": "bipolar",
+   "value": 180.0,
+   "unit": "uF",
+   "items": [
+    {
+     "label": "Mundorf ECap 63 V 180 uF",
+     "value": 180.0,
+     "size": {
+      "d": 16,
+      "h": 39
+     },
+     "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
+    }
+   ],
+   "dcr": null,
+   "tolerance": 0.1
+  },
+  {
+   "part": "C2",
+   "family": "bipolar",
+   "value": 150.0,
+   "unit": "uF",
+   "items": [
+    {
+     "label": "Mundorf ECap 63 V 150 uF",
+     "value": 150.0,
+     "size": {
+      "d": 14,
+      "h": 37
+     },
+     "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
+    }
+   ],
+   "dcr": null,
+   "tolerance": 0.1
+  },
+  {
+   "part": "L2",
+   "family": "air_coil",
+   "value": 4.0,
+   "unit": "mH",
+   "items": [
+    {
+     "label": "Jantzen air 1.4 mm 1099 4.0 mH",
+     "value": 4.0,
+     "size": {
+      "d": 66,
+      "h": 61
+     },
+     "source": "https://www.parts-express.com/Jantzen-1099-4.0mH-15-AWG-Air-Core-Inductor-255-440"
+    }
+   ],
+   "dcr": 0.72,
+   "tolerance": 0.03
+  },
+  {
+   "part": "L3",
+   "family": "air_coil",
+   "value": 0.82,
+   "unit": "mH",
+   "items": [
+    {
+     "label": "Jantzen air 1.0 mm 000-1676 0.82 mH",
+     "value": 0.82,
+     "size": {
+      "d": 50,
+      "h": 15
+     },
+     "source": "https://www.soundimports.eu/en/jantzen-audio-000-1676.html"
+    }
+   ],
+   "dcr": 0.439,
+   "tolerance": 0.03
+  },
+  {
+   "part": "C3",
+   "family": "film",
+   "value": 5.17,
+   "unit": "uF",
+   "items": [
+    {
+     "label": "Audaphon MKP 400 V 0.47 uF",
+     "value": 0.47,
+     "size": {
+      "d": 9.5,
+      "h": 26.0
+     },
+     "source": "https://lautsprechershop.de/hifi/audaphon_capacitors_en.htm"
+    },
+    {
+     "label": "Monacor MKP 250 V 4.7 uF",
+     "value": 4.7,
+     "size": {
+      "d": 19,
+      "h": 31
+     },
+     "source": "https://lautsprechershop.de/hifi/monacor_capacitors_en.htm"
+    }
+   ],
+   "dcr": null,
+   "tolerance": 0.05
+  },
+  {
+   "part": "R3",
+   "family": "resistor_5w",
+   "value": 0.47,
+   "unit": "ohm",
+   "items": [
+    {
+     "label": "5 W cement 0.47 ohm",
+     "value": 0.47,
+     "size": {
+      "l": 22,
+      "w": 9.5,
+      "h": 9.5
+     },
+     "source": "https://ormix.lv/en/product/22711"
+    }
+   ],
+   "dcr": null,
+   "tolerance": 0.05
+  },
+  {
+   "part": "Rm",
+   "family": "resistor_10w",
+   "value": 6.1,
+   "unit": "ohm",
+   "items": [
+    {
+     "label": "Monacor LSR-10 2.2 ohm",
+     "value": 2.2,
+     "size": {
+      "l": 48,
+      "w": 10,
+      "h": 9
+     },
+     "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
+    },
+    {
+     "label": "Monacor LSR-10 3.9 ohm",
+     "value": 3.9,
+     "size": {
+      "l": 48,
+      "w": 10,
+      "h": 9
+     },
+     "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
+    }
+   ],
+   "dcr": null,
+   "tolerance": 0.05
+  },
+  {
+   "part": "Rt",
+   "family": "resistor_10w",
+   "value": 3.9,
+   "unit": "ohm",
+   "items": [
+    {
+     "label": "Monacor LSR-10 3.9 ohm",
+     "value": 3.9,
+     "size": {
+      "l": 48,
+      "w": 10,
+      "h": 9
+     },
+     "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
+    }
+   ],
+   "dcr": null,
+   "tolerance": 0.05
+  },
+  {
+   "part": "C4",
+   "family": "film",
+   "value": 1.72,
+   "unit": "uF",
+   "items": [
+    {
+     "label": "Audaphon MKP 400 V 0.22 uF",
+     "value": 0.22,
+     "size": {
+      "d": 9.5,
+      "h": 20.0
+     },
+     "source": "https://lautsprechershop.de/hifi/audaphon_capacitors_en.htm"
+    },
+    {
+     "label": "Monacor MKP 250 V 1.5 uF",
+     "value": 1.5,
+     "size": {
+      "d": 11,
+      "h": 31
+     },
+     "source": "https://lautsprechershop.de/hifi/monacor_capacitors_en.htm"
+    }
+   ],
+   "dcr": null,
+   "tolerance": 0.05
+  },
+  {
+   "part": "L4",
+   "family": "air_coil",
+   "value": 0.22,
+   "unit": "mH",
+   "items": [
+    {
+     "label": "Intertechnik air 1.4 mm I-0050 0.22 mH",
+     "value": 0.22,
+     "size": {
+      "d": 55,
+      "h": 30
+     },
+     "source": "https://lautsprechershop.de/hifi/intertechnik_coils_en.htm"
+    }
+   ],
+   "dcr": 0.13,
+   "tolerance": 0.03
+  },
+  {
+   "part": "C5",
+   "family": "film",
+   "value": 12.0,
+   "unit": "uF",
+   "items": [
+    {
+     "label": "Monacor MKP 250 V 12 uF",
+     "value": 12.0,
+     "size": {
+      "d": 23.5,
+      "h": 46
+     },
+     "source": "https://lautsprechershop.de/hifi/monacor_capacitors_en.htm"
+    }
+   ],
+   "dcr": null,
+   "tolerance": 0.05
+  },
+  {
+   "part": "Rz",
+   "family": "resistor_50w",
+   "value": 3.3,
+   "unit": "ohm",
+   "items": [
+    {
+     "label": "Arcol HS50 3.3 ohm",
+     "value": 3.3,
+     "size": {
+      "l": 72.5,
+      "w": 29.7,
+      "h": 14.8
+     },
+     "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208"
+    }
+   ],
+   "dcr": null,
+   "tolerance": 0.05
+  },
+  {
+   "part": "Lz",
+   "family": "iron_coil",
+   "value": 15.0,
+   "unit": "mH",
+   "items": [
+    {
+     "label": "Jantzen P-core 1.4 mm 000-5241 15.0 mH",
+     "value": 15.0,
+     "size": {
+      "d": 70,
+      "h": 46
+     },
+     "source": "https://www.soundimports.eu/en/jantzen-audio-000-5241.html"
+    }
+   ],
+   "dcr": 0.55,
+   "tolerance": 0.03
+  },
+  {
+   "part": "Cz",
+   "family": "bipolar",
+   "value": 607.0,
+   "unit": "uF",
+   "items": [
+    {
+     "label": "Mundorf ECap 63 V 560 uF",
+     "value": 560.0,
+     "size": {
+      "d": 25,
+      "h": 38
+     },
+     "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
+    },
+    {
+     "label": "JB bipolar 100 V 47 uF",
+     "value": 47.0,
+     "size": {
+      "d": 13,
+      "h": 27
+     },
+     "source": "https://lautsprechershop.de/hifi/jb_electrolytic_capacitors_en.htm"
+    }
+   ],
+   "dcr": null,
+   "tolerance": 0.1
+  }
+ ],
+ "stress": {
+  "L1": {
+   "i_max_a": 6.48,
+   "at_hz": 27,
+   "v_max": 22.9,
+   "p_sine_w": 10.9,
+   "p_pink10_w": 0.24
+  },
+  "C1": {
+   "i_max_a": 2.01,
+   "at_hz": 151,
+   "v_max": 21.7
+  },
+  "Rz": {
+   "i_max_a": 4.48,
+   "at_hz": 50,
+   "v_max": 14.8,
+   "p_sine_w": 66.2,
+   "p_pink10_w": 0.86
+  },
+  "Lz": {
+   "i_max_a": 4.48,
+   "at_hz": 50,
+   "v_max": 23.1,
+   "p_sine_w": 11.0,
+   "p_pink10_w": 0.14
+  },
+  "Cz": {
+   "i_max_a": 4.48,
+   "at_hz": 50,
+   "v_max": 25.2
+  },
+  "Rm": {
+   "i_max_a": 2.01,
+   "at_hz": 139,
+   "v_max": 12.2,
+   "p_sine_w": 24.6,
+   "p_pink10_w": 1.1
+  },
+  "C2": {
+   "i_max_a": 2.01,
+   "at_hz": 139,
+   "v_max": 19.6
+  },
+  "L2": {
+   "i_max_a": 2.39,
+   "at_hz": 141,
+   "v_max": 19.8
+  },
+  "L3": {
+   "i_max_a": 1.42,
+   "at_hz": 366,
+   "v_max": 23.8
+  },
+  "C3": {
+   "i_max_a": 1.39,
+   "at_hz": 3746,
+   "v_max": 12.6
+  },
+  "R3": {
+   "i_max_a": 1.39,
+   "at_hz": 3746,
+   "v_max": 0.7,
+   "p_sine_w": 0.9,
+   "p_pink10_w": 0.01
+  },
+  "Rt": {
+   "i_max_a": 2.03,
+   "at_hz": 14546,
+   "v_max": 7.9,
+   "p_sine_w": 16.1,
+   "p_pink10_w": 0.29
+  },
+  "C4": {
+   "i_max_a": 2.03,
+   "at_hz": 14546,
+   "v_max": 22.4
+  },
+  "L4": {
+   "i_max_a": 0.96,
+   "at_hz": 4302,
+   "v_max": 15.6
+  },
+  "C5": {
+   "i_max_a": 1.7,
+   "at_hz": 15163,
+   "v_max": 2.4
+  },
+  "_total": {
+   "p_pink10_w": 5.44,
+   "basis": "sine of 20 V rms at the amplifier; pink noise of 10 W into 4 ohm (20 Hz-20 kHz)"
+  }
+ },
+ "parts_count": 19,
+ "parts_volume_l": 0.713,
+ "tolerance": {
+  "median": 2.07,
+  "p90": 2.27,
+  "max": 2.42,
+  "basis": "300 draws, each part uniform within its tolerance"
+ }
+}

@@ -100,22 +100,39 @@ D_AX = 2 * (RB + WALL) + GAP     # 188: TL v2's distance from the head's axis to
 # Revision 2026-12-22: the cage shrinks with the bubble, y' = -87.5 + 0.75 (y + 87.5) (bubble_map). Hook, eye, fin and bar sizes
 # stay: they hold wool, not air. The ribs' mapped anchor (Y 122.1) lies in the tail, and ended at the socket's front face (then Y 88)
 # their lower edge leaned 69.6 degrees. They are the hub's only support in the nose-up print, so they now carry it down to the
-# print bed (ruling 2026-12-22): from the hub's tip a 45-degree edge back and out to a foot on the bed (the seam plane), inside
-# the socket's opening; a leg at RIB_LEG_R up to the socket's front face (SOCKET_Y0); and from there a 45-degree edge forward
-# and out to the wall. Every edge leans 45 degrees at most, and the leg stands inside the tail's spigot (SPIGOT_R_IN).
+# print bed (ruling 2026-12-22, replaced 2026-12-23): from the hub's tip a 45-degree edge back and out to a foot on the bed (the
+# seam plane), inside the socket's opening; a leg at r 60 up to the socket's front face (SOCKET_Y0); and from there a 45-degree
+# edge forward and out to the wall.
+# Owner 2026-12-23: nothing inside may hang free and ring. The leg and the knee hung from the wall like an 80 mm flap, so each rib
+# now follows the wall (2 mm into its plastic) back to the socket's front face and runs into the thick ring there; its rear edge
+# lies RIB_REAR_CLEAR ahead of the spigot's end and stands, in print, on a snap-off support (build_rib_support, owner's choice):
+# five plates and a ring at the bed, each plate tied to its rib by SUP_TABS tabs across SUP_GAP, snipped off and lifted out.
 def bubble_map(y):
     """a Y of the old bubble on the new one: scaled by bubble.S about the bulb's start"""
     return bubble.Y_ANCHOR + bubble.S * (y - bubble.Y_ANCHOR)
 
 
 Y_CAGE_BASE, Y_APEX = bubble_map(-38.0), bubble_map(95.0)
-RIB_LEG_R = 60.0                 # the ribs' leg, from the socket's front face to the bed: SPIGOT_R_IN - 4.35, inside the spigot's bore
-Y_BED = layout.Y_SEAM            # the head prints nose up standing on its seam face: the ribs' feet stand on the same plane
+Y_BED = layout.Y_SEAM            # the head prints nose up standing on its seam face: the support's feet stand on the same plane
+RIB_REAR_CLEAR = 1.0             # the ribs' rear edge this far ahead of the spigot's end (SOCKET_Y0): the tail meets the seam, not the ribs
+RIB_RING_IN = 2.0                # how far the ribs run into the ring behind the socket's front face
+RIB_STEP_CLEAR = 1.0             # the ribs' 45-degree step down onto the ring: this far from the spigot's front outer corner
+SUP_GAP = 2.0                    # snap-off support: the air between its plates and the ribs' rear edges, crossed only by the tabs
+SUP_TABS, SUP_TAB, SUP_TAB_IN = 6, (1.6, 1.6), 0.3   # tabs per rib; their width along the rib and thickness; how far into rib and plate
+SUP_R_OUT = 62.5                 # the plates' and tabs' outer edge, inside the tail's spigot bore (SPIGOT_R_IN 64.35) by more than
+SUP_BORE_CLEAR = 1.5             # this: a nub left on a rib after snipping stands in the tail's open bore, never in front of the
+                                 # spigot's end (review 2026-12-23, I1: at 66 the outer tab sat 1 mm in front of it); 8 mm inside
+                                 # the socket's bore, so the support lifts out through it
+SUP_RING = (3.0, 4.0)            # the ring that ties the plates at the bed: radial width and height
+SUP_REPORT = {}
 RIB_T, BAR_T, HOOP_FR = 3.0, 2.5, (0.26, 0.51, 0.76)
 RIB_REPORT = {}
-RIB_PLATES = []                  # (name, outline, V, W, azimuth, knee y) of each main rib: the seam's bosses keep clear of their legs
+RIB_PLATES = []                  # (name, outline, V, W, azimuth, rear edge y) of each main rib: the cable and seam bosses keep clear of them
 # cage hooks, with a hole for nylon thread since 2026-12-10: each arrowhead now carries a diamond eye, so it grew from 7 x 10.5 x 2 mm to 10.8 x 16 x 2.4 mm.
+# Owner 2026-12-23: no barbs and nothing hanging free; each hook is now a gusset in the corner between the widest hoop and the bar
+# it stands at, joined to both, its eye in the middle (HOOK_H along Y from the hoop's front face).
 HOOK_T, HOOK_EYE, HOOK_MIN_WEB = 2.4, (2.2, 2.0), 2.0   # thickness; the eye's half-diagonals along Y and radially; plastic round it
+HOOK_H = 15.0                    # the gusset's height along Y in front of the hoop
 HOOK_REPORT = {}
 BAR_REPORT = []                  # bars that meet the flat floor: clipped to it, on the hoops' cone above it
 # behind the flare (2026-12-10, for printing): the space between the flare's back and a 45-degree cone from the lip
@@ -151,22 +168,27 @@ CABLE_CLEAR = 0.35                               # clearance all round
 CABLE_BORE_L = CABLE_PITCH + CABLE_LOBE_D + 2 * CABLE_CLEAR      # 8.7 long (TL v2: along Y; here in the plane through the bubble's axis)
 CABLE_BORE_W = CABLE_LOBE_D + 2 * CABLE_CLEAR                     # 4.7 wide (across that plane)
 # wool holders (TL v2, 2026-12-08): rings of small fins standing out of the wall, which hold the absorbing material and
-# anchor nylon thread. Each fin is a one-way catch: wool pushed in slides over its ramp, and its hook catches wool that
-# would leave. A diamond eye near the root takes a knotted nylon thread. Prior art: the cleat and the barbed clip.
-# Only the ring in the bulb's neck is left here; TL v2 also had rings in its cap and body.
-WOOL_T, WOOL_H, WOOL_RAMP = 3.0, 15.0, 1.5      # thickness; height above the wall; ramp rise along Y per mm inwards
+# anchor nylon thread through a diamond eye. TL v2's fins were one-way catches with a hook at the free edge; owner 2026-12-23:
+# nothing may hang free, so each fin is now solid, joined along its whole root, the eye low in it. Two rings here: five fins in
+# the bulb's neck and three in the tail's cone (TL v2 also had rings in its cap and body).
+WOOL_T, WOOL_RAMP = 3.0, 1.5                      # thickness; ramp rise along the print direction per mm inwards
 WOOL_EYE = (3.0, 2.5)                             # eye: half-diagonals along Y and inwards (a 6 x 5 mm diamond)
 WOOL_MIN_WEB = 2.5                                # plastic round the eye, at least
-# (part, leg, outer side, fin azimuths)
-WOOL_GATES = (('head', 'neck', None, (-90.0, -18.0, 54.0, 126.0, 198.0)),)
+# each ring of fins: part, name, fin azimuths, print direction along Y (the head prints -Y up, the tail +Y up), ramp, height
+# above the wall and length of the top along the wall. Owner 2026-12-23: solid fins joined along their whole root, no hooks
+WOOL_GATES = (dict(part='head', leg='neck', azs=(-90.0, -18.0, 54.0, 126.0, 198.0), sg=-1.0, ramp=WOOL_RAMP, h=12.0, top=6.0),
+              dict(part='tail', leg='cone', azs=(60.0, 180.0, 300.0), sg=1.0, ramp=1.05, h=12.0, top=6.0))
+# the tail's three fins (owner 2026-12-23): on its inner cone, which leans 28.4 degrees in towards the tip as the tail prints
+# (+Y up), so a ramp no steeper than 45 degrees (1.05: 43.6) climbs only 0.41 mm off the wall per mm. Their foot TAIL_FIN_FOOT
+# behind the place where the cone meets the spigot's bore (tail_bore_end_y)
+TAIL_FIN_FOOT = 3.0
 # Version 3 (2026-12-12): five fins in the bulb's neck, half-way between the cage's five ribs, for loose wool in the last
 # 5 cm before the rear joint. The head prints mouth-up, so these fins are the mirror image of the others: the ramp
-# faces the joint (the wool is pushed in over it from there) and the hook points at the driver.
+# faces the joint (the wool is pushed in over it from there); since 2026-12-23 they have no hook.
 # Revision 2026-12-22: the eyes' place is mapped with the bubble (272 mm from the seat before); behind the socket's front face the
 # head has no bubble wall, so where the mapped place leaves a fin's foot behind it the fin moves forward until it fits (add_wool_gates).
 WOOL_NECK_S = bubble_map(Y_SEAT + 272.0) - Y_SEAT  # the neck's thread net (the fins' eyes) and so its wool starts here, mm from the seat
 WOOL_FOOT_MARGIN = 0.5                            # a fin's foot stays this far ahead of the socket's front face
-WOOL_NECK_H = 18.0                                # height of these fins above the wall, which falls away from them
 WOOL_RAY_R0 = 10.0                                # the fins' wall rays start this far out from the axis, beyond the cage's hub (r 6,
                                                   # Y 43 to 59): with the socket's front face at 82 (Task 3) the fins reach forward past
                                                   # the hub's tip, and a ray from the axis met the hub instead of the wall
@@ -182,16 +204,17 @@ PETG = 1.27e-6                   # kg per mm3, solid walls
 DRIVER_KG, DRIVER_CG_BEHIND_SEAT = 1.7, 40.0                   # SICA 5.5 net weight (sheet); centre of gravity assumed 40 mm behind the seat
                                                                # face: the 6.5's 45, less the 5.7 mm its motor sits nearer the seat
 # the wool scales with the bubble's volume (0.75 cubed) and moves with it; the rear joint's bolts went with the joint (2026-12-22)
-# The seam's hardware (head revision, Task 6 ruling 3), from the parts on the model: four M4 x 20 countersunk screws (ISO 10642, steel
+# The seam's hardware (head revision, Task 6 ruling 3), from the parts on the model: six M4 x 20 countersunk screws (ISO 10642, steel
 # 7.85 g/cm3: the head's cone, k 2.48 and dk 8.96, less its 2.5 hex socket, and the shank at the thread's pitch diameter: 1.97 g each,
-# centred 8.2 mm down its axis from the surface at SEAM_SCREW_Y: Y 100.1), four inserts of the seat's type, self-tapping, M4 inside
+# centred 8.2 mm down its axis from the surface at SEAM_SCREW_Y: Y 100.1), six inserts of the seat's type, self-tapping, M4 inside
 # and M6 outside (counted as brass, 8.5 g/cm3; INSERT_OD 6 x 8 long, the bore at the pitch diameter, sunk 1.8 mm: 1.25 g each, Y 95.7;
 # in steel, 7.85 g/cm3, 0.1 g less each) and the O-ring (132 x 4, 5.37 cm3, NBR at 1.25 g/cm3: 6.7 g at
-# ORING_Y 86.7; in FKM, 1.85 g/cm3, 9.9 g). 19.6 g at Y 94.4: the plan's 0.02 kg at Y 103 put it all at the screws' heads, 8.6 mm
-# behind the parts' centre, so the parts' value is used (in FKM: 22.8 g at Y 93.3)
+# ORING_Y 86.7; in FKM, 1.85 g/cm3, 9.9 g). 26.0 g at Y 95.4 (in FKM: 29.2 g at Y 94.4). With four screws (until 2026-12-23) it was
+# 19.6 g at Y 94.4; the plan's 0.02 kg at Y 103 put it all at the screws' heads, 8.6 mm behind the parts' centre, so the parts' value
+# is used
 EXTRAS = [('dense wool', 0.10 * bubble.S ** 3, bubble_map(-45.0)), ('light fill', 0.15 * bubble.S ** 3, bubble_map(170.0)),
           ('loose wool in the neck', 0.025 * bubble.S ** 3, bubble_map(180.0)), ('seat screws and inserts', 0.03, Y_SEAT + 5.0),
-          ('seam screws, inserts, O-ring', 0.0196, 94.4)]
+          ('seam screws, inserts, O-ring', 0.0260, 95.4)]
 N_TH = 96                        # steps of the revolve
 
 
@@ -850,60 +873,72 @@ def mesh_gap(bm1, bm2):
     return min(min(t2.find_nearest(p)[3] for p in _edge_samples(bm1)), min(t1.find_nearest(p)[3] for p in _edge_samples(bm2)))
 
 
-def check_ribs(rib_plates, org, U, foot_r):
-    """the ribs' fit (ruling 2026-12-22), measured on each rib's plate without its holes (holes only take plastic away, so the
-    gaps are if anything larger): the leg keeps 4 mm inside the spigot's bore and the knee 2 mm from the spigot's front inner
-    corner, no face that faces the bed (outward normal towards +Y: the head prints with -Y up) leans more than 45 degrees from the
-    print axis (the feet's faces on the bed aside), nothing of a rib lies behind the bed (the seam plane) and every foot reaches it,
-    each rib keeps 3 mm from every wool fin and every hook, and no lightening hole lies in the leg or the foot (behind the socket's
-    front face). Raises if any of that fails."""
+def check_ribs(rib_plates, org, U, head):
+    """the ribs' fit (owner 2026-12-23: anchored along the wall), measured on each rib's plate without its holes (holes only take
+    plastic away, so the gaps are if anything larger) and on the head they joined: every buried edge of the outline (along the wall
+    and into the ring) has the head's plastic 0.3 mm beyond it, so the outer edge is fused from the cage's rim to the ring; nothing
+    of a rib lies in the socket's bore behind its front face; the spigot's front end keeps RIB_REAR_CLEAR from every rib; no exposed
+    face toward the bed (outward normal towards +Y: the head prints with -Y up) leans more than 45 degrees from the print axis,
+    except the rear edge, which stands on the snap-off support; each rib keeps 3 mm from every wool fin and every gusset; and no
+    lightening hole comes within the rim of the rear edge. Raises if any of that fails."""
     fins = [bm for kind, _, bm in FIT_PIECES if kind == 'fin']
     hooks = [bm for kind, _, bm in FIT_PIECES if kind == 'hook']
     if len(fins) != 5 or len(hooks) != 10:
-        raise RuntimeError('ribs: %d wool fins and %d hooks to keep clear of (5 and 10 expected)' % (len(fins), len(hooks)))
-    ends, bore, corner, edge, to_fin, to_hook, meets = [], 99.0, 99.0, 0.0, 99.0, 99.0, []
-    for name, poly, V, W, th, ym in rib_plates:
+        raise RuntimeError('ribs: %d wool fins and %d gussets to keep clear of (5 and 10 expected)' % (len(fins), len(hooks)))
+    hb = part_bvh(head)
+    spigot_end = [Vector(((SPIGOT_R_IN + (SPIGOT_R_OUT - SPIGOT_R_IN) * j / 12) * sin(radians(a_ / 4.0)), SOCKET_Y0,
+                          Z4 - (SPIGOT_R_IN + (SPIGOT_R_OUT - SPIGOT_R_IN) * j / 12) * cos(radians(a_ / 4.0))))
+                  for j in range(13) for a_ in range(1440)]
+    edge, to_fin, to_hook, to_spigot, behind_r, not_fused, ribs = 0.0, 99.0, 99.0, 99.0, 999.0, [], []
+    for name, poly, V, W, th, y_rear in rib_plates:
         ob = plate_mesh(name + '_fit', poly, org, U, V, W, RIB_T)
         bm = mesh_bm(ob); me = ob.data; bpy.data.objects.remove(ob); bpy.data.meshes.remove(me)
-        ends.append(max(v.co.y for v in bm.verts))                    # this rib's foot: on the bed, and nothing behind it
-        leg = [hypot(v.co.x, v.co.z - Z4) for v in bm.verts if v.co.y > SOCKET_Y0 - 1e-6]
-        bore = min(bore, SPIGOT_R_IN - max(leg))
-        # the steepest edge of the outline that faces the bed (its outward normal towards +Y, u), the foot's edge on the bed aside;
-        # from the outline in double precision (the mesh's float32 corners move a 45-degree face by about 1e-4 degrees)
+        Vv, Uu, O = Vector(V), Vector(U), Vector(org)
         sgn = 1.0 if sum(p_[0] * q_[1] - q_[0] * p_[1] for p_, q_ in zip(poly, poly[1:] + poly[:1])) > 0 else -1.0
-        for (u1, v1), (u2, v2) in zip(poly, poly[1:] + poly[:1]):
+        n_ = len(poly)
+        buried = range(1, n_ - 4)                     # from the cage's rim along the wall into the ring, to the step's top end
+        for i in range(n_):
+            (u1, v1), (u2, v2) = poly[i], poly[(i + 1) % n_]
             L_ = hypot(u2 - u1, v2 - v1)
-            nu = sgn * (v2 - v1) / L_                                 # outward normal (dv, -du) of a counter-clockwise outline
-            if nu > 1e-12 and not (abs(u1 - Y_BED) < 1e-9 and abs(u2 - Y_BED) < 1e-9):
-                edge = max(edge, math.degrees(math.asin(min(1.0, nu))))
-        tree = BVHTree.FromBMesh(bm, epsilon=0.0)                     # the spigot's front inner corner, round this rib's azimuth
-        for k in range(-200, 201):
-            ph = th + radians(0.025 * k)
-            corner = min(corner, tree.find_nearest(Vector((SPIGOT_R_IN * sin(ph), SOCKET_Y0, Z4 - SPIGOT_R_IN * cos(ph))))[3])
+            nu, nv = sgn * (v2 - v1) / L_, -sgn * (u2 - u1) / L_            # outward normal of the outline
+            if i in buried:
+                q = O + Uu * (0.5 * (u1 + u2) + 0.3 * nu) + Vv * (0.5 * (v1 + v2) + 0.3 * nv)
+                if not is_inside(hb, q):
+                    not_fused.append(dict(rib=name, y=round(0.5 * (u1 + u2), 1), r=round(0.5 * (v1 + v2), 1)))
+                continue
+            if i == n_ - 3 or i == n_ - 1:            # the rear edge (on the support) and the closing edge in the hub
+                continue
+            if nu > 1e-12:                            # from the outline in double precision (the mesh's float32 corners move a
+                edge = max(edge, math.degrees(math.asin(min(1.0, nu))))      # 45-degree face by about 1e-4 degrees)
+        behind_r = min([behind_r] + [hypot(v.co.x, v.co.z - Z4) for v in bm.verts if v.co.y > SOCKET_Y0 + 1e-6])
+        tree = BVHTree.FromBMesh(bm, epsilon=0.0)
+        near = [p for p in spigot_end if abs((math.atan2(p.x, -(p.z - Z4)) - th + pi) % (2 * pi) - pi) < radians(8.0)]
+        to_spigot = min([to_spigot] + [tree.find_nearest(p)[3] for p in near])
         to_fin = min([to_fin] + [mesh_gap(bm, b) for b in fins])
         to_hook = min([to_hook] + [mesh_gap(bm, b) for b in hooks])
-        meets.append(dict(azimuth_deg=round(math.degrees(th), 1), y=round(ym, 2), r=round(RIB_LEG_R + SOCKET_Y0 - ym, 2)))
+        ribs.append(dict(azimuth_deg=round(math.degrees(th), 1), outer_edge_y=[round(poly[1][0], 2), round(poly[n_ - 5][0], 2)],
+                         rear_edge_r=[round(poly[n_ - 2][1], 3), round(poly[n_ - 3][1], 3)]))
         bm.free()
-    max_y = max(ends)
     holes = [h for r_ in RIB_HOLES if r_['part'] == 'head' and r_['rib'] in [p_[0] for p_ in rib_plates] for h in r_['holes']]
     holes_max_y = max((q[0] for h in holes for q in h), default=None)
-    RIB_REPORT.update(leg_r=RIB_LEG_R, bed_y=Y_BED, knee_y=SOCKET_Y0, edge_deg=round(edge, 4), foot_r=[round(foot_r, 3), RIB_LEG_R],
-                      meets_wall=meets, max_y=round(max_y, 4), leg_to_spigot_bore_mm=round(bore, 3),
-                      knee_to_spigot_corner_mm=round(corner, 3), to_fins_mm=round(to_fin, 2),
-                      to_hooks_mm=round(to_hook, 2), holes=len(holes),
+    y_rear = rib_plates[0][5]
+    RIB_REPORT.update(ribs=ribs, rear_y=round(y_rear, 3), rear_clear_mm=RIB_REAR_CLEAR, ring_in_mm=RIB_RING_IN,
+                      edge_deg=round(edge, 4), outer_edges_fused=not not_fused, not_fused=not_fused[:10],
+                      behind_face_min_r=round(behind_r, 3), to_spigot_end_mm=round(to_spigot, 3),
+                      to_fins_mm=round(to_fin, 2), to_hooks_mm=round(to_hook, 2), holes=len(holes),
                       holes_max_y=None if holes_max_y is None else round(holes_max_y, 2))
-    if max_y > Y_BED + 1e-4 or min(ends) < Y_BED - 1e-4:
-        raise RuntimeError('ribs: their feet end between Y %.4f and %.4f; all must stand on the bed at Y %.1f' % (min(ends), max_y, Y_BED))
-    if bore < 4.0:
-        raise RuntimeError('ribs: the leg keeps %.2f mm inside the spigot\'s bore (4 wanted)' % bore)
-    if corner < 2.0:
-        raise RuntimeError('ribs: the knee comes %.2f mm from the spigot\'s front inner corner (2 wanted)' % corner)
+    if not_fused:
+        raise RuntimeError('ribs: %d buried edges have air behind them, e.g. %s' % (len(not_fused), not_fused[:3]))
+    if behind_r < SOCKET_R + 0.5:
+        raise RuntimeError('ribs: a rib reaches r %.2f behind the socket\'s front face, into the bore (r %.2f)' % (behind_r, SOCKET_R))
+    if to_spigot < RIB_REAR_CLEAR - 0.01:
+        raise RuntimeError('ribs: the spigot\'s front end comes %.3f mm from a rib (%.1f wanted)' % (to_spigot, RIB_REAR_CLEAR))
     if edge > 45.0 + 1e-6:
         raise RuntimeError('ribs: a face towards the bed leans %.4f degrees from the print axis (45 at most)' % edge)
     if to_fin < 3.0 or to_hook < 3.0:
-        raise RuntimeError('ribs: %.2f mm to a wool fin, %.2f mm to a hook (3 wanted)' % (to_fin, to_hook))
-    if holes_max_y is not None and holes_max_y >= SOCKET_Y0:
-        raise RuntimeError('ribs: a lightening hole reaches Y %.2f, into the leg' % holes_max_y)
+        raise RuntimeError('ribs: %.2f mm to a wool fin, %.2f mm to a gusset (3 wanted)' % (to_fin, to_hook))
+    if holes_max_y is not None and holes_max_y >= y_rear:
+        raise RuntimeError('ribs: a lightening hole reaches Y %.2f, past the rear edge' % holes_max_y)
 
 
 def build_head():
@@ -933,35 +968,30 @@ def build_head():
                              for y, q in ((Y_APEX - 6, 6.0), (Y_APEX + 4, 6.0), (Y_APEX + 9.7, 0.3))])
     FIT_PIECES.append(('hub', 'hub', mesh_bm(hub)))
     boolean(head, hub, 'UNION')
-    # five main ribs: between the cone generator and the bulb wall, and (ruling 2026-12-22) down to a foot on the print bed. Their
-    # closing edge: from the wall a 45-degree edge back and in (knee) to the leg at RIB_LEG_R on the socket's front face; the leg
-    # straight back to the bed; the foot along the bed inwards; and a 45-degree edge forward and in to the hub's tip
-    foot_r = 2.0 + (Y_BED - (Y_APEX + 8.0))         # 54.625: where the 45-degree line from the hub's tip reaches the bed
-    knee = lambda y: RIB_LEG_R + (SOCKET_Y0 - y)     # the 45-degree edge from the wall down to the leg
+    # five main ribs (owner 2026-12-23: anchored along their whole outer edge, nothing hanging free): between the cone generator and
+    # the bulb wall, 2 mm into the wall's plastic back to the socket's front face and RIB_RING_IN into the ring behind it. The rear
+    # edge lies RIB_REAR_CLEAR ahead of the spigot's end, from the 45-degree edge that runs forward and in to the hub's tip out to
+    # r_step, where a 45-degree step goes down onto the ring, RIB_STEP_CLEAR from the spigot's front outer corner. The rear edge
+    # faces the bed in print and stands on the snap-off support (build_rib_support)
+    y_rear = SOCKET_Y0 - RIB_REAR_CLEAR
+    r_rear = 2.0 + (y_rear - (Y_APEX + 8.0))          # 25.625: where the 45-degree line from the hub's tip reaches the rear edge
+    r_foot = SPIGOT_R_OUT + RIB_STEP_CLEAR * sqrt(2.0)    # the step meets the ring's face here (71.76): square to the step, the spigot's
+                                                          # front outer corner (SOCKET_Y0, SPIGOT_R_OUT) lies RIB_STEP_CLEAR from it
+    r_step = r_foot - RIB_REAR_CLEAR
+    if r_foot < SOCKET_R + 0.5:
+        raise RuntimeError('ribs: the step lands at r %.2f, not on the ring (its face starts at %.2f)' % (r_foot, SOCKET_R))
     rib_plates = []
     for k, th in enumerate(rib_az):
         V, W = radial(th)
-        f = lambda y, th=th: knee(y) - (wall(y, th) + 2.0)          # > 0: the knee's edge still lies beyond the wall's plastic
-        y = Y_CAGE_BASE
-        if f(y) <= 0.0:
-            raise RuntimeError('rib at %.0f deg: its 45-degree edge lies inside the wall already at the cage\'s rim' % math.degrees(th))
-        while f(y + 1.0) > 0.0:                      # the same scan, then bisection, as the bars' meet() below
-            y += 1.0
-            if y + 1.0 > SOCKET_Y0:
-                raise RuntimeError('rib at %.0f deg: its 45-degree edge never meets the wall' % math.degrees(th))
-        lo, hi = y, y + 1.0
-        for _ in range(40):
-            mid = 0.5 * (lo + hi); lo, hi = (mid, hi) if f(mid) > 0.0 else (lo, mid)
-        ym = 0.5 * (lo + hi)
         poly = [(Y_APEX - 3.0, 2.0), (Y_CAGE_BASE, wall(Y_CAGE_BASE, th) + 2.0)]
         y = Y_CAGE_BASE + 10.0
-        while y < ym - 1.0:
+        while y < SOCKET_Y0 - 1.5:
             poly.append((y, wall(y, th) + 2.0)); y += 10.0
-        poly += [(ym, knee(ym)), (SOCKET_Y0, RIB_LEG_R), (Y_BED, RIB_LEG_R), (Y_BED, foot_r), (Y_APEX + 8.0, 2.0)]
-        rib_plates.append(('rib%d' % k, poly, V, W, th, ym))
-        # no lightening hole in the leg or the foot, behind the socket's front face (check_ribs): given to the layout, not left to luck
-        # (with the face at 84 the nearest holes ended 0.4 mm ahead of it; Task 3 moved it to 82)
-        boolean(head, holed_plate('rib%d' % k, poly, org, U, V, W, RIB_T, keep=lambda u, v: u <= SOCKET_Y0, part='head',
+        w_end = wall(SOCKET_Y0 - 0.5, th) + 2.0           # the wall's plastic just ahead of the ring, on into the ring
+        poly += [(SOCKET_Y0 - 0.5, w_end), (SOCKET_Y0 + RIB_RING_IN, w_end), (SOCKET_Y0 + RIB_RING_IN, r_foot + RIB_RING_IN),
+                 (y_rear, r_step), (y_rear, r_rear), (Y_APEX + 8.0, 2.0)]
+        rib_plates.append(('rib%d' % k, poly, V, W, th, y_rear))
+        boolean(head, holed_plate('rib%d' % k, poly, org, U, V, W, RIB_T, keep=lambda u, v: u <= y_rear, part='head',
                                   where=dict(azimuth_deg=round(math.degrees(th), 1))), 'UNION')
     # ten thin bars on the cone. The hoops below sit on the cone out to the bulb (r_base); TL v2's round bulb took every bar
     # there. The closed head's flat inner floor is closer at the two bottom bars (+-12 deg from straight down), and scaled to
@@ -1024,80 +1054,67 @@ def build_head():
         hoop = revolve_mesh('hoop%d' % k, prof_h, Z4, -1.0, fn, strut_az)
         FIT_PIECES.append(('hoop', hoop.name, mesh_bm(hoop)))
         boolean(head, hoop, 'UNION')
-    # double hooks on the widest hoop (the middle one before version 3), pointing at the driver (2026-12-07): the inward barb engages the
-    # wool and its fabric; the outward barb keeps a hand-tied nylon thread on the stem. Since 2026-12-10 each has a
-    # diamond eye for the thread. Barb undersides lean 43 deg and the eye's roof 42 deg from the print direction
-    # (mouth up), so they print without supports.
+    # the hooks on the widest hoop (barbed until 2026-12-23, hanging 16 mm in front of the hoop): owner 2026-12-23, nothing may hang
+    # free, so each is a gusset in the corner between the hoop's front face and the bar it stands at, joined to both (1 mm into the
+    # hoop, 1 mm into the bar along HOOK_H), with its diamond eye where the plastic round it is greatest. Its free edges: the inner one
+    # straight along Y (no overhang in the nose-up print) and the front one square to Y (faces up). The eye's roof leans 42 deg.
     yh, rh = hoops[-1]
     ey, er_ = HOOK_EYE
-    eyes, gap_bar, gap_wall, left_out, moved = [], 99.0, 99.0, [], []
-    t_of = {round(t, 9): (RIB_T if any(abs(t - r_) < 1e-9 for r_ in rib_az) else BAR_T) for t in strut_az}
-
-    def hoop_c(phi):                                      # the widest hoop's centre radius at azimuth phi: straight between its corners
-        sc = lambda t: rh * min(1.0, (head_inner_rho(yh, t) + 1.5) / (rh + 1.25))
-        a = max((t for t in strut_az if t <= phi % (2 * pi)), default=strut_az[-1] - 2 * pi)
-        b = min((t for t in strut_az if t > phi % (2 * pi)), default=strut_az[0] + 2 * pi)
-        A, B = np.array([sin(a), -cos(a)]) * sc(a), np.array([sin(b), -cos(b)]) * sc(b)
-        d = np.array([sin(phi), -cos(phi)])
-        M = np.array([[d[0], A[0] - B[0]], [d[1], A[1] - B[1]]])
-        return float(np.linalg.solve(M, A)[0])
-
-    def hook_poly(c):
-        return [(yh + 1.0, c + 1.2), (yh - 6.0, c + 1.2), (yh - 10.5, c + 5.4), (yh - 12.0, c + 4.6), (yh - 16.0, c),
-                (yh - 12.0, c - 4.6), (yh - 10.5, c - 5.4), (yh - 6.0, c - 1.2), (yh + 1.0, c - 1.2)]
-
-    def strut_gap(phi, poly):                             # hook (HOOK_T thick) to the nearest strut's plane (each taken as a whole half-plane)
-        return min(abs(r * sin(phi - t)) - t_of[round(t, 9)] / 2 - HOOK_T / 2 for t in strut_az for (_, r) in poly
-                   if cos(phi - t) > 0.0)
+    e1 = lambda y: 2.0 + (Y_APEX - 3.0 - y) / (Y_APEX - 3.0 - Y_CAGE_BASE) * (r_cone - 2.0)    # the bars' front edge (the cone)
+    yt = yh - HOOK_H
+    eyes, gap_wall = [], 99.0
+    hb0, fused, probes = part_bvh(head), 0, 0             # the hoops and bars, before any gusset (review 2026-12-23, M3)
     for k, th in enumerate(bar_az):
-        c = hoop_c(th) - 0.3                              # stem centre line (stem 2.4 wide)
-        poly = hook_poly(c)
-        if min(head_inner_rho(y, th) - r for (y, r) in poly) < 2.5:
-            # 2026-12-18/19: the flat floor comes up to the hoop here and the barbs would stand in it. Owner 2026-12-19: the wool
-            # holder also braces the bubble, so nothing of it is left out; it changes shape instead. This hook moves along the
-            # hoop, away from the floor on its own side, to the first place where all of it keeps 2.5 mm to the wall and the struts.
-            sg = 1.0 if sin(th) > 0 else -1.0
-            for i in range(1, 97):
-                phi = th + sg * radians(0.5 * i)
-                c = hoop_c(phi) - 0.3
-                poly = hook_poly(c)
-                gw, gs = min(head_inner_rho(y, phi) - r for (y, r) in poly), strut_gap(phi, poly)
-                if gw >= 2.5 and gs >= 2.5:
-                    break
-            else:
-                raise RuntimeError('hook on the bar at %.0f deg: no place on the hoop clear of the floor' % math.degrees(th))
-            moved.append(dict(from_deg=round(math.degrees(math.atan2(sin(th), cos(th))), 1),
-                              to_deg=round(math.degrees(math.atan2(sin(phi), cos(phi))), 1), to_wall_mm=round(gw, 2),
-                              to_strut_mm=round(gs, 2), stem_r=round(c, 2)))
-            gap_wall = min(gap_wall, gw)
-            th = phi
-        else:
-            rw = wall(Y_CAGE_BASE, th) + 2.0              # the bar this hook stands beside runs outwards towards the driver
-            for (y, r) in poly[2:4]:
-                gap_bar = min(gap_bar, 2.0 + (Y_APEX - 3.0 - y) * (rw - 2.0) / (Y_APEX - 3.0 - Y_CAGE_BASE) - r)
-                gap_wall = min(gap_wall, head_inner_rho(y, th) - r)
+        sc_ = rh * min(1.0, (head_inner_rho(yh, th) + 1.5) / (rh + 1.25))   # the hoop's corner here, as the hoop builds it
+        v_in = sc_ - 1.25 * sc_ / rh + 0.35                                  # 0.35 inside the hoop's inner face
+        if e1(yt) + 2.0 > wall(yt, th):
+            raise RuntimeError('gusset at %.0f deg: its bar has left the cone for the floor ahead of Y %.1f' % (math.degrees(th), yt))
+        poly = [(yh + 1.0, v_in), (yh + 1.0, e1(yh + 1.0) + 1.0), (yt, e1(yt) + 1.0), (yt, v_in)]
+        clear = np.array([(yh, v_in), (yh, e1(yh)), (yt, e1(yt)), (yt, v_in)], float)    # the gusset's open part: eye goes in here
+        C1 = np.roll(clear, -1, axis=0)
+        best = None
+        for uu in np.arange(yt + ey, yh - ey + 1e-9, 0.1):
+            for vv in np.arange(v_in + er_, e1(uu) - er_ + 1e-9, 0.1):
+                D = np.array([(uu - ey, vv), (uu, vv - er_), (uu + ey, vv), (uu, vv + er_)])
+                if not _inside_np(D, clear).all():
+                    continue
+                web = min(_pt_seg_d(D, clear, C1).min(), _pt_seg_d(clear, D, np.roll(D, -1, axis=0)).min())
+                if best is None or web > best[0] + 1e-9:
+                    best = (web, float(uu), float(vv))
+        if best is None or best[0] < HOOK_MIN_WEB:
+            raise RuntimeError('gusset %d: only %s mm of plastic round its eye' % (k, best and round(best[0], 2)))
+        web, eu_, ev_ = best
+        eye = [(eu_ + ey, ev_), (eu_, ev_ + er_), (eu_ - ey, ev_), (eu_, ev_ - er_)]
+        for (y, r) in ((yt, v_in), (yt, e1(yt)), (yh, v_in)):                 # the free corners to the wall
+            gap_wall = min(gap_wall, head_inner_rho(y, th) - r)
         V, W = radial(th)
-        eye = [(yh - 11.0 + ey, c), (yh - 11.0, c + er_), (yh - 11.0 - ey, c), (yh - 11.0, c - er_)]
-        web = min(_pt_seg_d(np.array(eye, float), np.array(poly[1:-2], float), np.array(poly[2:-1], float)).min(),
-                  _pt_seg_d(np.array(poly[1:-1], float), np.array(eye, float), np.array(eye[1:] + eye[:1], float)).min())
-        if web < HOOK_MIN_WEB:
-            raise RuntimeError('hook %d: only %.2f mm of plastic round its eye' % (k, web))
+        # fused: the gusset's 1 mm overlaps hold the hoop's and the bar's own plastic, at the hoop and along the bar
+        pts_ = [(yh + 0.5, 0.5 * (v_in + e1(yh)))] + [(u_, e1(u_) + 0.5) for u_ in np.linspace(yh - 1.0, yt + 1.0, 4)]
+        for u_, v_ in pts_:
+            probes += 1
+            fused += is_inside(hb0, Vector(org) + Vector(U) * u_ + Vector(V) * v_)
         hook = plate_mesh('hook%d' % k, poly, org, U, V, W, HOOK_T)
         boolean(hook, plate_mesh('hookeye%d' % k, eye, org, U, V, W, HOOK_T + 2.0), 'DIFFERENCE')
         FIT_PIECES.append(('hook', 'hook%d' % k, mesh_bm(hook)))      # for the ribs' clearance (check_ribs)
         boolean(head, hook, 'UNION')
-        eyes.append((Vector(org) + Vector(U) * (yh - 11.0) + Vector(V) * c, Vector(W), web))
-    if gap_bar < 2.5 or gap_wall < 2.5:
-        raise RuntimeError('cage hooks: %.1f mm to their bar, %.1f mm to the wall (2.5 wanted)' % (gap_bar, gap_wall))
+        eyes.append((Vector(org) + Vector(U) * eu_ + Vector(V) * ev_, Vector(W), web, poly))
+    if gap_wall < 2.5:
+        raise RuntimeError('cage gussets: their free corners come %.1f mm from the wall (2.5 wanted)' % gap_wall)
+    if fused != probes:
+        raise RuntimeError('cage gussets: %d of %d probes in their overlaps find no hoop or bar' % (probes - fused, probes))
     hb = part_bvh(head)
-    for k, (e, w, web) in enumerate(eyes):                # every eye is open: a thread passes
+    for k, (e, w, web, poly) in enumerate(eyes):                # every eye is open: a thread passes
         if is_inside(hb, e) or hb.ray_cast(e, w, 8.0)[0] is not None or hb.ray_cast(e, -w, 8.0)[0] is not None:
-            raise RuntimeError('hook %d: its eye is not open' % k)
-    HOOK_REPORT.update(count=len(eyes), left_out_az_deg=sorted(left_out), moved=moved, size_mm=[10.8, 16.0, HOOK_T], eye_mm=[2 * ey, 2 * er_],
-                       eye_web_mm=round(min(e[2] for e in eyes), 2), to_bar_mm=round(gap_bar, 1), to_wall_mm=round(gap_wall, 1),
-                       eyes_at_y=round(yh - 11.0, 1), hoop_r=round(rh, 1), cage_rim_y=Y_CAGE_BASE, cage_tip_y=Y_APEX - 3.0)
+            raise RuntimeError('gusset %d: its eye is not open' % k)
+    p0 = eyes[0][3]
+    HOOK_REPORT.update(count=len(eyes), kind='gusset', h_mm=HOOK_H, t_mm=HOOK_T, eye_mm=[2 * ey, 2 * er_],
+                       eye_web_mm=round(min(e[2] for e in eyes), 2), to_wall_mm=round(gap_wall, 1), fused_probes=[fused, probes],
+                       on_bar_mm=round(hypot(p0[2][0] - p0[1][0], p0[2][1] - p0[1][1]), 1),
+                       width_mm=[round(p0[1][1] - p0[0][1], 2), round(p0[2][1] - p0[3][1], 2)],
+                       eyes_at_y=sorted({round(float(e[0].y), 1) for e in eyes}), hoop_y=round(yh, 2), hoop_r=round(rh, 1),
+                       cage_rim_y=Y_CAGE_BASE, cage_tip_y=Y_APEX - 3.0)
     add_wool_gates(head, 'head')                 # the neck's ring
-    check_ribs(rib_plates, org, U, foot_r)
+    check_ribs(rib_plates, org, U, head)
     RIB_PLATES.extend(rib_plates)
     # blind holes for threaded inserts in the seat ledge
     for k, az in enumerate(HOLE_AZ):
@@ -1116,29 +1133,34 @@ def build_head():
                       hoop_spans_mm=[round(2 * r * sin(pi / len(strut_az)), 1) for (_, r) in hoops])
 
 
-def wool_fin_outline(wall, u_b, h=WOOL_H):
-    """one wool holder in its own plane: u along +Y (the print direction), v inwards; wall(u) is the wall's v.
-    Outline: B foot of the ramp, C tip, D, T hook point, N notch, K back foot, then the root 2 mm inside the wall.
-    Returns the outline, the eye (a diamond) and the number of exposed edges at the start of the outline."""
+def wool_fin_outline(wall, u_b, h, ramp, top):
+    """one solid wool fin in its own plane (owner 2026-12-23: joined along its whole root, no hook): u along the print direction
+    (up), v inwards; wall(u) is the wall's v. Outline: B the ramp's foot on the wall, C the tip h above the wall, D the top's end,
+    which follows the wall at the same height for `top` mm, K the back edge's foot (straight out to the wall, facing up in print),
+    then the root 2 mm inside the wall. The ramp keeps its angle in world terms (1/ramp inwards per mm up), so on a wall that leans
+    in as the print rises (the tail's cone) it climbs off the wall more slowly. Returns the outline, the eye (a diamond, where the
+    plastic round it is greatest) and the number of exposed edges at the start of the outline."""
     wb = wall(u_b)
-    uc = u_b + WOOL_RAMP * h
-    for _ in range(8):                  # the ramp keeps its angle in world terms; the tip lands h above the wall
-        uc = u_b + WOOL_RAMP * (wall(uc) + h - wb)
-    vc = wb + (uc - u_b) / WOOL_RAMP
-    B, C, D = (u_b, wb), (uc, vc), (uc + 4.0, vc)
-    T, N = (uc + 8.0, vc - 5.5), (uc + 3.0, vc - 4.0)
-    uk = uc + 5.5
-    K = (uk, wall(uk))
-    n = max(3, int((uk - u_b) / 2.0) + 1)
-    root = [(uk + (u_b - uk) * i / n, wall(uk + (u_b - uk) * i / n) - 2.0) for i in range(n + 1)]
-    outline = [B, C, D, T, N, K] + root
-    eye = place_wool_eye(outline, 5, wall)
-    return outline, eye, 5
+    if 1.0 / ramp <= (wall(u_b + 1.0) - wb) + 0.05:
+        raise RuntimeError('wool fin: the wall leans in as steeply as the ramp at u %.1f; the fin would never leave it' % u_b)
+    uc = u_b + ramp * h
+    for _ in range(40):                 # the tip lands h above the wall
+        uc = u_b + ramp * (wall(uc) + h - wb)
+    vc = wb + (uc - u_b) / ramp
+    ud = uc + top
+    B, C, D, K = (u_b, wb), (uc, vc), (ud, wall(ud) + h), (ud, wall(ud))
+    n = max(3, int((ud - u_b) / 2.0) + 1)
+    root = [(ud + (u_b - ud) * i / n, wall(ud + (u_b - ud) * i / n) - 2.0) for i in range(n + 1)]
+    outline = [B, C, D, K] + root
+    eye = place_wool_eye(outline, 3, wall)
+    return outline, eye, 3
 
 
 def wool_eye_clearance(Cs, outline, n_exp, wall_u, wall_v):
     """for eye centres Cs (m, 2): the least plastic between the eye and the fin's exposed edges or the wall, and
-    whether the whole eye lies inside the fin's outline"""
+    whether the whole eye lies inside the fin's outline. The wall is the polyline (wall_u, wall_v): the plastic to it is the
+    shortest distance between the eye and that line, square to the wall (review 2026-12-23, I3: measured along v it read 2.73 mm
+    on the tail's 28.4-degree cone where 2.43 was true); an eye with a corner below the wall gets -1"""
     eu, ev = WOOL_EYE
     off = np.array([(-eu, 0.0), (0.0, -ev), (eu, 0.0), (0.0, ev)])
     E = Cs[:, None, :] + off[None]                                   # (m, 4, 2)
@@ -1152,7 +1174,12 @@ def wool_eye_clearance(Cs, outline, n_exp, wall_u, wall_v):
         for q in P:
             t = np.clip(((q - A_) * AB).sum(1) / (AB ** 2).sum(1), 0.0, 1.0)
             d2 = np.minimum(d2, np.hypot(*(A_ + t[:, None] * AB - q).T))
-    d3 = (E[:, :, 1] - np.interp(E[:, :, 0], wall_u, wall_v)).min(1)                # above the wall
+    Wp = np.stack([np.asarray(wall_u, float), np.asarray(wall_v, float)], 1)
+    d3 = _pt_seg_d(E.reshape(-1, 2), Wp[:-1], Wp[1:]).reshape(m, -1).min(1)       # eye corners to the wall
+    for k in range(4):                                                # the wall's points to the eye's edges
+        d3 = np.minimum(d3, _pt_seg_d(Wp, E[:, k], E[:, (k + 1) % 4]).min(0))
+    above = (E[:, :, 1] - np.interp(E[:, :, 0], wall_u, wall_v)).min(1) > 0.0
+    d3 = np.where(above, d3, -1.0)
     ins = _inside_np(E.reshape(-1, 2), np.array(outline, float)).reshape(m, 4).all(1)
     return np.minimum(np.minimum(d1, d2), d3), ins
 
@@ -1190,7 +1217,7 @@ def wool_fin_checks(name, outline, eye, n_exp, wall):
     if worst > 45.0 + 1e-6:
         raise RuntimeError('%s: a downward face %.1f deg from vertical (print limit 45)' % (name, worst))
     c = np.array([[(eye[0][0] + eye[2][0]) / 2, (eye[1][1] + eye[3][1]) / 2]])
-    wall_u = np.arange(c[0, 0] - eu - 1.0, c[0, 0] + eu + 1.0, 0.25)
+    wall_u = np.arange(c[0, 0] - eu - 6.0, c[0, 0] + eu + 6.0, 0.25)   # wide enough for the nearest point of a sloping wall
     d, ins = wool_eye_clearance(c, outline, n_exp, wall_u, np.array([wall(u) for u in wall_u]))
     web = float(d[0]) if ins[0] else -1.0
     if web < WOOL_MIN_WEB - 1e-6:
@@ -1199,18 +1226,22 @@ def wool_fin_checks(name, outline, eye, n_exp, wall):
 
 
 def add_wool_gates(part, which):
-    """the head's ring of wool holders in the bubble's neck (TL v2 also had rings in its cap and body), each fin draped
-    on the wall a ray finds. Each eye goes to WOOL_NECK_S; where that would leave the fin's foot behind the socket's front face
-    (the head's bubble wall ends there, 2026-12-22), the foot stays WOOL_FOOT_MARGIN ahead of it: the last place the fin fits."""
+    """the rings of solid wool fins (TL v2 had rings in its neck, cap and body), each fin draped on the wall a ray finds.
+    head, 'neck': each eye goes to WOOL_NECK_S; where that would leave the fin's foot behind the socket's front face (the head's
+    bubble wall ends there, 2026-12-22), the foot stays WOOL_FOOT_MARGIN ahead of it: the last place the fin fits.
+    tail, 'cone' (owner 2026-12-23): each foot TAIL_FIN_FOOT behind the place where the inner cone meets the spigot's bore."""
     bvh = part_bvh(part)
-    for (pt, leg, outer, azs) in WOOL_GATES:
+    for gate in WOOL_GATES:
+        pt, leg, azs, sg = gate['part'], gate['leg'], gate['azs'], gate['sg']
         if pt != which:
             continue
-        if leg != 'neck':
-            raise RuntimeError('wool %s: only the neck ring is built here' % leg)
-        sg = -1.0                                       # the head prints with -Y up
-        U, h_fin, zc = (0.0, sg, 0.0), WOOL_NECK_H, Z4
+        U, h_fin, zc = (0.0, sg, 0.0), gate['h'], Z4
         fins = []
+        boss_bms = []
+        if pt == 'tail':
+            for f_ in [seam_screw(az_) for az_ in layout.SEAM_SCREW_AZ]:   # the bosses go on later (seam_joint): their outlines now
+                ob_ = plate_mesh('seam_boss_wool', f_['boss'], (0.0, 0.0, Z4), (0.0, 1.0, 0.0), f_['V'], f_['W'], f_['boss_t'])
+                boss_bms.append(mesh_bm(ob_)); me_ = ob_.data; bpy.data.objects.remove(ob_); bpy.data.meshes.remove(me_)
         for k, al in enumerate(azs):
             ar = radians(al)
             V = (-cos(ar), 0.0, -sin(ar))               # inwards
@@ -1223,31 +1254,49 @@ def add_wool_gates(part, which):
                 if h[0] is None:
                     raise RuntimeError('wool %s %s: no wall at y %.1f' % (leg, al, u))
                 return (h[0] - o).dot(Vv)
-            u_min = sg * (SOCKET_Y0 - WOOL_FOOT_MARGIN)  # the foot (the fin's rearmost point) no further back than this
-            u_b = max(-(Y_SEAT + WOOL_NECK_S) - 20.0, u_min)     # move the foot until the eye lies at WOOL_NECK_S
-            for _ in range(25):
-                outline, eye, n_exp = wool_fin_outline(wall, u_b, h_fin)
-                u_b = max(u_b + 0.7 * (-(Y_SEAT + WOOL_NECK_S) - (eye[0][0] + eye[2][0]) / 2), u_min)
-            outline, eye, n_exp = wool_fin_outline(wall, u_b, h_fin)
+            fin_of = lambda u: wool_fin_outline(wall, u, h_fin, gate['ramp'], gate['top'])
+            if leg == 'neck':
+                u_min = sg * (SOCKET_Y0 - WOOL_FOOT_MARGIN)  # the foot (the fin's rearmost point) no further back than this
+                u_b = max(-(Y_SEAT + WOOL_NECK_S) - 20.0, u_min)     # move the foot until the eye lies at WOOL_NECK_S
+                for _ in range(25):
+                    outline, eye, n_exp = fin_of(u_b)
+                    u_b = max(u_b + 0.7 * (-(Y_SEAT + WOOL_NECK_S) - (eye[0][0] + eye[2][0]) / 2), u_min)
+            elif leg == 'cone':
+                u_min = sg * (tail_bore_end_y() + TAIL_FIN_FOOT)
+                u_b = u_min
+            else:
+                raise RuntimeError('wool %s: no rule for where its fins go' % leg)
+            outline, eye, n_exp = fin_of(u_b)
             if min(p_[0] for p_ in outline) < u_min - 1e-6:
-                raise RuntimeError('wool %s %s: the fin reaches behind the socket\'s front face' % (leg, al))
+                raise RuntimeError('wool %s %s: the fin reaches below its lowest place in print (u %.2f)' % (leg, al, u_min))
             name = 'wool_%s%d' % (leg, k)
             chk = wool_fin_checks(name, outline, eye, n_exp, wall)
             fin = plate_mesh(name, outline, (0.0, 0.0, zc), U, V, W, WOOL_T)
+            if pt == 'tail':                          # 3 mm from every seam boss (review 2026-12-23, M4: the fin at 60 deg lies on
+                fb = mesh_bm(fin)                     # the meridian of the screw at +150 deg from straight down)
+                chk['to_seam_bosses_mm'] = round(min(mesh_gap(fb, b) for b in boss_bms), 2)
+                fb.free()
+                if chk['to_seam_bosses_mm'] < 3.0:
+                    raise RuntimeError('%s: %.2f mm from a seam boss (3 wanted)' % (name, chk['to_seam_bosses_mm']))
             boolean(fin, plate_mesh(name + '_eye', eye, (0.0, 0.0, zc), U, V, W, WOOL_T + 2.0), 'DIFFERENCE')
             v0 = volume(part)
-            FIT_PIECES.append(('fin', name, mesh_bm(fin)))                # for the ribs' clearance (check_ribs)
+            if pt == 'head':
+                FIT_PIECES.append(('fin', name, mesh_bm(fin)))            # for the ribs' clearance (check_ribs)
             boolean(part, fin, 'UNION')
             ec = ((eye[0][0] + eye[2][0]) / 2, (eye[1][1] + eye[3][1]) / 2)
             fins.append(dict(azimuth_deg=al, added_cm3=round((volume(part) - v0) / 1000.0, 3), **chk,
                              y_range=[round(sg * outline[0][0], 1), round(sg * outline[3][0], 1)], eye_y=round(sg * ec[0], 2),
+                             tip_h_mm=round(outline[1][1] - wall(outline[1][0]), 2), root_mm=round(abs(outline[3][0] - outline[0][0]), 2),
                              eye_world=[round(c_, 2) for c_ in (Vector((0.0, sg * ec[0], zc)) + ec[1] * Vv)],
                              eye_dir=[round(c_, 4) for c_ in W],
-                             root_world=[round(c_, 2) for c_ in (Vector((0.0, sg * (outline[0][0] + outline[5][0]) / 2, zc))
-                                                                 + (wall((outline[0][0] + outline[5][0]) / 2) + 1.5) * Vv)]))
-        WOOL_REPORT.append(dict(part=pt, leg=leg, zc=round(zc, 2), hooks_y=round(fins[0]['y_range'][1], 1),
-                                s_hooks_mm=round(fins[0]['y_range'][1] - Y_SEAT), eye_y_mapped=round(Y_SEAT + WOOL_NECK_S, 2),
-                                foot_y_max=SOCKET_Y0 - WOOL_FOOT_MARGIN, fins=fins))
+                             root_world=[round(c_, 2) for c_ in (Vector((0.0, sg * (outline[0][0] + outline[3][0]) / 2, zc))
+                                                                 + (wall((outline[0][0] + outline[3][0]) / 2) + 1.5) * Vv)]))
+        g = dict(part=pt, leg=leg, zc=round(zc, 2), h_mm=h_fin, ramp=gate['ramp'], top_mm=gate['top'], fins=fins)
+        if leg == 'neck':
+            g.update(eye_y_mapped=round(Y_SEAT + WOOL_NECK_S, 2), foot_y_max=SOCKET_Y0 - WOOL_FOOT_MARGIN)
+        else:
+            g.update(foot_y=round(sg * u_min, 2), cone_from_y=round(tail_bore_end_y(), 2))
+        WOOL_REPORT.append(g)
 
 
 def check_wool(parts):
@@ -1536,6 +1585,93 @@ def lowest_magnet_after_cut(head, b):
     pk['clear_behind_opening_after_cut_mm'] = round(min(clear, 400.0), 1)
     pk['channel_after_cut_mm'] = round(s_exit - s_end, 1)
     return P, w, t, ec, s_end
+
+
+# ---- the bottom magnet channel's opening, marked (owner, 2026-12-23: "can't see one of the tubes connecting to the waveguide
+# magnets at the bottom"; the mark accepted the same day). Its NUT_GATE film lies flush with the front contact face, so a groove
+# round it shows where to push through. MARK_W wide and MARK_D deep (MARK_W bridges in print, on the face that prints on supports),
+# MARK_GAP outside the film's outline on the face. The face's top edge is where the cut's 45-degree notch begins (relief_prism
+# trims 1 mm off the face: z1 - 1.0), and the opening's top lies only 0.7 mm under it, so the groove runs out into the notch's face
+# there and reads as a horseshoe open upwards (final review 2026-12-23: stopped short of that edge, it left a 0.5 mm sliver at each
+# end). It keeps MARK_TO_LAND from the front pads' lands (docs/superpowers/specs/2026-12-23-rear-cap-lower-screws-design.md, item 4)
+MARK_W, MARK_D, MARK_GAP, MARK_TO_LAND = 1.2, 0.6, 1.5, 2.0
+
+
+def face_top_z(b):
+    """Z of the front contact face's top edge: where relief_prism's lower face, from (y0 - RELIEF, z1) to (y0 + FACE_GAP,
+    z1 - FACE_GAP), crosses the face's plane y0 (z1 - 1.0)"""
+    (ya, za), (yb, zb) = (b['y0'] - layout.RELIEF, b['z1']), (b['y0'] + layout.FACE_GAP, b['z1'] - layout.FACE_GAP)
+    return za + (zb - za) * (b['y0'] - ya) / (yb - ya)
+
+
+def magnet_mark(head, pads):
+    """cut the groove round the film over the pocket at 200 degrees, where its channel meets the front contact face, and check it:
+    the face's top edge where face_top_z puts it, the groove's floor all round below that edge, the plastic behind it, the face
+    beside it, its distance to the front pads' lands. Raises where a limit is missed"""
+    P, n, t, ec, er = guard_frame(200.0); w = -n
+    y0, top = layout.FRONT_Y, face_top_z(layout.block())
+    Q = P + w * ((y0 - P.y) / w.y)                                       # the channel's axis on the face
+    r_film = MAG_POCKET_D / 2 + 0.3
+    r_open = r_film / w.y                                                # the film's outline on the face: its long half-axis
+    r_in = r_open + MARK_GAP; r_out = r_in + MARK_W
+    N, ex, ez = Vector((0.0, 1.0, 0.0)), Vector((1.0, 0.0, 0.0)), Vector((0.0, 0.0, 1.0))
+    # 0.5 past the face towards the box: there the notch stands 1.5 high over the face's top, the groove's circle 1.1, so the tool
+    # stays in air on that side (1.0 would nick the notch's far face)
+    tool = tilted_cylinder('magmark_out', Q, N, ex, ez, r_out, -MARK_D, 0.5, n=96)
+    boolean(tool, tilted_cylinder('magmark_in', Q, N, ex, ez, r_in, -MARK_D - 1.0, 2.0, n=96), 'DIFFERENCE')
+    boolean(head, tool, 'DIFFERENCE')
+    bvh = part_bvh(head)
+    # the edge: the face just under it, the notch just over it (above the film's top, at the channel's X)
+    edge_ok = all(h[0] is not None and abs(h[3] - 0.5) < 0.02 for h in [bvh.ray_cast(Vector((Q.x, y0 + 0.5, top - 0.15)), -N, 5.0)])
+    edge_ok &= all(h[0] is None or h[3] > 0.55 for h in [bvh.ray_cast(Vector((Q.x, y0 + 0.5, top + 0.15)), -N, 5.0)])
+    r_mid, floor, behind, n_floor = r_in + MARK_W / 2, 0, 99.0, 0
+    for k in range(72):
+        c, s = cos(2 * pi * (k + 0.37) / 72), sin(2 * pi * (k + 0.37) / 72)
+        q = Q + ex * (r_mid * c) + ez * (r_mid * s)
+        if q.z > top - 0.3:
+            continue
+        n_floor += 1
+        h = bvh.ray_cast(q + N * 0.5, -N, 5.0)
+        if h[0] is not None and abs(h[3] - 0.5 - MARK_D) < 0.02:
+            floor += 1
+            h2 = bvh.ray_cast(h[0] - N * 1e-3, -N, 100.0)
+            behind = min(behind, (h2[3] if h2[0] is not None else 99.0) + 1e-3)
+    beside = sum(1 for k in range(36)
+                 for h in [bvh.ray_cast(Q + ex * ((r_out + 1.0) * cos(2 * pi * k / 36)) + ez * ((r_out + 1.0) * sin(2 * pi * k / 36)) + N * 0.5, -N, 5.0)]
+                 if (Q.z + (r_out + 1.0) * sin(2 * pi * k / 36)) < top and h[0] is not None and abs(h[3] - 0.5) < 0.02)
+    n_beside = sum(1 for k in range(36) if (Q.z + (r_out + 1.0) * sin(2 * pi * k / 36)) < top)
+    to_land = 99.0
+    for p in pads:
+        if p['face'] != 'front':
+            continue
+        cx, cz = p['centre'][0], p['centre'][2]
+        a_, b_ = p['land_mm'][0] / 2, p['land_mm'][1] / 2                  # along x and z (the front pads lie along x)
+        to_land = min(to_land, min(hypot(cx + a_ * cos(2 * pi * j / 720) - Q.x, cz + b_ * sin(2 * pi * j / 720) - Q.z)
+                                   for j in range(720)) - r_out)
+    # the groove's inner edge (a circle) round the film's outline (an ellipse, its long half-axis along the channel's lean): the
+    # plastic between them, least and most, round the ellipse
+    u = Vector((w.x, 0.0, w.z)).normalized(); v = Vector((-u.z, 0.0, u.x))
+    gaps = [r_in - (u * (r_open * cos(2 * pi * j / 720)) + v * (r_film * sin(2 * pi * j / 720))).length for j in range(720)]
+    rep = dict(centre_xyz=[round(c, 3) for c in Q], r_in_mm=round(r_in, 3), r_out_mm=round(r_out, 3), width_mm=MARK_W, depth_mm=MARK_D,
+               gap_to_opening_mm=[round(min(gaps), 3), round(max(gaps), 3)], opening_long_half_axis_mm=round(r_open, 3),
+               face_top_z=round(top, 3), face_top_found=bool(edge_ok),
+               opening_top_to_edge_mm=round(top - (Q.z + hypot(r_open * u.z, r_film * v.z)), 2),
+               floor_rays=[floor, n_floor], face_beside_rays=[beside, n_beside], plastic_behind_mm=round(behind, 2),
+               to_pad_land_mm=round(to_land, 2))
+    problems = []
+    if not edge_ok:
+        problems.append('the face\'s top edge is not at Z %.2f' % top)
+    if floor != n_floor or n_floor < 48:
+        problems.append('its floor found by %d of %d rays' % (floor, n_floor))
+    if beside != n_beside:
+        problems.append('the face beside it found by %d of %d rays' % (beside, n_beside))
+    if behind < 2.0:
+        problems.append('%.2f mm of plastic behind its floor (2 wanted)' % behind)
+    if to_land < MARK_TO_LAND:
+        problems.append('%.2f mm from a pad\'s land (%g wanted)' % (to_land, MARK_TO_LAND))
+    if problems:
+        raise RuntimeError('magnet mark: ' + '; '.join(problems))
+    return rep
 
 
 def cut_to_box(head):
@@ -2101,7 +2237,8 @@ def check_spanner(head, obstacles):
 # v2's air cut trimmed its boss. The bore runs from the mouth to CABLE_BORE_PAST past the inner wall. Each foot starts at
 # layout.CABLE_BOSS_Y_START and steps forward until the bore's checks hold (cable_try); the cage and the seam screws must then lie
 # CABLE_FEATURE_GAP clear, or the build stops (Task 5 ruling 2). Each cable runs in the open from its pipe's mouth to its own
-# sealed hole in the box top (layout.BOX_CABLE_HOLES): cable_routes, which the feet's spanner keeps clear of (check_spanner).
+# channel in the guide over the box top's one cable hole (layout.CABLE_HOLE, since 2026-12-23; until then a sealed hole per cable):
+# cable_routes, which the feet's spanner keeps clear of (check_spanner).
 # Prior art checked: TL v2 build_tl_v2.py cable_pipe/cable_boss/check_cable (7afe734), copied and adapted; cable glands rejected (TL v2).
 CABLE_BOSS_IN = 8.0              # the boss starts this far inside the outer surface, along the axis (the wall is 4.4 to 8 deep there)
 CABLE_BORE_PAST = 2.0            # the bore runs on this far past the inner wall, on its deepest line, into the bubble's air
@@ -2442,46 +2579,87 @@ def check_cable(head):
                 pipe_list=out)
 
 
-def cable_routes():
-    """each cable's route as a segment with a radius, for check_spanner: from its pipe's mouth to its own hole's centre in the box
-    top (layout.BOX_CABLE_HOLES, on the pipe's side), at the box top"""
+# Each cord's way from its pipe to the guide, in two straight legs (2026-12-23): back along the flank from the pipe's mouth to
+# CABLE_ROUTE_VIA, behind the seam and the solid under the bubble's rear end, then across under the tail to its channel. A straight
+# line from the mouth to the guide passed 2.7 mm from that solid's rear corner (and turned 83 degrees at the mouth). Through the via
+# point the route clears the parts by 9.8 mm, turns 61.5 degrees at the mouth (41.8 on the way to the old holes beside the rear
+# studs; a flat cord bends across its 4 mm side) and 45 at the via point, and leaves the rear feet's spanner 10.7 mm (6.2 before).
+# A via point low beside the stud would turn the cord only 37 degrees at the mouth but bring it back to the spanner. The via point:
+# CABLE_ROUTE_VIA[0] off the middle line on the pipe's side, at Y [1], [2] above the box top (Claude's call). From there the cord
+# runs over the guide to CABLE_ROUTE_DROP above its channel and drops straight in (final review 2026-12-23, M1: run straight to
+# the channel's top it came in at 85 degrees and through the guide's rim); that turn down, about 95 degrees, is the route's
+# sharpest, in the room CABLE_GUIDE_ROOM keeps under the tail, and is reported as route_entry_bend_deg
+CABLE_ROUTE_VIA = (60.0, 140.0, 15.0)
+CABLE_ROUTE_DROP = 10.0
+
+
+def cable_paths():
+    """each cable's way as points, one list per pipe in CABLE_PIPES order: its pipe's mouth, the via point, CABLE_ROUTE_DROP above
+    its own channel in the cable guide over the box top's hole (cable_channel_xy: W on the left, as its pipe), and the channel's
+    top on the guide's end face"""
     out = []
     for f in CABLE_PIPES:
-        hx, hy = next(h for h in layout.BOX_CABLE_HOLES if h[0] * f['V'].x > 0.0)
-        out.append((np.array(f['pt'](f['t_out'], 0.0, 0.0)[:]), np.array((hx, hy, layout.BOX_TOP_Z)), CABLE_ROUTE_R))
+        s = copysign(1.0, f['V'].x)
+        hx, hy = cable_channel_xy(s)
+        cx, _ = layout.CABLE_HOLE
+        top = layout.BOX_TOP_Z + layout.CABLE_GUIDE['proud']
+        out.append([np.array(f['pt'](f['t_out'], 0.0, 0.0)[:]),
+                    np.array((cx + s * CABLE_ROUTE_VIA[0], CABLE_ROUTE_VIA[1], layout.BOX_TOP_Z + CABLE_ROUTE_VIA[2])),
+                    np.array((hx, hy, top + CABLE_ROUTE_DROP)), np.array((hx, hy, top))])
     return out
 
 
-def check_cable_routes(parts):
-    """each route in the open (Task 5 ruling 3): beyond its mouth, CABLE_ROUTE_CLEAR from the parts (the head: plate, scoops, feet and
-    bubble, with the tail), its own pipe's faces aside (it leaves through the mouth's face: it must point away from the boss), and
-    clear of every stud's slot through the plate. Fills route_clear_mm, route_to_xy and the bend at the mouth into the report's
-    pipe_list; raises where a limit is missed"""
+def cable_routes():
+    """the cables' ways as segments with a radius (a, b, r), every leg of both: the obstacles for check_spanner and the seam's key"""
+    return [(P[i], P[i + 1], CABLE_ROUTE_R) for P in cable_paths() for i in range(len(P) - 1)]
+
+
+def check_cable_routes(parts, guide):
+    """each route in the open (Task 5 ruling 3), every leg of it (cable_paths): beyond its mouth, CABLE_ROUTE_CLEAR from the parts
+    (the head: plate, scoops, feet and bubble, with the tail), its own pipe's faces aside (it leaves through the mouth's face: it
+    must point away from the boss), and clear of every stud's slot through the plate; every leg but the last (the drop into its
+    channel) as far from the cable guide. Fills route_clear_mm (the parts) and route_clear_guide_mm, the route's points and its
+    bends (at the mouth, against the pipe's axis; at each point after it, the last the turn down into the channel) into the
+    report's pipe_list; raises where a limit is missed"""
     problems = []
-    for f, (A, B, rr), e in zip(CABLE_PIPES, cable_routes(), CABLE_REPORT['pipe_list']):
+    rr = CABLE_ROUTE_R
+    gtree = part_bvh(guide)
+    for f, P, e in zip(CABLE_PIPES, cable_paths(), CABLE_REPORT['pipe_list']):
         trees = []
         for ob in parts:
             mine = set(np.nonzero(in_cable_boss(f, mesh_arrays(ob)[1], 0.5))[0].tolist()) if ob.name == 'CH_Head' else set()
             trees.append(_faces_bvh(ob, lambda p, cs: p.index not in mine)[0])
-        a, b = Vector(A.tolist()), Vector(B.tolist())
-        L = (b - a).length; u = (b - a) / L
-        cos_axis = u.dot(f['d'])
-        clear, at = 99.0, None
-        for s in np.arange(0.0, L + 1e-9, 0.25):
-            p = a + u * s
-            g = min(t_.find_nearest(p)[3] for t_ in trees) - rr
-            if g < clear:
-                clear, at = g, [round(c, 1) for c in p]
-            if layout.FLOOR_Z - rr <= p.z <= layout.FLOOR_Z + layout.PLATE_T + rr:
-                for sx, sy in layout.STUDS:
-                    if in_slot(p.x, p.y, sx, sy, rr):
-                        problems.append('route %g: crosses the slot at (%g, %g)' % (f['az'], sx, sy))
-        e.update(route_clear_mm=round(clear, 2), route_clear_at=at, route_to_xy=[float(B[0]), float(B[1])],
-                 route_len_mm=round(L, 1), route_bend_deg=round(math.degrees(math.acos(max(-1.0, min(1.0, cos_axis)))), 1))
+        V = [Vector(p.tolist()) for p in P]
+        legs = [(V[i], V[i + 1]) for i in range(len(V) - 1)]
+        dirs = [(b - a).normalized() for a, b in legs]
+        cos_axis = dirs[0].dot(f['d'])
+        clear, at, gclear = 99.0, None, 99.0
+        for k, (a, b) in enumerate(legs):
+            L = (b - a).length; u = (b - a) / L
+            for s in np.arange(0.0, L + 1e-9, 0.25):
+                p = a + u * s
+                g = min(t_.find_nearest(p)[3] for t_ in trees) - rr
+                if g < clear:
+                    clear, at = g, [round(c, 1) for c in p]
+                if k < len(legs) - 1:
+                    gclear = min(gclear, gtree.find_nearest(p)[3] - rr)
+                if layout.FLOOR_Z - rr <= p.z <= layout.FLOOR_Z + layout.PLATE_T + rr:
+                    for sx, sy in layout.STUDS:
+                        if in_slot(p.x, p.y, sx, sy, rr):
+                            problems.append('route %g: crosses the slot at (%g, %g)' % (f['az'], sx, sy))
+        bends = [round(math.degrees(math.acos(max(-1.0, min(1.0, dirs[i].dot(dirs[i + 1]))))), 1) for i in range(len(dirs) - 1)]
+        e.update(route_clear_mm=round(clear, 2), route_clear_at=at, route_clear_guide_mm=round(gclear, 2), route_entry_bend_deg=bends[-1],
+                 route_to_xy=[float(P[-1][0]), float(P[-1][1])],
+                 route_from_xyz=[round(float(c), 3) for c in P[0]], route_via_xyz=[[round(float(c), 3) for c in p] for p in P[1:-1]],
+                 route_to_xyz=[round(float(c), 3) for c in P[-1]],
+                 route_len_mm=round(sum((b - a).length for a, b in legs), 1),
+                 route_bend_deg=round(math.degrees(math.acos(max(-1.0, min(1.0, cos_axis)))), 1), route_via_bend_deg=bends)
         if cos_axis <= 0.0:
             problems.append('route %g: runs back into its boss' % f['az'])
         if clear < CABLE_ROUTE_CLEAR:
             problems.append('route %g: %.2f mm from the parts at %s' % (f['az'], clear, at))
+        if gclear < CABLE_ROUTE_CLEAR:
+            problems.append('route %g: %.2f mm from the cable guide before it drops into its channel' % (f['az'], gclear))
     if problems:
         raise RuntimeError('cable routes: ' + '; '.join(problems))
     return [dict(az_deg=e['az_deg'], route_clear_mm=e['route_clear_mm']) for e in CABLE_REPORT['pipe_list']]
@@ -2598,8 +2776,9 @@ def check_tail(tail):
 
 def bubble_shape(head):
     """the bubble's main numbers (design 2026-12-22, §1 and §4), from bubble.py, and the socket measured on the head: the vertices
-    of its bore (within 0.5 mm of SOCKET_R from its front face to where the lead-in chamfer starts; the ribs' legs stand further in,
-    at RIB_LEG_R) give its radius and its front end, the chamfer's outer edge on the seam plane its back end"""
+    of its bore (within 0.5 mm of SOCKET_R from its front face to where the lead-in chamfer starts; the ribs end RIB_REAR_CLEAR
+    ahead of the front face and step onto the ring beyond SOCKET_R + 1) give its radius and its front end, the chamfer's outer edge
+    on the seam plane its back end"""
     t = bubble.tip()
     vs = [v.co for v in head.data.vertices]
     rad = lambda c: hypot(c.x, c.z - Z4)
@@ -2617,13 +2796,14 @@ def bubble_shape(head):
                 rib_foot_yr=[round(c, 2) for c in RIB_FOOT],
                 socket=dict(y0=round(min(ends), 3), y1=round(max(ends), 3), r=round(sum(bore) / len(bore), 3)),
                 scale=bubble.S, keep_r=bubble.KEEP_R, cage=dict(base_y=round(Y_CAGE_BASE, 3), apex_y=round(Y_APEX, 3),
-                                                                 rib_leg_r=RIB_LEG_R, rib_bed_y=Y_BED))
+                                                                 rib_rear_y=round(SOCKET_Y0 - RIB_REAR_CLEAR, 3),
+                                                                 support_r_out=SUP_R_OUT, bed_y=Y_BED))
 
 
 # ============================== the seam joint (head revision 2026-12-22, Task 3; design §4) ==============================
 # The tail's spigot carries an O-ring (layout.ORING) in a groove 2 mm behind its front end; the socket's mouth has a lead-in chamfer
-# (HEAD_INSIDE). Four flush M4 countersunk screws (ISO 10642) go square to the bubble's outside at SEAM_SCREW_Y through the head's
-# wall into threaded inserts on the spigot's inside: the seat's M4/M6 self-tapping inserts in the same Ø5.0 x 14 blind holes
+# (HEAD_INSIDE). Six flush M4 countersunk screws (ISO 10642; four until 2026-12-23) go square to the bubble's outside at SEAM_SCREW_Y
+# through the head's wall into threaded inserts on the spigot's inside: the seat's M4/M6 self-tapping inserts in the same Ø5.0 x 14 blind holes
 # (INSERT_OD, HOLE_R, HOLE_DEPTH). Each insert sits in a boss, a prism in its screw's meridian plane standing on the tail's print bed
 # (the spigot's front end, SOCKET_Y0): its inner face runs along the axis, its top face along the insert, its sides square to the
 # plane, so none of its faces overhangs (the tail prints tip up). It keeps SEAM_WALL of plastic round the insert and past the hole.
@@ -2636,6 +2816,13 @@ SEAM_WALL = HOLE_WALL_MIN + 0.25  # plastic round the insert and past the hole's
 SEAM_SWEEP = 30.0                # each boss slid back along +Y this far (the tail slides on): from behind the ribs' feet to its seat
 SEAM_N = 48                      # sides of the holes and the countersink
 SEAM_RELIEF = 0.5                # each clearance hole's edge in the socket's bore broken 45 degrees, this deep at its shallowest (T3-c10)
+# A hex key reaches each screw (2026-12-23, with the two low screws): a straight tool SEAM_KEY_W wide along the screw's axis, from
+# its head out to SEAM_KEY_REACH, clear of the head, the tail and the box, and SEAM_KEY_CABLE from the cables' routes. 100 mm takes
+# a straight 2.5 mm hex driver; an ISO 2936 key's long arm is 56 (Claude's call). The driver's handle, SEAM_KEY_HANDLE_R round the
+# axis from SEAM_KEY_HANDLE_FROM out to twice the reach, must clear them too (final review 2026-12-23: the shaft alone did not show
+# that the driver fits)
+SEAM_KEY_W, SEAM_KEY_REACH, SEAM_KEY_CABLE = 4.0, 100.0, 1.0
+SEAM_KEY_HANDLE_FROM, SEAM_KEY_HANDLE_R = 75.0, 15.0
 SEAM_SCREWS = []                 # each screw's frame and sizes, from seam_joint for check_seam
 SEAM_REPORT = {}
 
@@ -2714,7 +2901,7 @@ def seam_screw(az):
 
 
 def seam_joint(head, tail):
-    """cut the O-ring's groove into the spigot, add the four bosses inside it, bore the inserts' blind holes into them and the
+    """cut the O-ring's groove into the spigot, add the bosses inside it (one a screw), bore the inserts' blind holes into them and the
     clearance holes with their countersinks into the head, each square to the surface (design §4, Task 3)"""
     g = layout.ORING
     gy0, gy1, gb = layout.ORING_Y - g['groove_w'] / 2, layout.ORING_Y + g['groove_w'] / 2, g['groove_d'] / 2
@@ -2753,6 +2940,51 @@ def _faces_bvh(ob, keep):
     vs = [v.co.copy() for v in me.vertices]
     polys = [list(p.vertices) for p in me.polygons if keep(p, [vs[i] for i in p.vertices])]
     return (BVHTree.FromPolygons(vs, polys, all_triangles=False) if polys else None), len(polys)
+
+
+def seam_key_room(f, hb, tb):
+    """the room for a hex key along the screw's axis, out from its head's top (SEAM_KEY_W wide): how far it runs clear of the head
+    and the tail (rays along the axis and SEAM_KEY_W / 2 from it), and of the box (its outside, as a block, grown by SEAM_KEY_W / 2),
+    up to 2 x SEAM_KEY_REACH (key_open: nothing met so far); its least distance, in its first SEAM_KEY_REACH, to the cables' routes
+    (each less its radius and SEAM_KEY_W / 2); and the handle's room: the least distance from the axis, from SEAM_KEY_HANDLE_FROM
+    out to 2 x SEAM_KEY_REACH, to the head, the tail, the box and the cables' routes (less their radius)"""
+    a, rk, far = f['a'], SEAM_KEY_W / 2, 2.0 * SEAM_KEY_REACH
+    o = f['P'] + a * (f['csk_top'] - 0.05)                              # just above the screw head's top, in the countersink's air
+    clear = far
+    for j in range(9):
+        q = o + ((f['W'] * cos(2 * pi * j / 8) + f['p'] * sin(2 * pi * j / 8)) * rk if j < 8 else Vector((0.0, 0.0, 0.0)))
+        for bvh in (hb, tb):
+            h = bvh.ray_cast(q, -a, far)
+            if h[0] is not None:
+                clear = min(clear, h[3])
+    lo = (-layout.BOX_W / 2 - rk, layout.BAFFLE_Y - rk, -1e9)
+    hi = (layout.BOX_W / 2 + rk, layout.BAFFLE_Y + layout.BOX_D + rk, layout.BOX_TOP_Z + rk)
+    t0, t1 = 0.0, far                                                     # the block's slabs along the key's line
+    for i in range(3):
+        d = -a[i]
+        if abs(d) < 1e-12:
+            if not lo[i] <= o[i] <= hi[i]:
+                t0, t1 = 1.0, 0.0
+        else:
+            ta, tb_ = (lo[i] - o[i]) / d, (hi[i] - o[i]) / d
+            t0, t1 = max(t0, min(ta, tb_)), min(t1, max(ta, tb_))
+    if t0 <= t1:
+        clear = min(clear, t0)
+    routes = [(Vector(A.tolist()), Vector(B.tolist()), rr) for A, B, rr in cable_routes()]
+
+    def to_cable(p):
+        return min((p - (A + (B - A) * max(0.0, min(1.0, (p - A).dot(B - A) / (B - A).dot(B - A))))).length - rr for A, B, rr in routes)
+
+    def to_box(p):                                                        # the box's outside as a block, unbounded below
+        lo_, hi_ = (-layout.BOX_W / 2, layout.BAFFLE_Y), (layout.BOX_W / 2, layout.BAFFLE_Y + layout.BOX_D)
+        dx = max(lo_[0] - p.x, 0.0, p.x - hi_[0]); dy = max(lo_[1] - p.y, 0.0, p.y - hi_[1]); dz = max(p.z - layout.BOX_TOP_Z, 0.0)
+        return (dx * dx + dy * dy + dz * dz) ** 0.5
+
+    cable = min(to_cable(o - a * (0.5 * i)) for i in range(int(SEAM_KEY_REACH / 0.5) + 1)) - rk
+    handle = min(min(hb.find_nearest(p)[3], tb.find_nearest(p)[3], to_box(p), to_cable(p))
+                 for p in (o - a * (SEAM_KEY_HANDLE_FROM + 1.0 * i) for i in range(int(far - SEAM_KEY_HANDLE_FROM) + 1)))
+    return dict(key_clear_mm=round(clear, 2), key_open=bool(clear >= far), key_to_cable_mm=round(cable, 2),
+                key_handle_room_mm=round(handle, 2))
 
 
 def check_seam(head, tail):
@@ -2868,6 +3100,9 @@ def check_seam(head, tail):
             raise RuntimeError('seam screw %s: %d vertices on its bore relief\'s edge in the hole' % (f['az'], len(rel)))
         relief = dict(bore_relief_mm=round(min(h for h, _ in rel), 3), bore_relief_max_mm=round(max(h for h, _ in rel), 3),
                       relief_to_csk_mm=round(min(t for _, t in rel) - (f['csk_top'] + SEAM_CSK_R - SEAM_HOLE_R), 3))
+        key = seam_key_room(f, hb, tb)
+        rc = sum((c for c, _ in rim), Vector((0.0, 0.0, 0.0))) / len(rim)  # where the countersink is on the mesh, round the axis
+        key['az_on_mesh_deg'] = round(math.degrees(math.atan2(rc.x, -(rc.z - Z4))), 2)
         # the axis and eight lines 1.95 from it (an M4's major radius is 2) pass the head's wall and end at the insert hole's bottom
         eps = f['W'] * 0.0137 + f['p'] * 0.0071                            # off the holes' caps' diagonals
         offs = [eps] + [(f['W'] * cos(2 * pi * j / 8) + f['p'] * sin(2 * pi * j / 8)) * 1.95 + eps for j in range(8)]
@@ -2901,7 +3136,8 @@ def check_seam(head, tail):
             if (p_.normal.y < -1e-6 and abs((c - Vector((0.0, 0.0, Z4))).dot(f['W'])) <= rb + 0.1 and SOCKET_Y0 + 0.01 < c.y < f['boss'][3][0] + 0.5
                     and rad(c) < SPIGOT_R_IN + 1.1 and not is_hole([tail.data.vertices[i].co for i in p_.vertices], f)):
                 tilt = max(tilt, math.degrees(math.asin(min(1.0, -p_.normal.y))))
-        # the boss slid on along +Y from behind the ribs' feet: its hull against every rib (head) (ruling 2)
+        # the boss slid on from behind the seam (the tail goes on along -Y): its hull against every rib of the head (ruling 2; the
+        # ribs' legs, which stood in the boss's way until 2026-12-23, are gone, and their rear edges end ahead of the spigot)
         ob = plate_mesh('seam_boss_fit', f['boss'], (0.0, 0.0, Z4), (0.0, 1.0, 0.0), f['V'], f['W'], f['boss_t'])
         pts = [v.co.copy() for v in ob.data.vertices]; me = ob.data; bpy.data.objects.remove(ob); bpy.data.meshes.remove(me)
         hull = hull_object('seam_sweep', pts + [c + Vector((0.0, SEAM_SWEEP, 0.0)) for c in pts])
@@ -2913,17 +3149,19 @@ def check_seam(head, tail):
         sc = dict(az_deg=f['az'], flush_mm=round(max(d for _, d in rim), 3), flush_min_mm=round(min(d for _, d in rim), 3),
                   csk_rim_vertices=len(rim), through_both=bool(through), hole_depth_mm=round(depth, 3),
                   insert_hole_blind=bool(past >= HOLE_WALL_MIN), past_end_mm=round(past, 3), insert_wall_mm=round(wall, 3),
-                  boss_overhang_deg=round(tilt, 3), boss_bed_y=round(min(q[0] for q in f['boss']), 3), to_rib_leg_mm=round(to_rib, 3),
+                  boss_overhang_deg=round(tilt, 3), boss_bed_y=round(min(q[0] for q in f['boss']), 3), to_rib_mm=round(to_rib, 3),
                   to_groove_mm=round(min(c.y for c in mouth) - max(c.y for c in gr), 3) if mouth and gr else None,
                   groove_to_insert_mm=round(min(groove_bvh.find_nearest(c)[3] for c in ins_pts), 3),
                   insert_proud_if_flush_mm=round(proud, 3),
                   to_seam_face_mm=round(min(seam_face_bvh.find_nearest(c)[3] for c, _ in rim), 3),
-                  to_stripe_mm=round(min(stripe_bvh.find_nearest(c)[3] for c, _ in rim), 2) if stripe_bvh else None, **relief)
+                  to_stripe_mm=round(min(stripe_bvh.find_nearest(c)[3] for c, _ in rim), 2) if stripe_bvh else None, **relief, **key)
         screws.append(sc)
-        for key, lo in (('insert_wall_mm', HOLE_WALL_MIN), ('to_rib_leg_mm', 2.0), ('to_groove_mm', 1.5), ('to_seam_face_mm', 1.5),
-                        ('to_stripe_mm', 3.0), ('past_end_mm', HOLE_WALL_MIN), ('bore_relief_mm', 0.4), ('relief_to_csk_mm', 2.0)):
-            if sc[key] is None or sc[key] < lo:
-                problems.append('screw %s: %s %s (%s wanted)' % (f['az'], key, sc[key], lo))
+        for k_, lo in (('insert_wall_mm', HOLE_WALL_MIN), ('to_rib_mm', 2.0), ('to_groove_mm', 1.5), ('to_seam_face_mm', 1.5),
+                       ('to_stripe_mm', 3.0), ('past_end_mm', HOLE_WALL_MIN), ('bore_relief_mm', 0.4), ('relief_to_csk_mm', 2.0),
+                       ('key_clear_mm', SEAM_KEY_REACH), ('key_to_cable_mm', SEAM_KEY_CABLE),
+                       ('key_handle_room_mm', SEAM_KEY_HANDLE_R)):
+            if sc[k_] is None or sc[k_] < lo:
+                problems.append('screw %s: %s %s (%s wanted)' % (f['az'], k_, sc[k_], lo))
         if not 0.0 <= sc['flush_min_mm'] <= sc['flush_mm'] <= 0.2 or not through or sc['boss_overhang_deg'] > 45.0 or abs(depth - HOLE_DEPTH) > 0.05:
             problems.append('screw %s: %s' % (f['az'], sc))
     for b in ribs:
@@ -2948,6 +3186,10 @@ def check_seam(head, tail):
     # ---- the tail's seam ring: the face that faces the bed (-Y) on the seam plane, printed on supports
     ring = [rad(tail.data.vertices[i].co) for p_ in tail.data.polygons if p_.normal.y < -0.99
             and all(abs(tail.data.vertices[i].co.y - ys) < 1e-3 for i in p_.vertices) for i in p_.vertices]
+    # ---- the seam held all round (owner 2026-12-23; lessons 2026-12-23): the largest angle between neighbouring screws as built
+    gap = layout.seam_largest_gap([sc['az_on_mesh_deg'] for sc in screws])  # the countersinks as found on the mesh
+    if gap > layout.SEAM_GAP_MAX:
+        problems.append('%.1f degrees of seam between neighbouring screws (%g at most)' % (gap, layout.SEAM_GAP_MAX))
     rep = dict(outer_step_mm=round(step, 3), outer_step_rays=n_step, outer_step_skipped_deg=[round(180.0 - skip, 1), round(180.0 + skip, 1)],
                outer_step_skipped_under_deg=[round(-skip_under, 1), round(skip_under, 1)],
                under_groove_mm=round(under_all, 3), under_groove_radial_mm=round(under, 3), groove=groove, socket_lead=lead,
@@ -2955,6 +3197,9 @@ def check_seam(head, tail):
                           gland={str(e): {k_: round(v_, 4) for k_, v_ in layout.oring_gland(2 * SOCKET_R, g['cs'], g['groove_d'], g['groove_w'], e).items()}
                                  for e in (-0.2, 0.0, 0.2)}),
                screws=len(screws), screw_list=screws, tail_seam_ring_overhang_mm=round(max(ring) - min(ring), 3) if ring else None,
+               largest_gap_deg=round(gap, 2), largest_gap_max_deg=layout.SEAM_GAP_MAX,
+               key=dict(width_mm=SEAM_KEY_W, reach_mm=SEAM_KEY_REACH, to_cable_min_mm=SEAM_KEY_CABLE, ray_cap_mm=2 * SEAM_KEY_REACH,
+                        handle_from_mm=SEAM_KEY_HANDLE_FROM, handle_r_mm=SEAM_KEY_HANDLE_R),
                csk=dict(head_d_mm=2 * SEAM_CSK_R, angle_deg=90.0, clearance_d_mm=2 * SEAM_HOLE_R, standard='ISO 10642 M4'),
                insert=dict(hole_d_mm=2 * HOLE_R, depth_mm=HOLE_DEPTH, od_mm=INSERT_OD), sweep_mm=SEAM_SWEEP)
     if step > 0.2:
@@ -3049,7 +3294,7 @@ def bubble_volume(head, tail):
     largest shell only (the cage, the wool holders and the scoops' walls are not air; the cable bosses stop 0.5 mm into the wall, and
     their bores, sealed in use, add the 0.5 mm the solid reaches into them, about 0.03 cm3 each); the tail's the same way, from
     the socket's front face on inside the spigot, its gross from check_tail (tail_air_l) and its air solid less the tail's and the
-    head's plastic (the seam's four insert bosses, and the ribs' legs, which stand in the spigot's bore); less the driver; and the
+    head's plastic (the seam's six insert bosses, and the ribs' legs, which stand in the spigot's bore); less the driver; and the
     SICA's Qtc and Fc in it. Each air solid reaches 0.5 mm into the wall (no surface shared with the plastic: booleans on coincident
     faces are fragile); where something cuts through the wall from outside, that 0.5 mm would leave a sliver of outside air in the
     solid, so it is cut back first: at each scoop to the middle of the scoop's wall, round each insert's hole to 0.5 mm into the
@@ -3505,15 +3750,16 @@ TEST_PIECES = (('CH_FootTest', (60.0, -50.0, layout.FLOOR_Z - 2.0), (135.0, 20.0
 
 
 def seam_test_piece(name, head, tail, spec):
-    """the two rings, laid apart on one bed: the head's (the ribs' legs left out, RIB_LEG_R + 2 and in: cut from the ribs they would
-    stand loose) prints as the head does, on the seam plane with -Y up; the tail's is turned over (180 degrees about X) so that its
+    """the two rings, laid apart on one bed: the head's (a tube from SOCKET_R - 3 outwards: behind the socket's front face nothing of
+    the head lies further in since the ribs' legs went, 2026-12-23) prints as the head does, on the seam plane with -Y up; the tail's
+    is turned over (180 degrees about X) so that its
     spigot's end stands on the same plane, and set beside it along X"""
     rings, span = [], []
     for part, (y0, y1) in ((head, spec['head_y']), (tail, spec['tail_y'])):
         ring = bpy.data.objects.new(name + '_' + part.name, part.data.copy()); bpy.context.scene.collection.objects.link(ring)
         r_out = max(bubble.outer_r(y0), bubble.outer_r(y1)) + 2.0
         if part is head:                          # a tube; the head ends on the seam plane, so the tube may run on past it
-            tool = revolve_mesh(name + '_cut', [(y0, RIB_LEG_R + 2.0, 'a'), (y1 + 1.0, RIB_LEG_R + 2.0, 'a'), (y1 + 1.0, r_out, 'a'),
+            tool = revolve_mesh(name + '_cut', [(y0, SOCKET_R - 3.0, 'a'), (y1 + 1.0, SOCKET_R - 3.0, 'a'), (y1 + 1.0, r_out, 'a'),
                                                 (y0, r_out, 'a')], Z4)
         else:                                     # a box; nothing of the tail lies ahead of the spigot's end
             tool = box_mesh(name + '_cut', (-r_out, y0 - 1.0, Z4 - r_out), (r_out, y1, Z4 + r_out))
@@ -3539,6 +3785,103 @@ def seam_test_piece(name, head, tail, spec):
     if abs(bb[3] - layout.Y_SEAM) > 1e-3:
         raise RuntimeError('%s: it does not stand on the seam plane (Y %.3f)' % (name, bb[3]))
     return piece, rep
+
+
+def build_rib_support(head, tail):
+    """the snap-off support under the ribs' rear edges (owner 2026-12-23): in each rib's plane a plate RIB_T thick from SUP_GAP behind
+    the rear edge down to the bed (the seam plane, Y_BED), from the rear edge's inner end out to SUP_R_OUT; a ring at the bed ties the
+    five, so the support comes out in one piece; SUP_TABS tabs per rib, SUP_TAB wide and thick, cross the gap and run SUP_TAB_IN into
+    the rib and into the plate. Measured: the support meets the head only through its tabs (SUP_GAP elsewhere), every tab is joined
+    to both (the tab's own plastic in the gap, in the rib and in the plate), every tab stands inside the tail's spigot bore so that a
+    nub left after snipping (as long as the gap at most) keeps 1 mm from the tail, it lifts out through the socket, and the rear
+    edge's spans between the tabs (bridges in print). Returns the support
+    and the head joined to it (the head's print file), both hidden: the finished head never contains it."""
+    org, U = (0.0, 0.0, Z4), (0.0, 1.0, 0.0)
+    y_rear = RIB_PLATES[0][5]
+    y_top = y_rear + SUP_GAP
+    tw, tt = SUP_TAB
+    r_in = min(p_[1][-2][1] for p_ in RIB_PLATES)                 # the rear edges' inner end, where the 45-degree edge meets them
+    ring = revolve_mesh('CH_HeadSupport', [(Y_BED - SUP_RING[1], r_in - 1.0, 'a'), (Y_BED, r_in - 1.0, 'a'),
+                                           (Y_BED, r_in - 1.0 + SUP_RING[0], 'a'), (Y_BED - SUP_RING[1], r_in - 1.0 + SUP_RING[0], 'a')], Z4)
+    tabs, spans, tab_pts = [], [], []
+    for name, poly, V, W, th, yr in RIB_PLATES:
+        r0, r1 = poly[-2][1], poly[-3][1]                          # this rib's rear edge: from its inner end to the step
+        boolean(ring, plate_mesh('sup_' + name, [(y_top, r0), (Y_BED, r0), (Y_BED, SUP_R_OUT), (y_top, SUP_R_OUT)], org, U, V, W, RIB_T), 'UNION')
+        cs = [r0 + tw / 2 + (SUP_R_OUT - tw - r0) * i / (SUP_TABS - 1) for i in range(SUP_TABS)]
+        spans += [cs[i + 1] - cs[i] - tw for i in range(SUP_TABS - 1)] + [r1 - (cs[-1] + tw / 2)]
+        for i, c in enumerate(cs):
+            tabs.append(plate_mesh('suptab_%s_%d' % (name, i), [(y_rear - SUP_TAB_IN, c - tw / 2), (y_top + SUP_TAB_IN, c - tw / 2),
+                                                             (y_top + SUP_TAB_IN, c + tw / 2), (y_rear - SUP_TAB_IN, c + tw / 2)], org, U, V, W, tt))
+            P = lambda u, Vv=Vector(V), c=c: Vector(org) + Vector(U) * u + Vv * c
+            tab_pts.append((P(y_rear - SUP_TAB_IN / 2), P(y_rear + SUP_GAP / 2), P(y_top + SUP_TAB_IN / 2)))
+    tab_r_max = max(hypot(mid.x, mid.z - Z4) for _, mid, _ in tab_pts) + tw / 2      # each tab's centre lies at its radius
+    if tab_r_max > SPIGOT_R_IN - SUP_BORE_CLEAR + 1e-6:
+        raise RuntimeError('rib support: a tab reaches r %.2f, within %.1f of the spigot bore (r %.2f): a nub would stop the tail'
+                           % (tab_r_max, SUP_BORE_CLEAR, SPIGOT_R_IN))
+    # the longest nub a snip can leave: the tab's whole length across the gap, on the rib; its distance to the tail as assembled
+    tbvh = part_bvh(tail)
+    nub_d = 99.0
+    for name, poly, V, W, th, yr in RIB_PLATES:
+        r0 = poly[-2][1]
+        for c in [r0 + tw / 2 + (SUP_R_OUT - tw - r0) * i / (SUP_TABS - 1) for i in range(SUP_TABS)]:
+            nub = plate_mesh('supnub', [(y_rear, c - tw / 2), (y_top, c - tw / 2), (y_top, c + tw / 2), (y_rear, c + tw / 2)], org, U, V, W, tt)
+            nb = mesh_bm(nub); me_ = nub.data; bpy.data.objects.remove(nub); bpy.data.meshes.remove(me_)
+            if tbvh.overlap(BVHTree.FromBMesh(nb, epsilon=0.0)):
+                nub_d = 0.0
+            else:
+                nub_d = min([nub_d] + [tbvh.find_nearest(p)[3] for p in _edge_samples(nb, 0.25)])
+            nb.free()
+    support = ring
+    if nonmanifold(support):
+        raise RuntimeError('rib support: its plates and ring are not one closed solid (%d edges)' % nonmanifold(support))
+    # the gap: the plates and the ring (no tabs yet) against the head; the head's surface near the support only, for speed
+    body = mesh_bm(support)
+    lo, hi = Vector(bbox(support)[0::2]) - Vector((4.0, 4.0, 4.0)), Vector(bbox(support)[1::2]) + Vector((4.0, 4.0, 4.0))
+    hbm = mesh_bm(head)
+    near = [v.co.copy() for v in hbm.verts if all(lo[i] <= v.co[i] <= hi[i] for i in range(3))]
+    for e in hbm.edges:
+        a_, b_ = e.verts[0].co, e.verts[1].co
+        if all(lo[i] <= a_[i] <= hi[i] for i in range(3)) or all(lo[i] <= b_[i] <= hi[i] for i in range(3)):
+            n = int((b_ - a_).length / 0.5)
+            near += [a_.lerp(b_, i / (n + 1)) for i in range(1, n + 1)]
+    th_, tb_ = BVHTree.FromBMesh(hbm, epsilon=0.0), BVHTree.FromBMesh(body, epsilon=0.0)
+    gap = 0.0 if th_.overlap(tb_) else min(min(th_.find_nearest(p)[3] for p in _edge_samples(body)), min(tb_.find_nearest(p)[3] for p in near))
+    hbm.free()
+    for t in tabs:
+        boolean(support, t, 'UNION')
+    sb, hb = part_bvh(support), part_bvh(head)
+    # a tab is joined when its own plastic is there: in the gap (where the head is air), in the rib and in the plate (review
+    # 2026-12-23, I2: the points alone lay in the rib, the gap and the plate whether a tab existed or not)
+    joined = sum(1 for top, mid, bot in tab_pts
+                 if is_inside(sb, mid) and not is_inside(hb, mid) and is_inside(sb, top) and is_inside(hb, top) and is_inside(sb, bot))
+    r_max = max(hypot(v.co.x, v.co.z - Z4) for v in support.data.vertices)
+    body.free()
+    SUP_REPORT.update(plates=len(RIB_PLATES), tabs=len(tab_pts), tabs_joined=joined, tab_mm=[tw, tt], gap_mm=round(gap, 3),
+                      plate_mm=[round(r_in, 3), SUP_R_OUT, round(y_top, 3), Y_BED], ring_mm=[round(r_in - 1.0, 3), round(r_in - 1.0 + SUP_RING[0], 3), SUP_RING[1]],
+                      bridges_mm=[round(min(spans), 2), round(max(spans), 2)], tabs_below_seam_face_mm=round(Y_BED - (y_rear + SUP_GAP / 2), 2),
+                      lifts_out_mm=round(SOCKET_R - r_max, 2), cm3=round(volume(support) / 1000.0, 2),
+                      tab_r_max=round(tab_r_max, 3), tabs_inside_spigot_bore_mm=round(SPIGOT_R_IN - tab_r_max, 3),
+                      nubs_to_tail_mm=round(nub_d, 3),
+                      nonmanifold=nonmanifold(support))
+    if abs(gap - SUP_GAP) > 0.05:
+        raise RuntimeError('rib support: %.3f mm from the head outside its tabs (%.1f wanted)' % (gap, SUP_GAP))
+    if joined != len(tab_pts) or len(tab_pts) != SUP_TABS * len(RIB_PLATES):
+        raise RuntimeError('rib support: %d of %d tabs join both the rib and the plate across open air' % (joined, len(tab_pts)))
+    if SOCKET_R - r_max < 4.0:
+        raise RuntimeError('rib support: it reaches r %.2f, too close to the socket\'s bore to lift out (%.2f)' % (r_max, SOCKET_R))
+    if max(spans) > 12.0:
+        raise RuntimeError('rib support: the rear edge bridges %.1f mm between tabs (12 at most)' % max(spans))
+    if nub_d < 1.0:
+        raise RuntimeError('rib support: a nub left on a rib would come %.2f mm from the tail (1 wanted)' % nub_d)
+    # the head's print file: the head and the support as one solid
+    hp = bpy.data.objects.new('CH_HeadPrint', head.data.copy()); bpy.context.scene.collection.objects.link(hp)
+    boolean(hp, support, 'UNION', keep_tool=True)
+    SUP_REPORT['print_object'] = dict(name=hp.name, nonmanifold=nonmanifold(hp), plastic_cm3=round(volume(hp) / 1000.0, 2))
+    if nonmanifold(hp) or nonmanifold(support):
+        raise RuntimeError('rib support: the print object has %d open edges, the support %d' % (nonmanifold(hp), nonmanifold(support)))
+    for o in (support, hp):
+        o.hide_render = True; o.hide_viewport = True
+    return support, hp
 
 
 def test_pieces(head, tail):
@@ -3578,47 +3921,156 @@ STRIPE_TAIL_FROM = layout.Y_SEAM + 3.0            # as the old tail's began 3 mm
 ORNAMENT_REPORT = {}
 
 
+def material(name, colour):
+    """the material of that name, made the first time"""
+    m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    m.diffuse_color = colour
+    return m
+
+
+def engrave_cut(part, label, made):
+    """cut a groove's tool into part and check it (made: ornament.cutter's bmesh and floor, with an info dict holding the drawing's
+    area_mm2 and the depth_mm): the share of the tool's volume that went, the floor's depth under the surface, the wall left behind
+    it. The groove's faces take the 'groove' material, for pictures: as if filled with paint. Returns info, filled in; raises where a
+    limit is missed. (engrave's own until 2026-12-23, when the cable letters came to use it too)"""
+    plastic, groove = material('plastic', (0.80, 0.78, 0.74, 1.0)), material('groove', (0.03, 0.03, 0.035, 1.0))
+    bm, info, floor = made
+    tool = bpy.data.objects.new('ornament_' + label, bpy.data.meshes.new('ornament_' + label))
+    bm.to_mesh(tool.data); bm.free()
+    bpy.context.scene.collection.objects.link(tool)
+    tool.data.materials.append(groove)
+    if len(part.data.materials) == 0:
+        part.data.materials.append(plastic)
+    part.data.materials[0] = plastic               # the booleans before this one may have left an empty slot
+    skin = part_bvh(part)
+    # what is cut away, measured by itself. The part's volume before and after says nothing about so little: each boolean splits
+    # the part's slightly twisted faces along other diagonals, which moves the total by more than the letters hold.
+    piece = bpy.data.objects.new('ornament_piece', part.data.copy()); bpy.context.scene.collection.objects.link(piece)
+    boolean(piece, tool, 'INTERSECT', keep_tool=True)
+    removed = volume(piece)
+    me = piece.data; bpy.data.objects.remove(piece); bpy.data.meshes.remove(me)
+    boolean(part, tool, 'DIFFERENCE')
+    now = part_bvh(part)
+    left, deep = 99.0, []
+    for p in floor:
+        near = skin.find_nearest(p)
+        deep.append(near[3])
+        h = now.ray_cast(p - near[1] * 0.05, -near[1], 100.0)
+        if h[0] is not None:
+            left = min(left, h[3] + 0.05)
+    info.update(removed_cm3=round(removed / 1000.0, 2), wall_left_mm=round(left, 2),
+                floor_below_surface_mm=[round(min(deep), 2), round(max(deep), 2)])
+    share = removed / (info['area_mm2'] * info['depth_mm'])                # below 1: the grooves' walls lean inwards
+    info['area_mm2'] = round(info['area_mm2'], 1)
+    info['volume_share'] = round(share, 3)
+    if not 0.6 < share < 1.02 or left < 4.5 or min(deep) < 0.8 * info['depth_mm'] or max(deep) > 1.1 * info['depth_mm']:
+        raise RuntimeError('ornament %s: cut %.2f of its volume, %s' % (label, share, info))
+    return info
+
+
+# ---- the letters W and T (owner, 2026-12-23: "One marked "W" for woofer embossed and the other "T" for tweeter also embossed";
+# embossed: cut in, tasks/lessons.md 2026-12-23). Drawn here as even strokes and not taken from a font: two capitals do not need one,
+# a font's outlines would carry its licence into the repository, and even strokes print better than a font's thin ones (TL v2 took
+# its name from Times New Roman, made bolder: ornament_letters.py). Cut with ornament.cutter and checked as the stripe is
+# (engrave_cut). On the bubble each letter stands beside its pipe, upright as the speaker stands, read from that side. Its walls do
+# not lean (CABLE_LETTER_LEAN 0): the bubble's outside there overhangs 29 degrees in print (the head prints nose up), so a wall square
+# to it is already a ceiling 29 degrees from flat, and leaning it inwards first turns it flatter: it would take a lean of 1.6 times
+# the depth to do better, and 2.4 (about 1.9 mm) to reach ornament.STEEP, which a 1.6 mm stroke cannot hold. With 0.6 the W's floor
+# folded over at its middle peak.
+CABLE_LETTER_DRAFT, CABLE_LETTER_LEAN = 0.2, 0.0
+GUIDE_LETTER_DRAFT = 0.1
+
+
+def clip_y(ring, lo, hi):
+    """the outline cut to lo <= y <= hi (Sutherland-Hodgman: the window is convex), repeated points dropped"""
+    for keep, edge in ((lambda p: p[1] >= lo, lo), (lambda p: p[1] <= hi, hi)):
+        out = []
+        for i, p in enumerate(ring):
+            q = ring[i - 1]
+            if keep(p) != keep(q):
+                t = (edge - q[1]) / (p[1] - q[1])
+                out.append((q[0] + t * (p[0] - q[0]), edge))
+            if keep(p):
+                out.append(p)
+        ring = out
+    res = []
+    for p in ring:
+        if not res or hypot(p[0] - res[-1][0], p[1] - res[-1][1]) > 1e-6:
+            res.append(p)
+    if hypot(res[0][0] - res[-1][0], res[0][1] - res[-1][1]) <= 1e-6:
+        res.pop()
+    return res
+
+
+def letter_outline(ch, h, w):
+    """a capital W or T, h high, drawn with strokes w wide, centred on (0, 0): ornament.cutter's polys, [[ring]]. The W's legs
+    run on past its top and below its feet and are cut flat there, so it stands exactly h high"""
+    if ch == 'T':
+        a = 0.42 * h
+        ring = [(-a, h), (a, h), (a, h - w), (w / 2, h - w), (w / 2, 0.0), (-w / 2, 0.0), (-w / 2, h - w), (-a, h - w)]
+    elif ch == 'W':
+        b, m = 0.55 * h, 0.62 * h                  # half its width at the top, the middle peak's height
+        e = 0.5 * b * w / h                        # each outer leg run on by w in height
+        path = [(-b - e, h + w), (-0.5 * b, 0.0), (0.0, m), (0.5 * b, 0.0), (b + e, h + w)]
+        ring = clip_y([tuple(p) for p in ornament.stroke(path, w)[0]], 0.0, h)
+    else:
+        raise ValueError('letter_outline: no drawing for %r' % ch)
+    return [[[(x, y - h / 2) for (x, y) in ring]]]
+
+
+def cable_letters(head):
+    """W and T cut into the bubble beside its two pipes (layout.CABLE_LETTER_AZ, at CABLE_LETTER_Y), CABLE_LETTER_DEPTH deep all
+    over (ornament.cutter follows the surface), checked as the stripe is (engrave_cut) and kept CABLE_FEATURE_GAP from the seam screws
+    and from the boss of their pipe. Returns the report"""
+    H, w, d = layout.CABLE_LETTER_H, layout.CABLE_LETTER_STROKE, layout.CABLE_LETTER_DEPTH
+    hw, hl = CABLE_BORE_W / 2 + layout.CABLE_PIPE_WALL, CABLE_BORE_L / 2 + layout.CABLE_PIPE_WALL
+    screws, out = seam_screw_segments(), {}
+    for ch, az in sorted(layout.CABLE_LETTER_AZ.items()):
+        y, a = layout.CABLE_LETTER_Y, radians(az)
+        rad = Vector((sin(a), 0.0, -cos(a)))
+        n = (rad - Vector((0.0, bubble.outer_r(y + 0.5) - bubble.outer_r(y - 0.5), 0.0))).normalized()   # the outside's normal
+        bvh = part_bvh(head)
+        hit = bvh.ray_cast(Vector((0.0, y, Z4)) + rad * 300.0, -rad, 400.0)
+        if hit[0] is None or abs(hypot(hit[0].x, hit[0].z - Z4) - bubble.outer_r(y)) > 0.3:
+            raise RuntimeError('letter %s: the bubble\'s outside is not where it should be at %g degrees, Y %g' % (ch, az, y))
+        O = hit[0]
+        up = (Vector((0.0, 0.0, 1.0)) - n * n.z).normalized()
+        right = up.cross(n)                        # the reader's right, facing the letter from outside
+
+        def place(p, h_, O=O, n=n, up=up, right=right, bvh=bvh, ch=ch):
+            q = O + right * p[0] + up * p[1]
+            s = bvh.ray_cast(q + n * 10.0, -n, 30.0)
+            if s[0] is None:
+                raise RuntimeError('letter %s: no surface under %s' % (ch, tuple(p)))
+            return s[0] + n * h_
+
+        pu = Vector((-right.y, -up.y))             # up in print (-Y), along the drawing
+        lean = pu.normalized() * CABLE_LETTER_LEAN if pu.length > 0.1 else Vector((0.0, 0.0))
+        polys = letter_outline(ch, H, w)
+        # the outline's points ornament's usual 2 mm apart (on a radius of about 90 mm a 2 mm chord sags 0.006 mm)
+        bm, area, floor = ornament.cutter(polys, place, d, CABLE_LETTER_DRAFT, lambda p, lean=lean: lean)
+        edge = [place(p, 0.0) for p in ornament.divided([Vector(q) for q in polys[0][0]], 0.5)]
+        info = engrave_cut(head, 'letter_' + ch, (bm, dict(area_mm2=area, depth_mm=d), floor))
+        pipe = next(f for f in CABLE_PIPES if f['V'].x * az > 0.0)
+        to_boss = _seg_gap(edge, Vector(pipe['pt'](-CABLE_BOSS_IN, 0.0, 0.0)[:]), Vector(pipe['pt'](pipe['t_out'], 0.0, 0.0)[:]),
+                           hypot(hw, hl))
+        to_screw = min(_seg_gap(edge, a_, b_, r_) for _, a_, b_, r_ in screws)
+        info.update(az_deg=az, y=y, cap_h_mm=H, stroke_mm=w, centre_xyz=[round(c, 2) for c in O], normal=[round(c, 3) for c in n],
+                    width_mm=round(max(p[0] for p in polys[0][0]) - min(p[0] for p in polys[0][0]), 2),
+                    to_seam_screw_mm=round(to_screw, 2), to_cable_boss_mm=round(to_boss, 2))
+        if min(to_screw, to_boss) < CABLE_FEATURE_GAP:
+            raise RuntimeError('letter %s: %.2f mm from a seam screw, %.2f from its pipe\'s boss (%g wanted)'
+                               % (ch, to_screw, to_boss, CABLE_FEATURE_GAP))
+        out[ch] = info
+    return out
+
+
 def engrave(head, tail):
     """cut the stripe into the head and the tail and check it: depth, wall left behind it, distance to the waveguide's front
-    edge (TL v2 also cut its body, and a ring and a name into the body's base)"""
-    def radial(cy, cz, r, a0, a1):
-        return [((0.01, cy + r * cos(a), cz + r * sin(a)), (0.0, -cos(a), -sin(a))) for a in np.radians(np.arange(a0, a1, 0.1))]
-
+    edge (TL v2 also cut its body, and a ring and a name into the body's base); then the cable letters, ornament or not"""
     def cut(part, label, made):
-        bm, info, floor = made
-        tool = bpy.data.objects.new('ornament_' + label, bpy.data.meshes.new('ornament_' + label))
-        bm.to_mesh(tool.data); bm.free()
-        bpy.context.scene.collection.objects.link(tool)
-        tool.data.materials.append(groove)         # for pictures only: the grooves as if filled with paint
-        if len(part.data.materials) == 0:
-            part.data.materials.append(plastic)
-        part.data.materials[0] = plastic           # the booleans before this one may have left an empty slot
-        skin = part_bvh(part)
-        # what is cut away, measured by itself. The part's volume before and after says nothing about so little: each boolean splits
-        # the part's slightly twisted faces along other diagonals, which moves the total by more than the letters hold.
-        piece = bpy.data.objects.new('ornament_piece', part.data.copy()); bpy.context.scene.collection.objects.link(piece)
-        boolean(piece, tool, 'INTERSECT', keep_tool=True)
-        removed = volume(piece)
-        me = piece.data; bpy.data.objects.remove(piece); bpy.data.meshes.remove(me)
-        boolean(part, tool, 'DIFFERENCE')
-        now = part_bvh(part)
-        left, deep = 99.0, []
-        for p in floor:
-            near = skin.find_nearest(p)
-            deep.append(near[3])
-            h = now.ray_cast(p - near[1] * 0.05, -near[1], 100.0)
-            if h[0] is not None:
-                left = min(left, h[3] + 0.05)
-        info.update(removed_cm3=round(removed / 1000.0, 2), wall_left_mm=round(left, 2),
-                    floor_below_surface_mm=[round(min(deep), 2), round(max(deep), 2)])
-        share = removed / (info['area_mm2'] * info['depth_mm'])            # below 1: the grooves' walls lean inwards
-        info['area_mm2'] = round(info['area_mm2'], 1)
-        if not 0.6 < share < 1.02 or left < 4.5 or min(deep) < 0.8 * info['depth_mm'] or max(deep) > 1.1 * info['depth_mm']:
-            raise RuntimeError('ornament %s: cut %.2f of its volume, %s' % (label, share, info))
-        ORNAMENT_REPORT[label] = info
+        ORNAMENT_REPORT[label] = engrave_cut(part, label, made)
 
-    plastic, groove = bpy.data.materials.new('plastic'), bpy.data.materials.new('groove')
-    plastic.diffuse_color, groove.diffuse_color = (0.80, 0.78, 0.74, 1.0), (0.03, 0.03, 0.035, 1.0)
     if 'stripe' in ORNAMENT:
         bvh = part_bvh(head)
         tops = [bvh.ray_cast(Vector((0.01, y, Z4 + 700.0)), Vector((0.0, 0.0, -1.0)))[0] for y in np.arange(YM, -100.0, 0.25)]
@@ -3633,6 +4085,7 @@ def engrave(head, tail):
         tip = max(v.co.y for v in tail.data.vertices)
         cut(tail, 'stripe_tail', ornament.stripe(tb, [((0.01, y, Z4 + 700.0), (0.0, 0.0, -1.0))
                                                       for y in np.arange(STRIPE_TAIL_FROM, tip - 15.0, 0.5)], 1))
+    CABLE_REPORT['letters'] = cable_letters(head)
     # The head prints without supports. Its outside overhangs by itself behind the waveguide (45 degrees) and on the lower bulb (30),
     # so the upper edges of the keys stay ledges there, 1 mm deep at most: reported, not refused.
     ORNAMENT_REPORT['ceilings_mm2'] = {}
@@ -3728,7 +4181,8 @@ def clean(ob):
 
 # ============================== drilling guide (plan Task 9; design section 12) ==============================
 # A printed frame that lies on the box top and puts the four stud holes where the head's slots expect them, and a 3 mm pilot hole
-# at each of the box top's two cable holes (layout.BOX_CABLE_HOLES; head revision, Task 4). It registers on
+# at the box top's cable hole (layout.CABLE_HOLE, 12 mm, drilled from the pilot once the guide is off; one per cable from the head
+# revision's Task 4 until 2026-12-23). It registers on
 # the baffle face with a lip that hangs down in front (its back face on BAFFLE_Y, the plane the front pads press on) and on
 # both side faces with two more lips, so it centres itself on any box width. Rings of 22 round 8.8 mm bores (an 8.5 mm pilot
 # drill plus 0.3 for printing; the builder changes it to the insert's data sheet), 20 mm tall: a drill collar set on the
@@ -3737,7 +4191,7 @@ def clean(ob):
 GUIDE_T, GUIDE_BORE_D, GUIDE_RING_OD, GUIDE_RIB_W = 20.0, 8.8, 22.0, 8.0
 GUIDE_LIP_T, GUIDE_LIP_DROP, GUIDE_SIDE_LEN, GUIDE_FRONT_INSET = 4.0, 15.0, 120.0, 10.0
 GUIDE_SIDE_CLEAR = 0.4      # each side lip off its box face: MDF width tolerance and PETG shrinkage (final review 2026-12-19)
-GUIDE_PILOT_D, GUIDE_PILOT_RING_OD = 3.0, 10.0     # the cable holes' pilot bores and their rings, each on a rib from the nearer rear ring
+GUIDE_PILOT_D, GUIDE_PILOT_RING_OD = 3.0, 10.0     # the cable hole's pilot bore and its ring, on a rib from the rear rib's middle
 
 
 def rib_mesh(name, a, b, w, z0, z1):
@@ -3765,17 +4219,16 @@ def build_guide():
     for sgn in (-1.0, 1.0):
         xa, xb = sorted((sgn * (W2 + GUIDE_SIDE_CLEAR), sgn * (W2 + GUIDE_SIDE_CLEAR + GUIDE_LIP_T)))
         parts.append(box_mesh('g_lip_side', (xa, yb, z0 - GUIDE_LIP_DROP), (xb, yb + GUIDE_SIDE_LEN, z1)))
-    for (x, y) in layout.BOX_CABLE_HOLES:                                  # a pilot ring at each cable hole, on a rib from the nearer rear ring
-        parts.append(cylinder('g_pilot_ring', x, y, GUIDE_PILOT_RING_OD / 2, z0, z1, n=64))
-        parts.append(rib_mesh('g_rib', min((rl, rr), key=lambda s_: hypot(s_[0] - x, s_[1] - y)), (x, y), GUIDE_RIB_W, z0, z1))
+    hx, hy = layout.CABLE_HOLE                                            # the cable hole's pilot ring, on a rib from the rear rib's middle
+    parts.append(cylinder('g_pilot_ring', hx, hy, GUIDE_PILOT_RING_OD / 2, z0, z1, n=64))
+    parts.append(rib_mesh('g_rib', ((rl[0] + rr[0]) / 2, (rl[1] + rr[1]) / 2), (hx, hy), GUIDE_RIB_W, z0, z1))
     guide = parts[0]
     guide.name = 'CH_DrillGuide'; guide.data.name = 'CH_DrillGuide'
     for t in parts[1:]:
         boolean(guide, t, 'UNION')
     for (x, y) in st:
         boolean(guide, cylinder('g_bore', x, y, GUIDE_BORE_D / 2, z0 - 1.0, z1 + 1.0, n=64), 'DIFFERENCE')
-    for (x, y) in layout.BOX_CABLE_HOLES:
-        boolean(guide, cylinder('g_pilot', x, y, GUIDE_PILOT_D / 2, z0 - 1.0, z1 + 1.0, n=64), 'DIFFERENCE')
+    boolean(guide, cylinder('g_pilot', hx, hy, GUIDE_PILOT_D / 2, z0 - 1.0, z1 + 1.0, n=64), 'DIFFERENCE')
     return guide
 
 
@@ -3784,7 +4237,7 @@ def check_guide(guide):
     z0 = layout.BOX_TOP_Z
     vs = [v.co for v in guide.data.vertices]
     bores, err = [], 0.0
-    for (x, y), bd in [(s_, GUIDE_BORE_D) for s_ in layout.STUDS] + [(c_, GUIDE_PILOT_D) for c_ in layout.BOX_CABLE_HOLES]:
+    for (x, y), bd in [(s_, GUIDE_BORE_D) for s_ in layout.STUDS] + [(layout.CABLE_HOLE, GUIDE_PILOT_D)]:
         ring = [v for v in vs if abs(hypot(v.x - x, v.y - y) - bd / 2) < 0.05]
         if len(ring) < 64:
             raise RuntimeError('guide: the bore at (%.1f, %.1f) has %d vertices on its circle' % (x, y, len(ring)))
@@ -3819,6 +4272,178 @@ def check_guide(guide):
     return rep
 
 
+# ============================== the cable guide (owner, 2026-12-23) ==============================
+# Owner: "two custom pieces of 3d prints as guides for cables getting inside the mdf cabinet. One printed guide for the top guide
+# and another one for the inside. Both connect with each other through a 12mm hole. The hole includes guides for two pairs of 14
+# AWG cables. Each guide includes the embossed "W" and "T". The round top and inside guides must include a generous lip that serves
+# the purpose of being glued or siliconed to the mdf so as to provide air sealing space. The cable guides to surpass the upper
+# surface by 10mm as well as the interior surface by 10mm." One part, printed twice: on the box top over layout.CABLE_HOLE, and
+# inside under the top panel, turned over about X (W stays on the left). Its lip (layout.CABLE_GUIDE) glued to the MDF; a body
+# standing to `proud` off the MDF; two channels the pipes' oval (CABLE_BORE_L x CABLE_BORE_W, long side along Y), `divider` apart, W
+# at -X; at the MDF face they run together into one opening of two touching ovals (a funnel `merge` deep), which fits the bare 12 mm
+# hole with room for an off-centre guide; a putty pocket round both channels on the end face, the letters beside it. Prints on its
+# lip as it lies on the box top, no supports.
+# Prior art checked: compression glands (PG7, round cable 2 to 5 mm), multi-cord grips with flat-cord inserts (McMaster-Carr) and
+# split grommets carry no marks and no glue lip; US 3580988 (1971) seals a speaker's cord with a resilient grommet, as the putty
+# does here. The owner asked for printed guides; the oval is TL v2's pipe bore, the letters ornament.cutter's.
+CABLE_CHANNEL_X = CABLE_BORE_W / 2 + layout.CABLE_GUIDE['divider'] / 2     # 2.95: each channel's axis off the hole's
+CABLE_LOBE_Y = (CABLE_BORE_L - CABLE_BORE_W) / 2                          # 2.0: the oval's half-rounds' centres along Y
+GUIDE_LETTER_X = 12.6            # each letter's centre off the hole's axis, along X (W at -X)
+GUIDE_LETTER_WALL = 1.2          # plastic between a letter and the putty pocket or the body's edge, at least (3 lines of 0.4)
+CABLE_GUIDE_ROOM = 25.0          # mm from the top guide's end face up to the tail, at least: the cords turn down into it there
+CABLE_GUIDE_WALL_IN = 10.0       # the inside guide's lip this far from the box's inside faces, at least
+CABLE_GUIDE_TO_PLATE = 5.0       # the top guide's lip this far behind the plate, at least
+
+
+def cable_channel_xy(side):
+    """(x, y) of the channel for the cable from that side (side < 0: the left pipe, W)"""
+    cx, cy = layout.CABLE_HOLE
+    return (cx + copysign(CABLE_CHANNEL_X, side), cy)
+
+
+def rounded_rect(ax, ay, r, n=12):
+    """outline, anticlockwise, at the distance r round the four points (+-ax, +-ay)"""
+    out = []
+    for cx, cy, a0 in ((ax, ay, 0.0), (-ax, ay, 0.5 * pi), (-ax, -ay, pi), (ax, -ay, 1.5 * pi)):
+        out += [(cx + r * cos(a0 + 0.5 * pi * i / n), cy + r * sin(a0 + 0.5 * pi * i / n)) for i in range(n + 1)]
+    return out
+
+
+def rect_gap(p, ax, ay, r):
+    """distance from p (x, y) outside it to the rounded rectangle rounded_rect(ax, ay, r)"""
+    dx, dy = max(abs(p[0]) - ax, 0.0), max(abs(p[1]) - ay, 0.0)
+    return hypot(dx, dy) - r
+
+
+def guide_letter_place(ch, top):
+    """place(p, h) for ornament.cutter: the letter ch on the guide's end face at Z top, read from behind the speaker (its up to -Y,
+    its right to -X: a half turn of the drawing, not a mirror)"""
+    cx, cy = layout.CABLE_HOLE
+    C = (cx + (-GUIDE_LETTER_X if ch == 'W' else GUIDE_LETTER_X), cy)
+    return lambda p, h: Vector((C[0] - p[0], C[1] - p[1], top + h)), C
+
+
+def build_cable_guide():
+    """CH_CableGuide as it lies on the box top over layout.CABLE_HOLE; its letters' report"""
+    g = layout.CABLE_GUIDE
+    (cx, cy), z0 = layout.CABLE_HOLE, layout.BOX_TOP_Z
+    top = z0 + g['proud']
+    prism = lambda name, outline, za, zb: sweep_mesh(name, [[(cx + u, cy + v, z) for (u, v) in outline] for z in (za, zb)])
+    guide = cylinder('CH_CableGuide', cx, cy, g['lip_d'] / 2, z0, z0 + g['lip_t'], n=144)
+    guide.data.name = 'CH_CableGuide'
+    boolean(guide, cylinder('cg_body', cx, cy, g['body_d'] / 2, z0 + 1.0, top, n=144), 'UNION')    # 1 mm into the lip: no shared face
+    r = CABLE_BORE_W / 2
+    # the funnel: two touching ovals at the MDF face (and 0.2 into the part: no ring on the lip's face), out to the channels' outline
+    # (0.05 inside it) at merge + 0.5
+    funnel = sweep_mesh('cg_funnel', [[(cx + u, cy + v, z) for (u, v) in rounded_rect(ax, CABLE_LOBE_Y, r)]
+                                      for ax, z in ((r, z0 - 1.0), (r, z0 + 0.2), (CABLE_CHANNEL_X - 0.05, z0 + g['merge'] + 0.5))])
+    boolean(guide, funnel, 'DIFFERENCE')
+    for s in (-1.0, 1.0):
+        boolean(guide, prism('cg_channel', [(s * CABLE_CHANNEL_X + u, v) for (u, v) in oval(CABLE_BORE_L, CABLE_BORE_W)],
+                             z0 + g['merge'], top + 1.0), 'DIFFERENCE')
+    boolean(guide, prism('cg_pocket', rounded_rect(CABLE_CHANNEL_X, CABLE_LOBE_Y, r + g['pocket_grow']), top - g['pocket_depth'],
+                         top + 1.0), 'DIFFERENCE')
+    H, w, d = layout.GUIDE_LETTER_H, layout.GUIDE_LETTER_STROKE, layout.GUIDE_LETTER_DEPTH
+    letters = {}
+    for ch in ('W', 'T'):
+        place, C = guide_letter_place(ch, top)
+        polys = letter_outline(ch, H, w)
+        pts = [(C[0] - p[0] - cx, C[1] - p[1] - cy) for p in polys[0][0]]
+        bm, area, floor = ornament.cutter(polys, place, d, GUIDE_LETTER_DRAFT, lambda p: Vector((0.0, 0.0)))
+        info = engrave_cut(guide, 'guide_letter_' + ch, (bm, dict(area_mm2=area, depth_mm=d), floor))
+        info.update(centre_xy=[round(C[0], 2), round(C[1], 2)], cap_h_mm=H, stroke_mm=w,
+                    to_pocket_mm=round(min(rect_gap(p, CABLE_CHANNEL_X, CABLE_LOBE_Y, r + g['pocket_grow']) for p in pts), 2),
+                    to_edge_mm=round(g['body_d'] / 2 - max(hypot(*p) for p in pts), 2))
+        letters[ch] = info
+    return guide, letters
+
+
+def check_cable_guide(guide, letters, tail):
+    """measured on the mesh: the lip flat on the MDF, the end face `proud` off it, the opening at the MDF face inside the 12 mm
+    hole, each channel through, the divider and the putty pocket, the letters clear of the pocket and the edge; the room to the tail
+    over it, its lip behind the plate, and the inside one's lip clear of the box's inside faces"""
+    g = layout.CABLE_GUIDE
+    (cx, cy), z0 = layout.CABLE_HOLE, layout.BOX_TOP_Z
+    top = z0 + g['proud']
+    vs = [v.co for v in guide.data.vertices]
+    bvh, tb = part_bvh(guide), part_bvh(tail)
+    face = [hypot(v.x - cx, v.y - cy) for v in vs if abs(v.z - z0) < 1e-4 and hypot(v.x - cx, v.y - cy) < layout.CABLE_HOLE_D]
+    open_r = max(face)
+    down = Vector((0.0, 0.0, -1.0))
+    through = []
+    for s in (-1.0, 1.0):              # the channel's axis, its half-rounds' centres, 0.1 inside its inner side (the outer one narrows
+        x = cx + s * CABLE_CHANNEL_X   # into the funnel)
+        for dx, dy in ((0.0, 0.0), (0.0, CABLE_LOBE_Y), (0.0, -CABLE_LOBE_Y), (-s * (CABLE_BORE_W / 2 - 0.1), 0.0)):
+            through.append(bvh.ray_cast(Vector((x + dx + 0.003, cy + dy + 0.002, top + 1.0)), down, g['proud'] + 3.0)[0] is None)
+    mid = bvh.ray_cast(Vector((cx + 0.003, cy + 0.002, top + 1.0)), down, g['proud'] + 3.0)   # the divider, under the pocket's floor
+    divider_top = top + 1.0 - mid[3] if mid[0] is not None else None
+    ups = [tb.ray_cast(Vector((cx + s * CABLE_CHANNEL_X, cy, top)), Vector((0.0, 0.0, 1.0)), 500.0)[3] for s in (-1.0, 1.0)]
+    if None in ups:                    # final review 2026-12-23, M8: the hole moved out from under the tail
+        raise RuntimeError('cable guide: no tail above the hole at (%g, %g): the cords would not turn down under it' % (cx, cy))
+    room = min(ups)
+    # sizes measured on the mesh (final review 2026-12-23, I3): the lip on the bed face, the body on the end face, each channel by rays
+    # from its axis half-way up its straight part (between the funnel's top and the putty pocket's floor)
+    lip_d = 2 * max(hypot(v.x - cx, v.y - cy) for v in vs if abs(v.z - z0) < 1e-4)
+    body_d = 2 * max(hypot(v.x - cx, v.y - cy) for v in vs if abs(v.z - top) < 1e-4)
+    zc = (z0 + g['merge'] + 0.5 + top - g['pocket_depth']) / 2
+    chan = []
+    for s in (-1.0, 1.0):
+        o = Vector((cx + s * CABLE_CHANNEL_X + 0.001, cy + 0.0013, zc))
+        hit = lambda d: bvh.ray_cast(o, Vector(d), 20.0)[3]
+        chan.append([round(hit((0.0, 1.0, 0.0)) + hit((0.0, -1.0, 0.0)), 3), round(hit((1.0, 0.0, 0.0)) + hit((-1.0, 0.0, 0.0)), 3)])
+    # the thickest cord the hole takes (final review 2026-12-23, I2): the opening at the MDF face is the cord's two lobes with
+    # CABLE_CLEAR round them, rounded_rect(rl, pitch / 2, rl) with rl = lobe / 2 + clear, so its far edge lies hypot(rl, pitch / 2) + rl
+    # from the axis; kept 0.4 inside the hole's radius R that gives rl = (R^2 - (pitch / 2)^2) / (2 R), at today's pitch
+    R_ = layout.CABLE_HOLE_D / 2 - 0.4
+    max_lobe = 2 * ((R_ ** 2 - (CABLE_PITCH / 2) ** 2) / (2 * R_) - CABLE_CLEAR)
+    lip_r = g['lip_d'] / 2
+    W2, inner_top = layout.BOX_W / 2, layout.BOX_TOP_Z - layout.MDF_T
+    walls = dict(back=(layout.box_back_y() - layout.MDF_T) - (cy + lip_r), front=(cy - lip_r) - (layout.BAFFLE_Y + layout.BAFFLE_T),
+                 left=(cx - lip_r) - (-W2 + layout.MDF_T), right=(W2 - layout.MDF_T) - (cx + lip_r))
+    cords_r = hypot(CABLE_LOBE_D / 2, CABLE_PITCH / 2) + CABLE_LOBE_D / 2   # two cords side by side, touching: four wires at (+-2, +-2)
+    rep = dict(hole_xy=[cx, cy], hole_d_mm=layout.CABLE_HOLE_D, lip_d_mm=round(lip_d, 3), lip_t_mm=g['lip_t'], body_d_mm=round(body_d, 3),
+               channels_measured_mm=chan, max_lobe_d_mm=math.floor(max_lobe * 100) / 100,
+               glue_land_mm=round(lip_r - layout.CABLE_HOLE_D / 2, 1),
+               proud_mm=round(max(v.z for v in vs) - z0, 3), bed_z=round(min(v.z for v in vs), 3),
+               channel_mm=[round(CABLE_BORE_L, 2), round(CABLE_BORE_W, 2)], channel_x=[round(cx - CABLE_CHANNEL_X, 2), round(cx + CABLE_CHANNEL_X, 2)],
+               divider_mm=g['divider'], channels_through=all(through), divider_from_z=round(divider_top - z0, 2) if divider_top else None,
+               opening_r_mm=round(open_r, 3), opening_margin_mm=round(layout.CABLE_HOLE_D / 2 - open_r, 3),
+               cords_r_mm=round(cords_r, 3), cords_margin_mm=round(layout.CABLE_HOLE_D / 2 - cords_r, 3),
+               pocket_depth_mm=g['pocket_depth'], letters=letters,
+               room_to_tail_mm=round(room, 1), lip_behind_plate_mm=round(cy - lip_r - layout.Y_SEAM, 1),
+               inside_lip_to_walls_mm={k: round(v, 1) for k, v in walls.items()}, inside_top_z=inner_top,
+               print='on its lip, end face up, no supports; print two (top, and inside turned over about X)')
+    problems = []
+    if nonmanifold(guide):
+        problems.append('not closed')
+    if abs(rep['proud_mm'] - g['proud']) > 1e-3 or abs(rep['bed_z'] - z0) > 1e-3:
+        problems.append('end face %.3f off the MDF, lowest point at %.3f' % (rep['proud_mm'], rep['bed_z']))
+    if not all(through):
+        problems.append('a channel is not open from end to end')
+    if rep['opening_margin_mm'] < 0.4:
+        problems.append('the opening at the MDF face reaches %.2f mm of the hole\'s %.1f radius: a %g mm hole takes a cord of at most %.2f mm a '
+                        'conductor (this one %.2f); a thicker cord needs a larger hole (layout.CABLE_HOLE_D), the owner\'s call'
+                        % (open_r, layout.CABLE_HOLE_D / 2, layout.CABLE_HOLE_D, max_lobe, CABLE_LOBE_D))
+    if abs(lip_d - g['lip_d']) > 0.05 or abs(body_d - g['body_d']) > 0.05:
+        problems.append('lip %.2f and body %.2f across, %g and %g wanted' % (lip_d, body_d, g['lip_d'], g['body_d']))
+    if any(abs(L_ - CABLE_BORE_L) > 0.05 or abs(W_ - CABLE_BORE_W) > 0.05 for L_, W_ in chan):
+        problems.append('channels %s, %.2f x %.2f wanted' % (chan, CABLE_BORE_L, CABLE_BORE_W))
+    if divider_top is None or abs(divider_top - (top - g['pocket_depth'])) > 0.02:
+        problems.append('no divider under the putty pocket\'s floor (%s)' % divider_top)
+    if room < CABLE_GUIDE_ROOM:
+        problems.append('%.1f mm up to the tail (%g wanted)' % (room, CABLE_GUIDE_ROOM))
+    if rep['lip_behind_plate_mm'] < CABLE_GUIDE_TO_PLATE:
+        problems.append('the lip %.1f mm behind the plate' % rep['lip_behind_plate_mm'])
+    if min(walls.values()) < CABLE_GUIDE_WALL_IN:
+        problems.append('the inside lip %s from the box\'s inside faces' % rep['inside_lip_to_walls_mm'])
+    for ch, l_ in letters.items():
+        if min(l_['to_pocket_mm'], l_['to_edge_mm']) < GUIDE_LETTER_WALL:
+            problems.append('letter %s: %.2f mm from the pocket, %.2f from the edge' % (ch, l_['to_pocket_mm'], l_['to_edge_mm']))
+    if problems:
+        raise RuntimeError('cable guide: ' + '; '.join(problems))
+    return rep
+
+
 def main():
     width = layout.box_width_problems(layout.BOX_W)       # first, before any modelling (final review 2026-12-19)
     if width:
@@ -3844,8 +4469,10 @@ def main():
     for c in slots:
         me = c.data; bpy.data.objects.remove(c); bpy.data.meshes.remove(me)
     magnet_way_in(head)                           # the lowest magnet's way in, past its film, with the plate on
+    GUARD_REPORT['magnet_mark'] = magnet_mark(head, pads)                # its film's opening marked (2026-12-23)
     print('PLATE', json.dumps(plate)); print('SCOOPS', json.dumps(scoop)); print('FEET', json.dumps(foot_list))
     tail = build_tail()
+    add_wool_gates(tail, 'tail')                  # its three fins (owner 2026-12-23)
     tail_rep = check_tail(tail)
     shape = bubble_shape(head)
     seam_built = seam_joint(head, tail)           # after check_tail: the insert holes' roofs lean 61.6 degrees, as the seat's do
@@ -3865,7 +4492,8 @@ def main():
     clean(ring); clean(head)
     RING_REPORT.update(check_ring(head, ring))
     CABLE_REPORT.update(check_cable(head))        # the pipes again, on the finished head
-    print('CABLE_ROUTES', json.dumps(check_cable_routes((head, tail))))
+    cable_guide, guide_letters = build_cable_guide()   # before the routes: they pass over it and drop into its channels
+    print('CABLE_ROUTES', json.dumps(check_cable_routes((head, tail), cable_guide)))
     for f, sp in zip(foot_list, check_spanner(head, cable_routes())):   # on the finished head, the cables' routes as obstacles
         f.update(sp)
     print('SPANNER', json.dumps(foot_list))
@@ -3874,11 +4502,15 @@ def main():
     TEST_PIECES_REPORT = test_pieces(head, tail)
     print('TESTPIECES', json.dumps(TEST_PIECES_REPORT))
     print('RING', json.dumps(RING_REPORT))
-    wool = check_wool({'head': head})
+    wool = check_wool({'head': head, 'tail': tail})
     print('WOOL', json.dumps(wool))
+    support, head_print = build_rib_support(head, tail)  # the head as finished stays as it is; its print file is head_print
+    print('SUPPORT', json.dumps(SUP_REPORT))
     guide = build_guide()
     GUIDE = check_guide(guide)
     print('GUIDE', json.dumps(GUIDE))
+    CABLE_GUIDE_REPORT = check_cable_guide(cable_guide, guide_letters, tail)
+    print('CABLE_GUIDE', json.dumps(CABLE_GUIDE_REPORT))
     print('HEADINFO', json.dumps(head_info))
     print('RIBHOLES', json.dumps([(r['rib'], r['part'], r['where'], len(r['holes']), r['removed_cm3']) for r in RIB_HOLES]))
     report = dict(
@@ -3889,14 +4521,14 @@ def main():
         head_info=head_info, cut=cut['cut'], floor=cut['floor'], plate=plate, feet=foot_list, scoops=scoop, pads=pads, cable=CABLE_REPORT,
         feature_gaps_min_mm=gaps,
         bubble_shape=shape, tail=tail_rep, bubble=air, seam=SEAM_REPORT,
-        wool=dict(summary=wool, gates=WOOL_REPORT, t_mm=WOOL_T, h_mm=WOOL_NECK_H, eye_mm=[2 * WOOL_EYE[0], 2 * WOOL_EYE[1]]),
+        wool=dict(summary=wool, gates=WOOL_REPORT, t_mm=WOOL_T, eye_mm=[2 * WOOL_EYE[0], 2 * WOOL_EYE[1]]),
         rib_holes=dict(rim_mm=RIB_HOLE_RIM, web_mm=RIB_HOLE_WEB, aspect=RIB_HOLE_ASPECT, ribs=RIB_HOLES,
                        count=sum(len(r['holes']) for r in RIB_HOLES),
                        removed_cm3=round(sum(r['removed_cm3'] for r in RIB_HOLES), 1)),
-        guard=GUARD_REPORT, ring=RING_REPORT, cage_hooks=HOOK_REPORT, cage_ribs=RIB_REPORT, cage_bars_on_floor=BAR_REPORT, ornament=ORNAMENT_REPORT, guide=GUIDE, test_pieces=TEST_PIECES_REPORT,
+        guard=GUARD_REPORT, ring=RING_REPORT, cage_hooks=HOOK_REPORT, cage_ribs=RIB_REPORT, rib_support=SUP_REPORT, cage_bars_on_floor=BAR_REPORT, ornament=ORNAMENT_REPORT, guide=GUIDE, cable_guide=CABLE_GUIDE_REPORT, test_pieces=TEST_PIECES_REPORT,
         booleans=dict(total=len(BOOL_LOG), fallbacks=[b for b in BOOL_LOG if b[3] != 'MANIFOLD' or b[4] != 'ok']),
         parts={})
-    for ob in (head, guard, ring, tail, guide):
+    for ob in (head, guard, ring, tail, guide, cable_guide):
         report['parts'][ob.name] = dict(nonmanifold=nonmanifold(ob), plastic_cm3=volume(ob) / 1000.0, bbox=bbox(ob),
                                         verts=len(ob.data.vertices), faces=len(ob.data.polygons))
         print(ob.name, json.dumps(report['parts'][ob.name]))

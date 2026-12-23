@@ -82,7 +82,8 @@ def simulate(drv, vb_l, pr, n_pr, f, ql=10.0, volts=2.83):
     sd = drv['Sd_cm2'] * 1e-4
     cms, mms = drv['Cms_mm_per_n'] * 1e-3, drv['Mms_g'] * 1e-3
     zmd = s * mms + drv['Rms'] + 1 / (s * cms)
-    ze = drv['Re'] + s * drv['Le'] * 1e-3
+    # the voice coil: Re + s Le, or, given ze_k and ze_n (fitted to a measured impedance), Re + K (s / 6283)^n
+    ze = drv['Re'] + (drv['ze_k'] * (s / 6283) ** drv['ze_n'] if 'ze_k' in drv else s * drv['Le'] * 1e-3)
     cab = vb_l * 1e-3 / (RHO * C * C)
 
     yb = s * cab                                         # box admittance seen by the cone's back (acoustic)

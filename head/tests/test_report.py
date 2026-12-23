@@ -1,4 +1,5 @@
 """Checks on closed_head_report.json: one group per task of the plan (docs/superpowers/plans/2026-12-18-closed-head.md)."""
+import math
 import os
 import sys
 import pytest
@@ -15,16 +16,16 @@ RAYS_FLOOR = 4300           # the bubble audit's ray count: 4320 on the first ru
 # (tail), nor in the air inside. Limits set from Task 7's first run (2026-12-22):
 # - head 2.8 cm2: the four countersinks' front crescents (about 0.2 cm2 each past 45 degrees), the plate's two rear corners at the
 #   bed (0.25 each) and the ends of the feet's slots and the pads' pockets (0.1 each). 0.7 on top: a new unsupported face bigger
-#   than a fingertip shows. TL v2's head allowed 22.6.
+#   than a fingertip shows. TL v2's head allowed 22.6. 3.0 since 2026-12-23: two more countersinks (the low seam screws)
 # - tail 12.5 cm2: the O-ring groove's rear ledge (12.55, named in test_seam_overhangs_named) and nothing else. 0.5 on top, so
 #   any new unsupported face shows
 HEAD_OTHER_CM2 = 3.5
 TAIL_OTHER_CM2 = 13.0
-# the ribs in the nose-up print (P-T2-6), measured on the mesh in Task 7's first run: the hub ties them 52.6 mm above the bed
-# (110 - (Y_APEX + 8)); the two lower ribs (36 and 324 degrees) reach the flat floor at 76.2, the other three the round wall at
-# 82.0. Task 2's review said 72 to 76 with the socket's front face at 88; Task 3 moved it to 82, so the knee and the contact rose
-RIB_TIED_MM = 52.6
-RIB_FREE_MM = {36: 76.2, 108: 82.0, 180: 82.0, 252: 82.0, 324: 76.2}
+# the ribs on their snap-off support in the nose-up print (owner 2026-12-23), measured on the print file's mesh: the support's foot
+# on the bed (its plate, r 25.625 to 62.5, and the ring under it, from r 24.625), the band where only the tabs cross the gap (from
+# the plate's top at Y 83, 27 mm up, to the rib's rear edge at Y 81, 29 mm up) and where the rib runs whole onto the ring
+SUPPORT_FOOT_MM = 62.5 - 24.625
+SUPPORT_TABS_ONLY_MM = (27.05, 28.95)
 
 
 # ---- Task 1: the fork and the round head
@@ -84,6 +85,25 @@ def test_lowest_magnet_after_cut(report):                       # review focus 3
     assert p['clear_behind_opening_after_cut_mm'] >= 30.0
 
 
+def test_lowest_magnet_opening_marked(report):
+    # owner 2026-12-23: "can't see one of the tubes connecting to the waveguide magnets at the bottom". Its film lies flush with
+    # the face that rests on the baffle; a groove 1.2 wide and 0.6 deep runs round it, 1.5 mm outside the film's outline
+    m = report['guard']['magnet_mark']
+    assert (m['width_mm'], m['depth_mm']) == (1.2, 0.6)
+    # the groove's inner edge is a circle round the film's outline, an ellipse: 1.5 mm out at the ellipse's long ends, more
+    # beside it (by hand: r_in - 10.55 = 12.63 - 10.55 = 2.08 across the short half-axis)
+    assert m['gap_to_opening_mm'] == pytest.approx([1.5, m['r_in_mm'] - 10.55], abs=0.01)
+    assert m['centre_xyz'] == pytest.approx([-38.67, L.FRONT_Y, 371.36], abs=0.01)    # the channel's axis on the face, by hand
+    assert m['opening_long_half_axis_mm'] == pytest.approx(10.55 / 0.948, abs=0.01)    # Ø21.1 film, the axis 18.6 deg to the face
+    assert m['r_in_mm'] == pytest.approx(m['opening_long_half_axis_mm'] + 1.5) and m['r_out_mm'] == pytest.approx(m['r_in_mm'] + 1.2)
+    # the face's top edge is where the cut's 45-degree notch crosses it, 1.0 under the floor's plane (final review 2026-12-23),
+    # found on the mesh; the opening's top lies 0.68 under it, so the groove runs out into the notch there: a horseshoe
+    assert m['face_top_z'] == pytest.approx(L.FLOOR_Z - 1.0, abs=1e-3) and m['face_top_found'] is True
+    assert m['opening_top_to_edge_mm'] == pytest.approx(0.68, abs=0.02)
+    assert m['floor_rays'][0] == m['floor_rays'][1] >= 48 and m['face_beside_rays'][0] == m['face_beside_rays'][1] > 24
+    assert m['plastic_behind_mm'] >= 2.0 and m['to_pad_land_mm'] >= 2.0
+
+
 def test_cage_bottom_bars_reach_the_hoops(report):
     """the two bars next to straight down meet the flat floor; they run on the hoops' cone until they do, so the bottom
     corners of hoops 0 and 1 stand on them (print check, 2026-12-19: before, those corners floated 38 and 73 mm). Since the
@@ -94,20 +114,23 @@ def test_cage_bottom_bars_reach_the_hoops(report):
     for b in bars:
         assert b['cone_r'] > b['floor_r']
         y1, y2 = b['meets_floor_y']
-        assert h['cage_rim_y'] <= y1 < y2 < h['eyes_at_y'] + 11.0         # the widest hoop's front face: its eyes lie 11 mm ahead
+        assert h['cage_rim_y'] <= y1 < y2 < h['hoop_y']                   # ahead of the widest hoop
 
 
-def test_cage_hooks_clear_of_floor(report):                     # design §4: the cage ends on the floor
-    # owner 2026-12-19: the wool holder also braces the bubble; alter its shape, never leave parts out. The two hooks
-    # whose barbs stood in the floor (bars at 12 and 348 deg) moved along the widest hoop to where they fit. In the 0.75
-    # bubble (2026-12-22) the cage shrank with it and every barb clears the floor where it is: none moves.
+def test_cage_gussets(report):
+    """owner 2026-12-23: nothing inside may hang free and ring. The ten barbed hooks that hung from the widest hoop became gussets
+    in the corner between the hoop and the bar each stood at, joined to both (21.8 mm along the bar's edge), each with its thread
+    eye (2 mm of plastic round it, as the hooks had); every one clears the wall, and none comes near the floor (owner 2026-12-19:
+    the holder braces the bubble, so its shape is altered, never left out)"""
     h = report['cage_hooks']
-    assert h['count'] == 10 and h['left_out_az_deg'] == []
-    moved = h['moved']
-    assert sorted(round(m['from_deg']) for m in moved) == []
-    for m in moved:
-        assert abs(m['to_deg']) > 12.0 and m['to_deg'] * m['from_deg'] > 0       # away from the floor, on its own side
-        assert m['to_wall_mm'] >= 2.5 and m['to_strut_mm'] >= 2.5
+    assert h['count'] == 10 and h['kind'] == 'gusset'
+    assert h['h_mm'] == 15.0 and h['t_mm'] == 2.4 and h['eye_mm'] == [4.4, 4.0]
+    assert h['on_bar_mm'] == pytest.approx(21.8, abs=0.3) and h['width_mm'] == pytest.approx([2.49, 17.32], abs=0.02)
+    assert h['fused_probes'] == [50, 50]           # five probes a gusset in its overlaps find the hoop or the bar (review M3)
+    assert h['eye_web_mm'] >= 2.0 and h['eye_web_mm'] == pytest.approx(3.1, abs=0.1)
+    assert h['to_wall_mm'] >= 2.5
+    assert h['eyes_at_y'] == pytest.approx([-36.9], abs=0.3)
+    assert all(h['cage_rim_y'] < y < h['hoop_y'] for y in h['eyes_at_y'])     # between the cage's rim and the hoop they hang from
 
 
 # ---- Task 4: the pad lands and their pockets (head revision Task 4: eight)
@@ -139,21 +162,82 @@ def test_bubble_shape(report):
     assert s['socket'] == pytest.approx({'y0': 82.0, 'y1': 110.0, 'r': 70.55}, abs=0.05)   # 28 long since Task 3 (rulings T3-c1, T3-c9)
 
 
-def test_ribs_stand_on_the_bed(report):
-    """ruling 2026-12-22: the ribs carry the hub down to the print bed. From the wall a 45-degree edge (r = 60 + (82 - y), the
-    socket's front face at 82 since Task 3) to a leg at r 60, straight back to the seam plane; from there a 45-degree edge forward
-    to the hub's tip. The leg stands in the socket's opening, inside the spigot's bore, and nothing of the ribs lies behind the seam"""
-    assert 'rib_anchor_y' not in report['bubble_shape']['cage']
+def test_ribs_anchored_along_the_wall(report):
+    """owner 2026-12-23: nothing inside may hang free and ring. The ribs' legs, which carried the hub to the print bed, hung from
+    the wall like 80 mm flaps; now each rib follows the wall, 2 mm into its plastic, from the cage's rim to the socket's front face
+    and 2 mm on into the ring (every buried edge has plastic beyond it). Its rear edge lies 1 mm ahead of the spigot's end (Y 81),
+    from the inner 45-degree edge to r 70.77, and a 45-degree step takes it onto the ring's face, 1 mm from the spigot's front
+    outer corner: nothing of a rib lies in the socket's bore. The rear edge stands on the snap-off support (next test)"""
+    c = report['bubble_shape']['cage']
+    assert 'rib_leg_r' not in c and 'rib_anchor_y' not in c
+    assert c['rib_rear_y'] == 81.0 and c['support_r_out'] == 62.5 and c['bed_y'] == 110.0
     r = report['cage_ribs']
-    assert r['leg_r'] == 60.0 and r['bed_y'] == 110.0 and r['knee_y'] == 82.0
-    assert r['edge_deg'] <= 45.0 + 1e-6                                  # the steepest face facing the bed, measured (Task 3, M3)
-    assert r['foot_r'] == pytest.approx([54.625, 60.0], abs=1e-3)        # 2 + (110 - (Y_APEX + 8)) to the leg
-    assert r['max_y'] == pytest.approx(110.0, abs=1e-3)                  # they end exactly on the seam plane
-    assert r['leg_to_spigot_bore_mm'] >= 4.0
-    assert r['knee_to_spigot_corner_mm'] >= 2.0                          # the spigot's front inner corner passes the knee (M4)
-    assert r['to_fins_mm'] >= 3.0 and r['to_hooks_mm'] >= 3.0
-    assert len(r['meets_wall']) == 5 and all(m['y'] < r['knee_y'] for m in r['meets_wall'])
-    assert r['holes_max_y'] < r['knee_y']                                # the leg and the foot are solid
+    assert r['rear_y'] == pytest.approx(SOCKET_Y0 - 1.0, abs=1e-6) and r['rear_clear_mm'] == 1.0 and r['ring_in_mm'] == 2.0
+    assert r['outer_edges_fused'] is True and r['not_fused'] == []
+    assert r['behind_face_min_r'] == pytest.approx(73.79, abs=0.01)       # behind the socket's front face only in the ring
+    assert r['to_spigot_end_mm'] == pytest.approx(1.0, abs=0.01)
+    assert r['edge_deg'] <= 45.0 + 1e-6                                  # the steepest face facing the bed but the rear edge
+    assert r['to_fins_mm'] == pytest.approx(41.66, abs=0.05) and r['to_hooks_mm'] == pytest.approx(25.44, abs=0.05)
+    assert r['holes'] == 25 and r['holes_max_y'] < r['rear_y']           # five lightening holes a rib, none past the rear edge
+    assert sorted(rb['azimuth_deg'] for rb in r['ribs']) == [36.0, 108.0, 180.0, 252.0, 324.0]
+    for rb in r['ribs']:
+        assert rb['outer_edge_y'] == pytest.approx([-50.38, SOCKET_Y0 + 2.0], abs=0.01)
+        assert rb['rear_edge_r'] == pytest.approx([25.625, 70.773], abs=0.01)
+
+
+def test_rib_support(report):
+    """owner 2026-12-23 chose snap-off supports: in each rib's plane a 3 mm plate from 2 mm behind the rear edge down to the bed,
+    r 25.625 to 62.5, the five tied at the bed by a ring; six 1.6 x 1.6 mm tabs a rib cross the gap, 28 mm in from the seam face,
+    each joined to both by its own plastic, and the rear edge bridges at most 8.3 mm (from the last tab to the step). Every tab
+    stands inside the tail's spigot bore, so a nub left after snipping (as long as the gap at most) keeps 1.8 mm from the tail
+    (review I1: with plates to r 66 the outer tab stood 1 mm in front of the spigot's end). The support meets the head only through
+    its tabs and lifts out through the socket. The head's print file is the head joined to it; the finished head never holds it"""
+    s = report['rib_support']
+    assert s['plates'] == 5 and s['tabs'] == 30 and s['tabs_joined'] == 30 and s['tab_mm'] == [1.6, 1.6]
+    assert s['gap_mm'] == pytest.approx(2.0, abs=0.05)
+    assert s['plate_mm'] == pytest.approx([25.625, 62.5, 83.0, 110.0], abs=1e-3)
+    assert s['ring_mm'] == pytest.approx([24.625, 27.625, 4.0], abs=1e-3)
+    assert s['bridges_mm'] == pytest.approx([5.45, 8.27], abs=0.02) and s['bridges_mm'][1] <= 12.0
+    assert s['tabs_below_seam_face_mm'] == pytest.approx(28.0, abs=1e-3)
+    assert s['lifts_out_mm'] == pytest.approx(8.04, abs=0.02)
+    assert s['tab_r_max'] == pytest.approx(62.5, abs=1e-3)
+    assert s['tabs_inside_spigot_bore_mm'] == pytest.approx(1.859, abs=0.005) and s['tabs_inside_spigot_bore_mm'] >= 1.5
+    assert s['nubs_to_tail_mm'] == pytest.approx(1.821, abs=0.01) and s['nubs_to_tail_mm'] >= 1.0
+    assert s['cm3'] == pytest.approx(16.96, abs=0.05) and s['nonmanifold'] == 0
+    p = s['print_object']
+    assert p['name'] == 'CH_HeadPrint' and p['nonmanifold'] == 0
+    # the tabs' ends inside the ribs (30 x 0.3 x 1.6 x 1.6 mm, 0.02 cm3) count once
+    assert p['plastic_cm3'] == pytest.approx(report['parts']['CH_Head']['plastic_cm3'] + s['cm3'] - 0.023, abs=0.01)
+
+
+def test_wool_fins(report):
+    """owner 2026-12-23: the hooked fins became solid fins joined along their whole root, the eye low in the fin: five in the neck,
+    and three in the tail's cone (it had none). Each stands 12 mm off its wall, with a 6 mm top along it (the neck's 4 mm top left
+    2.37 mm round the eye where the wall flares), 2.5 mm of plastic or more round its eye, measured square to the wall (review
+    I3: along the radius it read 2.73 on the tail's cone), and no face toward the bed flatter than 45 degrees in print (the tail's
+    ramp is steeper: its cone leans 28.4 degrees). The tail's fins keep 3 mm from the seam bosses (review M4)"""
+    w = report['wool']
+    assert w['summary']['fins'] == 8 and w['summary']['gates'] == 2
+    assert w['summary']['added_cm3'] == pytest.approx(3.95, abs=0.05)
+    neck, cone = w['gates']
+    assert (neck['part'], neck['leg'], cone['part'], cone['leg']) == ('head', 'neck', 'tail', 'cone')
+    assert [f['azimuth_deg'] for f in neck['fins']] == [-90.0, -18.0, 54.0, 126.0, 198.0]
+    assert [f['azimuth_deg'] for f in cone['fins']] == [60.0, 180.0, 300.0]
+    assert (neck['ramp'], cone['ramp']) == (1.5, 1.05)
+    for g in (neck, cone):
+        assert g['h_mm'] == 12.0 and g['top_mm'] == 6.0
+        for f in g['fins']:
+            assert f['tip_h_mm'] == pytest.approx(12.0, abs=0.1) and f['overhang_deg'] <= 45.0
+            assert f['eye_web_mm'] >= 2.5
+    assert [f['eye_web_mm'] for f in neck['fins']] == pytest.approx([3.04, 2.89, 2.89, 2.89, 2.89], abs=0.02)
+    assert [f['eye_web_mm'] for f in cone['fins']] == pytest.approx([2.65] * 3, abs=0.02)
+    assert [f['to_seam_bosses_mm'] for f in cone['fins']] == pytest.approx([22.76, 26.56, 45.58], abs=0.05)
+    assert all(f['to_seam_bosses_mm'] >= 3.0 for f in cone['fins'])
+    assert [f['root_mm'] for f in neck['fins']] == pytest.approx([21.9, 15.64, 15.64, 15.64, 15.64], abs=0.05)
+    assert all(f['root_mm'] == pytest.approx(35.23, abs=0.05) for f in cone['fins'])
+    assert all(f['y_range'][0] == pytest.approx(neck['foot_y_max'], abs=0.05) for f in neck['fins'])
+    assert cone['foot_y'] == pytest.approx(cone['cone_from_y'] + 3.0, abs=0.01)
+    assert all(f['y_range'] == pytest.approx([124.4, 159.7], abs=0.1) for f in cone['fins'])
 
 
 def test_tail_is_tip_a(report):
@@ -174,17 +258,28 @@ def test_stripe_runs_across_the_seam(report):
     assert o['stripe_tail']['wall_left_mm'] >= 4.5
 
 
-# ---- head revision 2026-12-22, Task 3: the seam joint (O-ring on the spigot, four flush M4 screws)
+# ---- head revision 2026-12-22, Task 3: the seam joint (O-ring on the spigot, flush M4 screws: four, six since 2026-12-23)
 def test_seam(report):
     s = report['seam']
     assert s['outer_step_mm'] <= 0.2 and s['under_groove_mm'] >= 3.0
-    assert s['screws'] == 4 and all(sc['flush_mm'] <= 0.2 and sc['through_both'] for sc in s['screw_list'])
+    assert s['screws'] == 6 and [sc['az_deg'] for sc in s['screw_list']] == list(L.SEAM_SCREW_AZ)
+    assert all(sc['flush_mm'] <= 0.2 and sc['through_both'] for sc in s['screw_list'])
     assert all(sc['insert_hole_blind'] and sc['to_stripe_mm'] >= 3.0 for sc in s['screw_list'])
     assert all(sc['to_groove_mm'] >= 1.5 and sc['to_seam_face_mm'] >= 1.5 for sc in s['screw_list'])   # ruling B
-    assert all(sc['to_rib_leg_mm'] >= 2.0 for sc in s['screw_list'])     # each boss, slid on, passes the ribs' legs (ruling 2)
+    assert all(sc['to_rib_mm'] >= 2.0 for sc in s['screw_list'])         # each boss, slid on, passes the ribs (ruling 2)
     assert all(sc['insert_wall_mm'] >= 2.0 for sc in s['screw_list'])    # plastic round each insert (ruling T3-c3)
     assert all(sc['bore_relief_mm'] >= 0.4 for sc in s['screw_list'])    # the holes' edges in the bore broken for the O-ring (T3-c10)
     assert s['tail_seam_ring_overhang_mm'] == pytest.approx(7.0, abs=1.0)   # printed on outside supports (§4)
+    # held all round (owner 2026-12-23: the two low screws): no stretch of seam over 150 degrees without a screw
+    # (from the countersinks as found on the mesh, each within 0.5 degree of its layout angle)
+    assert s['largest_gap_deg'] == pytest.approx(144.0, abs=0.5) and s['largest_gap_deg'] <= s['largest_gap_max_deg'] == 150.0
+    assert [sc['az_on_mesh_deg'] for sc in s['screw_list']] == pytest.approx(list(L.SEAM_SCREW_AZ), abs=0.5)
+    # a straight 4 mm wide hex driver reaches each screw along its axis, 100 mm clear of the head, the tail, the box and the cables,
+    # and its handle (15 mm round the axis, from 75 mm out) clears them too; key_open: nothing met within the rays' 200 mm
+    assert s['key'] == dict(width_mm=4.0, reach_mm=100.0, to_cable_min_mm=1.0, ray_cap_mm=200.0, handle_from_mm=75.0, handle_r_mm=15.0)
+    assert all(sc['key_clear_mm'] >= 100.0 and sc['key_to_cable_mm'] >= 1.0 for sc in s['screw_list'])
+    assert all(sc['key_open'] == (sc['key_clear_mm'] >= 200.0) for sc in s['screw_list'])
+    assert all(sc['key_handle_room_mm'] >= 15.0 for sc in s['screw_list'])
     assert s['groove']['front_lip_mm'] >= 1.5                            # the spigot's land ahead of the groove
     assert s['socket_lead']['axial_mm'] >= 4.5                           # Trelleborg Table 15: 4.5 or more at 15 degrees, cs <= 5.33
     assert s['socket_lead']['seam_face_mm'] >= 5.0 and s['socket_lead']['to_screw_holes_mm'] >= 1.5   # ruling T3-c9
@@ -217,14 +312,15 @@ def test_plate_and_feet(report):
 
 
 def test_spanner_room_on_the_mesh(report):                      # review focus 4
-    assert all(f['obstacles'] == 2 for f in report['feet'])                       # the two cables' routes (Task 5)
+    assert all(f['obstacles'] == 6 for f in report['feet'])        # the two cables' routes, three legs each (Task 5; 2026-12-23)
     assert all(f['spanner_gap_mm'] >= 5.0 for f in report['feet'])                 # spec section 2: 5 mm, cables included
     assert min(f['spanner_gap_mesh_mm'] for f in report['feet'] if f['y'] > 50) >= 20.0   # ruling D: shell only
     # the cables as the 8 x 4 cord at its widest way round (final review 2026-12-22, I3), measured on the 260 rebuild: the rear
-    # feet's room is the cord's, 6.24 (7.74 with a 5 mm round cable), nearest at the spanner's point (+-90, 96.5) in the band's top
+    # feet's room is the cord's, 10.69 since the cords run to the one hole under the tail (2026-12-23; 6.24 on the way to the old
+    # holes beside the rear studs), nearest at the spanner's point (+-89, 94.5) in the band's top
     for f in [f for f in report['feet'] if f['y'] > 50]:
-        assert f['spanner_gap_mm'] == f['spanner_gap_cable_mm'] == pytest.approx(6.24, abs=0.02)
-        assert f['spanner_gap_cable_at'] == pytest.approx([90.0 * (1 if f['x'] > 0 else -1), 96.5, -75.4], abs=0.05)
+        assert f['spanner_gap_mm'] == f['spanner_gap_cable_mm'] == pytest.approx(10.69, abs=0.02)
+        assert f['spanner_gap_cable_at'] == pytest.approx([89.0 * (1 if f['x'] > 0 else -1), 94.5, -75.4], abs=0.05)
     # measured in the spanner's band planes (ruling T4-q5): the plate's top lies under the lowest, clear of the spanner
     assert all(f['plate_below_band_mm'] >= 2.0 for f in report['feet'])
 
@@ -253,27 +349,40 @@ def test_cable_pipes(report):
     assert c['inner_end_in_air'] is True and c['inner_end_y_max'] <= SOCKET_Y0 - 0.5 and c['boss_y_max'] <= 109.0
     assert c['overhang_max_deg'] <= 45.5
     assert report['ornament']['stripe_tail']['wall_left_mm'] >= 4.5
-    # each cable runs in the open from its mouth to its own box-top hole, 1 mm clear of the head (Task 5 ruling 3)
+    # each cable runs in the open from its mouth to its own channel in the cable guide, 1 mm clear of the head (Task 5 ruling 3;
+    # since 2026-12-23 one hole for both, under the tail)
     assert len(c['pipe_list']) == 2 and all(p['route_clear_mm'] >= 1.0 for p in c['pipe_list'])
     # the route is the cord's half-width, so the cord numbers move the bore and the route together (final review 2026-12-22, I3);
-    # measured on the 260 rebuild it clears the plate's rear top edge by 4.03 (5.53 with a 5 mm round cable)
+    # measured on the 260 rebuild its legs (2026-12-23: back past the seam to a via point, across under the tail to 10 mm over its
+    # channel, then down into it) clear every part by 9.81 (4.03 on the way to the old holes beside the rear studs) and the cable
+    # guide by 4.75 before the drop; they turn 61.5 degrees at the mouth, 45.4 at the via point and 94.6 down into the channel
+    # (final review 2026-12-23, M1: run straight to the channel's top the cord came in at 85 degrees, through the guide's rim)
     assert c['route_r_mm'] == pytest.approx((c['pitch_mm'] + c['lobe_d_mm']) / 2) and c['route_r_mm'] == pytest.approx(4.0)
-    assert all(p['route_clear_mm'] == pytest.approx(4.03, abs=0.02) for p in c['pipe_list'])
-    assert sorted(tuple(p['route_to_xy']) for p in c['pipe_list']) == sorted(L.BOX_CABLE_HOLES)
+    for p in c['pipe_list']:
+        assert p['route_clear_mm'] == pytest.approx(9.81, abs=0.02) and p['route_bend_deg'] == pytest.approx(61.5, abs=0.1)
+        assert p['route_via_bend_deg'] == pytest.approx([45.4, 94.6], abs=0.1) and len(p['route_via_xyz']) == 2
+        assert p['route_entry_bend_deg'] == p['route_via_bend_deg'][-1] and p['route_clear_guide_mm'] == pytest.approx(4.75, abs=0.02)
+        drop = p['route_via_xyz'][-1]                       # straight above the channel's top
+        assert drop[:2] == pytest.approx(p['route_to_xyz'][:2]) and drop[2] - p['route_to_xyz'][2] == pytest.approx(10.0)
+    # the left pipe's cable (W) to the left channel, the right one's (T) to the right
+    for p in c['pipe_list']:
+        assert p['route_to_xy'] == pytest.approx([L.CABLE_HOLE[0] + math.copysign(2.95, p['route_from_xyz'][0]), L.CABLE_HOLE[1]])
+        assert p['route_to_xyz'][2] == pytest.approx(L.BOX_TOP_Z + L.CABLE_GUIDE['proud'])
 
 
 
-def test_cable_holes_follow_the_width():
-    """ruling T7-q1: the box top's cable holes move with the rear studs, CABLE_HOLE_IN inside them at CABLE_HOLE_Y, as the studs
-    follow the box width (ruling T7-q1b: Y 135)"""
-    for w in (250.0, 260.0, 300.0):
-        (lx, ly), (rx, ry) = L.cable_holes(w)
-        assert rx == -lx and rx == pytest.approx(L.studs(w)[3][0] - L.CABLE_HOLE_IN)
-        assert ly == ry == L.CABLE_HOLE_Y
-    assert L.cable_holes(260.0) == ((-80.0, 135.0), (80.0, 135.0))                     # ruling T7-q1b
-    assert L.BOX_CABLE_HOLES == L.cable_holes(L.BOX_W)
+def test_one_cable_hole():
+    """owner, 2026-12-23: both cords through one 12 mm hole, a printed guide on each side of the box top. It lies on the middle
+    line under the tail, whatever the box width, and the two cords, side by side, pass it"""
+    assert L.CABLE_HOLE == (0.0, 165.0) and L.CABLE_HOLE_D == 12.0
+    assert not hasattr(L, 'BOX_CABLE_HOLES') and not hasattr(L, 'cable_holes')       # the two holes per cable are gone
+    g = L.CABLE_GUIDE
+    assert (g['proud'], g['lip_t']) == (10.0, 3.0) and g['lip_d'] - L.CABLE_HOLE_D == 2 * 22.0   # 22 mm of glue round the hole
+    assert set(L.CABLE_LETTER_AZ) == {'W', 'T'} and L.CABLE_LETTER_AZ['W'] < 0 < L.CABLE_LETTER_AZ['T']   # W on the left
 
-def test_cable_pipes_follow_the_cord(blender):                  # review focus 2: a thicker cord still fits
+def test_cable_pipes_follow_the_cord(blender):                  # review focus 2: the pipes follow a thicker cord
+    # (--cable-only stops before the cable guide: the 12 mm hole takes 4.18 mm a conductor at most, test_cable_guide's max_lobe_d_mm,
+    # so this 4.4 mm cord would stop the whole build there; final review 2026-12-23, I2)
     import subprocess
     r = subprocess.run([blender, '-b', '--factory-startup', '--python-exit-code', '3', '--python',
                         os.path.join(HERE, 'build_closed_head.py'), '--', '--cable-only'],
@@ -329,13 +438,13 @@ def test_volume_and_mass(report, shape):
 
 def test_air_measured_on_the_meshes(report):
     # head revision, Task 6: the head's air stops at the scoops' faces (ruling 1: one shell, no slivers outside them), and the
-    # tail's is measured like the head's, so the solids standing in it count out: the ribs' legs (head) and the seam's four insert
-    # bosses (tail) (ruling 2)
+    # tail's is measured like the head's, so the solids standing in it count out: the seam's six insert bosses (four until
+    # 2026-12-23) and the tail's three wool fins (2026-12-23) (ruling 2). The ribs' legs stood in it too until 2026-12-23
     b = report['bubble']
     assert b['shells'] == 1 and b['tail_shells'] == 1
-    # 0.0156 L as built: the four insert bosses and the ribs' legs. Leaving out the legs (the head's solid in the tail's air) would
-    # give about 0.0077, so the floor sits above that (Task 6 review, M3)
-    assert 0.012 < b['inside_tail_not_air_l'] < 0.02
+    # 0.0133 L as built (2026-12-23): the six bosses (about 0.0116, 0.0018 a boss) and the three fins (0.0021). Leaving the fins
+    # out would give about 0.0112, and the legs, if they were back, about 0.0192, so the bounds sit between (Task 6 review, M3)
+    assert 0.0125 < b['inside_tail_not_air_l'] < 0.016
     assert b['tail_l'] == pytest.approx(b['tail_gross_l'] - b['inside_tail_not_air_l'], abs=1.5e-3)
     assert b['tail_gross_l'] == pytest.approx(report['tail']['air_l'], abs=1e-3)
     assert b['net_l'] == pytest.approx(b['head_l'] + b['tail_l'] - b['driver_l'], abs=1.5e-3)
@@ -346,8 +455,8 @@ def test_mass_extras(report):
     # in; the hardware counts eight pads (six until the revision), each kind at its parts' centre from layout (coordinator's fix)
     items = {i['name']: i for i in report['mass']['items']}
     assert not any('joint bolts' in n for n in items)
-    seam = items['seam screws, inserts, O-ring']
-    assert seam['kg'] == pytest.approx(0.0196, abs=1e-6) and seam['y'] == pytest.approx(94.4, abs=1e-6)
+    seam = items['seam screws, inserts, O-ring']                     # six screws and inserts since 2026-12-23 (four: 0.0196 at 94.4)
+    assert seam['kg'] == pytest.approx(0.0260, abs=1e-6) and seam['y'] == pytest.approx(95.4, abs=1e-6)
     pads, studs = items['8 gel pads'], items['4 studs with their inserts, washers and nuts']
     assert pads['kg'] == pytest.approx(8 * 0.0013823, abs=1e-6) and studs['kg'] == pytest.approx(4 * 0.0354265, abs=1e-6)
     assert pads['kg'] + studs['kg'] == pytest.approx(0.15 + 2 * 0.0013823, abs=1e-6)        # plan Task 8's lump, 2 pads more
@@ -360,18 +469,78 @@ def test_mass_extras(report):
 def test_measured_values_pinned(report):
     # the revised head, measured 2026-12-22 (head revision, Task 6 step 4): the 0.75 teardrop with its tail, the plate, feet, scoops,
     # seam and cable pipes. The head of 2026-12-19 had 14.138 L, 7.666 kg and its centre of gravity at Y -8.67. With the hardware at
-    # its parts' places (pads Y -45.5, stud sets Y 45, no longer one lump at Y 0) the centre moved from Y -50.28 to Y -49.40
-    assert report['bubble']['net_l'] == pytest.approx(5.995, abs=0.05)
-    assert report['mass']['total_kg'] == pytest.approx(6.685, abs=0.05)
-    assert report['mass']['cg_y'] == pytest.approx(-49.40, abs=1.0)
+    # its parts' places (pads Y -45.5, stud sets Y 45, no longer one lump at Y 0) the centre moved from Y -50.28 to Y -49.40.
+    # 2026-12-23, the two low seam screws (their bosses, screws and inserts) and the magnet mark: 5.992 L, 6.694 kg, Y -49.19.
+    # 2026-12-23, the anchored wool holder (ribs along the wall, gussets, solid fins, three in the tail): 5.992 L, 6.693 kg, Y -49.24
+    assert report['bubble']['net_l'] == pytest.approx(5.992, abs=0.05)
+    assert report['mass']['total_kg'] == pytest.approx(6.693, abs=0.05)
+    assert report['mass']['cg_y'] == pytest.approx(-49.24, abs=1.0)
+    # the finished head without the ribs' support (16.96 cm3, about 0.021 kg, below the tolerances above): pinned tight, so the
+    # support cannot leak into the weight or the parts' volumes unseen (review M2)
+    assert report['parts']['CH_Head']['plastic_cm3'] == pytest.approx(7551.22, abs=0.05)
+    items = {i['name']: i for i in report['mass']['items']}
+    assert items['CH_Head']['kg'] == pytest.approx(4.1975, abs=1e-3)
+
+
+def test_cable_letters(report):
+    """owner, 2026-12-23: W for the woofer's pipe and T for the tweeter's, cut in ("embossed": tasks/lessons.md). Each beside its
+    pipe, on that pipe's side, cut as deep as drawn all over, with plastic left behind it, clear of the seam screws and the boss"""
+    let = report['cable']['letters']
+    assert sorted(let) == ['T', 'W']
+    for ch, l_ in let.items():
+        assert l_['az_deg'] == L.CABLE_LETTER_AZ[ch] and l_['y'] == L.CABLE_LETTER_Y
+        assert (l_['cap_h_mm'], l_['stroke_mm'], l_['depth_mm']) == (L.CABLE_LETTER_H, L.CABLE_LETTER_STROKE, L.CABLE_LETTER_DEPTH)
+        assert l_['floor_below_surface_mm'] == pytest.approx([0.8, 0.8], abs=0.08) and l_['wall_left_mm'] >= 4.5
+        assert 0.6 < l_['volume_share'] < 1.02
+        assert l_['to_seam_screw_mm'] >= 3.0 and l_['to_cable_boss_mm'] >= 3.0
+        pipe = [p for p in report['cable']['pipe_list'] if p['route_from_xyz'][0] * l_['centre_xyz'][0] > 0]
+        assert len(pipe) == 1                                        # on its own pipe's side: W left (-X), T right
+    assert let['W']['centre_xyz'][0] < 0 < let['T']['centre_xyz'][0]
+    # calibrated on the 2026-12-23 build
+    assert let['W']['to_cable_boss_mm'] == pytest.approx(6.59, abs=0.1) and let['T']['to_cable_boss_mm'] == pytest.approx(6.55, abs=0.1)
+    assert let['W']['to_seam_screw_mm'] == pytest.approx(10.84, abs=0.1) and let['T']['to_seam_screw_mm'] == pytest.approx(12.81, abs=0.1)
+
+
+def test_cable_guide(report, printing):
+    """owner, 2026-12-23: a printed guide on each side of the box top round the one 12 mm hole, a generous lip to glue, 10 mm proud,
+    a channel for each cord, W and T cut into it. Measured on the mesh by the build"""
+    g = report['cable_guide']
+    assert g['hole_xy'] == list(L.CABLE_HOLE) and g['hole_d_mm'] == L.CABLE_HOLE_D
+    assert g['proud_mm'] == pytest.approx(10.0, abs=1e-3) and g['bed_z'] == pytest.approx(L.BOX_TOP_Z, abs=1e-3)
+    # lip and body measured on the mesh (final review 2026-12-23, I3), and the part's extent and its print footprint and volume
+    assert g['lip_d_mm'] == pytest.approx(56.0, abs=0.01) and g['body_d_mm'] == pytest.approx(36.0, abs=0.01)
+    assert g['lip_t_mm'] == 3.0 and g['glue_land_mm'] == pytest.approx(22.0)
+    part = report['parts']['CH_CableGuide']
+    assert part['bbox'] == pytest.approx([-28.0, 28.0, L.CABLE_HOLE[1] - 28.0, L.CABLE_HOLE[1] + 28.0, L.BOX_TOP_Z, L.BOX_TOP_Z + 10.0], abs=1e-3)
+    assert part['plastic_cm3'] == pytest.approx(13.45, abs=0.02)
+    assert printing['cable_guide']['fit']['footprint_mm'] == [56.0, 56.0]
+    # each channel the pipes' bore (the cord's 8 x 4 with 0.35 all round), W at -X, measured by rays from its axis; both open from
+    # end to end, the divider up to the putty pocket's floor
+    assert g['channel_mm'] == pytest.approx([8.7, 4.7]) and g['channel_x'] == pytest.approx([-2.95, 2.95])
+    assert all(ch == pytest.approx([8.7, 4.7], abs=0.05) for ch in g['channels_measured_mm']) and len(g['channels_measured_mm']) == 2
+    assert g['channels_through'] is True and g['divider_from_z'] == pytest.approx(10.0 - g['pocket_depth_mm'], abs=0.02)
+    # the opening at the MDF face lies inside the hole, and the two cords side by side (four wires at +-2, +-2) pass the hole
+    assert g['opening_r_mm'] == pytest.approx(5.434, abs=0.01) and g['opening_margin_mm'] >= 0.4
+    assert g['cords_r_mm'] == pytest.approx(2 * 2 ** 0.5 + 2.0, abs=1e-3) and g['cords_margin_mm'] == pytest.approx(1.172, abs=1e-3)
+    # the thickest cord the 12 mm hole takes at the 4 mm pitch, the opening kept 0.4 inside it: 4.18 mm a conductor (I2)
+    assert g['max_lobe_d_mm'] == pytest.approx(4.18)
+    for ch, x in (('W', -12.6), ('T', 12.6)):
+        l_ = g['letters'][ch]
+        assert l_['centre_xy'] == pytest.approx([x, L.CABLE_HOLE[1]]) and l_['floor_below_surface_mm'] == pytest.approx([0.8, 0.8], abs=0.08)
+        assert min(l_['to_pocket_mm'], l_['to_edge_mm']) >= 1.2 and 0.6 < l_['volume_share'] < 1.02
+    # room round it: 37.5 mm up to the tail (25 wanted), 27 mm behind the plate, the inside one's lip 32.7 mm from the box's back (33.7 with 18 mm walls)
+    assert g['room_to_tail_mm'] == pytest.approx(37.5, abs=0.2) and g['lip_behind_plate_mm'] == pytest.approx(27.0, abs=0.1)
+    assert min(g['inside_lip_to_walls_mm'].values()) == pytest.approx(32.7, abs=0.1)
+    assert report['parts']['CH_CableGuide']['nonmanifold'] == 0
 
 
 def test_guide(report):
-    # plan Task 9; head revision Task 4: the studs where layout has them, and a 3 mm pilot bore at each box-top cable hole
+    # plan Task 9; head revision Task 4: the studs where layout has them, and a 3 mm pilot bore at the box top's cable hole
+    # (one since 2026-12-23)
     g = report['guide']
-    want = list(L.STUDS) + list(L.BOX_CABLE_HOLES)
+    want = list(L.STUDS) + [L.CABLE_HOLE]
     got = sorted(map(tuple, g['bores_xy']))
-    assert len(got) == 6 and all(a == pytest.approx(b, abs=0.01) for a, b in zip(got, sorted(want)))
+    assert len(got) == 5 and all(a == pytest.approx(b, abs=0.01) for a, b in zip(got, sorted(want)))
     assert g['bore_axis_err_mm'] <= 0.01 and g['lip_plane_err_mm'] <= 0.01
     assert g['bore_d_mm'] == pytest.approx(8.8, abs=0.01) and g['pilot_d_mm'] == pytest.approx(3.0, abs=0.01)
     assert g['bore_length_mm'] == pytest.approx(20.0)
@@ -382,7 +551,8 @@ def test_guide(report):
 
 
 def test_print_fit(printing, report):
-    for part in ('head', 'tail', 'drill_guide', 'ring', 'guard', 'guard_plugs', 'magnet_test', 'foot_test', 'corner_test', 'seam_test'):
+    for part in ('head', 'tail', 'drill_guide', 'cable_guide', 'ring', 'guard', 'guard_plugs', 'magnet_test', 'foot_test', 'corner_test',
+                 'seam_test'):
         assert printing[part]['fit']['fits'] is True
     # head revision, Task 7: the head stands nose up on its seam face (Y 110) and reaches to the flower's front; the tail stands tip
     # up on its spigot's front end (Y 82, ruling T3-c9) and reaches to its tip: 148.85
@@ -418,7 +588,7 @@ def test_seam_overhangs_named(printing):
     assert g['steepest_deg'] == pytest.approx(90.0, abs=0.5) and g['width_mm'] == pytest.approx(2.9, abs=0.1)
     assert g['model_y'] == pytest.approx(89.4, abs=0.05)
     c = printing['head']['seam_spots']['countersink_front_crescents']
-    assert len(c['each']) == 4 and c['steepest_deg'] == pytest.approx(73.4, abs=1.0)
+    assert [e['az_deg'] for e in c['each']] == list(L.SEAM_SCREW_AZ) and c['steepest_deg'] == pytest.approx(73.4, abs=1.0)  # six
     assert all(0.0 < e['cm2'] < 0.5 for e in c['each'])
     assert printing['tail']['front_lip']['mm'] == pytest.approx(2.0, abs=0.05)
     s = printing['seam_test']['seam_spots']                              # the test ring prints both, as the parts do
@@ -426,20 +596,21 @@ def test_seam_overhangs_named(printing):
     assert s['countersink_front_crescents']['cm2'] == pytest.approx(c['cm2'], rel=0.02)
 
 
-def test_ribs_free_standing_in_print(printing, report):
-    """Task 2 review, P-T2-6: the five ribs stand on the bed in the socket's opening, each on a narrow foot, tied to each other only
-    by the hub until they reach the wall. Measured on the head's mesh, slice by slice up from the bed; the slicer check watches
-    their first layers (README)"""
-    ribs = printing['head']['ribs']
+def test_ribs_on_their_support_in_print(printing, report):
+    """owner 2026-12-23: each rib's rear edge stands on the snap-off support. Cut every 0.1 mm up the head's print file along each
+    rib's plane: the support's foot on the bed, then only the six tabs across the gap (1.6 mm each way), then the rib whole from
+    its rear edge's inner end to the bore. The rear edges' faces are counted apart from the overhangs (on_support): 5 ribs x 3 mm
+    x 45.1 mm, less the 30 tabs' ends"""
+    ribs = printing['head']['rib_supports']
     assert sorted(r['azimuth_deg'] for r in ribs) == pytest.approx([36.0, 108.0, 180.0, 252.0, 324.0], abs=0.5)
     for r in ribs:
-        n = r['narrowest']
-        assert n['width_mm'] == pytest.approx(report['cage_ribs']['foot_r'][1] - report['cage_ribs']['foot_r'][0], abs=0.3)
-        assert n['thickness_mm'] == pytest.approx(3.0, abs=0.1) and n['at_height_mm'] < 1.0
-        assert r['tied_by_hub_at_mm'] == pytest.approx(RIB_TIED_MM, abs=1.0)
-        assert r['tied_by_hub_at_mm'] < r['free_height_mm']
-        assert r['free_height_mm'] == pytest.approx(RIB_FREE_MM[round(r['azimuth_deg'])], abs=1.0)
-
+        assert r['foot_width_mm'] == pytest.approx(SUPPORT_FOOT_MM, abs=0.05)
+        assert r['tabs'] == 6 and r['tab_width_mm'] == pytest.approx([1.6, 1.6], abs=0.05)
+        assert r['tab_thickness_mm'] == pytest.approx(1.6, abs=0.05)
+        assert r['tabs_only_mm'] == pytest.approx(SUPPORT_TABS_ONLY_MM, abs=0.06)
+        assert r['rib_whole_at_mm'] == pytest.approx(L.Y_SEAM - report['cage_ribs']['rear_y'], abs=0.1)
+    on = printing['head']['overhangs']['45']['cm2']['on_support']
+    assert on == pytest.approx((5 * 3.0 * (70.773 - 25.625) - 30 * 1.6 * 1.6) / 100.0, abs=0.15)
 
 
 def test_slicer_files(report):
@@ -462,7 +633,7 @@ def test_slicer_files(report):
     assert mouth + 2 * 5.0 <= d <= 2 * bubble.outer_r(L.Y_SEAM)
 
 def test_stl_files():
-    names = ('CH_Head', 'CH_Tail', 'CH_Ring', 'CH_Guard', 'CH_GuardPlugs', 'CH_MagnetTest', 'CH_DrillGuide',
+    names = ('CH_Head', 'CH_Tail', 'CH_Ring', 'CH_Guard', 'CH_GuardPlugs', 'CH_MagnetTest', 'CH_DrillGuide', 'CH_CableGuide',
              'CH_FootTest', 'CH_CornerTest', 'CH_SeatTest', 'CH_SeamTest')
     for n in names:
         assert os.path.getsize(os.path.join(HERE, 'print', n + '.stl')) > 10000, n
@@ -476,4 +647,7 @@ def test_pictures_exist():
     for name in ('side', 'front', 'section', 'exploded'):
         assert os.path.getsize(os.path.join(HERE, 'renders', 'closed_head_%s.png' % name)) > 20000
     assert os.path.getsize(os.path.join(HERE, 'renders', '34_feet_from_the_side.png')) > 20000
+    for name in ('37_cable_entry_left_W', '37_cable_entry_right_T', '38_cable_guide_from_above',   # 2026-12-23 (review I1)
+                 '39_rib_support_section', '40_rib_support_from_behind', '41_tail_fins'):          # the anchoring, 2026-12-23
+        assert os.path.getsize(os.path.join(HERE, 'renders', name + '.png')) > 20000
     assert not os.path.exists(os.path.join(HERE, 'renders', '34_nut_slots_head_from_above.png'))

@@ -1,17 +1,17 @@
 {
- "note": "Levels at 2.83 V, 1 m equivalent; the system level is fitted (within 4 dB of the woofer level) (half space below the box front baffle step, full space above). Window = power average 0, 10, 20, 30 degrees. All from published data; to be confirmed by measurement.",
+ "note": "Levels at 2.83 V, 1 m equivalent, free field: full space in the deep bass, half space above the box front's baffle step (system.baffle_step; the bass table alone is half space, the woofer on an infinite wall). The system level is fitted, up to 4 dB under the woofer level, never above. Window = power average 0, 10, 20, 30 degrees. From the makers' measured files (SB23CACS45-4, SICA Z002810) and data sheets; to be confirmed by measurement.",
  "woofers": {
-  "SB23NRXS45-4": {
-   "level_db": 88.1,
+  "SB23CACS45-4": {
+   "level_db": 85.5,
    "polarity": {
     "woofer": "+",
     "mid": "reversed",
     "tweeter": "reversed"
    },
-   "window_max_dev_db": 2.06,
-   "window_rms_db": 0.98,
-   "z_min_ohm": 2.58,
-   "z_min_at_hz": 98.0,
+   "window_max_dev_db": 2.0,
+   "window_rms_db": 0.72,
+   "z_min_ohm": 2.98,
+   "z_min_at_hz": 27.0,
    "woofer_mid_cross_hz": [
     219.0
    ],
@@ -20,291 +20,108 @@
    ],
    "parts": {
     "woofer": [
-     "series coil 5.24 mH (iron core, about 0.31 ohm)",
-     "shunt capacitor 67.0 uF"
+     "series coil 5.88 mH (iron core, about 0.35 ohm)",
+     "shunt capacitor 170.0 uF",
+     "across the woofer, in series: resistor 3.78 ohm, at least 50 W, coil 15.1 mH (iron core, about 0.9 ohm), capacitor 581.0 uF (non-polar electrolytics in parallel)"
     ],
     "mid": [
-     "series resistor 2.82 ohm",
-     "series capacitor 141.0 uF",
-     "shunt coil 3.53 mH (air core, about 1.24 ohm)",
-     "series coil 0.62 mH (air core, about 0.22 ohm)",
-     "shunt capacitor 6.2 uF + resistor 0.5 ohm"
+     "series resistor 5.87 ohm",
+     "series capacitor 188.0 uF",
+     "shunt coil 3.76 mH (air core, about 1.32 ohm)",
+     "series coil 0.85 mH (air core, about 0.3 ohm)",
+     "shunt capacitor 5.02 uF + resistor 0.5 ohm"
     ],
     "tweeter": [
-     "series resistor 1.71 ohm",
-     "series capacitor 2.0 uF",
-     "shunt coil 0.254 mH (air core)",
-     "series capacitor 12.16 uF"
+     "series resistor 3.08 ohm",
+     "series capacitor 1.59 uF",
+     "shunt coil 0.241 mH (air core)",
+     "series capacitor 11.69 uF"
     ]
    },
    "part_values": [
-    5.236,
-    67.137,
-    141.047,
-    3.529,
-    0.618,
-    6.204,
+    5.877,
+    170.033,
+    187.974,
+    3.761,
+    0.85,
+    5.023,
     0.5,
-    2.821,
-    1.714,
-    2.001,
-    0.254,
-    12.155
+    5.873,
+    3.08,
+    1.59,
+    0.241,
+    11.694,
+    3.777,
+    15.059,
+    581.0
+   ],
+   "part_names": [
+    "L1 mH",
+    "C1 uF",
+    "C2 uF",
+    "L2 mH",
+    "L3 mH",
+    "C3 uF",
+    "R3 ohm",
+    "Rm ohm",
+    "Rt ohm",
+    "C4 uF",
+    "L4 mH",
+    "C5 uF",
+    "Rz ohm",
+    "Lz mH",
+    "Cz uF"
    ],
    "forward_di_db": {
     "300": 0.7,
     "500": 1.8,
-    "1000": 3.1,
+    "1000": 3.3,
     "2000": 1.2,
     "3000": 3.3,
-    "5000": 4.1,
+    "5000": 4.2,
     "8000": 3.9,
     "12000": 5.4
    },
    "off_axis_db": {
     "30": {
-     "500": -1.0,
-     "1000": -1.8,
+     "500": -0.9,
+     "1000": -1.9,
      "2000": 0.1,
      "3000": -1.9,
-     "5000": -2.5,
-     "10000": -2.0
+     "5000": -2.6,
+     "10000": -2.1
     },
     "60": {
-     "500": -3.3,
-     "1000": -6.0,
+     "500": -3.2,
+     "1000": -6.6,
      "2000": -3.6,
-     "3000": -7.0,
-     "5000": -8.5,
-     "10000": -10.4
-    }
-   },
-   "vertical_max_change_150_350hz_db": {
-    "-30": 1.74,
-    "-15": 0.61,
-    "15": 0.25,
-    "30": 0.77
-   },
-   "window_db": {
-    "40": 82.8,
-    "60": 86.2,
-    "100": 89.3,
-    "150": 88.0,
-    "220": 87.5,
-    "300": 87.9,
-    "500": 89.5,
-    "1000": 87.5,
-    "2000": 89.2,
-    "3000": 87.0,
-    "4000": 87.6,
-    "6000": 86.7,
-    "8000": 90.0,
-    "12000": 87.5,
-    "16000": 88.6
-   }
-  },
-  "SB23NBACS45-4": {
-   "level_db": 86.0,
-   "polarity": {
-    "woofer": "+",
-    "mid": "reversed",
-    "tweeter": "reversed"
-   },
-   "window_max_dev_db": 2.03,
-   "window_rms_db": 0.87,
-   "z_min_ohm": 2.69,
-   "z_min_at_hz": 89.0,
-   "woofer_mid_cross_hz": [
-    222.0
-   ],
-   "mid_tweeter_cross_hz": [
-    2920.0
-   ],
-   "parts": {
-    "woofer": [
-     "series coil 5.14 mH (iron core, about 0.31 ohm)",
-     "shunt capacitor 73.0 uF"
-    ],
-    "mid": [
-     "series resistor 5.1 ohm",
-     "series capacitor 127.0 uF",
-     "shunt coil 4.43 mH (air core, about 1.55 ohm)",
-     "series coil 0.79 mH (air core, about 0.28 ohm)",
-     "shunt capacitor 5.33 uF + resistor 0.5 ohm"
-    ],
-    "tweeter": [
-     "series resistor 3.38 ohm",
-     "series capacitor 1.63 uF",
-     "shunt coil 0.25 mH (air core)",
-     "series capacitor 11.1 uF"
-    ]
-   },
-   "part_values": [
-    5.14,
-    73.217,
-    127.384,
-    4.434,
-    0.794,
-    5.33,
-    0.5,
-    5.098,
-    3.379,
-    1.632,
-    0.25,
-    11.102
-   ],
-   "forward_di_db": {
-    "300": 0.7,
-    "500": 1.8,
-    "1000": 3.1,
-    "2000": 1.2,
-    "3000": 3.3,
-    "5000": 4.2,
-    "8000": 3.9,
-    "12000": 5.4
-   },
-   "off_axis_db": {
-    "30": {
-     "500": -0.9,
-     "1000": -1.8,
-     "2000": 0.1,
-     "3000": -1.8,
-     "5000": -2.6,
-     "10000": -2.1
-    },
-    "60": {
-     "500": -3.3,
-     "1000": -6.1,
-     "2000": -3.5,
-     "3000": -7.0,
+     "3000": -7.1,
      "5000": -8.6,
      "10000": -10.4
     }
    },
    "vertical_max_change_150_350hz_db": {
-    "-30": 1.88,
-    "-15": 0.67,
-    "15": 0.18,
-    "30": 0.69
+    "-30": 1.06,
+    "-15": 0.28,
+    "15": 0.5,
+    "30": 1.31
    },
    "window_db": {
-    "40": 82.4,
-    "60": 85.7,
-    "100": 86.7,
-    "150": 86.1,
-    "220": 85.4,
-    "300": 85.6,
-    "500": 87.2,
-    "1000": 85.4,
-    "2000": 87.1,
-    "3000": 84.8,
-    "4000": 85.5,
-    "6000": 84.7,
-    "8000": 87.8,
-    "12000": 85.3,
-    "16000": 86.8
-   }
-  },
-  "SB23CACS45-4": {
-   "level_db": 86.0,
-   "polarity": {
-    "woofer": "+",
-    "mid": "reversed",
-    "tweeter": "reversed"
-   },
-   "window_max_dev_db": 2.03,
-   "window_rms_db": 0.87,
-   "z_min_ohm": 2.68,
-   "z_min_at_hz": 89.0,
-   "woofer_mid_cross_hz": [
-    222.0
-   ],
-   "mid_tweeter_cross_hz": [
-    2920.0
-   ],
-   "parts": {
-    "woofer": [
-     "series coil 5.13 mH (iron core, about 0.31 ohm)",
-     "shunt capacitor 73.0 uF"
-    ],
-    "mid": [
-     "series resistor 5.08 ohm",
-     "series capacitor 127.0 uF",
-     "shunt coil 4.45 mH (air core, about 1.56 ohm)",
-     "series coil 0.79 mH (air core, about 0.28 ohm)",
-     "shunt capacitor 5.33 uF + resistor 0.5 ohm"
-    ],
-    "tweeter": [
-     "series resistor 3.37 ohm",
-     "series capacitor 1.63 uF",
-     "shunt coil 0.25 mH (air core)",
-     "series capacitor 11.11 uF"
-    ]
-   },
-   "part_values": [
-    5.133,
-    73.097,
-    127.03,
-    4.448,
-    0.793,
-    5.335,
-    0.5,
-    5.084,
-    3.368,
-    1.634,
-    0.25,
-    11.105
-   ],
-   "forward_di_db": {
-    "300": 0.7,
-    "500": 1.8,
-    "1000": 3.1,
-    "2000": 1.2,
-    "3000": 3.3,
-    "5000": 4.2,
-    "8000": 3.9,
-    "12000": 5.4
-   },
-   "off_axis_db": {
-    "30": {
-     "500": -0.9,
-     "1000": -1.8,
-     "2000": 0.1,
-     "3000": -1.8,
-     "5000": -2.6,
-     "10000": -2.1
-    },
-    "60": {
-     "500": -3.3,
-     "1000": -6.0,
-     "2000": -3.5,
-     "3000": -7.0,
-     "5000": -8.6,
-     "10000": -10.4
-    }
-   },
-   "vertical_max_change_150_350hz_db": {
-    "-30": 1.88,
-    "-15": 0.67,
-    "15": 0.18,
-    "30": 0.69
-   },
-   "window_db": {
-    "40": 82.4,
-    "60": 85.8,
-    "100": 86.7,
-    "150": 86.1,
-    "220": 85.4,
-    "300": 85.7,
-    "500": 87.2,
-    "1000": 85.5,
-    "2000": 87.1,
-    "3000": 84.8,
-    "4000": 85.5,
-    "6000": 84.7,
-    "8000": 87.8,
-    "12000": 85.3,
-    "16000": 86.8
+    "40": 84.5,
+    "60": 85.0,
+    "100": 85.3,
+    "150": 85.8,
+    "220": 85.3,
+    "300": 85.1,
+    "500": 86.2,
+    "1000": 84.6,
+    "2000": 86.7,
+    "3000": 84.3,
+    "4000": 85.0,
+    "6000": 84.1,
+    "8000": 87.4,
+    "12000": 84.8,
+    "16000": 86.3
    }
   }
  },
@@ -318,10 +135,16 @@
    "f6_hz": 35.3,
    "f10_hz": 31.1,
    "max_spl_db": {
-    "25": 78.9,
-    "30": 91.2,
-    "40": 100.7,
-    "50": 101.6
+    "25": 80.2,
+    "30": 92.5,
+    "40": 102.0,
+    "50": 102.9
+   },
+   "first_limit": {
+    "25": "woofer travel",
+    "30": "woofer travel",
+    "40": "woofer travel",
+    "50": "woofer travel"
    }
   },
   {
@@ -333,10 +156,37 @@
    "f6_hz": 32.6,
    "f10_hz": 29.7,
    "max_spl_db": {
-    "25": 79.1,
-    "30": 93.3,
-    "40": 103.0,
-    "50": 102.3
+    "25": 80.4,
+    "30": 94.6,
+    "40": 104.3,
+    "50": 103.6
+   },
+   "first_limit": {
+    "25": "woofer travel",
+    "30": "woofer travel",
+    "40": "woofer travel",
+    "50": "woofer travel"
+   }
+  },
+  {
+   "woofer": "SB23NRXS45-4",
+   "radiators": "2x RSS210-PR",
+   "added_mass_each_g": 0.0,
+   "fb_hz": 31.1,
+   "f3_hz": 39.3,
+   "f6_hz": 30.4,
+   "f10_hz": 27.6,
+   "max_spl_db": {
+    "25": 84.3,
+    "30": 100.2,
+    "40": 101.1,
+    "50": 102.2
+   },
+   "first_limit": {
+    "25": "woofer travel",
+    "30": "woofer power",
+    "40": "woofer travel",
+    "50": "woofer travel"
    }
   },
   {
@@ -348,10 +198,16 @@
    "f6_hz": 31.1,
    "f10_hz": 27.6,
    "max_spl_db": {
-    "25": 84.4,
-    "30": 96.0,
-    "40": 99.2,
-    "50": 100.9
+    "25": 85.5,
+    "30": 97.2,
+    "40": 100.4,
+    "50": 102.1
+   },
+   "first_limit": {
+    "25": "woofer travel",
+    "30": "woofer travel",
+    "40": "woofer travel",
+    "50": "woofer travel"
    }
   },
   {
@@ -363,10 +219,37 @@
    "f6_hz": 28.3,
    "f10_hz": 25.4,
    "max_spl_db": {
-    "25": 88.5,
-    "30": 98.5,
-    "40": 99.4,
-    "50": 101.0
+    "25": 89.7,
+    "30": 99.7,
+    "40": 100.6,
+    "50": 102.1
+   },
+   "first_limit": {
+    "25": "woofer travel",
+    "30": "radiator travel",
+    "40": "woofer travel",
+    "50": "woofer travel"
+   }
+  },
+  {
+   "woofer": "SB23NBACS45-4",
+   "radiators": "2x RSS210-PR",
+   "added_mass_each_g": 15.0,
+   "fb_hz": 29.2,
+   "f3_hz": 31.3,
+   "f6_hz": 27.8,
+   "f10_hz": 25.4,
+   "max_spl_db": {
+    "25": 89.0,
+    "30": 101.0,
+    "40": 100.0,
+    "50": 101.8
+   },
+   "first_limit": {
+    "25": "woofer travel",
+    "30": "woofer power",
+    "40": "woofer travel",
+    "50": "woofer travel"
    }
   },
   {
@@ -378,10 +261,16 @@
    "f6_hz": 31.1,
    "f10_hz": 27.6,
    "max_spl_db": {
-    "25": 84.4,
-    "30": 96.0,
-    "40": 99.2,
-    "50": 100.9
+    "25": 85.5,
+    "30": 97.2,
+    "40": 100.4,
+    "50": 102.1
+   },
+   "first_limit": {
+    "25": "woofer travel",
+    "30": "woofer travel",
+    "40": "woofer travel",
+    "50": "woofer travel"
    }
   },
   {
@@ -393,10 +282,37 @@
    "f6_hz": 28.3,
    "f10_hz": 25.4,
    "max_spl_db": {
-    "25": 88.5,
-    "30": 98.5,
-    "40": 99.4,
-    "50": 101.0
+    "25": 89.7,
+    "30": 99.7,
+    "40": 100.6,
+    "50": 102.1
+   },
+   "first_limit": {
+    "25": "woofer travel",
+    "30": "radiator travel",
+    "40": "woofer travel",
+    "50": "woofer travel"
+   }
+  },
+  {
+   "woofer": "SB23CACS45-4",
+   "radiators": "2x RSS210-PR",
+   "added_mass_each_g": 15.0,
+   "fb_hz": 29.2,
+   "f3_hz": 31.3,
+   "f6_hz": 27.8,
+   "f10_hz": 25.4,
+   "max_spl_db": {
+    "25": 89.0,
+    "30": 102.8,
+    "40": 100.0,
+    "50": 101.8
+   },
+   "first_limit": {
+    "25": "woofer travel",
+    "30": "woofer power",
+    "40": "woofer travel",
+    "50": "woofer travel"
    }
   }
  ],
@@ -404,105 +320,105 @@
   "SB23NRXS45-4": {
    "fb_hz": 34.6,
    "woofer_pct_of_xmax": {
-    "25": 627.0,
-    "30": 122.0,
-    "35": 31.0,
-    "40": 40.0,
-    "50": 43.0,
-    "63": 34.0,
-    "80": 24.0,
-    "100": 16.0
+    "25": 540.0,
+    "30": 105.0,
+    "35": 26.0,
+    "40": 34.0,
+    "50": 37.0,
+    "63": 29.0,
+    "80": 20.0,
+    "100": 14.0
    },
    "radiator_pct_of_usable": {
-    "25": 323.0,
-    "30": 110.0,
-    "35": 50.0,
-    "40": 27.0,
-    "50": 10.0
+    "25": 278.0,
+    "30": 95.0,
+    "35": 43.0,
+    "40": 23.0,
+    "50": 9.0
    }
   },
   "SB23NBACS45-4": {
    "fb_hz": 29.6,
    "woofer_pct_of_xmax": {
-    "25": 211.0,
-    "30": 41.0,
-    "35": 56.0,
-    "40": 60.0,
-    "50": 50.0,
-    "63": 36.0,
-    "80": 24.0,
-    "100": 16.0
+    "25": 185.0,
+    "30": 36.0,
+    "35": 49.0,
+    "40": 52.0,
+    "50": 44.0,
+    "63": 32.0,
+    "80": 21.0,
+    "100": 14.0
    },
    "radiator_pct_of_usable": {
-    "25": 170.0,
-    "30": 67.0,
-    "35": 32.0,
-    "40": 18.0,
-    "50": 7.0
+    "25": 149.0,
+    "30": 58.0,
+    "35": 28.0,
+    "40": 16.0,
+    "50": 6.0
    }
   },
   "SB23CACS45-4": {
    "fb_hz": 29.6,
    "woofer_pct_of_xmax": {
-    "25": 211.0,
-    "30": 41.0,
-    "35": 56.0,
-    "40": 60.0,
-    "50": 50.0,
-    "63": 36.0,
-    "80": 24.0,
-    "100": 16.0
+    "25": 185.0,
+    "30": 36.0,
+    "35": 49.0,
+    "40": 52.0,
+    "50": 44.0,
+    "63": 32.0,
+    "80": 21.0,
+    "100": 14.0
    },
    "radiator_pct_of_usable": {
-    "25": 170.0,
-    "30": 67.0,
-    "35": 32.0,
-    "40": 18.0,
-    "50": 7.0
+    "25": 149.0,
+    "30": 58.0,
+    "35": 28.0,
+    "40": 16.0,
+    "50": 6.0
    }
   }
  },
  "coax": "SICA 5.5 C 1.5 CP (Z002810)",
- "coax_estimates": "bubble 14.14 L, woofer 2.82 mm behind the coax: the head as built round the 5.5 (cone exit 23 deg, an estimate until measured); the mid's spread: TL v2 BEM (6.5 cone) moved to the 5.5 cone by two flat pistons (system.cone_spread)",
+ "coax_estimates": "bubble 5.99 L, woofer 2.82 mm behind the coax: the head as built round the 5.5 (cone exit 23 deg, an estimate until measured); the mid's spread: TL v2 BEM (6.5 cone) moved to the 5.5 cone by two flat pistons (system.cone_spread)",
  "coax_compare": {
   "Z002810": {
    "name": "SICA 5.5 C 1.5 CP",
-   "level_db": 85.95,
-   "window_max_dev_db": 2.03,
+   "level_db": 85.46,
+   "window_max_dev_db": 2.0,
    "mid_tweeter_cross_hz": [
     2920.0
    ],
-   "mid_travel_peak_mm_at_loud": 0.66,
-   "at_hz": 126.0,
-   "level_at_a_third_of_xmax_db": 101.1,
+   "mid_travel_peak_mm_at_loud": 0.71,
+   "at_hz": 124.0,
+   "level_at_a_third_of_xmax_db": 100.4,
    "off_axis_db": {
     "30": {
-     "1000": -1.8,
+     "1000": -1.9,
      "2000": 0.1,
      "2500": -0.9,
-     "3000": -1.8,
+     "3000": -1.9,
      "4000": -2.4,
      "5000": -2.6
     },
     "50": {
-     "1000": -4.4,
+     "1000": -4.8,
      "2000": -1.9,
      "2500": -3.7,
      "3000": -4.7,
-     "4000": -8.9,
-     "5000": -5.9
+     "4000": -8.8,
+     "5000": -6.0
     },
     "60": {
-     "1000": -6.1,
-     "2000": -3.5,
+     "1000": -6.6,
+     "2000": -3.6,
      "2500": -5.9,
-     "3000": -7.0,
-     "4000": -12.4,
+     "3000": -7.1,
+     "4000": -12.3,
      "5000": -8.6
     }
    },
    "forward_di_db": {
-    "1000": 3.1,
+    "1000": 3.3,
     "2000": 1.2,
     "3000": 3.3,
     "4000": 4.5,
@@ -512,19 +428,19 @@
   },
   "Z004102": {
    "name": "SICA 6.5 C 1.5 CP",
-   "level_db": 86.27,
-   "window_max_dev_db": 2.36,
+   "level_db": 85.58,
+   "window_max_dev_db": 2.35,
    "mid_tweeter_cross_hz": [
-    2439.0,
+    2473.0,
     3129.0,
     3594.0
    ],
-   "mid_travel_peak_mm_at_loud": 0.53,
-   "at_hz": 111.0,
-   "level_at_a_third_of_xmax_db": 104.0,
+   "mid_travel_peak_mm_at_loud": 0.55,
+   "at_hz": 126.0,
+   "level_at_a_third_of_xmax_db": 103.7,
    "off_axis_db": {
     "30": {
-     "1000": -2.0,
+     "1000": -2.1,
      "2000": -0.3,
      "2500": -1.4,
      "3000": -2.3,
@@ -532,30 +448,115 @@
      "5000": -2.3
     },
     "50": {
-     "1000": -4.9,
+     "1000": -5.2,
      "2000": -3.0,
-     "2500": -5.3,
-     "3000": -5.5,
+     "2500": -5.4,
+     "3000": -5.7,
      "4000": -7.5,
-     "5000": -5.3
+     "5000": -5.2
     },
     "60": {
-     "1000": -6.6,
-     "2000": -5.0,
-     "2500": -7.9,
-     "3000": -8.2,
-     "4000": -10.8,
+     "1000": -7.0,
+     "2000": -5.1,
+     "2500": -8.1,
+     "3000": -8.5,
+     "4000": -10.7,
      "5000": -7.8
     }
    },
    "forward_di_db": {
-    "1000": 3.4,
+    "1000": 3.5,
     "2000": 1.9,
-    "3000": 3.8,
+    "3000": 3.9,
     "4000": 4.4,
     "5000": 3.8,
     "8000": 3.9
    }
   }
+ },
+ "max_level": {
+  "note": "sine, the first limit reached at each frequency; 1 m equivalent, listening window. The tweeter has no rated power on SICA's sheet and is not limited here, so above the mid/tweeter crossover this is the mid's limit only; the amplifier is not limited either (20 V = 100 W into 4 ohm).",
+  "at_hz": {
+   "25": {
+    "max_db": 83.5,
+    "amp_volts": 7.0,
+    "limit": "woofer travel (Xmax 6.5 mm)"
+   },
+   "30": {
+    "max_db": 93.5,
+    "amp_volts": 12.1,
+    "limit": "radiator travel (8.8 mm usable)"
+   },
+   "40": {
+    "max_db": 94.7,
+    "amp_volts": 9.2,
+    "limit": "woofer travel (Xmax 6.5 mm)"
+   },
+   "50": {
+    "max_db": 96.3,
+    "amp_volts": 10.1,
+    "limit": "woofer travel (Xmax 6.5 mm)"
+   },
+   "63": {
+    "max_db": 99.4,
+    "amp_volts": 15.0,
+    "limit": "woofer travel (Xmax 6.5 mm)"
+   },
+   "80": {
+    "max_db": 101.1,
+    "amp_volts": 18.0,
+    "limit": "woofer power (60 W on 4 ohm)"
+   },
+   "100": {
+    "max_db": 102.1,
+    "amp_volts": 19.4,
+    "limit": "woofer power (60 W on 4 ohm)"
+   },
+   "150": {
+    "max_db": 105.3,
+    "amp_volts": 26.5,
+    "limit": "woofer power (60 W on 4 ohm)"
+   },
+   "220": {
+    "max_db": 108.0,
+    "amp_volts": 39.0,
+    "limit": "woofer power (60 W on 4 ohm)"
+   },
+   "300": {
+    "max_db": 111.4,
+    "amp_volts": 58.6,
+    "limit": "woofer power (60 W on 4 ohm)"
+   },
+   "500": {
+    "max_db": 112.4,
+    "amp_volts": 57.9,
+    "limit": "mid power (120 W on 6.45 ohm)"
+   },
+   "1000": {
+    "max_db": 110.2,
+    "amp_volts": 53.7,
+    "limit": "mid power (120 W on 6.45 ohm)"
+   },
+   "3000": {
+    "max_db": 108.1,
+    "amp_volts": 44.0,
+    "limit": "mid power (120 W on 6.45 ohm)"
+   }
+  }
+ },
+ "crossover_phase_gap_deg": {
+  "woofer_mid_220hz": 4.0,
+  "mid_tweeter_3khz": 58.0,
+  "note": "on axis, polarity included: 0 = in step"
+ },
+ "compensation_resistor": {
+  "watts_at_2v83": 1.32,
+  "watts_at_woofer_rating": 40.0,
+  "at_hz": 50.0,
+  "amp_volts_there_at_first_limit": 10.1,
+  "watts_within_limits": 32.0,
+  "within_at_hz": 69.0,
+  "rating_w": 50,
+  "note": "sine at 2.83 V; at the woofer's rated 60 W on 4 ohm (15.5 V: past the woofer's travel there, so it cannot be played clean); and at the loudest sine before any part's limit. Music heats it far less; it goes on a heat sink sized from its datasheet, clear of the printed board"
  }
 }

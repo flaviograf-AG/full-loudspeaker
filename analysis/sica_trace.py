@@ -14,7 +14,7 @@ VituixCAD until SICA sends real ones. Their phase is CALCULATED, not measured: m
 (cepstrum method, as VituixCAD and REW do for traced curves), a fitted lumped model for the impedances.
 Prior art checked: VituixCAD "SPL Trace" and WebPlotDigitizer (the usual tools; both trace a picture by hand,
 not needed here because the PDF holds the paths); PyMuPDF `Page.get_drawings()` used to read them.
-Needs: pymupdf, numpy, scipy (least-squares fit of the impedance model)."""
+Needs: pymupdf, numpy, scipy (least-squares fit of the impedance model); phase_tools.py beside it."""
 import json, os, sys
 import numpy as np
 import pymupdf
@@ -95,32 +95,15 @@ for k in ('woofer_spl', 'tweeter_spl', 'sys_sum'):
     fq, v = map(np.array, curves[k])
     print('%-12s' % k, ' '.join('%d: %.1f' % (q, np.interp(np.log10(q), np.log10(fq), v)) for q in (100, 300, 1000, 2000, 3000, 5000, 10000, 15000) if fq[0] <= q <= fq[-1]))
 
-from scipy.optimize import least_squares
-FSX, NX = 192000.0, 1 << 17
-fl = np.arange(NX // 2 + 1) * FSX / NX
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from phase_tools import FL as fl, min_phase, zmodel, zfit     # noqa: E402 (moved there on 2026-12-23, shared with sica_measured.py)
 
 
 def minphase(name, lo_slope, hi_slope):
-    """Complex response on fl: published magnitude, tails continued at fixed dB/octave, minimum phase."""
-    fq, v = map(np.array, curves[name]); keep = v > 60.6; fq, v = fq[keep], v[keep]
-    db = np.interp(np.log10(np.maximum(fl, 1e-3)), np.log10(fq), v)
-    lo, hi = fl < fq[0], fl > fq[-1]
-    db[lo] = v[0] + lo_slope * np.log2(np.maximum(fl[lo], 0.5) / fq[0]); db[hi] = v[-1] - hi_slope * np.log2(fl[hi] / fq[-1])
-    ln = db / 20 * np.log(10)
-    cep = np.fft.ifft(np.concatenate((ln, ln[-2:0:-1]))).real
-    w = np.zeros(NX); w[0] = 1; w[1:NX // 2] = 2; w[NX // 2] = 1
-    return np.exp(np.fft.fft(cep * w))[:NX // 2 + 1]
-
-
-def zmodel(p, fq):
-    Re, Res, Q, fs, K, n = p
-    return Re + Res / (1 + 1j * Q * (fq / fs - fs / fq)) + K * (2j * np.pi * fq) ** n
-
-
-def zfit(fq, z, re0, fs0):
-    r = least_squares(lambda p: np.log(np.abs(zmodel(p, fq))) - np.log(z), [re0, 10, 3, fs0, 0.01, 0.7],
-                      bounds=([3, 0.1, 0.2, fs0 * 0.7, 1e-6, 0.3], [9, 100, 20, fs0 * 1.3, 1, 1.0]))
-    return r.x, 100 * float(np.sqrt(np.mean(r.fun ** 2)))
+    """Complex response on fl: published magnitude (above the plot's 60 dB floor), tails continued at fixed dB/octave,
+    minimum phase."""
+    fq, v = map(np.array, curves[name]); keep = v > 60.6
+    return min_phase(fq[keep], v[keep], lo_slope, hi_slope)
 
 
 fo = np.logspace(np.log10(20), np.log10(20000), 400)

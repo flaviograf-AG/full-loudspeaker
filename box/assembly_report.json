@@ -1,0 +1,1347 @@
+{
+ "clearances": [
+  {
+   "a": "Board_W",
+   "b": "Brace_upper",
+   "gap_mm": 8.0,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Board_W",
+   "b": "Brace_lower",
+   "gap_mm": 249.0,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Board_W",
+   "b": "Woofer",
+   "gap_mm": 239.7,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Board_W",
+   "b": "Radiator_left",
+   "gap_mm": 90.33,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Board_W",
+   "b": "Radiator_right",
+   "gap_mm": 90.33,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_W_L1",
+   "b": "Brace_upper",
+   "gap_mm": 30.5,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_W_L1",
+   "b": "Brace_lower",
+   "gap_mm": 271.5,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_W_L1",
+   "b": "Woofer",
+   "gap_mm": 193.7,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_W_L1",
+   "b": "Radiator_left",
+   "gap_mm": 174.35,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_W_L1",
+   "b": "Radiator_right",
+   "gap_mm": 96.73,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_W_Lz",
+   "b": "Brace_upper",
+   "gap_mm": 25.0,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_W_Lz",
+   "b": "Brace_lower",
+   "gap_mm": 266.0,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_W_Lz",
+   "b": "Woofer",
+   "gap_mm": 169.7,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_W_Lz",
+   "b": "Radiator_left",
+   "gap_mm": 76.14,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_W_Lz",
+   "b": "Radiator_right",
+   "gap_mm": 156.45,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_W_Cza",
+   "b": "Brace_upper",
+   "gap_mm": 43.0,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_W_Cza",
+   "b": "Brace_lower",
+   "gap_mm": 284.0,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_W_Cza",
+   "b": "Woofer",
+   "gap_mm": 214.7,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_W_Cza",
+   "b": "Radiator_left",
+   "gap_mm": 156.08,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_W_Cza",
+   "b": "Radiator_right",
+   "gap_mm": 144.65,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_W_C1",
+   "b": "Brace_upper",
+   "gap_mm": 36.5,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_W_C1",
+   "b": "Brace_lower",
+   "gap_mm": 277.5,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_W_C1",
+   "b": "Woofer",
+   "gap_mm": 223.7,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_W_C1",
+   "b": "Radiator_left",
+   "gap_mm": 141.18,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_W_C1",
+   "b": "Radiator_right",
+   "gap_mm": 165.2,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_W_Czb",
+   "b": "Brace_upper",
+   "gap_mm": 19.5,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_W_Czb",
+   "b": "Brace_lower",
+   "gap_mm": 260.5,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_W_Czb",
+   "b": "Woofer",
+   "gap_mm": 227.76,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_W_Czb",
+   "b": "Radiator_left",
+   "gap_mm": 146.46,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_W_Czb",
+   "b": "Radiator_right",
+   "gap_mm": 134.99,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Board_C",
+   "b": "Brace_upper",
+   "gap_mm": 125.5,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Board_C",
+   "b": "Brace_lower",
+   "gap_mm": 366.5,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Board_C",
+   "b": "Woofer",
+   "gap_mm": 239.7,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Board_C",
+   "b": "Radiator_left",
+   "gap_mm": 183.58,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Board_C",
+   "b": "Radiator_right",
+   "gap_mm": 183.58,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_L2",
+   "b": "Brace_upper",
+   "gap_mm": 176.5,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_L2",
+   "b": "Brace_lower",
+   "gap_mm": 417.5,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_L2",
+   "b": "Woofer",
+   "gap_mm": 180.43,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_L2",
+   "b": "Radiator_left",
+   "gap_mm": 217.21,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_L2",
+   "b": "Radiator_right",
+   "gap_mm": 273.15,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_L3",
+   "b": "Brace_upper",
+   "gap_mm": 190.5,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_L3",
+   "b": "Brace_lower",
+   "gap_mm": 431.5,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_L3",
+   "b": "Woofer",
+   "gap_mm": 190.97,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_L3",
+   "b": "Radiator_left",
+   "gap_mm": 254.01,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_L3",
+   "b": "Radiator_right",
+   "gap_mm": 255.93,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_L4",
+   "b": "Brace_upper",
+   "gap_mm": 210.5,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_L4",
+   "b": "Brace_lower",
+   "gap_mm": 451.5,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_L4",
+   "b": "Woofer",
+   "gap_mm": 190.66,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_L4",
+   "b": "Radiator_left",
+   "gap_mm": 291.26,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_L4",
+   "b": "Radiator_right",
+   "gap_mm": 245.42,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_C5",
+   "b": "Brace_upper",
+   "gap_mm": 175.75,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_C5",
+   "b": "Brace_lower",
+   "gap_mm": 416.75,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_C5",
+   "b": "Woofer",
+   "gap_mm": 216.84,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_C5",
+   "b": "Radiator_left",
+   "gap_mm": 273.9,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_C5",
+   "b": "Radiator_right",
+   "gap_mm": 223.09,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_C3a",
+   "b": "Brace_upper",
+   "gap_mm": 134.0,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_C3a",
+   "b": "Brace_lower",
+   "gap_mm": 375.0,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_C3a",
+   "b": "Woofer",
+   "gap_mm": 220.7,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_C3a",
+   "b": "Radiator_left",
+   "gap_mm": 193.89,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_C3a",
+   "b": "Radiator_right",
+   "gap_mm": 241.26,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_C2",
+   "b": "Brace_upper",
+   "gap_mm": 135.0,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_C2",
+   "b": "Brace_lower",
+   "gap_mm": 376.0,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_C2",
+   "b": "Woofer",
+   "gap_mm": 226.2,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_C2",
+   "b": "Radiator_left",
+   "gap_mm": 190.14,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_C2",
+   "b": "Radiator_right",
+   "gap_mm": 267.8,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_Rma",
+   "b": "Brace_upper",
+   "gap_mm": 156.5,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_Rma",
+   "b": "Brace_lower",
+   "gap_mm": 397.5,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_Rma",
+   "b": "Woofer",
+   "gap_mm": 230.7,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_Rma",
+   "b": "Radiator_left",
+   "gap_mm": 229.99,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_Rma",
+   "b": "Radiator_right",
+   "gap_mm": 232.73,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_Rmb",
+   "b": "Brace_upper",
+   "gap_mm": 138.5,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_Rmb",
+   "b": "Brace_lower",
+   "gap_mm": 379.5,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_Rmb",
+   "b": "Woofer",
+   "gap_mm": 230.7,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_Rmb",
+   "b": "Radiator_left",
+   "gap_mm": 223.58,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_Rmb",
+   "b": "Radiator_right",
+   "gap_mm": 210.89,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_Rt",
+   "b": "Brace_upper",
+   "gap_mm": 146.5,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_Rt",
+   "b": "Brace_lower",
+   "gap_mm": 387.5,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_Rt",
+   "b": "Woofer",
+   "gap_mm": 230.7,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_Rt",
+   "b": "Radiator_left",
+   "gap_mm": 261.82,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_Rt",
+   "b": "Radiator_right",
+   "gap_mm": 200.36,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_C4a",
+   "b": "Brace_upper",
+   "gap_mm": 174.0,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_C4a",
+   "b": "Brace_lower",
+   "gap_mm": 415.0,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_C4a",
+   "b": "Woofer",
+   "gap_mm": 228.82,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_C4a",
+   "b": "Radiator_left",
+   "gap_mm": 264.44,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_C4a",
+   "b": "Radiator_right",
+   "gap_mm": 243.87,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_C3b",
+   "b": "Brace_upper",
+   "gap_mm": 212.5,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_C3b",
+   "b": "Brace_lower",
+   "gap_mm": 453.5,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_C3b",
+   "b": "Woofer",
+   "gap_mm": 234.51,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_C3b",
+   "b": "Radiator_left",
+   "gap_mm": 293.91,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_C3b",
+   "b": "Radiator_right",
+   "gap_mm": 279.04,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_R3",
+   "b": "Brace_upper",
+   "gap_mm": 162.75,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_R3",
+   "b": "Brace_lower",
+   "gap_mm": 403.75,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_R3",
+   "b": "Woofer",
+   "gap_mm": 230.25,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_R3",
+   "b": "Radiator_left",
+   "gap_mm": 223.71,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_R3",
+   "b": "Radiator_right",
+   "gap_mm": 267.33,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_C4b",
+   "b": "Brace_upper",
+   "gap_mm": 173.5,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_C4b",
+   "b": "Brace_lower",
+   "gap_mm": 414.5,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_C4b",
+   "b": "Woofer",
+   "gap_mm": 230.3,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_C4b",
+   "b": "Radiator_left",
+   "gap_mm": 245.16,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Part_C_C4b",
+   "b": "Radiator_right",
+   "gap_mm": 263.86,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "HeatsinkPlate",
+   "b": "Brace_upper",
+   "gap_mm": 58.5,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "HeatsinkPlate",
+   "b": "Brace_lower",
+   "gap_mm": 299.5,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "HeatsinkPlate",
+   "b": "Woofer",
+   "gap_mm": 38.0,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "HeatsinkPlate",
+   "b": "Radiator_left",
+   "gap_mm": 216.01,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "HeatsinkPlate",
+   "b": "Radiator_right",
+   "gap_mm": 84.62,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Rz_HS50",
+   "b": "Brace_upper",
+   "gap_mm": 118.65,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Rz_HS50",
+   "b": "Brace_lower",
+   "gap_mm": 359.65,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Rz_HS50",
+   "b": "Woofer",
+   "gap_mm": 35.21,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Rz_HS50",
+   "b": "Radiator_left",
+   "gap_mm": 243.79,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Rz_HS50",
+   "b": "Radiator_right",
+   "gap_mm": 143.36,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Woofer",
+   "b": "Brace_upper",
+   "gap_mm": 22.0,
+   "wanted_mm": 3.0
+  },
+  {
+   "a": "Woofer",
+   "b": "Brace_lower",
+   "gap_mm": 236.53,
+   "wanted_mm": 3.0
+  },
+  {
+   "a": "Radiator_left",
+   "b": "Brace_upper",
+   "gap_mm": 17.5,
+   "wanted_mm": 3.0
+  },
+  {
+   "a": "Radiator_left",
+   "b": "Brace_lower",
+   "gap_mm": 17.5,
+   "wanted_mm": 3.0
+  },
+  {
+   "a": "Radiator_right",
+   "b": "Brace_upper",
+   "gap_mm": 17.5,
+   "wanted_mm": 3.0
+  },
+  {
+   "a": "Radiator_right",
+   "b": "Brace_lower",
+   "gap_mm": 17.5,
+   "wanted_mm": 3.0
+  },
+  {
+   "a": "CornerBlock_0",
+   "b": "Brace_lower",
+   "gap_mm": 150.5,
+   "wanted_mm": 20.0
+  },
+  {
+   "a": "CornerBlock_0",
+   "b": "Post_plus",
+   "gap_mm": 260.54,
+   "wanted_mm": 20.0
+  },
+  {
+   "a": "CornerBlock_0",
+   "b": "Post_minus",
+   "gap_mm": 265.02,
+   "wanted_mm": 20.0
+  },
+  {
+   "a": "CornerBlock_1",
+   "b": "Brace_lower",
+   "gap_mm": 150.5,
+   "wanted_mm": 20.0
+  },
+  {
+   "a": "CornerBlock_1",
+   "b": "Post_plus",
+   "gap_mm": 53.46,
+   "wanted_mm": 20.0
+  },
+  {
+   "a": "CornerBlock_1",
+   "b": "Post_minus",
+   "gap_mm": 72.2,
+   "wanted_mm": 20.0
+  },
+  {
+   "a": "CornerBlock_2",
+   "b": "Brace_lower",
+   "gap_mm": 150.5,
+   "wanted_mm": 20.0
+  },
+  {
+   "a": "CornerBlock_2",
+   "b": "Post_plus",
+   "gap_mm": 265.02,
+   "wanted_mm": 20.0
+  },
+  {
+   "a": "CornerBlock_2",
+   "b": "Post_minus",
+   "gap_mm": 260.54,
+   "wanted_mm": 20.0
+  },
+  {
+   "a": "CornerBlock_3",
+   "b": "Brace_lower",
+   "gap_mm": 150.5,
+   "wanted_mm": 20.0
+  },
+  {
+   "a": "CornerBlock_3",
+   "b": "Post_plus",
+   "gap_mm": 72.2,
+   "wanted_mm": 20.0
+  },
+  {
+   "a": "CornerBlock_3",
+   "b": "Post_minus",
+   "gap_mm": 53.46,
+   "wanted_mm": 20.0
+  },
+  {
+   "a": "Radiator_left",
+   "b": "Radiator_right",
+   "gap_mm": 145.2,
+   "wanted_mm": 100.0
+  },
+  {
+   "a": "HeatsinkPlate",
+   "b": "Board_W",
+   "gap_mm": 110.4,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "HeatsinkPlate",
+   "b": "Part_W_L1",
+   "gap_mm": 65.1,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "HeatsinkPlate",
+   "b": "Part_W_Lz",
+   "gap_mm": 141.87,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "HeatsinkPlate",
+   "b": "Part_W_Cza",
+   "gap_mm": 114.65,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "HeatsinkPlate",
+   "b": "Part_W_C1",
+   "gap_mm": 144.2,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "HeatsinkPlate",
+   "b": "Part_W_Czb",
+   "gap_mm": 125.95,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "HeatsinkPlate",
+   "b": "Board_C",
+   "gap_mm": 110.4,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "HeatsinkPlate",
+   "b": "Part_C_L2",
+   "gap_mm": 134.41,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "HeatsinkPlate",
+   "b": "Part_C_L3",
+   "gap_mm": 110.47,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "HeatsinkPlate",
+   "b": "Part_C_L4",
+   "gap_mm": 56.42,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "HeatsinkPlate",
+   "b": "Part_C_C5",
+   "gap_mm": 88.36,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "HeatsinkPlate",
+   "b": "Part_C_C3a",
+   "gap_mm": 156.88,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "HeatsinkPlate",
+   "b": "Part_C_C2",
+   "gap_mm": 191.96,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "HeatsinkPlate",
+   "b": "Part_C_Rma",
+   "gap_mm": 127.32,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "HeatsinkPlate",
+   "b": "Part_C_Rmb",
+   "gap_mm": 118.33,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "HeatsinkPlate",
+   "b": "Part_C_Rt",
+   "gap_mm": 101.64,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "HeatsinkPlate",
+   "b": "Part_C_C4a",
+   "gap_mm": 122.44,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "HeatsinkPlate",
+   "b": "Part_C_C3b",
+   "gap_mm": 126.53,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "HeatsinkPlate",
+   "b": "Part_C_R3",
+   "gap_mm": 166.15,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "HeatsinkPlate",
+   "b": "Part_C_C4b",
+   "gap_mm": 150.93,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Rz_HS50",
+   "b": "Board_W",
+   "gap_mm": 144.22,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Rz_HS50",
+   "b": "Part_W_L1",
+   "gap_mm": 104.92,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Rz_HS50",
+   "b": "Part_W_Lz",
+   "gap_mm": 144.04,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Rz_HS50",
+   "b": "Part_W_Cza",
+   "gap_mm": 139.36,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Rz_HS50",
+   "b": "Part_W_C1",
+   "gap_mm": 164.8,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Rz_HS50",
+   "b": "Part_W_Czb",
+   "gap_mm": 168.25,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Rz_HS50",
+   "b": "Board_C",
+   "gap_mm": 144.15,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Rz_HS50",
+   "b": "Part_C_L2",
+   "gap_mm": 148.23,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Rz_HS50",
+   "b": "Part_C_L3",
+   "gap_mm": 129.14,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Rz_HS50",
+   "b": "Part_C_L4",
+   "gap_mm": 108.68,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Rz_HS50",
+   "b": "Part_C_C5",
+   "gap_mm": 123.73,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Rz_HS50",
+   "b": "Part_C_C3a",
+   "gap_mm": 168.42,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Rz_HS50",
+   "b": "Part_C_C2",
+   "gap_mm": 199.5,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Rz_HS50",
+   "b": "Part_C_Rma",
+   "gap_mm": 149.0,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Rz_HS50",
+   "b": "Part_C_Rmb",
+   "gap_mm": 142.83,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Rz_HS50",
+   "b": "Part_C_Rt",
+   "gap_mm": 135.15,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Rz_HS50",
+   "b": "Part_C_C4a",
+   "gap_mm": 146.98,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Rz_HS50",
+   "b": "Part_C_C3b",
+   "gap_mm": 161.31,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Rz_HS50",
+   "b": "Part_C_R3",
+   "gap_mm": 179.09,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "Rz_HS50",
+   "b": "Part_C_C4b",
+   "gap_mm": 168.11,
+   "wanted_mm": 5.0
+  },
+  {
+   "a": "CH_Guard",
+   "b": "Guard_woofer",
+   "gap_mm": 115.11,
+   "wanted_mm": 0.3
+  },
+  {
+   "a": "CH_Guard",
+   "b": "W_cone",
+   "gap_mm": 77.07,
+   "wanted_mm": 0.3
+  },
+  {
+   "a": "CH_Guard",
+   "b": "MDF_top",
+   "gap_mm": 16.65,
+   "wanted_mm": 0.3
+  },
+  {
+   "a": "CH_Guard",
+   "b": "MDF_baffle",
+   "gap_mm": 21.98,
+   "wanted_mm": 0.3
+  },
+  {
+   "a": "CH_Head",
+   "b": "Guard_woofer",
+   "gap_mm": 20.04,
+   "wanted_mm": 0.3
+  },
+  {
+   "a": "CH_Head",
+   "b": "W_cone",
+   "gap_mm": 19.85,
+   "wanted_mm": 0.3
+  },
+  {
+   "a": "CH_Head",
+   "b": "MDF_top",
+   "gap_mm": 0.5,
+   "wanted_mm": 0.3
+  },
+  {
+   "a": "CH_Head",
+   "b": "MDF_baffle",
+   "gap_mm": 0.5,
+   "wanted_mm": 0.3
+  },
+  {
+   "a": "CH_Ring",
+   "b": "Guard_woofer",
+   "gap_mm": 151.7,
+   "wanted_mm": 0.3
+  },
+  {
+   "a": "CH_Ring",
+   "b": "W_cone",
+   "gap_mm": 103.2,
+   "wanted_mm": 0.3
+  },
+  {
+   "a": "CH_Ring",
+   "b": "MDF_top",
+   "gap_mm": 13.77,
+   "wanted_mm": 0.3
+  },
+  {
+   "a": "CH_Ring",
+   "b": "MDF_baffle",
+   "gap_mm": 32.77,
+   "wanted_mm": 0.3
+  },
+  {
+   "a": "CH_Tail",
+   "b": "Guard_woofer",
+   "gap_mm": 255.43,
+   "wanted_mm": 0.3
+  },
+  {
+   "a": "CH_Tail",
+   "b": "W_cone",
+   "gap_mm": 233.55,
+   "wanted_mm": 0.3
+  },
+  {
+   "a": "CH_Tail",
+   "b": "MDF_top",
+   "gap_mm": 17.62,
+   "wanted_mm": 0.3
+  },
+  {
+   "a": "CH_Tail",
+   "b": "MDF_baffle",
+   "gap_mm": 180.61,
+   "wanted_mm": 0.3
+  },
+  {
+   "a": "CH_CableGuide_inner",
+   "b": "Board_W",
+   "gap_mm": 162.02,
+   "wanted_mm": 3.0
+  },
+  {
+   "a": "CH_CableGuide_inner",
+   "b": "Part_W_L1",
+   "gap_mm": 193.23,
+   "wanted_mm": 3.0
+  },
+  {
+   "a": "CH_CableGuide_inner",
+   "b": "Part_W_Lz",
+   "gap_mm": 180.61,
+   "wanted_mm": 3.0
+  },
+  {
+   "a": "CH_CableGuide_inner",
+   "b": "Part_W_Cza",
+   "gap_mm": 193.5,
+   "wanted_mm": 3.0
+  },
+  {
+   "a": "CH_CableGuide_inner",
+   "b": "Part_W_C1",
+   "gap_mm": 199.18,
+   "wanted_mm": 3.0
+  },
+  {
+   "a": "CH_CableGuide_inner",
+   "b": "Part_W_Czb",
+   "gap_mm": 242.17,
+   "wanted_mm": 3.0
+  },
+  {
+   "a": "CH_CableGuide_inner",
+   "b": "Board_C",
+   "gap_mm": 17.07,
+   "wanted_mm": 3.0
+  },
+  {
+   "a": "CH_CableGuide_inner",
+   "b": "Part_C_L2",
+   "gap_mm": 44.39,
+   "wanted_mm": 3.0
+  },
+  {
+   "a": "CH_CableGuide_inner",
+   "b": "Part_C_L3",
+   "gap_mm": 34.0,
+   "wanted_mm": 3.0
+  },
+  {
+   "a": "CH_CableGuide_inner",
+   "b": "Part_C_L4",
+   "gap_mm": 36.96,
+   "wanted_mm": 3.0
+  },
+  {
+   "a": "CH_CableGuide_inner",
+   "b": "Part_C_C5",
+   "gap_mm": 78.31,
+   "wanted_mm": 3.0
+  },
+  {
+   "a": "CH_CableGuide_inner",
+   "b": "Part_C_C3a",
+   "gap_mm": 122.87,
+   "wanted_mm": 3.0
+  },
+  {
+   "a": "CH_CableGuide_inner",
+   "b": "Part_C_C2",
+   "gap_mm": 116.26,
+   "wanted_mm": 3.0
+  },
+  {
+   "a": "CH_CableGuide_inner",
+   "b": "Part_C_Rma",
+   "gap_mm": 108.8,
+   "wanted_mm": 3.0
+  },
+  {
+   "a": "CH_CableGuide_inner",
+   "b": "Part_C_Rmb",
+   "gap_mm": 126.68,
+   "wanted_mm": 3.0
+  },
+  {
+   "a": "CH_CableGuide_inner",
+   "b": "Part_C_Rt",
+   "gap_mm": 123.11,
+   "wanted_mm": 3.0
+  },
+  {
+   "a": "CH_CableGuide_inner",
+   "b": "Part_C_C4a",
+   "gap_mm": 71.1,
+   "wanted_mm": 3.0
+  },
+  {
+   "a": "CH_CableGuide_inner",
+   "b": "Part_C_C3b",
+   "gap_mm": 39.0,
+   "wanted_mm": 3.0
+  },
+  {
+   "a": "CH_CableGuide_inner",
+   "b": "Part_C_R3",
+   "gap_mm": 105.95,
+   "wanted_mm": 3.0
+  },
+  {
+   "a": "CH_CableGuide_inner",
+   "b": "Part_C_C4b",
+   "gap_mm": 82.53,
+   "wanted_mm": 3.0
+  },
+  {
+   "a": "CH_CableGuide_inner",
+   "b": "HeatsinkPlate",
+   "gap_mm": 117.9,
+   "wanted_mm": 3.0
+  },
+  {
+   "a": "CH_CableGuide_inner",
+   "b": "Rz_HS50",
+   "gap_mm": 169.69,
+   "wanted_mm": 3.0
+  },
+  {
+   "a": "CH_CableGuide_inner",
+   "b": "Brace_upper",
+   "gap_mm": 274.61,
+   "wanted_mm": 3.0
+  },
+  {
+   "a": "CH_CableGuide_inner",
+   "b": "Brace_lower",
+   "gap_mm": 515.56,
+   "wanted_mm": 3.0
+  }
+ ],
+ "tightest": {
+  "gap_mm": 0.5,
+  "a": "CH_Head",
+  "b": "MDF_baffle"
+ },
+ "volumes_l": {
+  "braces_mesh": 1.251,
+  "braces_ledger": 1.254,
+  "boards_mesh": 0.242,
+  "boards_ledger": 0.248,
+  "corner_blocks_mesh": 0.544,
+  "corner_blocks_ledger": 0.547,
+  "parts_outline_prisms": 0.777,
+  "parts_ledger": 0.681,
+  "net_air_ledger": 50.049
+ },
+ "box_panels_nonmanifold": {
+  "MDF_top": 0,
+  "MDF_bottom": 0,
+  "MDF_baffle": 0,
+  "MDF_back": 0,
+  "MDF_side_left": 0,
+  "MDF_side_right": 0,
+  "Brace_upper": 0,
+  "Brace_lower": 0,
+  "CornerBlock_0": 0,
+  "CornerBlock_1": 0,
+  "CornerBlock_2": 0,
+  "CornerBlock_3": 0
+ },
+ "parts": [
+  "Board_C",
+  "Board_W",
+  "Brace_lower",
+  "Brace_upper",
+  "CH_CableGuide",
+  "CH_CableGuide_inner",
+  "CH_Guard",
+  "CH_Head",
+  "CH_Ring",
+  "CH_Tail",
+  "CornerBlock_0",
+  "CornerBlock_1",
+  "CornerBlock_2",
+  "CornerBlock_3",
+  "Foot_0",
+  "Foot_1",
+  "Foot_2",
+  "Foot_3",
+  "Guard_radiator_left",
+  "Guard_radiator_right",
+  "Guard_woofer",
+  "HeatsinkPlate",
+  "MDF_back",
+  "MDF_baffle",
+  "MDF_bottom",
+  "MDF_side_left",
+  "MDF_side_right",
+  "MDF_top",
+  "Part_C_C2",
+  "Part_C_C3a",
+  "Part_C_C3b",
+  "Part_C_C4a",
+  "Part_C_C4b",
+  "Part_C_C5",
+  "Part_C_L2",
+  "Part_C_L3",
+  "Part_C_L4",
+  "Part_C_R3",
+  "Part_C_Rma",
+  "Part_C_Rmb",
+  "Part_C_Rt",
+  "Part_W_C1",
+  "Part_W_Cza",
+  "Part_W_Czb",
+  "Part_W_L1",
+  "Part_W_Lz",
+  "Post_minus",
+  "Post_plus",
+  "R_diaphragm_left",
+  "R_diaphragm_right",
+  "Radiator_left",
+  "Radiator_right",
+  "Rz_HS50",
+  "W_cone",
+  "Woofer"
+ ],
+ "note": "build_box.py: the whole speaker in the head's frame (mm). Clearances: 0 = touching or overlapping. Volumes: the braces and boards measured on their meshes against box_layout's ledger; the board parts as outline prisms (a coil's round body counts as its full prism, so more than the ledger's own sizes).",
+ "problems": []
+}

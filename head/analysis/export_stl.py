@@ -5,7 +5,9 @@ Run headless, from the project folder (reads the .blend and closed_head_report.j
   "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b closed_head.blend --python analysis/export_stl.py
 
 In each file Z is up as printed, the part stands on Z = 0 and is centred on X = Y = 0, units are millimetres:
-  CH_Head.stl          on its seam face (Y 110), waveguide up (nose up); supports under the front contact face only
+  CH_Head.stl          on its seam face (Y 110), waveguide up (nose up); supports under the front contact face only. It holds
+                       the ribs' snap-off support inside (CH_HeadPrint: the head joined to CH_HeadSupport, 2026-12-23): after
+                       printing, snip its 30 tabs and lift it out through the joint opening
   CH_Tail.stl          the tail, tip up, standing on its spigot's front end: model Y = spigot y0 + z' (82 since ruling T3-c9),
                        taken from the report's tail block; supports under its seam face only, outside the part
   CH_Ring.stl          the ring round the driver, on its back (pockets and key slots down, ES curve up)
@@ -13,6 +15,7 @@ In each file Z is up as printed, the part stands on Z = 0 and is centred on X = 
   CH_GuardPlugs.stl    four plugs that close the protector's feet behind their steel discs, on their flat end
   CH_MagnetTest.stl    a piece of the head round one magnet pocket, to try magnets and discs before printing the head
   CH_DrillGuide.stl    the drilling guide, upside down (the frame's top on the bed)
+  CH_CableGuide.stl    the cable guide, on its lip as it lies on the box top: print two (one goes inside, turned over)
   CH_FootTest.stl      a piece of the head round a front foot: its slot, its pad's land under the plate and the scoop
   CH_CornerTest.stl    a piece of the head's front corner: one front pad land and the face that prints on supports
   CH_SeamTest.stl      the seam's two rings side by side, the head's ring on its seam face (socket, lead-in, countersinks), the
@@ -37,19 +40,21 @@ os.makedirs(OUT, exist_ok=True)
 UP_MINUS_Y = Matrix(((1, 0, 0), (0, 0, 1), (0, -1, 0)))     # head: z' = -y
 UP_PLUS_Y = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0)))      # tail, guard: z' = +y
 UP_MINUS_Z = Matrix(((1, 0, 0), (0, -1, 0), (0, 0, -1)))    # drilling guide: z' = -z (turned over about X)
+AS_IS = Matrix.Identity(3)                                  # cable guide: as it lies on the box top
 TURN = {'CH_Head': UP_MINUS_Y, 'CH_Tail': UP_PLUS_Y, 'CH_Ring': UP_MINUS_Y, 'CH_Guard': UP_PLUS_Y, 'CH_GuardPlugs': UP_PLUS_Y,
-        'CH_MagnetTest': UP_MINUS_Y, 'CH_DrillGuide': UP_MINUS_Z, 'CH_FootTest': UP_MINUS_Y, 'CH_CornerTest': UP_MINUS_Y,
+        'CH_MagnetTest': UP_MINUS_Y, 'CH_DrillGuide': UP_MINUS_Z, 'CH_CableGuide': AS_IS, 'CH_FootTest': UP_MINUS_Y, 'CH_CornerTest': UP_MINUS_Y,
         'CH_SeamTest': UP_MINUS_Y}
 # where each part meets the bed, in its print z' before the shift; the lowest point of the part unless the report fixes it
 BED_Z = {'CH_Tail': REP['tail']['spigot']['y0']}            # z' = +y: the spigot's front end
 NAMES = list(REP['parts']) + ['CH_GuardPlugs', 'CH_MagnetTest'] + list(REP['test_pieces'])
+SOURCE = {'CH_Head': REP['rib_support']['print_object']['name']}   # what prints: the head with the ribs' snap-off support
 if [n for n in NAMES if n not in TURN]:
     raise RuntimeError('export_stl: no print direction for %s' % [n for n in NAMES if n not in TURN])
 
 for name in NAMES:
     R = TURN[name]
     bm = bmesh.new()
-    bm.from_mesh(bpy.data.objects[name].data)
+    bm.from_mesh(bpy.data.objects[SOURCE.get(name, name)].data)
     # triangles first, as the STL holds them: recalc_face_normals (in orient_shells) takes its lead from n-gons' normals, and on
     # CH_FootTest's non-planar n-gons (the scoop's cut, 220 of them) it turned the whole piece inside out (Task 7, -77.16 cm3)
     bmesh.ops.triangulate(bm, faces=bm.faces[:])
