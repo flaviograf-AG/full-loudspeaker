@@ -1,0 +1,62 @@
+{
+ "method": "acoustic centre = middle of the motor top plate (Elliott, ESP, ac-offset.htm)",
+ "SB23NRXS45-4": {
+  "source": "datasheets/SB23NRXS45-4_sbacoustics.pdf (SB Acoustics, REV.1 30.04.2026, preliminary data)",
+  "px_per_mm": 4.654,
+  "flange_thickness_mm": 8.6,
+  "surround_ahead_of_flange_mm": 4.08,
+  "flange_front_to_back_face_mm": 88.32,
+  "top_plate_mm_behind_flange_front": [
+   52.32,
+   58.23
+  ],
+  "top_plate_thickness_mm": 5.91,
+  "magnet_thickness_mm": 19.77,
+  "acoustic_centre_mm_behind_flange_front": 55.28,
+  "printed_checks": {
+   "flange 8.5": 8.6,
+   "flange back to back face 80.7": 79.72,
+   "air gap height 6 (= top plate)": 5.91
+  }
+ },
+ "Z004102_LF": {
+  "source": "datasheets/Sica_Z004102_2023.pdf (SICA 6,5 C 1,5 CP, sheet dated 14/12/23)",
+  "px_per_mm": 4.277,
+  "motor_front_mm_behind_flange_front": 44.66,
+  "front_plate_mm_behind_flange_front": [
+   44.66,
+   52.61
+  ],
+  "front_plate_thickness_mm": 7.95,
+  "magnet_thickness_mm": 20.11,
+  "back_plate_thickness_mm": 5.85,
+  "acoustic_centre_mm_behind_flange_front": 48.64,
+  "acoustic_centre_if_plate_is_gap_depth_5mm": 47.16,
+  "printed_checks": {
+   "motor height 34.0": 33.9,
+   "flange front to motor 45.0": 44.66,
+   "very top to flange front 0.5": 0.58
+  },
+  "note": "the front plate is drawn 8.0 mm thick while the sheet gives a 5 mm magnetic gap depth; the centre of the drawn plate and the centre of a 5 mm gap at the plate front differ by about 1.5 mm"
+ },
+ "Z002810_LF": {
+  "source": "datasheets/Sica_Z002810_2023.pdf (SICA 5,5 C 1,5 CP, sheet dated 14/12/23)",
+  "px_per_mm": 4.871,
+  "motor_front_mm_behind_flange_front": 38.8,
+  "front_plate_mm_behind_flange_front": [
+   38.8,
+   47.32
+  ],
+  "front_plate_thickness_mm": 8.52,
+  "magnet_thickness_mm": 20.22,
+  "back_plate_thickness_mm": 5.44,
+  "acoustic_centre_mm_behind_flange_front": 43.06,
+  "acoustic_centre_if_plate_is_gap_depth_5mm": 41.3,
+  "printed_checks": {
+   "motor height 34.0": 34.18,
+   "flange front to motor 39.0": 38.8,
+   "very top to flange front 0.5": 0.51
+  },
+  "note": "the front plate is drawn 8.5 mm thick while the sheet gives a 5 mm magnetic gap depth; the centre of the drawn plate and the centre of a 5 mm gap at the plate front differ by about 1.8 mm"
+ }
+}

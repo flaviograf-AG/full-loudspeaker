@@ -1,0 +1,245 @@
+{
+ "woofer": {
+  "shape": "T",
+  "azimuths_deg": [
+   -55.0,
+   55.0,
+   180.0
+  ],
+  "anchor_r": 124.5,
+  "anchors_xz": [
+   [
+    -101.984,
+    262.012
+   ],
+   [
+    101.984,
+    262.012
+   ],
+   [
+    0.0,
+    66.101
+   ]
+  ],
+  "moving_front_mm": 26.7,
+  "arm_back_from_mdf_mm": 31.0,
+  "measured_nearest_to_mdf_in_cone_area_mm": 31.0,
+  "foot_to_frame_mm": 2.0,
+  "flange_to_frame_mm": 0.5,
+  "to_head_mm": 21.79,
+  "overlaps_head": false,
+  "hole_edge_to_side_panel_inner_face_mm": 5.02,
+  "flange_to_box_edge_mm": 21.02
+ },
+ "radiator": {
+  "shape": "X",
+  "azimuths_deg": [
+   45.0,
+   135.0,
+   225.0,
+   315.0
+  ],
+  "anchor_r": 116.5,
+  "anchors_xy": [
+   [
+    82.378,
+    82.378
+   ],
+   [
+    82.378,
+    -82.378
+   ],
+   [
+    -82.378,
+    -82.378
+   ],
+   [
+    -82.378,
+    82.378
+   ]
+  ],
+  "moving_front_mm": 26.3,
+  "arm_back_from_mdf_mm": 31.0,
+  "measured_nearest_to_mdf_in_cone_area_mm": 31.0,
+  "foot_to_frame_mm": 2.0,
+  "flange_to_frame_mm": 0.5
+ },
+ "socket": {
+  "hole_d": 10.0,
+  "hole_depth": 13.0,
+  "body_d": 9.8,
+  "rib_d": 10.6,
+  "ribs": 6,
+  "body_length": 12.0,
+  "flange_d": 14.0,
+  "flange_t": 1.2,
+  "per_guard": {
+   "woofer": 3,
+   "radiator": 4
+  }
+ },
+ "woofer_template": {
+  "frame_r": 117.0,
+  "ring_inner_r": 117.2,
+  "index_marks": {
+   "pointer_deg": 0.0,
+   "pointer_out_mm": 6.0,
+   "notches_deg": [
+    90.0,
+    270.0
+   ],
+   "notch_depth_mm": [
+    2.0,
+    2.0
+   ],
+   "plain_edge_mm": -0.006,
+   "use": "draw a plumb line and a level line through the driver centre on the MDF, outside the frame; pointer on the plumb line above, notches on the level line"
+  },
+  "bores": [
+   [
+    -101.98,
+    71.41
+   ],
+   [
+    101.98,
+    71.41
+   ],
+   [
+    0.0,
+    -124.5
+   ]
+  ],
+  "bore_d": 10.2,
+  "bore_error_mm": [
+   0.0001,
+   0.0002,
+   0.0003
+  ]
+ },
+ "radiator_template": {
+  "frame_r": 109.0,
+  "ring_inner_r": 109.2,
+  "index_marks": {
+   "pointer_deg": 0.0,
+   "pointer_out_mm": 6.0,
+   "notches_deg": [
+    90.0,
+    270.0
+   ],
+   "notch_depth_mm": [
+    2.0,
+    2.0
+   ],
+   "plain_edge_mm": -0.006,
+   "use": "draw a plumb line and a level line through the driver centre on the MDF, outside the frame; pointer on the plumb line above, notches on the level line"
+  },
+  "bores": [
+   [
+    82.38,
+    82.38
+   ],
+   [
+    82.38,
+    -82.38
+   ],
+   [
+    -82.38,
+    -82.38
+   ],
+   [
+    -82.38,
+    82.38
+   ]
+  ],
+  "bore_d": 10.2,
+  "bore_error_mm": [
+   0.0002,
+   0.0002,
+   0.0003,
+   0.0001
+  ]
+ },
+ "bulb": {
+  "bulb_d": 6.6,
+  "throat_d": 5.4,
+  "cavity_d": 7.0,
+  "neck_d": 4.4,
+  "slot_w": 1.6,
+  "squeeze_to_pass_mm": 0.6,
+  "prong_thickness_mm": 1.4,
+  "prong_length_mm": 13.0,
+  "strain_pct": 0.75,
+  "preload_mm": 0.2,
+  "preload_at_w": -0.4,
+  "cavity_clear_mm": 0.2,
+  "foot_to_flange_gap_mm": 0.0,
+  "slot_inside_foot_bore": true
+ },
+ "parts": {
+  "woofer_guard": {
+   "nonmanifold": 0,
+   "flattest_face_deg": 45.1,
+   "starts_in_air": 0,
+   "starts_in_air_at": [],
+   "size_mm": [
+    215.0,
+    206.9,
+    49.1
+   ],
+   "cm3": 36.7,
+   "grams": 46.5
+  },
+  "radiator_guard": {
+   "nonmanifold": 0,
+   "flattest_face_deg": 45.1,
+   "starts_in_air": 0,
+   "starts_in_air_at": [],
+   "size_mm": [
+    175.8,
+    175.8,
+    49.1
+   ],
+   "cm3": 45.8,
+   "grams": 58.2
+  },
+  "socket": {
+   "nonmanifold": 0,
+   "flattest_face_deg": 45.4,
+   "starts_in_air": 0,
+   "starts_in_air_at": [],
+   "size_mm": [
+    14.0,
+    14.0,
+    13.2
+   ],
+   "cm3": 0.9,
+   "grams": 1.1
+  },
+  "woofer_template": {
+   "nonmanifold": 0,
+   "flattest_face_deg": 90.0,
+   "starts_in_air": 0,
+   "starts_in_air_at": [],
+   "size_mm": [
+    244.4,
+    260.7,
+    12.0
+   ],
+   "cm3": 22.2,
+   "grams": 28.1
+  },
+  "radiator_template": {
+   "nonmanifold": 0,
+   "flattest_face_deg": 90.0,
+   "starts_in_air": 0,
+   "starts_in_air_at": [],
+   "size_mm": [
+    228.4,
+    234.4,
+    12.0
+   ],
+   "cm3": 22.0,
+   "grams": 27.9
+  }
+ }
+}

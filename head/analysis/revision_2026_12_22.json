@@ -1,0 +1,84 @@
+{
+ "scale": 0.75,
+ "rib_foot_today": [
+  -14.1,
+  125.9
+ ],
+ "rib_foot": [
+  -12.0,
+  123.80000000000001
+ ],
+ "seam_y": 110.0,
+ "feet": [
+  [
+   -100.0,
+   0.0
+  ],
+  [
+   100.0,
+   0.0
+  ],
+  [
+   -100.0,
+   90.0
+  ],
+  [
+   100.0,
+   90.0
+  ]
+ ],
+ "band_from_axis": [
+  -81.4,
+  -78.4,
+  -75.4
+ ],
+ "spanner_least_gap_mm": [
+  5.0,
+  5.0,
+  28.0,
+  28.0
+ ],
+ "scoop": {
+  "face_x": 83.0,
+  "full_depth_half_length_y": 17.0,
+  "full_depth_up_to_above_box_top": 23.6,
+  "deepest_mm": 20.0,
+  "reaches_above_box_top": 61.0,
+  "air_taken_l": 0.043
+ },
+ "bubble": {
+  "air_above_floor_l": 6.52,
+  "net_l": 5.94,
+  "qtc": 0.428,
+  "fc_hz": 85.7,
+  "today_net_l": 14.139,
+  "today_qtc": 0.364,
+  "today_fc_hz": 72.9
+ },
+ "shape": {
+  "belly_outer_d": 250.7,
+  "belly_y": 0.5,
+  "inner_tip_y": 224.8,
+  "outer_tip_y": 230.8,
+  "seam_opening_d": 141.1,
+  "seam_outer_d": 154.8,
+  "today_belly_outer_d": 330.3,
+  "box_back_y": 244.7,
+  "tip_short_of_box_back": 13.9,
+  "tip_ball_d": 40.0,
+  "tip_dome_base_d": 35.2,
+  "tip_dome_height": 10.5,
+  "head_print_height": 267.7,
+  "tail_print_height": 142.8,
+  "feet_seen_from_above": [
+   false,
+   false,
+   true,
+   true
+  ]
+ },
+ "shell_area_cm2": {
+  "today_head_bubble": 2566,
+  "new_bubble_and_tail": 1588
+ }
+}

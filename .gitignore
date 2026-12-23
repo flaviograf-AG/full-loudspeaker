@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+
+# closed head (head/): Blender files and slicer output are rebuilt, not tracked
+*.blend
+*.blend1
+*.gcode
+# other box widths' outputs (CH_OUT=closed_head_w<width>: 254, 300, the owner's measured box)
+closed_head_w[0-9]*
+box/*.log
