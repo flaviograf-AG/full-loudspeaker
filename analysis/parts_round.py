@@ -25,6 +25,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import system as sy                                                   # noqa: E402
+import sound_design as sd                                             # noqa: E402
 import xover as xo                                                    # noqa: E402
 from xover import series, shunt, L, C, R, ser                         # noqa: E402
 
@@ -230,6 +231,51 @@ def stresses(x, drv, chosen, v_rms=20.0):
     return out
 
 
+# Jantzen publishes no saturation current for these coils, and no shop does. Jantzen lists L1 (000-5176) and Lz
+# (000-5241) as "Iron Core Coil With Discs" (Parts Express sells the series as "P-Core"), and with them the 1.0 mH
+# 000-5117: all 1.4 mm wire, all 46 mm tall, 45, 55 and 70 mm across (jantzen-audio.com). The one independent
+# measurement found (MTG Designs, "Inductor testing", parts 1-3) is of that 1.0 mH coil, bought as a Jantzen "1.0mH
+# 15 gauge P-Core", in series with a 4 ohm load, swept with a sine up to 1200 W: 0.5 % distortion (mostly the 3rd
+# harmonic, the core's hysteresis) at 50.5 V, about 12.3 A rms; high harmonics still low in the 1200 W sweep (67.9 V,
+# 16.6 A rms through 4 + 0.095 ohm), "not really reaching saturation". One height for every value: one core, more turns
+# (inferred). On one core the flux goes with sqrt(L) x I, so a coil of L mH reaches the same flux at sqrt(1.0 / L) of
+# the current (MTG measured 0.72-0.73 per doubling on one family of steel-cored coils; sqrt(1/2) = 0.71). Scaled so,
+# these are lower bounds for saturation, and the material is assumed unchanged since MTG's test.
+IRON_TEST = dict(source='https://www.mtg-designs.com/tips-tricks-tests/inductor-testing', coil='Jantzen P-core 1.0 mH 15 AWG',
+                 mh=1.0, i_no_saturation_a=16.6, i_thd05_a=12.3)
+IRON_PARTS = ('L1', 'Lz')
+AMP_W = 200.0                                    # the amplifier the duty is worked for (into 4 ohm, sine at clipping)
+
+
+def coil_duty(x, drv, chosen, amp_w=AMP_W):
+    """the iron coils' heaviest duty: the most current through each with a sine at every frequency, held to the first
+    limit any driver reaches (sound_design.limits, with these parts) and to the amplifier; against the MTG result
+    scaled to the coil's inductance (IRON_TEST)"""
+    net = net_with(chosen)
+    lim = sd.limits(drv, dict(x=x), drv['w']['sim'], net=net)
+    names = list(lim) + ['amplifier (%.0f W into 4 ohm)' % amp_w]
+    vs = np.vstack(list(lim.values()) + [np.full(len(sy.F), math.sqrt(amp_w * 4.0))])
+    v, first = vs.min(axis=0), vs.argmin(axis=0)
+    w, _, _ = net(x)
+    _, zin = sy.transfers(x, drv, net=net)
+    el = walk(w, drv['w']['z'], v * zin / (zin + 0.1))
+    cur = dict(L1=np.abs(el[0]['i']), Lz=np.abs(el[2]['i']))
+    out = {}
+    for n in IRON_PARTS:
+        i, k = cur[n], int(np.argmax(cur[n]))
+        s = math.sqrt(IRON_TEST['mh'] / chosen[n]['value'])
+        lo = sy.F < 60
+        out[n] = dict(mh=chosen[n]['value'], i_max_a=round(float(i[k]), 2), i_max_peak_a=round(float(i[k]) * math.sqrt(2), 2),
+                      at_hz=int(round(float(sy.F[k]))), amp_volts=round(float(v[k]), 1), limit=names[first[k]],
+                      i_max_below_60hz_a=round(float(i[lo].max()), 2),
+                      i_no_saturation_a=round(IRON_TEST['i_no_saturation_a'] * s, 2), i_thd05_a=round(IRON_TEST['i_thd05_a'] * s, 2),
+                      margin=round(IRON_TEST['i_no_saturation_a'] * s / float(i[k]), 2))
+    out['_basis'] = ('sine at each frequency, held to the first driver limit and to a %.0f W amplifier; A rms unless peak. '
+                     'i_no_saturation_a and i_thd05_a: %s (%s) scaled by sqrt(%.1f mH / L), the same core assumed'
+                     % (amp_w, IRON_TEST['coil'], IRON_TEST['source'], IRON_TEST['mh']))
+    return out
+
+
 def bom(chosen):
     """the bill of materials"""
     out = []
@@ -249,6 +295,7 @@ def main(write=True):
     rounded, chosen, log = round_all(drv, best)
     summ = sy.summary(rounded, drv, net=net_with(chosen))
     stress = stresses(rounded['x'], drv, chosen)
+    duty = coil_duty(rounded['x'], drv, chosen)
     spread = tolerance_spread(drv, rounded, chosen)
     items = [p for c in chosen.values() for p in c['items']]
     out = dict(
@@ -258,7 +305,7 @@ def main(write=True):
                     z_min_ohm=base['z_min_ohm'], x=[round(float(v), 4) for v in best['x']]),
         rounded=dict(level_db=round(rounded['level'], 2), window_rms_db=summ['window_rms_db'], window_dev_db=summ['window_dev_db'],
                      z_min_ohm=summ['z_min_ohm'], x=[round(float(v), 4) for v in rounded['x']], pol=list(rounded['pol'])),
-        steps=log, parts=bom(chosen), stress=stress, parts_count=len(items), parts_volume_l=round(sum(part_volume_l([p]) for p in items), 3),
+        steps=log, parts=bom(chosen), stress=stress, iron_coils=duty, parts_count=len(items), parts_volume_l=round(sum(part_volume_l([p]) for p in items), 3),
         tolerance=dict(spread['worst_dev_db'], basis='%d draws, each part uniform within its tolerance' % 300))
     if write:
         with open(os.path.join(HERE, 'parts_bom.json'), 'w', encoding='utf-8') as fh:

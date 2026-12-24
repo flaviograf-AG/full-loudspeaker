@@ -88,14 +88,15 @@ def zmin_above(path, f_lo):
     return float(z[f > f_lo].min())
 
 
-def limits(drv, best, res_w):
+def limits(drv, best, res_w, net=None):
     """For each limit, the amplifier voltage (rms, sine) at which it is reached, on F: woofer and radiator travel,
-    woofer and mid power, mid travel. res_w: the woofer's bp.simulate result (measured voice coil). The woofer's level
+    woofer and mid power, mid travel. res_w: the woofer's bp.simulate result (measured voice coil). net: the networks
+    (system.networks_a by default; parts_round passes the stocked parts'). The woofer's level
     is SB's measurement, the model's raised by drv['w']['model_shift_db']: its travel per volt is raised alike, so the
     travel limits stay where the model puts them in dB (bass_max). The mid's travel is SICA's T/S model, its level
     SICA's measurement: they differ by -2.3 to +2.4 dB from 150 Hz to 1 kHz, so its travel limit is uncertain by
     about 2 dB."""
-    h, _ = sy.transfers(best['x'], drv)
+    h, _ = sy.transfers(best['x'], drv, net=net)
     hw, hm = np.abs(h[0]), np.abs(h[1])
     up = 10 ** (drv['w']['model_shift_db'] / 20)
     pr = [p for p in bo.radiators() if p['model'] == sy.PR_MODEL][0]

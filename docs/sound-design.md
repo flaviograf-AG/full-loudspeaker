@@ -211,9 +211,21 @@ overall level may sit up to 4 dB under the woofer's own level, never above it: t
   part reaches its limit (at 69 Hz); and by 40 W with a sine at 50 Hz at the woofer's rated 60 W (15.5 V, past the
   woofer's travel there). Music heats it far less. So a 50 W resistor in an aluminium case, on a heat sink sized from
   its datasheet (such resistors reach their rating only on one), clear of the printed board (PLA and PETG soften from
-  60-80 degrees C). Its coil carries up to 3.2 A rms (4.6 A peak): an iron-core coil rated for that without
-  saturating, wound with 1.2 mm wire or thicker. The 581 uF is several non-polar electrolytics in parallel, each
+  60-80 degrees C). Its coil carries up to 3.1 A rms (4.4 A peak), at 69 Hz at the woofer's travel limit (next
+  bullet). The 581 uF is several non-polar electrolytics in parallel, each
   rated for the current.
+- **The iron-core coils do not saturate (checked 2026-12-24).** Jantzen gives no saturation figure for L1 (5.6 mH) or
+  Lz (15 mH), and no shop does. Jantzen lists both as "Iron Core Coil With Discs" (Parts Express sells the series as
+  "P-Core"), with the 1.0 mH 000-5117 of the same series: 1.4 mm wire, all 46 mm tall, 45 to 70 mm across, so one core
+  with more turns. MTG Designs measured that 1.0 mH coil in series with 4 ohm up to 1200 W: 0.5 % distortion (the
+  core's hysteresis, mostly the 3rd harmonic) at 12.3 A rms, and no saturation at 16.6 A rms. On one core the same flux
+  comes at sqrt(1/L) of the current (MTG found 0.72-0.73 per doubling on steel-cored coils; theory 0.71), so the bounds
+  are 7.0 A rms for L1 and 4.3 A rms for Lz. The heaviest duty, a sine held to the first driver limit and to a 200 W
+  amplifier (`analysis/parts_round.py`, `iron_coils` in `parts_bom.json`): L1 5.45 A rms at 162 Hz (4.0 A rms below
+  60 Hz), Lz 3.1 A rms at 69 Hz. Margins 1.29 and 1.39, on a test that showed no saturation at its top: so neither
+  saturates. Near full power the coils' own distortion reaches the 0.5 % that MTG saw, on a sine at the woofer's
+  limits; music stays far below. The earlier figure, 6.5 A at 27 Hz, was a 100 W sine that the radiators cannot take
+  there (they reach their travel at 9.6 V). Assumed: the core material unchanged since MTG's test.
 - **Big parts:** the 170 and 188 uF capacitors are several capacitors in parallel. Iron core is fine for the woofer's
   coils. The coax coils are air core, 1.0-1.2 mm wire.
 - **Polarity:** the mid and the tweeter are both wired reversed. Then the woofer and the mid are 4 degrees apart at

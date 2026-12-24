@@ -87,6 +87,23 @@ def test_hot_resistor(run):
     assert st['p_pink10_w'] == pytest.approx(0.86, abs=0.05)
 
 
+def test_iron_coils_below_saturation(run):
+    """the iron coils' heaviest duty (sine, held to the drivers' limits and a 200 W amplifier) against the one measured
+    Jantzen P-core (MTG Designs, 1.0 mH 15 AWG) scaled to their inductance: neither reaches the scaled bound"""
+    d = run['out']['iron_coils']
+    assert d['L1']['i_max_a'] == pytest.approx(5.45, abs=0.15)
+    assert d['L1']['at_hz'] == pytest.approx(162, abs=15)
+    assert d['L1']['amp_volts'] <= 28.3
+    assert d['L1']['i_max_below_60hz_a'] == pytest.approx(4.02, abs=0.15)
+    assert d['L1']['i_no_saturation_a'] == pytest.approx(16.6 / 5.6 ** 0.5, abs=0.01)
+    assert d['Lz']['i_max_a'] == pytest.approx(3.07, abs=0.15)
+    assert d['Lz']['at_hz'] == pytest.approx(69, abs=5)
+    assert d['Lz']['limit'].startswith('woofer travel')
+    assert d['Lz']['i_no_saturation_a'] == pytest.approx(16.6 / 15.0 ** 0.5, abs=0.01)
+    for n in ('L1', 'Lz'):
+        assert d[n]['margin'] > 1.25, n
+
+
 def test_tolerance_spread(run):
     t = run['out']['tolerance']
     assert t['median'] == pytest.approx(2.07, abs=0.1)

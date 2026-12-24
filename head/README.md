@@ -19,9 +19,8 @@ lowest magnet's opening marked, the head as a 3D file, `closed_head.glb`), on to
 
 As built (`closed_head_report.json`): **6.0 L of air** for the coax (5.992 L net of the driver, the cage and the
 scoops; Qtc 0.43, roll-off 85.5 Hz), **6.69 kg** with the driver, the tail, the wool and the hardware, its centre of
-gravity at Y −49.2, between the front top pads and the rear feet's pads. The crossover's part values were fitted to the
-bubble of 2026-12-19 and have **not yet been refitted** to this one; the system model puts the change at about +0.24 dB
-for the mid at 220 Hz. The refit waits for the response-mismatch investigation (`../tasks/todo.md`).
+gravity at Y −49.2, between the front top pads and the rear feet's pads. The crossover was refitted to this head on 2026-12-23, on
+the makers' measured driver files (`../docs/sound-design.md`).
 
 ## The parts (`print/`, each turned as it prints)
 

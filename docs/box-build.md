@@ -115,9 +115,9 @@ From `analysis/parts_bom.json`; the values were rounded to stocked parts and the
 
 | part | value | item(s) | board |
 |---|---|---|---|
-| L1 | 5.6 mH | Jantzen P-core 1.4 mm 000-5176 | W |
+| L1 | 5.6 mH | Jantzen P-core 1.4 mm 000-5176 (Jantzen's name: Iron Core Coil With Discs) | W |
 | C1 | 180 µF | Mundorf ECap 63 V 180 µF | W |
-| Lz | 15 mH | Jantzen P-core 1.4 mm 000-5241 | W |
+| Lz | 15 mH | Jantzen P-core 1.4 mm 000-5241 (Iron Core Coil With Discs) | W |
 | Cz = Cza + Czb | 607 µF | Mundorf ECap 63 V 560 µF + JB bipolar 100 V 47 µF, in parallel | W |
 | Rz | 3.3 Ω 50 W | Arcol HS50 | aluminium plate |
 | Rm = Rma + Rmb | 6.1 Ω | Monacor LSR-10 3.9 Ω + 2.2 Ω, in series | C |

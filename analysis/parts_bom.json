@@ -628,6 +628,33 @@
    "basis": "sine of 20 V rms at the amplifier; pink noise of 10 W into 4 ohm (20 Hz-20 kHz)"
   }
  },
+ "iron_coils": {
+  "L1": {
+   "mh": 5.6,
+   "i_max_a": 5.45,
+   "i_max_peak_a": 7.71,
+   "at_hz": 162,
+   "amp_volts": 28.1,
+   "limit": "woofer power (60 W on 4 ohm)",
+   "i_max_below_60hz_a": 4.02,
+   "i_no_saturation_a": 7.01,
+   "i_thd05_a": 5.2,
+   "margin": 1.29
+  },
+  "Lz": {
+   "mh": 15.0,
+   "i_max_a": 3.07,
+   "i_max_peak_a": 4.35,
+   "at_hz": 69,
+   "amp_volts": 17.4,
+   "limit": "woofer travel (Xmax 6.5 mm)",
+   "i_max_below_60hz_a": 2.79,
+   "i_no_saturation_a": 4.29,
+   "i_thd05_a": 3.18,
+   "margin": 1.39
+  },
+  "_basis": "sine at each frequency, held to the first driver limit and to a 200 W amplifier; A rms unless peak. i_no_saturation_a and i_thd05_a: Jantzen P-core 1.0 mH 15 AWG (https://www.mtg-designs.com/tips-tricks-tests/inductor-testing) scaled by sqrt(1.0 mH / L), the same core assumed"
+ },
  "parts_count": 19,
  "parts_volume_l": 0.713,
  "tolerance": {
