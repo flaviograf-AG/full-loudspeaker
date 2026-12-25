@@ -1396,6 +1396,8 @@
   "CH_Head",
   "CH_Ring",
   "CH_Tail",
+  "Coax",
+  "Coax_cone",
   "CornerBlock_0",
   "CornerBlock_1",
   "CornerBlock_2",
@@ -1440,5 +1442,11 @@
   "Woofer"
  ],
  "note": "build_box.py: the whole speaker in the head's frame (mm). Clearances: 0 = touching or overlapping. Volumes: the braces and boards measured on their meshes against box_layout's ledger; the board parts as outline prisms (a coil's round body counts as its full prism, so more than the ledger's own sizes).",
- "problems": []
+ "problems": [],
+ "view_stl": {
+  "triangles_before": 545114,
+  "triangles": 146998,
+  "bytes": 7349984,
+  "note": "assembly.stl for GitHub's 3D viewer (.stl only, up to 10 MB): the outside, decimated"
+ }
 }

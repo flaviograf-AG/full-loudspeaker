@@ -4,15 +4,18 @@ the binding posts and the head as built.
 
 Run headless from box/, on the head's own .blend (the head, tail, ring and protector come from it as they were built):
   "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b ../head/closed_head.blend --python build_box.py
-Writes assembly.glb (the whole speaker, one colour per part, in metres), assembly_report.json and renders/assembly_*.png;
-changes nothing in the head's .blend (it is not saved). Raises on a clash between parts that must not touch.
+Writes assembly.glb (the whole speaker, one colour per part, in metres), assembly.stl (its outside in one colour, millimetres,
+small enough for GitHub's 3D viewer), assembly_report.json and renders/assembly_*.png; changes nothing in the head's .blend
+(it is not saved). Raises on a clash between parts that must not touch.
 
 Frame: the head's (layout.py) - x across (-x on the left seen from the front), y towards the back, z up, millimetres; the box's
 front face at y = layout.BAFFLE_Y, its top face at z = layout.BOX_TOP_Z.
 The drivers are envelopes from their data sheets and SB's 3D model (flange, cone, basket, motor): enough to check clearances
-and to look at, not to measure the drivers by.
+and to look at, not to measure the drivers by. The coax is only to look at: its fit in the head is checked by the head's build.
 Prior art checked: Blender's glTF exporter (as head/analysis/export_model.py); the head's helpers (head/build_closed_head.py:
 box_mesh, boolean with the MANIFOLD solver, part_bvh, volume) and the guards' builder (build_guards.py), reused as they are.
+For GitHub: its file viewer renders .stl only, one colour, up to 10 MB (docs.github.com, "Working with non-code files", 3D File
+Viewer; GLB is not rendered); Blender's STL exporter and its Decimate modifier (collapse) bring the model under that.
 """
 import json
 import math
@@ -29,6 +32,8 @@ sys.path.insert(0, os.path.join(HERE, '..', 'head'))
 import box_layout as B                                                # noqa: E402
 import build_closed_head as bh                                        # noqa: E402
 import build_guards as bg                                             # noqa: E402
+import es_profile as es                                               # noqa: E402
+import layout as L                                                    # noqa: E402
 
 LAY = json.load(open(os.path.join(HERE, 'board_layout.json'), encoding='utf-8'))
 REPORT = {}
@@ -254,6 +259,29 @@ def woofer():
     cone = parts.pop(1)
     ob = join(parts, 'Woofer')
     return [link(ob, COL['driver'], 'woofer'), cone]
+
+
+def coax():
+    """the SICA 5.5 C 1.5 CP in the head's seat, an outline to look at (its fit is the head build's business): SICA's mounting
+    data (overall Ø148, frame 6.0 thick, total depth 73.5, motor Ø102 x 34 from 38.8 mm behind the flange front;
+    analysis/driver_depths.json), the head's estimate for the cone (edge at r 42.5, 5 mm behind the flange front, 23 degrees;
+    es_profile.CONE_EDGE / CONE_SLOPE); the surround's roll and the 1-inch tweeter's dome drawn to suit"""
+    yf, c = es.DRIVER_FRONT_Y, (0.0, 0.0, L.Z4)
+    m0 = yf + 38.8
+    body = [lathe('X_frame', [(57.5, yf), (74.0, yf), (74.0, yf + 6.0), (56.0, yf + 6.0)], 'y', c),
+            lathe('X_basket', [(56.0, yf + 6.0), (58.0, yf + 6.0), (53.0, m0), (51.0, m0)], 'y', c),
+            cylinder('X_motor', c, 'y', 51.0, m0, m0 + 34.0),
+            tube('X_tweeter_ring', c, 'y', 15.5, 12.5, yf + 15.0, yf + 19.0)]
+    r_e, h_e = es.CONE_EDGE
+    y_e = yf - h_e                                                    # the cone's edge: heights count forwards
+    y_in = y_e + (r_e - 15.5) * es.CONE_SLOPE
+    roll = [(57.5, yf + 0.5), (54.5, yf - 2.0), (50.0, yf - 3.0), (45.5, yf - 2.0), (r_e, y_e)]
+    surround = lathe('X_surround', roll + [(r, y + 1.2) for r, y in reversed(roll)], 'y', c)
+    cone = lathe('X_cone_', [(r_e, y_e), (15.5, y_in), (15.5, y_in + 1.5), (r_e, y_e + 1.5)], 'y', c)
+    yd = y_in + 1.0                                                   # the dome's base
+    dome = lathe('X_dome', [(0.0, yd - 12.5)] + [(12.5 * math.sin(math.radians(t)), yd - 12.5 * math.cos(math.radians(t)))
+                                                 for t in range(10, 91, 10)] + [(0.0, yd)], 'y', c)
+    return [link(join(body, 'Coax'), COL['driver'], 'coax'), link(join([surround, cone, dome], 'Coax_cone'), COL['cone'], 'coax')]
 
 
 def radiator(side):
@@ -488,6 +516,48 @@ def export_glb(objs, path):
         o.scale = (1, 1, 1)
 
 
+VIEW_SKIP_GROUPS = ('brace', 'board')    # inside the box: hidden in the viewer's solid view, so only weight
+VIEW_MAX_TRIS = 150000                    # binary STL: 84 + 50 bytes a triangle, so about 7.5 MB, under GitHub's 10 MB
+
+
+def export_view_stl(objs, path, max_tris=VIEW_MAX_TRIS):
+    """the speaker's outside as one binary STL for GitHub's 3D viewer: copies of the evaluated parts (not the braces and
+    boards inside), joined in world coordinates (mm, z up, the head's frame), and decimated to max_tris if larger;
+    returns (triangles before, triangles written, bytes)"""
+    dg = bpy.context.evaluated_depsgraph_get()
+    for o in bpy.context.scene.objects:
+        o.select_set(False)
+    dups = []
+    for o in objs:
+        if o['group'] in VIEW_SKIP_GROUPS:
+            continue
+        me = bpy.data.meshes.new_from_object(o.evaluated_get(dg))
+        me.transform(o.matrix_world)
+        d = bpy.data.objects.new('view_' + o.name, me)
+        bpy.context.scene.collection.objects.link(d)
+        d.select_set(True)
+        dups.append(d)
+    bpy.context.view_layer.objects.active = dups[0]
+    bpy.ops.object.join()
+    j = bpy.context.view_layer.objects.active
+
+    def tris():
+        return sum(len(p.vertices) - 2 for p in j.data.polygons)
+
+    before = tris()
+    if before > max_tris:
+        m = j.modifiers.new('to_fit', 'DECIMATE')
+        m.decimate_type, m.ratio, m.use_collapse_triangulate = 'COLLAPSE', 0.98 * max_tris / before, True
+        bpy.ops.object.modifier_apply(modifier=m.name)
+    tq = j.modifiers.new('triangles', 'TRIANGULATE')
+    bpy.ops.object.modifier_apply(modifier=tq.name)
+    written = tris()
+    bpy.ops.wm.stl_export(filepath=path, ascii_format=False, export_selected_objects=True, apply_modifiers=True,
+                          global_scale=1.0, use_scene_unit=False, forward_axis='Y', up_axis='Z')
+    bpy.data.objects.remove(j)
+    return before, written, os.path.getsize(path)
+
+
 def render(objs):
     out = os.path.join(HERE, 'renders')
     sc = bpy.context.scene
@@ -531,6 +601,7 @@ def main():
     objs += cut_blocks()
     objs += feet()
     objs += woofer()
+    objs += coax()
     for side in ('left', 'right'):
         objs += radiator(side)
     objs += guards()
@@ -550,6 +621,13 @@ def main():
     with open(os.path.join(HERE, 'assembly_report.json'), 'w', encoding='utf-8', newline='\n') as fh:
         json.dump(REPORT, fh, indent=1)
     render(objs)
+    before, written, size = export_view_stl(objs, os.path.join(HERE, 'assembly.stl'))
+    REPORT['view_stl'] = dict(triangles_before=before, triangles=written, bytes=size,
+                              note='assembly.stl for GitHub\'s 3D viewer (.stl only, up to 10 MB): the outside, decimated')
+    if size >= 10_000_000:
+        bad.append('assembly.stl is %d bytes: GitHub shows .stl files only up to 10 MB' % size)
+    with open(os.path.join(HERE, 'assembly_report.json'), 'w', encoding='utf-8', newline='\n') as fh:
+        json.dump(REPORT, fh, indent=1)
     export_glb(objs, os.path.join(HERE, 'assembly.glb'))
     print('ASSEMBLY', json.dumps({k: REPORT[k] for k in ('tightest', 'volumes_l', 'problems')}))
     if bad:

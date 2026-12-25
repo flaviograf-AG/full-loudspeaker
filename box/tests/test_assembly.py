@@ -1,7 +1,8 @@
 """The whole speaker in 3D (build_box.py, Blender): nothing clashes, and the braces' and boards' meshes agree with box_layout's
-volume ledger. Reads box/assembly_report.json."""
+volume ledger; the STL for GitHub's 3D viewer stays under its 10 MB limit. Reads box/assembly_report.json and box/assembly.stl."""
 import json
 import os
+import struct
 
 import pytest
 
@@ -45,10 +46,25 @@ def test_meshes_agree_with_the_ledger(rep):
 def test_every_part_is_there(rep):
     names = set(rep['parts'])
     for n in ('MDF_top', 'MDF_bottom', 'MDF_baffle', 'MDF_back', 'MDF_side_left', 'MDF_side_right', 'Brace_upper', 'Brace_lower',
-              'Woofer', 'W_cone', 'Radiator_left', 'Radiator_right', 'Guard_woofer', 'Guard_radiator_left', 'Guard_radiator_right',
+              'Woofer', 'W_cone', 'Coax', 'Coax_cone', 'Radiator_left', 'Radiator_right', 'Guard_woofer', 'Guard_radiator_left', 'Guard_radiator_right',
               'Board_W', 'Board_C', 'HeatsinkPlate', 'Rz_HS50', 'Post_plus', 'Post_minus',
               'CH_Head', 'CH_Tail', 'CH_Ring', 'CH_Guard', 'CH_CableGuide', 'CH_CableGuide_inner'):
         assert n in names, n
     assert sum(1 for n in names if n.startswith('Part_')) == 13     # option A's 14 parts, less Rz on the heat-sink plate
     assert sum(1 for n in names if n.startswith('Foot_')) == 4 and sum(1 for n in names if n.startswith('CornerBlock_')) == 4
     assert sum(1 for n in names if n.startswith('CutBlock_')) == 2
+
+
+def test_view_stl_fits_github(rep):
+    """GitHub's file viewer renders .stl files only, and only up to 10 MB (docs.github.com, "Working with non-code files"):
+    assembly.stl is a well-formed binary STL (84-byte header and count, 50 bytes a triangle) under that size, and it is the one
+    the build reported"""
+    path = os.path.join(HERE, 'assembly.stl')
+    size = os.path.getsize(path)
+    with open(path, 'rb') as fh:
+        fh.seek(80)
+        (n,) = struct.unpack('<I', fh.read(4))
+    assert size == 84 + 50 * n
+    assert size < 10_000_000
+    assert n == rep['view_stl']['triangles'] and size == rep['view_stl']['bytes']
+    assert 100_000 < n <= 150_000                                     # decimated to the build's VIEW_MAX_TRIS, not much below

@@ -10,7 +10,10 @@ crossover boards, and the scripts that designed and checked it all.
 the makers' published data and measurement files. The crossover is meant to be confirmed, and probably touched up,
 by measuring the built speaker.
 
-![The whole speaker](box/renders/assembly_front_three_quarter.png)
+[![The whole speaker](box/renders/assembly_front_three_quarter.png)](box/assembly.stl)
+
+**Turn it in 3D:** click the picture, or open [`box/assembly.stl`](box/assembly.stl). GitHub shows it in its 3D viewer: drag to
+turn, scroll to zoom. It shows the outside in one colour.
 
 ## At a glance
 
@@ -95,15 +98,16 @@ Measure first, then fit the crossover: the crossover parts are bought last.
 7. **Buy the crossover parts, print the boards, wire and mount them** through the woofer's cut-out (build guide, 10.1).
 8. **Check the tuning** (build guide, section 13) and measure once more, against the refit's prediction.
 
-The whole speaker can be looked at in 3D: `box/assembly.glb` (the head alone: `head/closed_head.glb`). Both open in
-Windows 3D Viewer or any glTF viewer.
+The whole speaker can be looked at in 3D. In the browser on GitHub: [`box/assembly.stl`](box/assembly.stl), the outside in
+one colour (GitHub's viewer shows only STL files, up to 10 MB). In colour, with the inside: `box/assembly.glb` (the head alone:
+`head/closed_head.glb`), in Windows 3D Viewer or any glTF viewer.
 
 ## What is where
 
 | Path | Contents |
 |---|---|
 | `head/` | the Q head: the Blender build script, the print files (`print/*.stl`), renders, checks and tests. Start with `head/README.md` |
-| `box/` | the MDF box (layout, drawings, cut list), the two printed crossover boards, the whole-speaker 3D model (`assembly.glb`), and the guards for the woofer and the passive radiators. The build guide is `docs/box-build.md` |
+| `box/` | the MDF box (layout, drawings, cut list), the two printed crossover boards, the whole-speaker 3D model (`assembly.glb`, and `assembly.stl` for GitHub's viewer), and the guards for the woofer and the passive radiators. The build guide is `docs/box-build.md` |
 | `analysis/` | the sound design: bass alignment, crossover model, system response, loudness limits; the makers' measured driver files, and curves traced from the datasheets |
 | `docs/` | the box's build guide, the sound-design note, and the design documents with their drawings (`docs/superpowers/specs/`) |
 | `datasheets/` | the drivers' datasheets and the passive radiators' data |
