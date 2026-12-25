@@ -6,6 +6,9 @@ of space, we do a "T" shaped protector for the woofer due to lack of space at th
 make choices on your own. I am going to sleep". So every choice below not quoted from the owner is **my call**, made
 without asking, for the owner to check.
 
+**Amended 2026-12-25:** the woofer guard's side arms are at ±64° from straight up (they rise 26° above horizontal, not
+35°), because of the box's upper corner cuts (Q head, ruling R33).
+
 ## Intent
 
 Keep fingers and objects off the woofer's cone and the two radiators' cones, with guards that come off by hand (to reach

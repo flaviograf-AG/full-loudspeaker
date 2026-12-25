@@ -1,7 +1,8 @@
 """bubble.py - the head's bubble: a 0.75-scale teardrop whose outside ends in a rounded tip, in pure Python (no bpy, no numpy).
 
-Moved out of the build (BULB, bulb_r) and out of the drawing script analysis/revision_2026_12_22.py (make_bubble, rib_foot_on),
-so the build, layout.py and the tests read one copy. The arithmetic is the drawing script's, unchanged: profile(1.0, keep=False)
+Moved out of the build (BULB, bulb_r) and out of the drawing script analysis/revision_2026_12_22.py (make_bubble; the script is
+retired since the Q head, its JSON and drawings kept, and rib_foot went with the flower's ribs), so the build, layout.py and the
+tests read one copy. The arithmetic is the drawing script's, unchanged: profile(1.0, keep=False)
 is today's bubble. Coordinates are the head's: Y along the driver axis (front at -Y), radii from that axis, in millimetres.
 
 Prior art checked: the build's own Catmull-Rom and the drawing script's teardrop, moved, not rewritten.
@@ -91,17 +92,3 @@ def belly(step=0.1):
     check (layout.box_width_problems) and the build's report read it: Y 0.3, r 125.367 at scale 0.75"""
     n = int((tip()['outer_tip_y'] - Y_ANCHOR) / step)
     return max(((Y_ANCHOR + step * i, outer_r(Y_ANCHOR + step * i)) for i in range(n + 1)), key=lambda c: c[1])
-
-
-def rib_foot(rib0=(-14.1, 125.9)):
-    """the rib's apex slides along its own 45-degree line (y + r = const) until it lies on the bubble's outside: on each
-    petal's middle the rib keeps its surface; it only runs on to the smaller bulb. rib0: today's (y, r)"""
-    c = rib0[0] + rib0[1]
-    i = 0
-    while True:
-        y = -80.0 + 0.25 * i
-        if outer_r(y) >= c - y:
-            return (float(y), float(c - y))
-        i += 1
-        if y > 120.0:
-            raise ValueError('the rib line y + r = %.1f never meets the bubble between Y -80 and 120' % c)

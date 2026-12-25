@@ -2,7 +2,7 @@
 Design: docs/superpowers/specs/2026-12-19-driver-guards-design.md (owner's request 2026-12-19; the details are my calls).
 
 Run headless from box/:  blender -b ../head/closed_head.blend --python build_guards.py
-(the head's model is needed only to check the woofer's guard against the flower). Writes guards_report.json, guards.blend
+(the head's model is needed only to check the woofer's guard against the head). Writes guards_report.json, guards.blend
 and print/BX_*.stl; raises on any failed check.
 
 Every part is built where it prints: z up in print. A guard lies on its front face (z = 0), its feet rise towards the MDF,
@@ -39,7 +39,9 @@ MDF_Z = ARM_H + CLEAR                # the MDF face, in print
 FOOT_R = 5.5
 FLANGE_D, FLANGE_T = 14.0, 1.2       # socket flange, on the MDF face
 ANCHOR_GAP = 0.5                     # flange edge to the driver's frame edge
-WOOFER_AZ = (-55.0, 55.0, 180.0)     # degrees from straight up, positive towards +x: a T whose arms rise 35 degrees
+# degrees from straight up, positive towards +x: a T whose arms rise 26 degrees. 64, not 55 (ruling R33, 2026-12-25): with the woofer
+# 232 mm under the coax, at 55 the upper sockets came 2.6 mm off the upper front corner cuts and left 5.7 mm of MDF behind the cut face
+WOOFER_AZ = (-64.0, 64.0, 180.0)
 RAD_AZ = (45.0, 135.0, 225.0, 315.0)
 
 # ---- bulb and socket, along w = distance from the MDF face towards the guard (the socket's inside has w < 0)
@@ -57,6 +59,11 @@ PETG = bh.PETG                       # kg per mm3
 TPL_RING_W, TPL_RING_H, TPL_BUSH_R, TPL_BUSH_H, TPL_BORE_R = 5.0, 5.0, 8.0, 12.0, 5.1
 TPL_POINTER, TPL_NOTCH = 6.0, 2.0      # index marks (final review 2026-12-19): a pointer out at straight up, notches in at 90/270
 SIDE_HOLE_MIN, FLANGE_EDGE_MIN = 5.0, 10.0   # the T's upper holes off the side panels' inner faces; flanges off the box edge
+# The T's flanges off the corner cuts' edges on the baffle face (ruling R33). Less than FLANGE_EDGE_MIN on purpose: that rule was
+# written for the square side edge; the cut's edge is an obtuse MDF edge (about 125 degrees between the baffle and the cut face),
+# backed by the glued backing block, so 10.39 mm of MDF stands behind the cut face there (set by the block, box_layout
+# mdf_behind_cut). No arm angle keeps 10 from both edges: 64 degrees gives 11.1 from the side edge and 7.5 from the cut's edge
+FLANGE_CUT_EDGE_MIN = 7.0
 # The 5 mm rule guards a baffle that sits between the sides (design §3: the hole would meet the side's joint). The box
 # (box/box_layout.py, 2026-12-23) has the baffle over the sides' front edges: the 13 mm hole in the 22 mm baffle never
 # reaches a side, so there the clearance is reported and not enforced.
@@ -311,7 +318,16 @@ def render_pictures(head, wg, rg, sk, wpts_front, rpts, wg_pts_print):
     made = []
     hw, B = layout.BOX_W / 2, layout.BAFFLE_Y
     head.hide_render = False; head.color = (0.80, 0.80, 0.84, 1)
-    made.append(block('g_box', (-hw, B, layout.BOX_TOP_Z - 450.0), (hw, B + 400.0, layout.BOX_TOP_Z), (0.86, 0.86, 0.86, 1)))
+    gbox = bh.box_mesh('g_box', (-hw, B, layout.BOX_TOP_Z - 450.0), (hw, B + 400.0, layout.BOX_TOP_Z))
+    gbox.color = (0.86, 0.86, 0.86, 1)
+    made.append(gbox)
+    for s in (-1, 1):                    # the upper front corner cuts (head/layout.py corner_cut), as box/build_box.py makes them
+        n, _ = layout.corner_cut(s, layout.BOX_W)
+        corner = Vector((s * hw, B, layout.BOX_TOP_Z))
+        tri = [corner + Vector(v) * layout.CORNER_CUT for v in ((-s, 0, 0), (0, 0, -1), (0, 1, 0))]
+        mid = (tri[0] + tri[1] + tri[2]) / 3.0
+        bh.boolean(gbox, bh.hull_object('g_cut', [p + (p - mid).normalized() * 5.0 for p in tri] +
+                                       [corner + Vector(tuple(float(v) for v in n)) * 20.0]), 'DIFFERENCE')
     made.append(frame('g_wframe', (0.0, layout.WOOFER_Z), WOOFER_FRAME_R, 102.5, B - WOOFER_FLANGE_T, B + 0.5, (0.25, 0.25, 0.28, 1)))
     made.append(frame('g_wcone', (0.0, layout.WOOFER_Z), 102.5, 0.01, B - 4.0, B + 0.5, (0.45, 0.45, 0.5, 1)))
     Mg = Matrix(((-1, 0, 0, 0), (0, 0, 1, B - MDF_Z), (0, 1, 0, layout.WOOFER_Z), (0, 0, 0, 1)))
@@ -368,18 +384,39 @@ def render_pictures(head, wg, rg, sk, wpts_front, rpts, wg_pts_print):
     return out
 
 
+def woofer_anchors_xz(r_w):
+    """the T's socket centres on the baffle face, head (x, z)"""
+    return [(r_w * sin(radians(a)), layout.WOOFER_Z + r_w * cos(radians(a))) for a in WOOFER_AZ]
+
+
+def flange_to_cut_edge(xz):
+    """the least distance on the baffle face from the T's socket flanges to the upper front corner cuts' edges: each edge is where
+    the cut's plane (head/layout.py corner_cut) meets the baffle face, and the distance is taken to that whole line, never more than
+    to the edge itself"""
+    out = []
+    for s in (-1, 1):
+        n, d = layout.corner_cut(s, layout.BOX_W)
+        for x, z in xz:
+            out.append((d - float(n @ (x, layout.BAFFLE_Y, z))) / math.hypot(n[0], n[2]) - FLANGE_D / 2)
+    return min(out)
+
+
 def width_problems():
-    """before anything is built: the box width rule, then the T's upper holes against the side panels (final review)"""
+    """before anything is built: the box width rule, then the T's upper holes against the side panels (final review), its flanges
+    against the box edge and the corner cuts (ruling R33)"""
     out = layout.box_width_problems(layout.BOX_W)
     r_w = WOOFER_FRAME_R + ANCHOR_GAP + FLANGE_D / 2
-    x = max(abs(r_w * sin(radians(a))) for a in WOOFER_AZ)
+    x = max(abs(px) for px, _ in woofer_anchors_xz(r_w))
     side = layout.BOX_W / 2 - layout.MDF_T - x - HOLE_D / 2
     edge = layout.BOX_W / 2 - x - FLANGE_D / 2
+    cut = flange_to_cut_edge(woofer_anchors_xz(r_w))
     if BAFFLE_BETWEEN_SIDES and side < SIDE_HOLE_MIN:
         out.append('at W %.0f the woofer T\'s upper holes come %.2f mm from the side panel inner face (%.0f wanted): '
                    'lower the side arms (WOOFER_AZ) for this width' % (layout.BOX_W, side, SIDE_HOLE_MIN))
     if edge < FLANGE_EDGE_MIN:
         out.append('at W %.0f the woofer T\'s socket flanges come %.2f mm from the box edge (%.0f wanted)' % (layout.BOX_W, edge, FLANGE_EDGE_MIN))
+    if cut < FLANGE_CUT_EDGE_MIN:
+        out.append('the woofer T\'s socket flanges come %.2f mm from the corner cuts\' edges (%.0f wanted)' % (cut, FLANGE_CUT_EDGE_MIN))
     return out
 
 
@@ -402,7 +439,7 @@ def main():
     overlaps = bool(hb.overlap(pb))
     near = min(hb.find_nearest(v.co)[3] for v in placed.data.vertices)
     bpy.data.objects.remove(placed)
-    xz = [(round(r_w * sin(radians(a)), 3), round(layout.WOOFER_Z + r_w * cos(radians(a)), 3)) for a in WOOFER_AZ]
+    xz = [(round(x, 3), round(z, 3)) for x, z in woofer_anchors_xz(r_w)]
     side_inner = layout.BOX_W / 2 - layout.MDF_T
     REPORT['woofer'] = dict(shape='T', azimuths_deg=list(WOOFER_AZ), anchor_r=r_w, anchors_xz=xz,
                             moving_front_mm=round(WOOFER_PROUD + WOOFER_TRAVEL, 2), arm_back_from_mdf_mm=CLEAR,
@@ -410,7 +447,8 @@ def main():
                             foot_to_frame_mm=round(r_w - FOOT_R - WOOFER_FRAME_R, 2), flange_to_frame_mm=ANCHOR_GAP,
                             to_head_mm=round(near, 2), overlaps_head=overlaps,
                             hole_edge_to_side_panel_inner_face_mm=round(side_inner - max(abs(x) for x, _ in xz) - HOLE_D / 2, 2),
-                            flange_to_box_edge_mm=round(layout.BOX_W / 2 - max(abs(x) for x, _ in xz) - FLANGE_D / 2, 2))
+                            flange_to_box_edge_mm=round(layout.BOX_W / 2 - max(abs(x) for x, _ in xz) - FLANGE_D / 2, 2),
+                            flange_to_cut_edge_mm=round(flange_to_cut_edge(woofer_anchors_xz(r_w)), 2))
     parts['woofer_guard'] = print_checks(wg)
     # radiators
     r_r = RAD_FRAME_R + ANCHOR_GAP + FLANGE_D / 2

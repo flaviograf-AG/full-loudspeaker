@@ -1,49 +1,47 @@
 {
- "note": "The fitted crossover rounded to stocked parts (analysis/parts_catalogue.json), one part at a time with a refit of the rest; real coil resistances and capacitor ESR.",
+ "note": "The fitted crossover rounded to stocked parts (analysis/parts_catalogue.json), one part at a time with a refit of the rest, one stocked part per position; real coil resistances and capacitor ESR.",
  "fitted": {
-  "level_db": 85.46,
-  "window_rms_db": 0.72,
-  "window_dev_db": 2.0,
-  "z_min_ohm": 2.98,
+  "level_db": 84.71,
+  "window_rms_db": 0.77,
+  "window_dev_db": 2.19,
+  "z_min_ohm": 3.0,
   "x": [
-   5.8773,
-   170.0327,
-   187.9737,
-   3.7612,
-   0.8504,
-   5.0226,
-   0.5,
-   5.8727,
-   3.0804,
-   1.5904,
-   0.2411,
-   11.694,
-   3.7767,
-   15.0594,
-   580.9998
+   7.6083,
+   171.3545,
+   50.6802,
+   8.2287,
+   1.0498,
+   4.3288,
+   5.0316,
+   5.0136,
+   2.9096,
+   0.1,
+   20.0,
+   3.1179,
+   17.4855,
+   607.1848
   ]
  },
  "rounded": {
-  "level_db": 85.32,
-  "window_rms_db": 0.72,
-  "window_dev_db": 2.08,
-  "z_min_ohm": 2.87,
+  "level_db": 85.34,
+  "window_rms_db": 0.84,
+  "window_dev_db": 2.15,
+  "z_min_ohm": 3.07,
   "x": [
-   5.5999,
-   179.9982,
+   6.7999,
    150.0015,
-   4.0,
-   0.82,
-   5.1701,
-   0.47,
-   6.1001,
+   56.0006,
+   6.8001,
+   1.0,
    3.9,
-   1.72,
-   0.22,
-   12.0001,
+   3.3,
+   4.3,
+   2.7,
+   0.12,
+   18.0002,
    3.3,
    15.0001,
-   607.0061
+   560.0056
   ],
   "pol": [
    1,
@@ -54,193 +52,464 @@
  "steps": [
   {
    "part": "Lz",
-   "fitted": 15.0594,
+   "fitted": 17.4855,
    "chosen": 15.0,
    "items": [
-    "Jantzen P-core 1.4 mm 000-5241 15.0 mH"
+    "Jantzen H-core 1.4 mm 000-5241 15 mH"
    ],
-   "cost": 210.326,
-   "level": 85.438
+   "cost": 234.288,
+   "level": 84.559,
+   "tried": [
+    {
+     "item": "Jantzen H-core 1.4 mm 000-5241 15 mH",
+     "cost": 234.288,
+     "eur": 53.86
+    }
+   ]
   },
   {
    "part": "L1",
-   "fitted": 5.5717,
-   "chosen": 5.6,
+   "fitted": 7.235,
+   "chosen": 6.8,
    "items": [
-    "Jantzen P-core 1.4 mm 000-5176 5.6 mH"
+    "Jantzen H-core 1.4 mm 000-5173 6.8 mH"
    ],
-   "cost": 212.569,
-   "level": 85.532
+   "cost": 240.651,
+   "level": 85.102,
+   "tried": [
+    {
+     "item": "Jantzen H-core 1.4 mm 000-5173 6.8 mH",
+     "cost": 240.651,
+     "eur": 35.76
+    },
+    {
+     "item": "Jantzen H-core 1.4 mm 000-5329 8.2 mH",
+     "cost": 246.734,
+     "eur": 38.58
+    }
+   ]
   },
   {
    "part": "L2",
-   "fitted": 3.9911,
-   "chosen": 4.0,
+   "fitted": 7.7828,
+   "chosen": 6.8,
    "items": [
-    "Jantzen air 1.4 mm 1099 4.0 mH"
+    "Jantzen air 0.7 mm 000-1333 6.8 mH"
    ],
-   "cost": 203.883,
-   "level": 85.408
+   "cost": 242.757,
+   "level": 85.083,
+   "tried": [
+    {
+     "item": "Jantzen air 1.0 mm 000-1238 8.2 mH",
+     "cost": 239.608,
+     "eur": 39.02
+    },
+    {
+     "item": "Jantzen air 1.4 mm 000-1602 8.2 mH",
+     "cost": 240.807,
+     "eur": 85.38
+    },
+    {
+     "item": "Jantzen air 1.0 mm 000-1707 6.8 mH",
+     "cost": 241.335,
+     "eur": 35.1
+    },
+    {
+     "item": "Jantzen air 0.7 mm 000-1023 8.2 mH",
+     "cost": 242.022,
+     "eur": 20.84
+    },
+    {
+     "item": "Jantzen air 0.7 mm 000-1333 6.8 mH",
+     "cost": 242.757,
+     "eur": 19.36
+    },
+    {
+     "item": "Jantzen air 1.4 mm 000-1547 6.8 mH",
+     "cost": 242.869,
+     "eur": 74.76
+    },
+    {
+     "item": "Jantzen air 0.5 mm 000-1608 8.2 mH",
+     "cost": 249.902,
+     "eur": 13.4
+    },
+    {
+     "item": "Jantzen air 0.5 mm 000-1609 6.8 mH",
+     "cost": 251.877,
+     "eur": 12.58
+    }
+   ]
   },
   {
    "part": "L3",
-   "fitted": 0.8302,
-   "chosen": 0.82,
+   "fitted": 1.024,
+   "chosen": 1.0,
    "items": [
-    "Jantzen air 1.0 mm 000-1676 0.82 mH"
+    "Jantzen air 0.7 mm 000-1409 1 mH"
    ],
-   "cost": 204.367,
-   "level": 85.423
+   "cost": 245.644,
+   "level": 85.095,
+   "tried": [
+    {
+     "item": "Jantzen air 1.4 mm 000-1898 1 mH",
+     "cost": 242.848,
+     "eur": 26.36
+    },
+    {
+     "item": "Jantzen air 1.0 mm 000-1239 1 mH",
+     "cost": 243.725,
+     "eur": 14.02
+    },
+    {
+     "item": "Jantzen air 0.7 mm 000-1409 1 mH",
+     "cost": 245.644,
+     "eur": 9.1
+    },
+    {
+     "item": "Jantzen air 0.5 mm 000-1089 1 mH",
+     "cost": 249.875,
+     "eur": 7.16
+    },
+    {
+     "item": "Jantzen air 1.4 mm 000-1336 1.2 mH",
+     "cost": 261.371,
+     "eur": 27.98
+    },
+    {
+     "item": "Jantzen air 1.4 mm 000-1897 0.82 mH",
+     "cost": 262.579,
+     "eur": 23.56
+    },
+    {
+     "item": "Jantzen air 1.0 mm 000-1676 0.82 mH",
+     "cost": 263.0,
+     "eur": 12.74
+    },
+    {
+     "item": "Jantzen air 1.0 mm 000-1467 1.2 mH",
+     "cost": 263.399,
+     "eur": 15.16
+    },
+    {
+     "item": "Jantzen air 0.7 mm 000-1860 0.82 mH",
+     "cost": 263.908,
+     "eur": 8.72
+    },
+    {
+     "item": "Jantzen air 0.5 mm 000-1858 0.82 mH",
+     "cost": 265.642,
+     "eur": 6.72
+    },
+    {
+     "item": "Jantzen air 0.7 mm 000-1863 1.2 mH",
+     "cost": 267.249,
+     "eur": 9.62
+    },
+    {
+     "item": "Jantzen air 0.5 mm 000-1133 1.2 mH",
+     "cost": 275.778,
+     "eur": 7.34
+    }
+   ]
   },
   {
    "part": "L4",
-   "fitted": 0.2406,
-   "chosen": 0.22,
+   "fitted": 0.1,
+   "chosen": 0.12,
    "items": [
-    "Intertechnik air 1.4 mm I-0050 0.22 mH"
+    "Jantzen air 1.0 mm 000-1682 0.12 mH"
    ],
-   "cost": 206.815,
-   "level": 85.421
+   "cost": 247.234,
+   "level": 85.105,
+   "tried": [
+    {
+     "item": "Jantzen air 1.4 mm 000-1535 0.1 mH",
+     "cost": 245.693,
+     "eur": 10.02
+    },
+    {
+     "item": "Jantzen air 1.0 mm 000-1234 0.1 mH",
+     "cost": 245.778,
+     "eur": 5.12
+    },
+    {
+     "item": "Jantzen air 0.7 mm 000-1148 0.1 mH",
+     "cost": 246.316,
+     "eur": 5.96
+    },
+    {
+     "item": "Jantzen air 1.4 mm 000-1543 0.12 mH",
+     "cost": 246.929,
+     "eur": 10.58
+    },
+    {
+     "item": "Jantzen air 1.0 mm 000-1682 0.12 mH",
+     "cost": 247.234,
+     "eur": 4.84
+    },
+    {
+     "item": "Jantzen air 0.5 mm 000-1809 0.1 mH",
+     "cost": 247.326,
+     "eur": 5.38
+    },
+    {
+     "item": "Jantzen air 0.7 mm 000-1261 0.12 mH",
+     "cost": 247.914,
+     "eur": 6.06
+    },
+    {
+     "item": "Jantzen air 0.5 mm 000-1325 0.12 mH",
+     "cost": 248.841,
+     "eur": 5.5
+    }
+   ]
   },
   {
    "part": "Cz",
-   "fitted": 603.6671,
-   "chosen": 607.0,
+   "fitted": 668.8229,
+   "chosen": 560.0,
    "items": [
-    "Mundorf ECap 63 V 560 uF",
-    "JB bipolar 100 V 47 uF"
+    "Jantzen ECap 100 V 001-0095 560 uF"
    ],
-   "cost": 206.826,
-   "level": 85.418
+   "cost": 258.597,
+   "level": 85.196,
+   "tried": [
+    {
+     "item": "Jantzen ECap 100 V 001-0095 560 uF",
+     "cost": 258.597,
+     "eur": 15.88
+    }
+   ]
   },
   {
    "part": "C1",
-   "fitted": 168.8856,
-   "chosen": 180.0,
+   "fitted": 174.3134,
+   "chosen": 150.0,
    "items": [
-    "Mundorf ECap 63 V 180 uF"
+    "Jantzen ECap 100 V 001-0080 150 uF"
    ],
-   "cost": 208.168,
-   "level": 85.359
+   "cost": 264.391,
+   "level": 85.322,
+   "tried": [
+    {
+     "item": "Jantzen ECap 100 V 001-0080 150 uF",
+     "cost": 264.391,
+     "eur": 5.32
+    },
+    {
+     "item": "Jantzen ECap 100 V 001-0083 220 uF",
+     "cost": 282.194,
+     "eur": 6.42
+    }
+   ]
   },
   {
    "part": "C2",
-   "fitted": 159.5126,
-   "chosen": 150.0,
+   "fitted": 62.3631,
+   "chosen": 56.0,
    "items": [
-    "Mundorf ECap 63 V 150 uF"
+    "Jantzen ECap 100 V 001-0065 56 uF"
    ],
-   "cost": 208.509,
-   "level": 85.341
+   "cost": 274.423,
+   "level": 85.207,
+   "tried": [
+    {
+     "item": "Jantzen ECap 100 V 001-0068 68 uF",
+     "cost": 269.863,
+     "eur": 3.4
+    },
+    {
+     "item": "Jantzen ECap 100 V 001-0065 56 uF",
+     "cost": 274.423,
+     "eur": 3.22
+    }
+   ]
   },
   {
    "part": "C5",
-   "fitted": 12.8257,
-   "chosen": 12.0,
+   "fitted": 19.6347,
+   "chosen": 18.0,
    "items": [
-    "Monacor MKP 250 V 12 uF"
+    "Jantzen Cross Cap 400 V 001-0270 18 uF"
    ],
-   "cost": 208.922,
-   "level": 85.339
+   "cost": 274.575,
+   "level": 85.205,
+   "tried": [
+    {
+     "item": "Jantzen Cross Cap 400 V 001-0270 18 uF",
+     "cost": 274.575,
+     "eur": 11.32
+    },
+    {
+     "item": "Jantzen Cross Cap 400 V 001-0272 22 uF",
+     "cost": 274.629,
+     "eur": 12.88
+    }
+   ]
   },
   {
    "part": "C3",
-   "fitted": 5.2676,
-   "chosen": 5.17,
+   "fitted": 4.3072,
+   "chosen": 3.9,
    "items": [
-    "Audaphon MKP 400 V 0.47 uF",
-    "Monacor MKP 250 V 4.7 uF"
+    "Jantzen Cross Cap 400 V 001-0246 3.9 uF"
    ],
-   "cost": 209.001,
-   "level": 85.34
+   "cost": 277.851,
+   "level": 85.189,
+   "tried": [
+    {
+     "item": "Jantzen Cross Cap 400 V 001-0248 4.3 uF",
+     "cost": 274.576,
+     "eur": 2.8
+    },
+    {
+     "item": "Jantzen Cross Cap 400 V 001-0247 4.1 uF",
+     "cost": 275.325,
+     "eur": 2.68
+    },
+    {
+     "item": "Jantzen Cross Cap 400 V 001-0250 4.7 uF",
+     "cost": 276.485,
+     "eur": 3.95
+    },
+    {
+     "item": "Jantzen Cross Cap 400 V 001-0246 3.9 uF",
+     "cost": 277.851,
+     "eur": 2.63
+    }
+   ]
   },
   {
    "part": "C4",
-   "fitted": 1.7197,
-   "chosen": 1.72,
+   "fitted": 2.5586,
+   "chosen": 2.7,
    "items": [
-    "Audaphon MKP 400 V 0.22 uF",
-    "Monacor MKP 250 V 1.5 uF"
+    "Jantzen Cross Cap 400 V 001-0240 2.7 uF"
    ],
-   "cost": 209.002,
-   "level": 85.34
+   "cost": 284.238,
+   "level": 85.283,
+   "tried": [
+    {
+     "item": "Jantzen Cross Cap 400 V 001-0240 2.7 uF",
+     "cost": 284.238,
+     "eur": 2.03
+    },
+    {
+     "item": "Jantzen Cross Cap 400 V (no.?) 2 uF",
+     "cost": 418.945,
+     "eur": 1.93
+    }
+   ]
   },
   {
    "part": "Rz",
-   "fitted": 3.4544,
+   "fitted": 3.6092,
    "chosen": 3.3,
    "items": [
     "Arcol HS50 3.3 ohm"
    ],
-   "cost": 209.255,
-   "level": 85.334
+   "cost": 285.136,
+   "level": 85.272,
+   "tried": [
+    {
+     "item": "Arcol HS50 3.9 ohm",
+     "cost": 284.907,
+     "eur": 4.61
+    },
+    {
+     "item": "Arcol HS50 3.3 ohm",
+     "cost": 285.136,
+     "eur": 4.61
+    }
+   ]
   },
   {
    "part": "Rm",
-   "fitted": 6.0977,
-   "chosen": 6.1,
+   "fitted": 3.349,
+   "chosen": 3.3,
    "items": [
-    "Monacor LSR-10 2.2 ohm",
-    "Monacor LSR-10 3.9 ohm"
+    "Jantzen ceramic 20 W 3.3 ohm"
    ],
-   "cost": 209.255,
-   "level": 85.334
+   "cost": 285.186,
+   "level": 85.285,
+   "tried": [
+    {
+     "item": "Jantzen ceramic 20 W 3.3 ohm",
+     "cost": 285.186,
+     "eur": 1.99
+    },
+    {
+     "item": "Jantzen ceramic 20 W 3.6 ohm",
+     "cost": 286.412,
+     "eur": 1.99
+    }
+   ]
   },
   {
    "part": "Rt",
-   "fitted": 3.7329,
-   "chosen": 3.9,
+   "fitted": 4.732,
+   "chosen": 4.3,
    "items": [
-    "Monacor LSR-10 3.9 ohm"
+    "Jantzen ceramic 20 W 4.3 ohm"
    ],
-   "cost": 209.656,
-   "level": 85.319
-  },
-  {
-   "part": "R3",
-   "fitted": 0.5,
-   "chosen": 0.47,
-   "items": [
-    "5 W cement 0.47 ohm"
-   ],
-   "cost": 209.594,
-   "level": 85.323
+   "cost": 290.664,
+   "level": 85.344,
+   "tried": [
+    {
+     "item": "Jantzen ceramic 20 W 4.7 ohm",
+     "cost": 285.215,
+     "eur": 1.99
+    },
+    {
+     "item": "Jantzen ceramic 20 W 5.1 ohm",
+     "cost": 288.889,
+     "eur": 1.99
+    },
+    {
+     "item": "Jantzen ceramic 20 W 4.3 ohm",
+     "cost": 290.664,
+     "eur": 1.99
+    }
+   ]
   }
  ],
  "parts": [
   {
    "part": "L1",
    "family": "iron_coil",
-   "value": 5.6,
+   "value": 6.8,
    "unit": "mH",
    "items": [
     {
-     "label": "Jantzen P-core 1.4 mm 000-5176 5.6 mH",
-     "value": 5.6,
+     "label": "Jantzen H-core 1.4 mm 000-5173 6.8 mH",
+     "value": 6.8,
      "size": {
       "d": 55,
       "h": 46
      },
-     "source": "https://www.soundimports.eu/en/jantzen-audio-000-5176.html"
+     "eur": 35.76,
+     "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-h-kern-spulen-o1-4mm"
     }
    ],
-   "dcr": 0.26,
+   "dcr": 0.28,
    "tolerance": 0.03
   },
   {
    "part": "C1",
    "family": "bipolar",
-   "value": 180.0,
+   "value": 150.0,
    "unit": "uF",
    "items": [
     {
-     "label": "Mundorf ECap 63 V 180 uF",
-     "value": 180.0,
+     "label": "Jantzen ECap 100 V 001-0080 150 uF",
+     "value": 150.0,
      "size": {
       "d": 16,
-      "h": 39
+      "h": 34
      },
-     "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
+     "eur": 5.32,
+     "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-electrolytic-caps"
     }
    ],
    "dcr": null,
@@ -249,17 +518,18 @@
   {
    "part": "C2",
    "family": "bipolar",
-   "value": 150.0,
+   "value": 56.0,
    "unit": "uF",
    "items": [
     {
-     "label": "Mundorf ECap 63 V 150 uF",
-     "value": 150.0,
+     "label": "Jantzen ECap 100 V 001-0065 56 uF",
+     "value": 56.0,
      "size": {
-      "d": 14,
-      "h": 37
+      "d": 13,
+      "h": 32
      },
-     "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
+     "eur": 3.22,
+     "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-electrolytic-caps"
     }
    ],
    "dcr": null,
@@ -268,84 +538,58 @@
   {
    "part": "L2",
    "family": "air_coil",
-   "value": 4.0,
+   "value": 6.8,
    "unit": "mH",
    "items": [
     {
-     "label": "Jantzen air 1.4 mm 1099 4.0 mH",
-     "value": 4.0,
+     "label": "Jantzen air 0.7 mm 000-1333 6.8 mH",
+     "value": 6.8,
      "size": {
-      "d": 66,
-      "h": 61
+      "d": 45,
+      "h": 30
      },
-     "source": "https://www.parts-express.com/Jantzen-1099-4.0mH-15-AWG-Air-Core-Inductor-255-440"
+     "eur": 19.36,
+     "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
     }
    ],
-   "dcr": 0.72,
+   "dcr": 2.85,
    "tolerance": 0.03
   },
   {
    "part": "L3",
    "family": "air_coil",
-   "value": 0.82,
+   "value": 1.0,
    "unit": "mH",
    "items": [
     {
-     "label": "Jantzen air 1.0 mm 000-1676 0.82 mH",
-     "value": 0.82,
+     "label": "Jantzen air 0.7 mm 000-1409 1 mH",
+     "value": 1.0,
      "size": {
-      "d": 50,
+      "d": 34,
       "h": 15
      },
-     "source": "https://www.soundimports.eu/en/jantzen-audio-000-1676.html"
+     "eur": 9.1,
+     "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
     }
    ],
-   "dcr": 0.439,
+   "dcr": 0.85,
    "tolerance": 0.03
   },
   {
    "part": "C3",
    "family": "film",
-   "value": 5.17,
+   "value": 3.9,
    "unit": "uF",
    "items": [
     {
-     "label": "Audaphon MKP 400 V 0.47 uF",
-     "value": 0.47,
+     "label": "Jantzen Cross Cap 400 V 001-0246 3.9 uF",
+     "value": 3.9,
      "size": {
-      "d": 9.5,
-      "h": 26.0
+      "d": 17,
+      "h": 36
      },
-     "source": "https://lautsprechershop.de/hifi/audaphon_capacitors_en.htm"
-    },
-    {
-     "label": "Monacor MKP 250 V 4.7 uF",
-     "value": 4.7,
-     "size": {
-      "d": 19,
-      "h": 31
-     },
-     "source": "https://lautsprechershop.de/hifi/monacor_capacitors_en.htm"
-    }
-   ],
-   "dcr": null,
-   "tolerance": 0.05
-  },
-  {
-   "part": "R3",
-   "family": "resistor_5w",
-   "value": 0.47,
-   "unit": "ohm",
-   "items": [
-    {
-     "label": "5 W cement 0.47 ohm",
-     "value": 0.47,
-     "size": {
-      "l": 22,
-      "w": 9.5,
-      "h": 9.5
-     },
-     "source": "https://ormix.lv/en/product/22711"
+     "eur": 2.63,
+     "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
     }
    ],
    "dcr": null,
@@ -353,29 +597,20 @@
   },
   {
    "part": "Rm",
-   "family": "resistor_10w",
-   "value": 6.1,
+   "family": "resistor_20w",
+   "value": 3.3,
    "unit": "ohm",
    "items": [
     {
-     "label": "Monacor LSR-10 2.2 ohm",
-     "value": 2.2,
+     "label": "Jantzen ceramic 20 W 3.3 ohm",
+     "value": 3.3,
      "size": {
-      "l": 48,
-      "w": 10,
-      "h": 9
+      "l": 60,
+      "w": 14,
+      "h": 13.5
      },
-     "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
-    },
-    {
-     "label": "Monacor LSR-10 3.9 ohm",
-     "value": 3.9,
-     "size": {
-      "l": 48,
-      "w": 10,
-      "h": 9
-     },
-     "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
+     "eur": 1.99,
+     "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
     }
    ],
    "dcr": null,
@@ -383,19 +618,20 @@
   },
   {
    "part": "Rt",
-   "family": "resistor_10w",
-   "value": 3.9,
+   "family": "resistor_20w",
+   "value": 4.3,
    "unit": "ohm",
    "items": [
     {
-     "label": "Monacor LSR-10 3.9 ohm",
-     "value": 3.9,
+     "label": "Jantzen ceramic 20 W 4.3 ohm",
+     "value": 4.3,
      "size": {
-      "l": 48,
-      "w": 10,
-      "h": 9
+      "l": 60,
+      "w": 14,
+      "h": 13.5
      },
-     "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
+     "eur": 1.99,
+     "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
     }
    ],
    "dcr": null,
@@ -404,26 +640,18 @@
   {
    "part": "C4",
    "family": "film",
-   "value": 1.72,
+   "value": 2.7,
    "unit": "uF",
    "items": [
     {
-     "label": "Audaphon MKP 400 V 0.22 uF",
-     "value": 0.22,
+     "label": "Jantzen Cross Cap 400 V 001-0240 2.7 uF",
+     "value": 2.7,
      "size": {
-      "d": 9.5,
-      "h": 20.0
+      "d": 17,
+      "h": 26
      },
-     "source": "https://lautsprechershop.de/hifi/audaphon_capacitors_en.htm"
-    },
-    {
-     "label": "Monacor MKP 250 V 1.5 uF",
-     "value": 1.5,
-     "size": {
-      "d": 11,
-      "h": 31
-     },
-     "source": "https://lautsprechershop.de/hifi/monacor_capacitors_en.htm"
+     "eur": 2.03,
+     "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
     }
    ],
    "dcr": null,
@@ -432,36 +660,38 @@
   {
    "part": "L4",
    "family": "air_coil",
-   "value": 0.22,
+   "value": 0.12,
    "unit": "mH",
    "items": [
     {
-     "label": "Intertechnik air 1.4 mm I-0050 0.22 mH",
-     "value": 0.22,
+     "label": "Jantzen air 1.0 mm 000-1682 0.12 mH",
+     "value": 0.12,
      "size": {
-      "d": 55,
-      "h": 30
+      "d": 37,
+      "h": 10
      },
-     "source": "https://lautsprechershop.de/hifi/intertechnik_coils_en.htm"
+     "eur": 4.84,
+     "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm"
     }
    ],
-   "dcr": 0.13,
+   "dcr": 0.14,
    "tolerance": 0.03
   },
   {
    "part": "C5",
    "family": "film",
-   "value": 12.0,
+   "value": 18.0,
    "unit": "uF",
    "items": [
     {
-     "label": "Monacor MKP 250 V 12 uF",
-     "value": 12.0,
+     "label": "Jantzen Cross Cap 400 V 001-0270 18 uF",
+     "value": 18.0,
      "size": {
-      "d": 23.5,
-      "h": 46
+      "d": 31,
+      "h": 44
      },
-     "source": "https://lautsprechershop.de/hifi/monacor_capacitors_en.htm"
+     "eur": 11.32,
+     "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
     }
    ],
    "dcr": null,
@@ -481,6 +711,7 @@
       "w": 29.7,
       "h": 14.8
      },
+     "eur": 4.61,
      "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208"
     }
    ],
@@ -494,13 +725,14 @@
    "unit": "mH",
    "items": [
     {
-     "label": "Jantzen P-core 1.4 mm 000-5241 15.0 mH",
+     "label": "Jantzen H-core 1.4 mm 000-5241 15 mH",
      "value": 15.0,
      "size": {
       "d": 70,
       "h": 46
      },
-     "source": "https://www.soundimports.eu/en/jantzen-audio-000-5241.html"
+     "eur": 53.86,
+     "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-h-kern-spulen-o1-4mm"
     }
    ],
    "dcr": 0.55,
@@ -509,26 +741,18 @@
   {
    "part": "Cz",
    "family": "bipolar",
-   "value": 607.0,
+   "value": 560.0,
    "unit": "uF",
    "items": [
     {
-     "label": "Mundorf ECap 63 V 560 uF",
+     "label": "Jantzen ECap 100 V 001-0095 560 uF",
      "value": 560.0,
      "size": {
-      "d": 25,
-      "h": 38
+      "d": 22,
+      "h": 44
      },
-     "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
-    },
-    {
-     "label": "JB bipolar 100 V 47 uF",
-     "value": 47.0,
-     "size": {
-      "d": 13,
-      "h": 27
-     },
-     "source": "https://lautsprechershop.de/hifi/jb_electrolytic_capacitors_en.htm"
+     "eur": 15.88,
+     "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-electrolytic-caps"
     }
    ],
    "dcr": null,
@@ -537,130 +761,150 @@
  ],
  "stress": {
   "L1": {
-   "i_max_a": 6.48,
+   "i_max_a": 6.25,
    "at_hz": 27,
-   "v_max": 22.9,
+   "v_max": 22.2,
    "p_sine_w": 10.9,
-   "p_pink10_w": 0.24
+   "p_pink10_w": 0.22
   },
   "C1": {
-   "i_max_a": 2.01,
-   "at_hz": 151,
-   "v_max": 21.7
+   "i_max_a": 1.42,
+   "at_hz": 143,
+   "v_max": 22.2
   },
   "Rz": {
-   "i_max_a": 4.48,
+   "i_max_a": 4.42,
    "at_hz": 50,
-   "v_max": 14.8,
-   "p_sine_w": 66.2,
-   "p_pink10_w": 0.86
+   "v_max": 14.6,
+   "p_sine_w": 64.4,
+   "p_pink10_w": 0.77
   },
   "Lz": {
-   "i_max_a": 4.48,
+   "i_max_a": 4.42,
    "at_hz": 50,
-   "v_max": 23.1,
-   "p_sine_w": 11.0,
-   "p_pink10_w": 0.14
+   "v_max": 22.3,
+   "p_sine_w": 10.7,
+   "p_pink10_w": 0.13
   },
   "Cz": {
-   "i_max_a": 4.48,
+   "i_max_a": 4.42,
    "at_hz": 50,
-   "v_max": 25.2
+   "v_max": 26.6
   },
   "Rm": {
-   "i_max_a": 2.01,
-   "at_hz": 139,
-   "v_max": 12.2,
-   "p_sine_w": 24.6,
-   "p_pink10_w": 1.1
+   "i_max_a": 2.15,
+   "at_hz": 562,
+   "v_max": 7.1,
+   "p_sine_w": 15.3,
+   "p_pink10_w": 0.45
   },
   "C2": {
-   "i_max_a": 2.01,
-   "at_hz": 139,
-   "v_max": 19.6
+   "i_max_a": 2.15,
+   "at_hz": 562,
+   "v_max": 21.3
   },
   "L2": {
-   "i_max_a": 2.39,
-   "at_hz": 141,
+   "i_max_a": 1.02,
+   "at_hz": 135,
    "v_max": 19.8
   },
   "L3": {
-   "i_max_a": 1.42,
-   "at_hz": 366,
-   "v_max": 23.8
+   "i_max_a": 1.75,
+   "at_hz": 570,
+   "v_max": 26.4
   },
   "C3": {
-   "i_max_a": 1.39,
-   "at_hz": 3746,
-   "v_max": 12.6
-  },
-  "R3": {
-   "i_max_a": 1.39,
-   "at_hz": 3746,
-   "v_max": 0.7,
-   "p_sine_w": 0.9,
-   "p_pink10_w": 0.01
+   "i_max_a": 1.25,
+   "at_hz": 4127,
+   "v_max": 13.4
   },
   "Rt": {
-   "i_max_a": 2.03,
-   "at_hz": 14546,
-   "v_max": 7.9,
-   "p_sine_w": 16.1,
-   "p_pink10_w": 0.29
+   "i_max_a": 2.57,
+   "at_hz": 10434,
+   "v_max": 11.0,
+   "p_sine_w": 28.4,
+   "p_pink10_w": 0.59
   },
   "C4": {
-   "i_max_a": 2.03,
-   "at_hz": 14546,
-   "v_max": 22.4
+   "i_max_a": 2.57,
+   "at_hz": 10434,
+   "v_max": 22.0
   },
   "L4": {
-   "i_max_a": 0.96,
-   "at_hz": 4302,
-   "v_max": 15.6
+   "i_max_a": 1.81,
+   "at_hz": 6888,
+   "v_max": 14.9
   },
   "C5": {
-   "i_max_a": 1.7,
-   "at_hz": 15163,
-   "v_max": 2.4
+   "i_max_a": 1.69,
+   "at_hz": 12492,
+   "v_max": 1.7
   },
   "_total": {
-   "p_pink10_w": 5.44,
+   "p_pink10_w": 4.92,
    "basis": "sine of 20 V rms at the amplifier; pink noise of 10 W into 4 ohm (20 Hz-20 kHz)"
   }
  },
  "iron_coils": {
   "L1": {
-   "mh": 5.6,
-   "i_max_a": 5.45,
-   "i_max_peak_a": 7.71,
-   "at_hz": 162,
+   "mh": 6.8,
+   "i_max_a": 5.02,
+   "i_max_peak_a": 7.1,
+   "at_hz": 137,
    "amp_volts": 28.1,
    "limit": "woofer power (60 W on 4 ohm)",
-   "i_max_below_60hz_a": 4.02,
-   "i_no_saturation_a": 7.01,
-   "i_thd05_a": 5.2,
-   "margin": 1.29
+   "i_max_below_60hz_a": 3.97,
+   "i_no_saturation_a": 6.37,
+   "i_thd05_a": 4.72,
+   "margin": 1.27
   },
   "Lz": {
    "mh": 15.0,
-   "i_max_a": 3.07,
-   "i_max_peak_a": 4.35,
+   "i_max_a": 3.16,
+   "i_max_peak_a": 4.47,
    "at_hz": 69,
-   "amp_volts": 17.4,
+   "amp_volts": 18.9,
    "limit": "woofer travel (Xmax 6.5 mm)",
-   "i_max_below_60hz_a": 2.79,
+   "i_max_below_60hz_a": 2.83,
    "i_no_saturation_a": 4.29,
    "i_thd05_a": 3.18,
-   "margin": 1.39
+   "margin": 1.36
   },
-  "_basis": "sine at each frequency, held to the first driver limit and to a 200 W amplifier; A rms unless peak. i_no_saturation_a and i_thd05_a: Jantzen P-core 1.0 mH 15 AWG (https://www.mtg-designs.com/tips-tricks-tests/inductor-testing) scaled by sqrt(1.0 mH / L), the same core assumed"
+  "_basis": "sine at each frequency, held to the first driver limit and to a 200 W amplifier; A rms unless peak. i_no_saturation_a and i_thd05_a: Jantzen P-core 1.0 mH 15 AWG (https://www.mtg-designs.com/tips-tricks-tests/inductor-testing) scaled by sqrt(1.0 mH / L): a lower bound if the larger core (0.325 kg of iron against 0.252) saturates no sooner (parts_round.IRON_TEST)"
  },
- "parts_count": 19,
- "parts_volume_l": 0.713,
+ "resistors": {
+  "Rz": {
+   "p_max_w": 32.9,
+   "at_hz": 69,
+   "limit": "woofer travel (Xmax 6.5 mm)",
+   "rated_w": 50
+  },
+  "Rm": {
+   "p_max_w": 30.6,
+   "at_hz": 562,
+   "limit": "amplifier (200 W into 4 ohm)",
+   "rated_w": 20
+  },
+  "Rt": {
+   "p_max_w": 56.8,
+   "at_hz": 10434,
+   "limit": "amplifier (200 W into 4 ohm)",
+   "rated_w": 20
+  },
+  "_basis": "sine at each frequency, held to the first driver limit and to a 200 W amplifier"
+ },
+ "parts_count": 14,
+ "parts_volume_l": 0.488,
+ "price": {
+  "eur_per_speaker": 171.91,
+  "eur_pair": 343.82,
+  "basis": "the parts above at the prices in parts_catalogue.json (quint-store, incl. VAT, 2026-12-24; the 50 W resistor RS Ireland, indicative); no shipping, wire, board or the resistor's plate",
+  "unpriced": []
+ },
  "tolerance": {
-  "median": 2.07,
-  "p90": 2.27,
-  "max": 2.42,
+  "median": 2.19,
+  "p90": 2.3,
+  "max": 2.44,
   "basis": "300 draws, each part uniform within its tolerance"
  }
 }

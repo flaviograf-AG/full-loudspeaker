@@ -93,7 +93,6 @@ def test_sica_measured_agrees_with_the_traced_sheet():
     resolution). xover.sica_file gives the measured files; measured=False the traced ones."""
     assert xo.sica_file('Z002810', 'woofer', 'frd').endswith('Z002810_woofer.frd')
     assert xo.sica_file('Z002810', 'woofer', 'frd', measured=False).endswith('Z002810_woofer_traced.frd')
-    assert xo.sica_file('Z004102', 'woofer', 'frd').endswith('Z004102_woofer_traced.frd')     # no measured file sent
     unwrapped = lambda ph: np.degrees(np.unwrap(np.radians(ph)))       # the files keep +-180: unwrap before interpolating
     for part, rms, worst, phase in (('woofer', 0.22, 0.91, 1.83), ('tweeter', 0.18, 0.51, 3.63)):
         fm, vm, pm = xo.read_curve(xo.sica_file('Z002810', part, 'frd'))

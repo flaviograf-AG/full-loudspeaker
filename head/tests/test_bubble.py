@@ -1,5 +1,5 @@
-"""Checks on bubble.py: the 0.75 teardrop, its rounded tip and the rib's foot. The values are those of the approved drawing,
-analysis/revision_2026_12_22.json."""
+"""Checks on bubble.py: the 0.75 teardrop and its rounded tip (the rib's foot went with the flower, Q head). The values are those of
+the approved drawing, analysis/revision_2026_12_22.json."""
 import math, os, sys
 import numpy as np
 import pytest
@@ -24,11 +24,6 @@ def test_inside_prints_tip_up():            # nowhere does the inner radius grow
     ys = np.arange(1.0, B.tip()['inner_end_y'], 0.25)           # the inner belly is at Y 0.3, so 1.0 is behind it
     d = np.diff([B.inner_r(y) for y in ys]) / 0.25
     assert d.max() <= 1e-9 and d.min() >= -1.0 - 1e-6
-
-
-def test_rib_foot_slides_onto_the_smaller_bulb():
-    y, r = B.rib_foot()
-    assert (y, r) == pytest.approx((-12.0, 123.8), abs=0.3) and y + r == pytest.approx(-14.1 + 125.9, abs=1e-6)
 
 
 def test_profile_at_scale_one_is_todays_bubble():

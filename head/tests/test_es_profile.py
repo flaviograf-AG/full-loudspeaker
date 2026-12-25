@@ -1,7 +1,7 @@
 # Forked from printed-transmission-line-speaker/tests/test_es_profile.py @ 7afe734 (MIT); values for the SICA 5.5 (2026-12-19).
-"""tests for es_profile.py, the waveguide's curve. Run: python -m pytest tests -q
+"""tests for es_profile.py, the driver's numbers and the flat ring over its screws (Q head, 2026-12-24). Run: python -m pytest tests -q
 
-Expected values are worked out by hand from the formula (see es_profile.py), not taken from the module."""
+Expected values are worked out by hand, not taken from the module."""
 import math
 import os
 import sys
@@ -10,74 +10,54 @@ import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import es_profile as es  # noqa: E402
+import q_profile as q  # noqa: E402
 
 
-# SICA 5.5 C 1.5 CP (owner, 2026-12-19): frame edge r 61.5, cone edge (42.5, -5), exit slope tan 23 deg = 0.424475 (owner: "23");
-# the petal tips stay where the 6.5 head had them (LAND_Y), so the driver's front follows from the curve. Hand values:
-# z_s = -5 + 0.424475 * 19 = 3.0650; L = 178.5; D = 0.424475 * 178.5 / 1.7 = 44.5699; heights from the formula in es_profile.py.
+# SICA 5.5 C 1.5 CP (owner, 2026-12-19): frame edge r 61.5, cone edge (42.5, -5), exit slope tan 23 deg = 0.424475 (owner: "23").
+# Hand values: z_s = -5 + 0.424475 * 19 = 3.0650; the ring is flat at the larger of z_s and 1.8 + 1.2 = 3.0, so 3.0650
 S23 = math.tan(math.radians(23.0))
 
 
 def test_starts_on_cone_line():
-    assert es.height(61.5) == pytest.approx(3.065, abs=1e-3)
-
-
-def test_start_slope_is_cone_slope():
     assert es.CONE_SLOPE == pytest.approx(S23, abs=1e-9)
-    assert es.slope(61.5 + 1e-6) == pytest.approx(S23, abs=1e-4)
+    assert es.z_start() == pytest.approx(3.0650, abs=1e-4)
 
 
-def test_lands_flat_at_petal_tips():
-    # p = 1.45: the slope falls as (1 - u)^0.45, so it is checked very close to the end
-    assert abs(es.slope(240.0 - 1e-6)) < 1e-3
-    assert es.slope(240.0) == pytest.approx(0.0, abs=1e-12)
-    assert es.height(250.0) == es.height(240.0)
-    assert es.slope(250.0) == 0.0
+def test_ring_is_flat_at_the_cone_line():
+    # spec 2026-12-24, section 2: the ring's face is flat at z_s from r 61.5 out to the seam, and the head runs on at that height
+    assert q.z_ring() == pytest.approx(es.z_start(), abs=1e-12)
+    assert q.ring_y() == pytest.approx(es.DRIVER_FRONT_Y - 3.0650, abs=1e-4)
+    assert es.DRIVER_FRONT_Y == pytest.approx(-114.454, abs=1e-3)
 
 
-def test_reference_heights():
-    assert es.fit()['D'] == pytest.approx(44.570, abs=0.005)
-    assert es.height(81.5) == pytest.approx(11.156, abs=0.005)
-    assert es.height(107.0) == pytest.approx(20.340, abs=0.005)
-    assert es.height(160.0) == pytest.approx(35.508, abs=0.005)
-    assert es.height(240.0) == pytest.approx(47.635, abs=0.005)
-
-
-def test_surface_y_is_measured_from_the_driver_front():
-    assert es.surface_y(240.0) == pytest.approx(es.DRIVER_FRONT_Y - 47.635, abs=0.01)
-
-
-def test_petal_tips_stay_where_the_6_5_head_had_them():
-    # the 6.5 head: driver front -187 + 60 (1 + 5.5/130)^1.45 e^(0.25 * 5.5/130), its curve 39.482 high at the tips
-    front_65 = -187 + 60 * (1 + 5.5 / 130) ** 1.45 * math.exp(0.25 * 5.5 / 130)
-    assert es.LAND_Y == pytest.approx(front_65 - (2.6 + 0.38 * 165 / 1.7), abs=1e-9)
-    assert es.surface_y(240.0) == pytest.approx(es.LAND_Y, abs=1e-9)
-    assert es.DRIVER_FRONT_Y == pytest.approx(-114.454, abs=1e-3)       # 8.15 mm deeper than the 6.5's -122.61
+def test_the_curve_is_gone():
+    # the ES curve and the petal tips' plane went with the flower (spec 2026-12-24, section 8)
+    for name in ('fit', 'height', 'slope', 'surface_y', 'LAND_Y', 'R_LAND', 'P', 'K'):
+        assert not hasattr(es, name), name
 
 
 def test_pocket_cover():
-    # NBK SSHS-M4 (head 8.0 x 1.5) in an 8.3 x 1.8 pocket; thinnest over the pocket's inner edge
+    # NBK SSHS-M4 (head 8.0 x 1.5) in an 8.3 x 1.8 pocket; the flat ring 3.065 thick leaves 3.065 - 1.8 = 1.265 over it
     assert (es.SCREW, es.POCKET) == (dict(d=8.0, h=1.5), dict(d=8.3, depth=1.8))
+    assert es.pocket_cover() == pytest.approx(1.265, abs=1e-3)
     assert es.pocket_cover() >= es.COVER_MIN
-    assert es.pocket_cover() == pytest.approx(2.470, abs=0.005)     # worked out apart from the module, same 0.25 mm sampling
 
 
 @pytest.mark.parametrize('r_s', (60.0, 61.5, 63.0))
 @pytest.mark.parametrize('s_c', (0.38, S23, 0.47))
-def test_fit_holds_for_measured_ranges(monkeypatch, r_s, s_c):
+def test_ring_height_for_measured_ranges(monkeypatch, r_s, s_c):
+    # a measured driver moves the ring's height with the cone's line, never under the pocket's depth plus its cover
     monkeypatch.setattr(es, 'R_S', r_s)
     monkeypatch.setattr(es, 'CONE_SLOPE', s_c)
-    f = es.fit()
-    assert f['L'] == pytest.approx(240.0 - r_s)
-    assert es.height(r_s) == pytest.approx(-5.0 + s_c * (r_s - 42.5), abs=1e-9)
-    assert es.slope(r_s + 1e-6) == pytest.approx(s_c, abs=1e-4)
-    assert abs(es.slope(240.0 - 1e-6)) < 1e-3
+    z_s = -5.0 + s_c * (r_s - 42.5)
+    assert es.z_start() == pytest.approx(z_s, abs=1e-9)
+    assert q.z_ring() == pytest.approx(max(z_s, 3.0), abs=1e-9)
+    assert es.pocket_cover() == pytest.approx(max(z_s, 3.0) - 1.8, abs=1e-9) and es.pocket_cover() >= es.COVER_MIN - 1e-12
 
 
 def test_screw_circle_is_the_drivers():
-    # the 5.5's 6 screws sit on a 138 mm circle (SICA sheet 14/12/23); the pocket check reads it from here, not from a copy
+    # the 5.5's 6 screws sit on a 138 mm circle (SICA sheet 14/12/23)
     assert es.HOLE_PCR == pytest.approx(138.0 / 2)
-    assert es.pocket_cover() == pytest.approx(es.pocket_cover(es.HOLE_PCR))
 
 
 def test_lip_wall_today():
@@ -98,7 +78,9 @@ def test_lip_wall_stops_a_wider_frame(monkeypatch):
     assert es.lip_wall() < es.LIP_WALL_MIN
 
 
-def test_pocket_cover_stops_a_flatter_cone(monkeypatch):
-    # cone slope 0.30 (16.7 deg): the ring starts lower and leaves less than 1.2 mm over the screws: the gate must stop it
+def test_a_flatter_cone_keeps_the_cover(monkeypatch):
+    # cone slope 0.30 (16.7 deg): the cone's line at r 61.5 is 0.70, under 3.0; the ring stands at 3.0 (a few tenths proud of the
+    # cone's line, spec section 2) and the screws keep their 1.2 mm of cover
     monkeypatch.setattr(es, 'CONE_SLOPE', 0.30)
-    assert es.pocket_cover() < es.COVER_MIN
+    assert es.z_start() == pytest.approx(0.70, abs=1e-9)
+    assert es.pocket_cover() == pytest.approx(es.COVER_MIN, abs=1e-9)

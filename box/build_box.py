@@ -1,5 +1,6 @@
-"""build_box.py - the whole speaker in 3D: the MDF box (box_layout.py), its braces, the drivers (simplified), the guards, the two
-printed crossover boards with their parts (as blocks), the hot resistor's plate, the binding posts and the head as built.
+"""build_box.py - the whole speaker in 3D: the MDF box (box_layout.py), its braces, its upper front corner cuts and their backing
+blocks, the drivers (simplified), the guards, the two printed crossover boards with their parts (as blocks), the hot resistor's plate,
+the binding posts and the head as built.
 
 Run headless from box/, on the head's own .blend (the head, tail, ring and protector come from it as they were built):
   "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b ../head/closed_head.blend --python build_box.py
@@ -133,30 +134,48 @@ def join(objs, name):
 
 
 # ------------------------------------------------------------------ the box
+CUT_SIDES = dict(top=(-1, 1), baffle=(-1, 1), side_left=(-1,), side_right=(1,))   # the panels each upper front corner cut goes through
+
+
+def corner_cutter(side, name='cornercut'):
+    """what an upper front corner cut takes (box_layout cut_triangle, head/layout.py corner_cut): a tetrahedron with its base on the
+    cut's plane, the cut's triangle grown 5 mm from its centre (so none of its faces lies on a face of the box), and its apex 20 mm out
+    past the box's corner along the cut's normal. Inside the box it is exactly the corner beyond the plane"""
+    n, _ = B.L.corner_cut(side, B.W)
+    tri = [Vector(p) for p in B.cut_triangle(side)]
+    c = (tri[0] + tri[1] + tri[2]) / 3.0
+    apex = Vector((side * B.W / 2, B.Y0, B.ZT)) + Vector(tuple(float(v) for v in n)) * 20.0
+    return bh.hull_object(name, [p + (p - c).normalized() * 5.0 for p in tri] + [apex])
+
+
 def panels():
     out = {}
     for p in B.panels():
         ob = block('MDF_' + p.name, (p.x0, p.y0, p.z0), (p.x0 + p.dx, p.y0 + p.dy, p.z0 + p.dz))
-        axis = 'z' if p.name in ('top', 'bottom') else 'y' if p.name in ('baffle', 'back') else 'x'
-        lo = {'x': p.x0, 'y': p.y0, 'z': p.z0}[axis]
-        hi = lo + {'x': p.dx, 'y': p.dy, 'z': p.dz}[axis]
-        outer_is_hi = {'top': True, 'bottom': False, 'baffle': False, 'back': True, 'side_left': False, 'side_right': True}[p.name]
+        axis = 'xyz'[B.PANEL_AXIS[p.name]]
         cutters = []
         for h in B.holes():
             if h.panel != p.name or h.d < 4.5:
                 continue
-            c = (h.x, h.y, h.z)
-            if not h.depth:
-                a0, a1 = lo - 1.0, hi + 1.0
-            else:
-                from_hi = (h.face == 'outer') == outer_is_hi
-                a0, a1 = (hi - h.depth, hi + 1.0) if from_hi else (lo - 1.0, lo + h.depth)
-            centre = list(c)
+            a0, a1 = B.hole_span(h, 1.0)
+            centre = [h.x, h.y, h.z]
             centre['xyz'.index(axis)] = 0.0
             cutters.append(cylinder('cut', centre, axis, h.d / 2, a0, a1, 64 if h.d > 50 else 24))
+        cutters += [corner_cutter(s) for s in CUT_SIDES.get(p.name, ())]
         if cutters:
             bh.boolean(ob, join(cutters, 'cuts_' + p.name), 'DIFFERENCE')
         out[p.name] = link(ob, COL['mdf'], 'box')
+    return out
+
+
+def cut_blocks():
+    """the backing blocks in the upper front inner corners (two 19 mm squares each, glued against the top, the baffle and the side),
+    the corner cut taken off them as well"""
+    out = []
+    for i, b in enumerate(B.CUT_BLOCKS):
+        ob = block('CutBlock_%d' % i, (b['x'][0], b['y'][0], b['z'][0]), (b['x'][1], b['y'][1], b['z'][1]))
+        bh.boolean(ob, corner_cutter(b['side']), 'DIFFERENCE')
+        out.append(link(ob, COL['brace'], 'box'))
     return out
 
 
@@ -183,23 +202,30 @@ def braces():
     return out
 
 
+PAD_T = 6.0         # drawn only: the listing gives the cone on its pad 42 tall, not how it splits
+
+
 def feet():
-    """the owner's feet: corner blocks glued on the floor (two 19 mm squares each), the rubber-metal buffers under the bottom"""
+    """the corner blocks glued on the floor (two 19 mm squares each), and the owner's Preffair cones on their pads"""
     out = []
     c, stack = B.CORNER_BLOCK['size'] / 2, B.CORNER_BLOCK['layers'] * B.CORNER_BLOCK['t']
-    for i, (x, y) in enumerate(B.feet_xy()):
-        blk = block('CornerBlock_%d' % i, (x - c, y - c, B.ZB + B.T), (x + c, y + c, B.ZB + B.T + stack))
+    for i, ((x, y), (bx, by)) in enumerate(zip(B.feet_xy(), B.corner_blocks_xy())):
+        blk = block('CornerBlock_%d' % i, (bx - c, by - c, B.ZB + B.T), (bx + c, by + c, B.ZB + B.T + stack))
         bore = cylinder('bore', (x, y, 0.0), 'z', B.FEET['stud_clear_d'] / 2, B.ZB - 1.0, B.ZB + B.FEET['bore_depth'], 24)
         bh.boolean(blk, bore, 'DIFFERENCE')
         out.append(link(blk, COL['brace'], 'box'))
-        # the 2 deg backward tilt: the back feet fully in, the front ones out by tilt_front_out() and locked by a nut + washer
+        # the 2 deg backward tilt: the back cones tight against the bottom, the front ones out by tilt_front_out() on an
+        # M8 x 30 headless screw, locked by a nut + washer against the bottom
         front = y < B.Y0 + B.D / 2
-        z0 = B.ZB - (B.tilt_front_out() if front else 0.0)
-        rubber = cylinder('rubber', (x, y, 0.0), 'z', B.FEET['buffer_d'] / 2, z0 - B.FEET['buffer_h'], z0 - 3.0, 48)
-        plate = cylinder('plate', (x, y, 0.0), 'z', B.FEET['buffer_d'] / 2 - 1.0, z0 - 3.0, z0, 48)
-        stud = cylinder('stud', (x, y, 0.0), 'z', 4.0, z0, z0 + B.FEET['stud_l'], 24)
-        bits = [rubber, plate, stud]
+        z0 = B.ZB - (B.tilt_front_out() if front else 0.0)              # the cone's top face
+        zf = z0 - B.FEET['h']                                            # the floor under this foot
+        r = B.FEET['cone_d'] / 2
+        cone = lathe('cone', [(0.0, zf + PAD_T - 3.0), (3.0, zf + PAD_T - 3.0), (r, z0 - 8.0), (r, z0), (0.0, z0)],
+                     'z', (x, y, 0.0), 48)
+        pad = tube('pad', (x, y, 0.0), 'z', B.FEET['pad_d'] / 2, 3.5, zf, zf + PAD_T)
+        bits = [cone, pad]
         if front:
+            bits.append(cylinder('screw', (x, y, 0.0), 'z', 4.0, z0, B.ZB, 24))
             bits.append(cylinder('lock', (x, y, 0.0), 'z', 7.5, B.ZB - B.FEET['lock_nut'] - B.FEET['lock_washer'], B.ZB, 6))
         out.append(link(join(bits, 'Foot_%d' % i), COL['black'], 'feet'))
     return out
@@ -367,13 +393,14 @@ def checks(objs):
         groups.setdefault(o['group'], []).append(o)
     pairs = []
     braces_ = [by['Brace_upper'], by['Brace_lower']]
+    cut_blocks_ = [o for o in objs if o.name.startswith('CutBlock_')]
     xo = groups['crossover']
     inside_drivers = [by['Woofer'], by['Radiator_left'], by['Radiator_right']]
     for a in xo:
-        for b_ in braces_ + inside_drivers:
+        for b_ in braces_ + inside_drivers + cut_blocks_:
             pairs.append((a, b_, 5.0))
     for a in inside_drivers:
-        for b_ in braces_:
+        for b_ in braces_ + cut_blocks_:
             pairs.append((a, b_, 3.0))
     for a in (o for o in objs if o.name.startswith('CornerBlock_')):
         for b_ in [by['Brace_lower'], by['Post_plus'], by['Post_minus']]:
@@ -390,7 +417,8 @@ def checks(objs):
             continue
         if a.name == 'CH_CableGuide':                                 # glued on the top: it touches the MDF by design
             continue
-        for b_ in (by['Guard_woofer'], by['W_cone'], by['MDF_top'], by['MDF_baffle']):
+        # the sides too: over the corner cuts the head keeps what lies above them, FACE_GAP off the cut faces
+        for b_ in [by['Guard_woofer'], by['W_cone'], by['MDF_top'], by['MDF_baffle'], by['MDF_side_left'], by['MDF_side_right']] + cut_blocks_:
             pairs.append((a, b_, 0.3))
     found, bad = [], []
     for a, b_, need in pairs:
@@ -411,10 +439,21 @@ def volumes(objs):
     blocks_l = sum(bh.volume(o) for o in objs if o.name.startswith('CornerBlock_')) * 1e-6
     boards_l = sum(bh.volume(o) for o in objs if o.name.startswith('Board_')) * 1e-6
     parts_l = sum(bh.volume(o) for o in objs if o.name.startswith('Part_')) * 1e-6
+    # the backing blocks as cut, plus the corner of the inside each cut takes (the cavity's corner past the plane): the air the cuts
+    # and their blocks take, the ledger's 'corner cuts and backing blocks'
+    cut_l = sum(bh.volume(o) for o in objs if o.name.startswith('CutBlock_')) * 1e-6
+    for s in (-1, 1):
+        cav = block('cavity', (-B.IW / 2, B.Y0 + B.TB, B.ZB + B.T), (B.IW / 2, B.Y0 + B.D - B.T, B.ZT - B.T))
+        bh.boolean(cav, corner_cutter(s), 'INTERSECT')
+        cut_l += bh.volume(cav) * 1e-6
+        me = cav.data
+        bpy.data.objects.remove(cav)
+        bpy.data.meshes.remove(me)
     led = {i: v for i, v, _ in B.displacement_ledger()}
     REPORT['volumes_l'] = dict(braces_mesh=round(braces_l, 3), braces_ledger=round(led['two window braces'], 3),
                                boards_mesh=round(boards_l, 3), boards_ledger=round(led['crossover boards'], 3),
                                corner_blocks_mesh=round(blocks_l, 3), corner_blocks_ledger=round(led['corner blocks under the feet'], 3),
+                               cut_blocks_mesh=round(cut_l, 4), cut_blocks_ledger=round(led['corner cuts and backing blocks'], 4),
                                parts_outline_prisms=round(parts_l, 3), parts_ledger=round(led['crossover parts'], 3),
                                net_air_ledger=round(B.net_air_l(), 3))
     bad = []
@@ -422,6 +461,8 @@ def volumes(objs):
         bad.append('braces: mesh %.3f L, ledger %.3f L' % (braces_l, led['two window braces']))
     if abs(blocks_l - led['corner blocks under the feet']) > 0.01:
         bad.append('corner blocks: mesh %.3f L, ledger %.3f L' % (blocks_l, led['corner blocks under the feet']))
+    if abs(cut_l - led['corner cuts and backing blocks']) > 0.01:
+        bad.append('backing blocks: mesh %.4f L, ledger %.4f L' % (cut_l, led['corner cuts and backing blocks']))
     if abs(boards_l - led['crossover boards']) > 0.03:
         bad.append('boards: mesh %.3f L, ledger %.3f L' % (boards_l, led['crossover boards']))
     return bad
@@ -487,6 +528,7 @@ def main():
     pan = panels()
     objs += list(pan.values())
     objs += braces()
+    objs += cut_blocks()
     objs += feet()
     objs += woofer()
     for side in ('left', 'right'):

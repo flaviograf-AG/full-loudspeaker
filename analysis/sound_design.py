@@ -1,20 +1,23 @@
 """sound_design.py - the numbers and charts behind docs/sound-design.md.
 
-The coax is the owner's SICA 5.5 C 1.5 CP (Z002810, since 2026-12-19); the 6.5 C 1.5 CP (Z004102) is run beside it
-for the comparison (coax_compare: the mid's cone travel at the crossover, off axis, directivity).
+The coax is the owner's SICA 5.5 C 1.5 CP (Z002810, since 2026-12-19); coax_mid: its mid's cone travel at the
+crossover, off axis.
 The woofer is the owner's SB23CACS45-4 (system.PICK; from SB's measured files since 2026-12-23) with two SB20PFCR-00
 radiators in 50 L at the flattest deepest tuning (bass_options.py); the crossover fitted by system.py (220 Hz and
 3 kHz, the woofer's compensation network included). The bass study (chart 11, 'bass') keeps the plan's SB23NRXS45-4
 and the aluminium SB23NBACS45-4 beside it. Then
-- the listening window, on axis and off axis to 60 degrees (the head's BEM gain, head_gain.json, one plane: taken
-  for the vertical too, the head being a revolved profile with petals);
-- the vertical sum of woofer and coax at the 220 Hz crossover (woofer 287 mm below, 2.8 mm behind, at 3 m);
+- the listening window, on axis and off axis to 60 degrees (SICA's polar plots of the coax, one plane: taken for the
+  vertical too, the coax being round; times what the printed Q head and the box do at each angle, side, up and down,
+  from the boundary-element run, system.head_gain / box_step, since the crossover refit of 2026-12-25);
+- the vertical sum of woofer and coax at the 220 Hz crossover, at 3 m: the woofer system.SPACING_M below and system.WOOFER_BEHIND_M
+  behind, both read from head/layout.py (232 mm and 1.55 mm with the Q head; 287 and 2.8 with the flower head, until the
+  refit of 2026-12-25);
 - the cone travel the woofer and radiators need for LOUD_DB at 20-150 Hz, against their linear travel;
 - the most each part allows (chart 17): cone travel against Xmax and voltage against the rated power, for woofer,
   radiators and the coax's mid, through the crossover;
 - the crossover itself (chart 18): circuit, each branch's filter and its acoustic phase;
-- the forward directivity index: on axis against the power average 0-60 degrees (solid-angle weighted). The BEM gives
-  no data behind 60 degrees, so this is not the full-sphere DI; it shows whether directivity grows smoothly.
+- the forward directivity index: on axis against the power average 0-60 degrees (solid-angle weighted). Not the
+  full-sphere DI (the simulation stops at 60 degrees); it shows whether directivity grows smoothly.
 
 Run: python analysis/sound_design.py  -> analysis/sound_design.json, analysis/charts/11-18_*.png
 """
@@ -39,7 +42,7 @@ INK, INK2, GRID = '#191919', '#666666', '#e6e6e6'
 BLUES = ['#84b9f3', '#6aabf1', '#519ced', '#338ced', '#257de0', '#1b64be', '#0f4a96']
 PICK = sy.PICK
 LOUD_DB = 95.0            # half space, 1 m: a loud level for the excursion comparison
-COAX_XMAX_MM = {'Z002810': 4.0, 'Z004102': 4.5}      # SICA's Xmax, defined at 10 % THD (sheet footnote)
+COAX_XMAX_MM = 4.0      # SICA's Xmax for the 5.5's mid, defined at 10 % THD (sheet footnote)
 # rated power (data sheets), taken as an rms voltage on the driver: SB "rated power handling" 60 W (IEC 268-5, power on
 # the rated impedance, 4 ohm: 15.5 V, as bass_options.V_RATED); SICA's woofer section 120 W (AES: 2 h pink noise, 6 dB
 # crest factor, power on the rated Zmin, here the measured impedance's lowest above resonance, 6.45 ohm). SICA states
@@ -105,7 +108,7 @@ def limits(drv, best, res_w, net=None):
     return {'woofer travel (Xmax %.1f mm)' % bp.WOOFERS[PICK]['Xmax_mm']: bp.WOOFERS[PICK]['Xmax_mm'] / (res_w['xd_mm'] * up / 2.83 * hw),
             'radiator travel (%.1f mm usable)' % pr['travel_mm']: pr['travel_mm'] / (res_w['xp_mm'] * up / 2.83 * hw),
             'woofer power (%.0f W on 4 ohm)' % RATED_W['woofer']: bo.V_RATED / hw,
-            'mid travel (Xmax %.1f mm, 10 %% THD)' % COAX_XMAX_MM[sy.COAX]: COAX_XMAX_MM[sy.COAX] / x_m,
+            'mid travel (Xmax %.1f mm, 10 %% THD)' % COAX_XMAX_MM: COAX_XMAX_MM / x_m,
             'mid power (%.0f W on %.2f ohm)' % (RATED_W['mid'], zm): math.sqrt(RATED_W['mid'] * zm) / hm}
 
 
@@ -116,14 +119,17 @@ def crossings(a, b, lo, hi):
 
 
 def vertical(drv, best, deg):
-    """Woofer + coax at vertical angle deg (positive: listener above the coax axis), 3 m."""
+    """Woofer + coax at vertical angle deg (positive: listener above the coax axis), 3 m. The coax at that exact angle
+    (SICA's polar plots, system.polar_gain; before 2026-12-24 the nearest 10 degrees, so +-15 used the 20-degree data)."""
     th = math.radians(deg)
     path_w = math.hypot(sy.LISTEN_M * math.cos(th) + sy.WOOFER_BEHIND_M, sy.LISTEN_M * math.sin(th) + sy.SPACING_M)
     on_axis = math.hypot(sy.LISTEN_M, sy.SPACING_M) + sy.WOOFER_BEHIND_M
     shift = np.exp(-1j * sy.W * (path_w - on_axis) / sy.C0)
-    ang = str(int(round(abs(deg) / 10.0) * 10))
-    r = sy.run(best['x'], drv, None, best['pol'], angles=(ang,))[ang]
-    return r['each'][0] * shift + r['each'][1] + r['each'][2]
+    w, m, t = sy.run(best['x'], drv, None, best['pol'], angles=('0',))['0']['each']
+    pl = 'up' if deg > 0 else 'down'           # the head and box from the boundary-element run, against their on-axis values
+    hv = lambda part: sy.head_gain(part, abs(deg), pl) / sy.head_gain(part, 0)
+    return (w * shift * sy.box_step(pl, abs(deg)) / sy.box_step() + m * sy.polar_gain('woofer', deg) * hv('woofer')
+            + t * sy.polar_gain('tweeter', deg) * hv('tweeter'))
 
 
 def forward_di(r):
@@ -136,20 +142,20 @@ def forward_di(r):
 def comp_power(drv, best, volts):
     """heat in the compensation network's resistor (W) at an amplifier voltage (rms sine), on F"""
     h, _ = sy.transfers(best['x'], drv)
-    rz, lz, cz = best['x'][12:15]
+    rz, lz, cz = (best['x'][sy.NAMES.index(n)] for n in ('Rz ohm', 'Lz mH', 'Cz uF'))
     z = rz + sy.S * lz * 1e-3 + sy.K_IRON * lz + 1 / (sy.S * cz * 1e-6)
     return np.abs(h[0] * volts / z) ** 2 * rz
 
 
 def parts(x, rz_w=None):
-    l1, c1, c2, l2, l3, c3, r3, rm, rt, c4, l4, c5, rz, lz, cz = x
+    l1, c1, c2, l2, l3, c3, rm, rt, c4, l4, c5, rz, lz, cz = x
     q = lambda v, d=1: round(float(v), d)
     heat = f', at least {rz_w:.0f} W' if rz_w else ''
     return dict(woofer=[f'series coil {q(l1, 2)} mH (iron core, about {q(sy.K_IRON * l1, 2)} ohm)', f'shunt capacitor {q(c1, 0)} uF',
                         f'across the woofer, in series: resistor {q(rz, 2)} ohm{heat}, coil {q(lz, 1)} mH (iron core, about '
-                        f'{q(sy.K_IRON * lz, 2)} ohm), capacitor {q(cz, 0)} uF (non-polar electrolytics in parallel)'],
+                        f'{q(sy.K_IRON * lz, 2)} ohm), capacitor {q(cz, 0)} uF (non-polar electrolytic)'],
                 mid=[f'series resistor {q(rm, 2)} ohm', f'series capacitor {q(c2, 0)} uF', f'shunt coil {q(l2, 2)} mH (air core, about {q(sy.K_AIR * l2, 2)} ohm)',
-                     f'series coil {q(l3, 2)} mH (air core, about {q(sy.K_AIR * l3, 2)} ohm)', f'shunt capacitor {q(c3, 2)} uF + resistor {q(r3, 2)} ohm'],
+                     f'series coil {q(l3, 2)} mH (air core, about {q(sy.K_AIR * l3, 2)} ohm)', f'shunt capacitor {q(c3, 2)} uF'],
                 tweeter=[f'series resistor {q(rt, 2)} ohm', f'series capacitor {q(c4, 2)} uF', f'shunt coil {q(l4, 3)} mH (air core)', f'series capacitor {q(c5, 2)} uF'])
 
 
@@ -236,32 +242,22 @@ def main():
                                                     woofer_pct_of_xmax={q: round(float(np.interp(q, fx, t['woofer'])), 0) for q in (25, 30, 35, 40, 50, 63, 80, 100)},
                                                     radiator_pct_of_usable={q: round(float(np.interp(q, fx, t['radiator'])), 0) for q in (25, 30, 35, 40, 50)})
                                            for wn, t in travel.items()}
-    # ---- the coax: the owner's 5.5 against the 6.5, same woofer (PICK), each with its own fitted crossover
+    # ---- the coax (the owner's 5.5): its mid's cone travel, off axis, directivity
     out['coax'] = '%s (%s)' % (sy.COAXES[sy.COAX]['name'], sy.COAX)
-    out['coax_estimates'] = ('bubble %.2f L, woofer %.2f mm behind the coax: the head as built round the 5.5 (cone exit 23 deg, an estimate until measured); the mid\'s spread: '
-                             'TL v2 BEM (6.5 cone) moved to the 5.5 cone by two flat pistons (system.cone_spread)'
-                             % (sy.BUBBLE_L, 1e3 * sy.WOOFER_BEHIND_M))
-    cmp_ = {}
-    for coax in ('Z002810', 'Z004102'):
-        if coax == sy.COAX:
-            drv, best, r, di = res[PICK]['drv'], res[PICK]['best'], res[PICK]['r'], res[PICK]['di']
-        else:
-            drv = sy.drivers(bp.WOOFERS[PICK], coax); best = sy.fit(drv); r = sy.summary(best, drv)['r']; di = forward_di(r)
-        band = (F > 60) & (F < 1000)
-        x = mid_travel(drv, best, coax, LOUD_DB)
-        i = int(np.argmax(np.where(band, x, 0)))
-        third = LOUD_DB + 20 * math.log10(COAX_XMAX_MM[coax] / 3 / x[i])
-        lv = [xo.db(sy.pw_mean([r[a]['each'][k] for a in sy.WINDOW])) for k in range(3)]
-        cmp_[coax] = dict(name=sy.COAXES[coax]['name'], level_db=round(best['level'], 2),
-                          window_max_dev_db=sy.summary(best, drv)['window_dev_db'],
-                          mid_tweeter_cross_hz=crossings(lv[1], lv[2], 800, 8000),
-                          mid_travel_peak_mm_at_loud=round(float(x[i]), 2), at_hz=round(float(F[i]), 0),
-                          level_at_a_third_of_xmax_db=round(third, 1),
-                          off_axis_db={a: {q: round(float(xo.db(r[a]['p'])[np.argmin(abs(F - q))] - xo.db(r['0']['p'])[np.argmin(abs(F - q))]), 1)
-                                           for q in (1000, 2000, 2500, 3000, 4000, 5000)} for a in ('30', '50', '60')},
-                          forward_di_db={q: round(float(di[np.argmin(abs(F - q))]), 1) for q in (1000, 2000, 3000, 4000, 5000, 8000)},
-                          x=x, di=di, r=r)
-    out['coax_compare'] = {k: {kk: vv for kk, vv in v.items() if kk not in ('x', 'di', 'r')} for k, v in cmp_.items()}
+    out['coax_estimates'] = ('bubble %.2f L, woofer %.2f mm behind the coax: the head as built round the 5.5 (cone exit 23 deg, an '
+                             'estimate until measured); off axis: SICA\'s polar plots (data sheet page 2) times the printed Q head\'s '
+                             'own effect, from the boundary-element run (head_gain.json)' % (sy.BUBBLE_L, 1e3 * sy.WOOFER_BEHIND_M))
+    drv, best, r, di, lv = (res[PICK][k] for k in ('drv', 'best', 'r', 'di', 'lv'))
+    band = (F > 60) & (F < 1000)
+    x = mid_travel(drv, best, sy.COAX, LOUD_DB)
+    i = int(np.argmax(np.where(band, x, 0)))
+    coax_mid = dict(x=x, di=di, r=r)
+    out['coax_mid'] = dict(name=sy.COAXES[sy.COAX]['name'], xmax_mm=COAX_XMAX_MM,
+                           mid_travel_peak_mm_at_loud=round(float(x[i]), 2), at_hz=round(float(F[i]), 0),
+                           level_at_a_third_of_xmax_db=round(LOUD_DB + 20 * math.log10(COAX_XMAX_MM / 3 / x[i]), 1),
+                           mid_tweeter_cross_hz=crossings(lv[1], lv[2], 800, 8000),
+                           off_axis_db={a: {q: round(float(xo.db(r[a]['p'])[np.argmin(abs(F - q))] - xo.db(r['0']['p'])[np.argmin(abs(F - q))]), 1)
+                                            for q in (1000, 2000, 2500, 3000, 4000, 5000)} for a in ('30', '50', '60')})
     # ---- the most each part allows, and the compensation resistor's heat
     R = res[PICK]
     lim = limits(R['drv'], R['best'], R['drv']['w']['sim'])
@@ -334,7 +330,7 @@ def main():
     for i, a in enumerate(sy.ANGLES):
         y = xo.db(R['r'][a]['p']) - ref
         a2.plot(F, y, color=BLUES[i], linewidth=1.6, label='%s deg' % a)
-    style(a2, 'Off axis, relative to on axis (sideways; taken alike upwards)', 'dB', (100, 20000), (-24, 6))
+    style(a2, 'Off axis, relative to on axis (sideways; up and down: chart 14)', 'dB', (100, 20000), (-24, 6))
     a2.legend(frameon=False, fontsize=8, loc='lower left', ncol=2, labelcolor=INK)
     fig.tight_layout(); fig.savefig(os.path.join(CHARTS, '13_response.png'), dpi=110); plt.close(fig)
 
@@ -347,8 +343,7 @@ def main():
     a1.axhline(0, color=INK2, linewidth=0.8)
     style(a1, '%s: woofer + coax, up and down, against straight ahead' % PICK, 'dB', (60, 2000), (-6, 3))
     a1.legend(frameon=False, fontsize=9, loc='lower left', labelcolor=INK)
-    for coax, col in (('Z002810', SLOT[0]), ('Z004102', SLOT[1])):
-        a2.plot(F, cmp_[coax]['di'], color=col, linewidth=2, label=cmp_[coax]['name'] + (' (chosen)' if coax == sy.COAX else ''))
+    a2.plot(F, coax_mid['di'], color=SLOT[0], linewidth=2, label='%s with the fitted crossover' % sy.COAXES[sy.COAX]['name'])
     style(a2, 'Forward directivity index: on axis against the 0-60 deg average', 'dB', (100, 20000), (-1, 8))
     a2.legend(frameon=False, fontsize=9, loc='upper left', labelcolor=INK)
     fig.tight_layout(); fig.savefig(os.path.join(CHARTS, '14_directivity.png'), dpi=110); plt.close(fig)
@@ -369,21 +364,20 @@ def main():
     style(a2, 'Its phase (how reactive the load is)', 'degrees', (20, 20000), (-60, 60))
     fig.tight_layout(); fig.savefig(os.path.join(CHARTS, '15_impedance.png'), dpi=110); plt.close(fig)
 
-    # chart 16: the coax: mid travel at the crossover, and 50 degrees off axis, 5.5 against 6.5
+    # chart 16: the coax: mid travel at the crossover, and the whole speaker off axis
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(13, 4.6))
-    for coax, col in (('Z002810', SLOT[0]), ('Z004102', SLOT[1])):
-        c = cmp_[coax]
-        a1.plot(F, 100 * c['x'] / COAX_XMAX_MM[coax], color=col, linewidth=2,
-                label='%s: Xmax %.1f mm' % (c['name'], COAX_XMAX_MM[coax]))
-        a2.plot(F, xo.db(c['r']['50']['p']) - xo.db(c['r']['0']['p']), color=col, linewidth=2, label=c['name'])
+    a1.plot(F, 100 * coax_mid['x'] / COAX_XMAX_MM, color=SLOT[0], linewidth=2,
+            label='%s: Xmax %.1f mm' % (sy.COAXES[sy.COAX]['name'], COAX_XMAX_MM))
+    for a, col in (('30', BLUES[1]), ('50', SLOT[0]), ('60', BLUES[6])):
+        a2.plot(F, xo.db(coax_mid['r'][a]['p']) - xo.db(coax_mid['r']['0']['p']), color=col, linewidth=2, label='%s deg' % a)
     a1.axhline(100 / 3, color=INK2, linewidth=0.8, linestyle=(0, (4, 3)))
     a1.text(62, 36, 'a third of Xmax (SICA states Xmax at 10 % distortion)', color=INK2, fontsize=8)
     style(a1, 'Coax mid: cone travel for %.0f dB at 1 m, %% of Xmax' % LOUD_DB, '%', (60, 1000), (0, 60))
     a1.legend(frameon=False, fontsize=9, loc='upper right', labelcolor=INK)
     a2.axhline(0, color=INK2, linewidth=0.8)
-    style(a2, 'Whole speaker 50 deg off axis, relative to on axis', 'dB', (500, 10000), (-18, 4))
+    style(a2, 'Whole speaker off axis, relative to on axis (SICA\'s polar plots, the head simulated)', 'dB', (500, 10000), (-18, 4))
     a2.legend(frameon=False, fontsize=9, loc='lower left', labelcolor=INK)
-    fig.tight_layout(); fig.savefig(os.path.join(CHARTS, '16_coax_compare.png'), dpi=110); plt.close(fig)
+    fig.tight_layout(); fig.savefig(os.path.join(CHARTS, '16_coax_mid.png'), dpi=110); plt.close(fig)
 
     # chart 17: the most each part allows
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(13, 4.8))
@@ -442,7 +436,7 @@ def schematic(ax, best):
     rows = [('woofer  %s' % PICK, [('s', 'L1  %s mH\niron core' % v('L1 mH')), ('p', 'C1\n%s uF' % v('C1 uF', 0)),
                                     ('p', 'Rz %s ohm\nLz %s mH\nCz %s uF' % (v('Rz ohm'), v('Lz mH', 1), v('Cz uF', 0)))], best['pol'][0]),
             ('mid  (coax)', [('s', 'Rm\n%s ohm' % v('Rm ohm')), ('s', 'C2\n%s uF' % v('C2 uF', 0)), ('p', 'L2\n%s mH' % v('L2 mH')),
-                             ('s', 'L3\n%s mH' % v('L3 mH')), ('p', 'C3 %s uF\nR3 %s ohm' % (v('C3 uF'), v('R3 ohm')))], best['pol'][1]),
+                             ('s', 'L3\n%s mH' % v('L3 mH')), ('p', 'C3\n%s uF' % v('C3 uF'))], best['pol'][1]),
             ('tweeter  (coax)', [('s', 'Rt\n%s ohm' % v('Rt ohm')), ('s', 'C4\n%s uF' % v('C4 uF')), ('p', 'L4\n%s mH' % v('L4 mH', 3)),
                                  ('s', 'C5\n%s uF' % v('C5 uF'))], best['pol'][2])]
     ax.set_xlim(-1.2, 15.5); ax.set_ylim(-0.4, 3 * 3.0 + 0.3); ax.axis('off')
@@ -491,5 +485,4 @@ if __name__ == '__main__':
         print(b)
     print(json.dumps(o['travel_pct_at_%d_db' % LOUD_DB]))
     print(o['coax'], '|', o['coax_estimates'])
-    for k, v in o['coax_compare'].items():
-        print(k, json.dumps(v))
+    print(json.dumps(o['coax_mid']))

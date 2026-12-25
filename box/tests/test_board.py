@@ -24,8 +24,8 @@ def test_every_part_once(lay):
     placed = sorted(p['id'] for d in lay.values() for p in d['parts'])
     want = sorted(it['id'] for it in BL.items() if it['family'] != 'resistor_50w')
     assert placed == want
-    assert len(placed) == 18                       # 19 stocked parts, the 50 W resistor on the heat sink plate
-    assert {p['id'] for p in lay['W']['parts']} == {'L1', 'C1', 'Lz', 'Cza', 'Czb'}
+    assert len(placed) == 13                       # 14 stocked parts (2026-12-24), the 50 W resistor on the heat sink plate
+    assert {p['id'] for p in lay['W']['parts']} == {'L1', 'C1', 'Lz', 'Cz'}
 
 
 def test_text_inside_each_outline(lay):
@@ -65,7 +65,7 @@ def built():
 
 
 def test_printed_boards_are_closed_and_marked(built):
-    for k, n_leads in (('W', 10), ('C', 26)):
+    for k, n_leads in (('W', 8), ('C', 18)):           # two leads a part (2026-12-24: 4 and 9 parts)
         b = built[k]
         assert b['nonmanifold'] == 0
         assert b['size_mm'] == [B.BOARDS[k]['size'][0], B.BOARDS[k]['size'][1], 17.6]   # plate 4 + tube 12 + tab 1.6

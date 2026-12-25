@@ -12,12 +12,14 @@ In each file Z is up as printed, the part stands on Z = 0 and is centred on X = 
                        taken from the report's tail block; supports under its seam face only, outside the part
   CH_Ring.stl          the ring round the driver, on its back (pockets and key slots down, ES curve up)
   CH_Guard.stl         the driver protector, on its front face (feet and their pockets up)
-  CH_GuardPlugs.stl    four plugs that close the protector's feet behind their steel discs, on their flat end
-  CH_MagnetTest.stl    a piece of the head round one magnet pocket, to try magnets and discs before printing the head
+  CH_GuardPlugs.stl    four plugs that close the protector's feet behind their magnets, on their flat end
+  CH_MagnetTest.stl    a piece of the head round one printed-in magnet pocket (nose up, as the head prints), one of the
+                       protector's feet and one plug, on one bed: to try the print pause and the magnets before the head
   CH_DrillGuide.stl    the drilling guide, upside down (the frame's top on the bed)
   CH_CableGuide.stl    the cable guide, on its lip as it lies on the box top: print two (one goes inside, turned over)
-  CH_FootTest.stl      a piece of the head round a front foot: its slot, its pad's land under the plate and the scoop
-  CH_CornerTest.stl    a piece of the head's front corner: one front pad land and the face that prints on supports
+  CH_FootTest.stl      a piece of the head round a front foot: its hole, its pad's land under the plate and the scoop
+  CH_PadTest.stl       the head's floor round the bean's pocket and round a corner oval's, side by side (nose up, as the head
+                       prints): to try the real gel pads in their pockets before the head
   CH_SeamTest.stl      the seam's two rings side by side, the head's ring on its seam face (socket, lead-in, countersinks), the
                        tail's on its spigot's end (spigot, O-ring groove, insert bosses), to try the O-ring, the screws and the
                        inserts first
@@ -42,8 +44,8 @@ UP_PLUS_Y = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0)))      # tail, guard: z' = 
 UP_MINUS_Z = Matrix(((1, 0, 0), (0, -1, 0), (0, 0, -1)))    # drilling guide: z' = -z (turned over about X)
 AS_IS = Matrix.Identity(3)                                  # cable guide: as it lies on the box top
 TURN = {'CH_Head': UP_MINUS_Y, 'CH_Tail': UP_PLUS_Y, 'CH_Ring': UP_MINUS_Y, 'CH_Guard': UP_PLUS_Y, 'CH_GuardPlugs': UP_PLUS_Y,
-        'CH_MagnetTest': UP_MINUS_Y, 'CH_DrillGuide': UP_MINUS_Z, 'CH_CableGuide': AS_IS, 'CH_FootTest': UP_MINUS_Y, 'CH_CornerTest': UP_MINUS_Y,
-        'CH_SeamTest': UP_MINUS_Y}
+        'CH_MagnetTest': UP_MINUS_Y, 'CH_DrillGuide': UP_MINUS_Z, 'CH_CableGuide': AS_IS, 'CH_FootTest': UP_MINUS_Y,
+        'CH_PadTest': UP_MINUS_Y, 'CH_SeamTest': UP_MINUS_Y}
 # where each part meets the bed, in its print z' before the shift; the lowest point of the part unless the report fixes it
 BED_Z = {'CH_Tail': REP['tail']['spigot']['y0']}            # z' = +y: the spigot's front end
 NAMES = list(REP['parts']) + ['CH_GuardPlugs', 'CH_MagnetTest'] + list(REP['test_pieces'])

@@ -22,9 +22,14 @@ def test_no_clash(rep):
 
 
 def test_tightest_is_the_heads_face_on_its_pads(rep):
-    """the head's face 0.5 mm off the baffle: the two gel pads between them, squeezed 0.5 mm (head/layout.py)"""
+    """the head's pad lands 0.5 mm off the box top: the seven gel pads between them, 2 mm thick in 1 mm pockets, squeezed 0.5 mm
+    (head/layout.py PAD_SQUEEZE). The Q head rests on the top alone (spec 2026-12-24-q-head-design.md, section 4): nothing rests
+    against the box front any more, so the head stands 12 mm off the baffle (until the Q head the tightest pair was the head's
+    front face on the baffle, 0.5 mm, its two front pads between)"""
     t = rep['tightest']
-    assert (t['a'], t['b']) == ('CH_Head', 'MDF_baffle') and t['gap_mm'] == pytest.approx(0.5, abs=0.05)
+    assert (t['a'], t['b']) == ('CH_Head', 'MDF_top') and t['gap_mm'] == pytest.approx(0.5, abs=0.05)
+    baffle = [c for c in rep['clearances'] if (c['a'], c['b']) == ('CH_Head', 'MDF_baffle')][0]
+    assert baffle['gap_mm'] > 10.0
 
 
 def test_meshes_agree_with_the_ledger(rep):
@@ -32,6 +37,9 @@ def test_meshes_agree_with_the_ledger(rep):
     assert v['braces_mesh'] == pytest.approx(v['braces_ledger'], abs=0.01)
     assert v['boards_mesh'] == pytest.approx(v['boards_ledger'], abs=0.03)
     assert v['corner_blocks_mesh'] == pytest.approx(v['corner_blocks_ledger'], abs=0.01)
+    # ruling R30: the backing blocks as cut, plus the inside's corner each cut takes, against the ledger's 'corner cuts and backing
+    # blocks'
+    assert v['cut_blocks_mesh'] == pytest.approx(v['cut_blocks_ledger'], abs=0.01)
 
 
 def test_every_part_is_there(rep):
@@ -41,5 +49,6 @@ def test_every_part_is_there(rep):
               'Board_W', 'Board_C', 'HeatsinkPlate', 'Rz_HS50', 'Post_plus', 'Post_minus',
               'CH_Head', 'CH_Tail', 'CH_Ring', 'CH_Guard', 'CH_CableGuide', 'CH_CableGuide_inner'):
         assert n in names, n
-    assert sum(1 for n in names if n.startswith('Part_')) == 18
+    assert sum(1 for n in names if n.startswith('Part_')) == 13     # option A's 14 parts, less Rz on the heat-sink plate
     assert sum(1 for n in names if n.startswith('Foot_')) == 4 and sum(1 for n in names if n.startswith('CornerBlock_')) == 4
+    assert sum(1 for n in names if n.startswith('CutBlock_')) == 2

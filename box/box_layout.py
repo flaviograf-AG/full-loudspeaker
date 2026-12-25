@@ -21,12 +21,19 @@ and radiators, router + circle jig for cut-outs); the head's layout module (same
 damping guidance gathered for this design (sources in docs/box-build.md, section 14); plate theory
 for panel resonance (Leissa, NASA SP-160, simply supported rectangular plate). No library lays out a cabinet from these
 inputs: it is plain arithmetic.
+The corner cuts (2026-12-25) take three published methods, each a few lines of numpy, not a dependency: the slab method for a
+ray against a box (Kay and Kajiya 1986) for the MDF behind a cut face; inclusion-exclusion for a corner of a simplex inside a
+box (Barrow and Smith 1979) for the air; Sutherland-Hodgman clipping against one plane for the drawings. Not used: trimesh (not
+installed, and a mesh library for what is one plane against axis-aligned boxes) and shapely (2-D; the tests use it for the head's
+pads over the blocks). Blender's booleans make the same cuts in build_box.py, and its mesh volumes check the ledger.
 """
 import json
 import math
 import os
 import sys
 from typing import NamedTuple
+
+import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'head'))
@@ -165,6 +172,11 @@ WIRE_HOLE_D = 10.0                      # through each brace's back rail, for th
 
 
 TNUT_BRACE_CLEAR = 2.0                  # the woofer's lowest T-nut flanges above the upper brace (review 2026-12-24: they overlapped it)
+# The upper brace's top face, below the box top: a number of its own (spec 2026-12-24-q-head-design.md, section 7). It sat just under
+# the woofer's cut-out and lowest T-nuts (upper_brace_top(), 303.5 with the woofer 192 under the top); following the woofer up to 137
+# would have pulled the brace, the radiators and the lower brace up with it, Board W into the brace and the heat sink out of the
+# side's top section. problems() checks that the woofer's cut-out and T-nuts stay above it
+UPPER_BRACE_TOP = 303.5
 
 
 def lowest_woofer_tnut_flange_z() -> float:
@@ -172,17 +184,10 @@ def lowest_woofer_tnut_flange_z() -> float:
     return min(lows) - TNUT['flange_d'] / 2
 
 
-def upper_brace_top() -> float:
-    """just under the woofer's cut-out, and under its lowest T-nuts' flanges on the baffle's inner face; on a half
-    millimetre below the top, for the builder's rule"""
-    z = min(WOOFER_Z - WOOFER_CUTOUT_D / 2 - BRACE_CLEAR, lowest_woofer_tnut_flange_z() - TNUT_BRACE_CLEAR)
-    return ZT - math.ceil((ZT - z) * 2.0 - 1e-9) / 2.0
-
-
 def braces() -> list:
-    """(name, z of the top face, z of the bottom face) in head coordinates. The upper brace sits just under the woofer's
-    cut-out and T-nuts; the radiators' centres one keep-out radius below it; the lower brace one keep-out radius below them."""
-    top_u = upper_brace_top()
+    """(name, z of the top face, z of the bottom face) in head coordinates. The upper brace UPPER_BRACE_TOP under the top; the
+    radiators' centres one keep-out radius below it; the lower brace one keep-out radius below them."""
+    top_u = ZT - UPPER_BRACE_TOP
     upper = ('upper', top_u, top_u - BRACE_T)
     top_l = radiator_z() - RAD_KEEP_R - BRACE_CLEAR
     lower = ('lower', top_l, top_l - BRACE_T)
@@ -190,7 +195,7 @@ def braces() -> list:
 
 
 def radiator_z() -> float:
-    return upper_brace_top() - BRACE_T - BRACE_CLEAR - RAD_KEEP_R
+    return ZT - UPPER_BRACE_TOP - BRACE_T - BRACE_CLEAR - RAD_KEEP_R
 
 
 RADIATOR_Y = Y0 + TB + ID / 2           # the side panels' middle
@@ -204,6 +209,179 @@ def brace_volume_l() -> float:
     ww, wd = brace_window()
     window = ww * wd - (4 - math.pi) * BRACE_CORNER_R ** 2
     return (IW * ID - window) * BRACE_T * 1e-6
+
+
+# ---------------------------------------------------------------- the upper front corners: cut, each on a backing block (spec §6)
+# Spec 2026-12-24-q-head-design.md, section 6 (owner, 2026-12-24: "a chamfer like that", "on the upper part of the box", then a
+# sketch: 45 degrees, about 80 across the top and 80 down the side). In each upper front corner the plane through
+# (+-(W/2 - 80), Y0, ZT), (+-W/2, Y0, ZT - 80) and (+-W/2, Y0 + 80, ZT); head/layout.py corner_cut holds it, for the head and the box
+# alike. It would open the box: its plane passes 11.5 mm inside the box's inner corner (19 side, 22 baffle, 19 top). So each upper front
+# inner corner first gets a backing block, two 19 mm squares glued together and into the corner against the top, the baffle and the
+# side (the BoW build plan's strip glued behind its 45-degree cuts, made a block for a three-way corner). 40 square: 60, as the
+# floor's corner blocks, would reach over the woofer's cut-out and onto its top T-nuts' flanges.
+CUT_LEG = L.CORNER_CUT
+CUT_BLOCK = dict(size=40.0, layers=2, t=T)
+CUT_BLOCKS = [dict(side=s, x=tuple(sorted((s * (IW / 2 - CUT_BLOCK['size']), s * IW / 2))),
+                   y=(Y0 + TB, Y0 + TB + CUT_BLOCK['size']), z=(ZT - T - CUT_BLOCK['layers'] * CUT_BLOCK['t'], ZT - T),
+                   layers=CUT_BLOCK['layers']) for s in (-1, 1)]     # each in its inner corner: the ledger relies on that
+CUT_FRAME_MIN, CUT_MDF_MIN, CUT_BLOCK_CLEAR = 15.0, 10.0, 4.0        # mm: spec section 6 and check 7
+
+
+def cut_triangle(side: int) -> tuple:
+    """the cut face's three corners on the box's outside (head coordinates): on the top's front edge, on the side's front edge, on the
+    top's side edge. side: -1 (left, seen from the front) or +1"""
+    s, c = float(side), CUT_LEG
+    return (s * (W / 2 - c), Y0, ZT), (s * W / 2, Y0, ZT - c), (s * W / 2, Y0 + c, ZT)
+
+
+def cut_to_woofer_frame() -> float:
+    """the corner cuts' least distance to the woofer's frame (Ø234), on the baffle face: from each cut's front edge (top front edge
+    to side front edge) to the frame's circle"""
+    out = []
+    for s in (-1, 1):
+        (ax, _, az), (bx, _, bz), _ = cut_triangle(s)
+        ex, ez = bx - ax, bz - az
+        t = max(0.0, min(1.0, ((WOOFER_X - ax) * ex + (WOOFER_Z - az) * ez) / (ex * ex + ez * ez)))
+        out.append(math.hypot(WOOFER_X - ax - t * ex, WOOFER_Z - az - t * ez) - WOOFER_FRAME_D / 2)
+    return min(out)
+
+
+def _rect_to_point(x0, x1, z0, z1, x, z) -> float:
+    return math.hypot(max(x0 - x, 0.0, x - x1), max(z0 - z, 0.0, z - z1))
+
+
+def cut_block_clearances() -> dict:
+    """the backing blocks' least distance, on the baffle's inner face where they are glued, to the woofer's cut-out (Ø205) and to its
+    T-nuts' flanges (Ø16, pressed in from behind)"""
+    nuts = [h for h in holes() if 'woofer screw' in h.what]
+    cut, tn = [], []
+    for b in CUT_BLOCKS:
+        r = (*b['x'], *b['z'])
+        cut.append(_rect_to_point(*r, WOOFER_X, WOOFER_Z) - WOOFER_CUTOUT_D / 2)
+        tn += [_rect_to_point(*r, h.x, h.z) - TNUT['flange_d'] / 2 for h in nuts]
+    return dict(cutout_mm=min(cut), tnut_flanges_mm=min(tn))
+
+
+PANEL_AXIS = dict(top=2, bottom=2, baffle=1, back=1, side_left=0, side_right=0)   # each panel's thickness runs along x (0), y or z
+OUTER_IS_HI = dict(top=True, bottom=False, baffle=False, back=True, side_left=False, side_right=True)
+
+
+def hole_span(h, margin: float = 0.0) -> tuple:
+    """a hole's extent through its panel (a0, a1), along the panel's axis (PANEL_AXIS): a through hole the panel's thickness, a
+    blind one its depth from the face it is drilled from; margin past the faces it opens on (the 3D model's cutters take 1 mm)"""
+    p = {q.name: q for q in panels()}[h.panel]
+    k = PANEL_AXIS[h.panel]
+    lo = (p.x0, p.y0, p.z0)[k]
+    hi = lo + (p.dx, p.dy, p.dz)[k]
+    if not h.depth:
+        return lo - margin, hi + margin
+    if (h.face == 'outer') == OUTER_IS_HI[h.panel]:
+        return hi - h.depth, hi + margin
+    return lo - margin, lo + h.depth
+
+
+def face_rect(panel: str, face: str = 'outer') -> list:
+    """a panel's face as four corners in head coordinates (counter-clockwise or not: the drawings only fill it)"""
+    p = {q.name: q for q in panels()}[panel]
+    k = PANEL_AXIS[panel]
+    lo, hi = (p.x0, p.y0, p.z0), (p.x0 + p.dx, p.y0 + p.dy, p.z0 + p.dz)
+    at = hi[k] if (face == 'outer') == OUTER_IS_HI[panel] else lo[k]
+    i, j = [m for m in range(3) if m != k]
+    out = []
+    for a, b in ((lo[i], lo[j]), (hi[i], lo[j]), (hi[i], hi[j]), (lo[i], hi[j])):
+        q = [at] * 3
+        q[i], q[j] = a, b
+        out.append(tuple(q))
+    return out
+
+
+def cut_off(poly, side: int) -> list:
+    """the part of a flat polygon (head coordinates) that the corner cut on side takes off: the polygon clipped to beyond the cut's
+    plane (Sutherland and Hodgman's polygon clipping, 1974, against one plane); [] where the cut does not reach it"""
+    n, d = L.corner_cut(side, W)
+    f = [float(n @ np.array(q)) - d for q in poly]
+    out = []
+    for k, a in enumerate(poly):
+        b, fa, fb = poly[(k + 1) % len(poly)], f[k], f[(k + 1) % len(poly)]
+        if fa > 0:
+            out.append(tuple(a))
+        if (fa > 0) != (fb > 0):
+            t = fa / (fa - fb)
+            out.append(tuple(a[m] + t * (b[m] - a[m]) for m in range(3)))
+    return out
+
+
+def _ray_box(O, u, lo, hi) -> tuple:
+    """rays O + t u (O: (n, 3); u: no zero component) against the box lo..hi: (t0, t1) for each, t0 > t1 where it misses (the slab
+    method, Kay and Kajiya 1986)"""
+    a, b = (np.asarray(lo) - O) / u, (np.asarray(hi) - O) / u
+    return np.minimum(a, b).max(axis=1), np.maximum(a, b).min(axis=1)
+
+
+def _ray_cylinder(O, u, k, c, r, a0, a1) -> tuple:
+    """rays O + t u against the cylinder of radius r round the line through c along axis k, from a0 to a1 along it: (t0, t1)"""
+    i, j = [m for m in range(3) if m != k]
+    px, pz = O[:, i] - c[i], O[:, j] - c[j]
+    qa = u[i] ** 2 + u[j] ** 2
+    qb = 2.0 * (px * u[i] + pz * u[j])
+    disc = qb * qb - 4.0 * qa * (px * px + pz * pz - r * r)
+    sq = np.sqrt(np.maximum(disc, 0.0))
+    t0 = np.where(disc >= 0, (-qb - sq) / (2.0 * qa), np.inf)
+    t1 = np.where(disc >= 0, (-qb + sq) / (2.0 * qa), -np.inf)
+    s0, s1 = (a0 - O[:, k]) / u[k], (a1 - O[:, k]) / u[k]
+    return np.maximum(t0, np.minimum(s0, s1)), np.minimum(t1, np.maximum(s0, s1))
+
+
+def _mdf_depth(P, side: int):
+    """for points P (n, 3) on a cut face: the MDF behind each, square to the cut. A ray from each along the cut's inward normal walks
+    out of the union of the panels and the backing blocks (each step to the far face of a box it is in); the first hole of a panel it
+    meets, if sooner, ends it there"""
+    n, _ = L.corner_cut(side, W)
+    u = -np.asarray(n, float)
+    boxes = [((p.x0, p.y0, p.z0), (p.x0 + p.dx, p.y0 + p.dy, p.z0 + p.dz)) for p in panels()]
+    boxes += [tuple(zip(b['x'], b['y'], b['z'])) for b in CUT_BLOCKS]
+    spans = [_ray_box(P, u, lo, hi) for lo, hi in boxes]
+    t = np.zeros(len(P))
+    for _ in range(len(spans)):                       # convex boxes: each is left at most once, so this many steps suffice
+        nxt = t
+        for t0, t1 in spans:
+            nxt = np.where((t0 <= t + 1e-9) & (t1 > t + 1e-9), np.maximum(nxt, t1), nxt)
+        if np.array_equal(nxt, t):
+            break
+        t = nxt
+    for h in holes():
+        t0, t1 = _ray_cylinder(P, u, PANEL_AXIS[h.panel], (h.x, h.y, h.z), h.d / 2, *hole_span(h))
+        hit = (t0 <= t1) & (t1 > 0)
+        t = np.where(hit, np.minimum(t, np.maximum(t0, 0.0)), t)
+    return t
+
+
+def mdf_behind_cut(side: int = 0) -> float:
+    """the least MDF behind a cut face, measured square to it (spec section 6: 10 mm or more everywhere), sampled on the cut's
+    triangle: a grid of 60 steps along each edge, then three finer grids round every sample that could hide a lesser value (the depth
+    changes at most sqrt(2) mm per mm along the face where it leaves through a panel's or block's face; the grids end about 0.03 mm
+    apart). side 0: the less of the two corners"""
+    if not side:
+        return min(mdf_behind_cut(-1), mdf_behind_cut(1))
+    a, b, c = (np.array(v, float) for v in cut_triangle(side))
+    m = 60
+    ab = np.array([(i / m, j / m) for i in range(m + 1) for j in range(m + 1 - i)])
+    step = 1.0 / m
+    reach = math.sqrt(2.0) * CUT_LEG * math.sqrt(2.0) * step / math.sqrt(3.0)   # slope x the farthest a face point lies from the grid
+    best = math.inf
+    for level in range(4):
+        d = _mdf_depth(a + ab[:, :1] * (b - a) + ab[:, 1:] * (c - a), side)
+        best = min(best, float(d.min()))
+        if level == 3:
+            break
+        g = np.linspace(-step, step, 9)
+        ab = (ab[d <= best + 2.0 * reach][:, None, :] + np.stack(np.meshgrid(g, g), -1).reshape(1, -1, 2)).reshape(-1, 2)
+        ab = np.clip(ab, 0.0, 1.0)
+        s = ab.sum(axis=1)
+        ab[s > 1.0] /= s[s > 1.0, None]                # onto the face's edge
+        ab = np.unique(np.round(ab, 9), axis=0)
+        step, reach = step / 4.0, reach / 4.0
+    return best
 
 
 # ---------------------------------------------------------------- the crossover board and the hot resistor (design §6)
@@ -261,24 +439,40 @@ class Hole(NamedTuple):
 
 POST_SPACING, POST_HOLE_D, POST_FROM_BOTTOM = 25.0, 4.5, 100.0   # owner: two 4.5 mm holes; spacing and height my calls
 POST_STUD, POST_INSIDE = 32.0, 32.0 - T                           # the posts' stud (owner's picture): 13 mm inside
-# Feet (owner, 2026-12-23): rubber-metal buffers Ø50 x 30, one side rubber, the other a metal plate with a threaded stud,
-# near each corner over a reinforced floor: two glued 19 mm MDF squares 60 x 60 in each inner corner. First M10 x 28
-# studs in M10 E-nuts 15 long; then (owner, 2026-12-24) "M8x20mm" with a 2 deg backward tilt: zinc M8 E-nuts 20 long (Ø11
-# hole: Accu-Components and McMaster give 11 for M8 x 20), the back feet screwed fully in, the front feet out by the
-# span x tan 2 deg (tilt_front_out()), locked with an M8 nut and washer against the bottom. Past the E-nut a Ø9 bore 32 deep
-# takes a stud up to 28 long fully in, drill point included (the feet's stud length is the owner's buy; 20 assumed).
-FEET = dict(buffer_d=50.0, buffer_h=30.0, stud='M8', stud_l=20.0, enut_l=20.0, enut_drill=11.0, stud_clear_d=9.0,
+# Feet. The owner's choice of 2026-12-24: Preffair SP1500 aluminium spike cones on floor pads ("Speaker Spike Floor
+# Protectors", 4 to a set). Per foot: a cone with an M8 threaded hole on top, a pad, and a headless M8 screw that joins the
+# cone to the box's insert. The listing gives 1.65" L x 1.93" W x 1.65" H and "Maximum Height 42 millimeters", but its
+# text says the feet raise a speaker "by 2 centimeters", and it shows no drawing: cone_d, pad_d and h below are the
+# listing's figures, to be measured on one cone standing on its pad (the box height waits for that, see
+# height_for_tweeter()). "You can easily carry the weight of up to 30 kg" per set; the speaker is about 30 kg (estimate).
+# Inserts: zinc M8 E-nuts 20 long in Ø11 holes (Accu-Components and McMaster give 11 for M8 x 20), over the corner blocks
+# (two glued 19 mm MDF squares 60 x 60 in each inner corner, the owner's of 2026-12-23, kept on 2026-12-24); past the
+# E-nut a Ø9 bore 32 deep takes a screw up to 28 long fully in, drill point included. The 2 deg backward tilt (owner,
+# 2026-12-24): the back cones tight against the bottom on the supplied screw; the front cones out by span x tan 2 deg
+# (tilt_front_out()) on an M8 x 30 headless screw (ISO 4026), locked with an M8 nut and washer against the bottom.
+# Centres 28 mm from the side faces (owner, 2026-12-24: "move feet centers closer to edges", against sideways tipping):
+# the pad's edge 3.5 mm inside the box's outline. Front to back they stay on the corner blocks' centres.
+FEET = dict(model='Preffair SP1500', cone_d=42.0, pad_d=49.0, h=42.0, rated_kg_per_set=30.0, stud='M8',
+            screw_front_l=30.0, cone_thread_used=10.0, enut_l=20.0, enut_drill=11.0, stud_clear_d=9.0,
             bore_depth=32.0, lock_nut=6.5, lock_washer=1.6)
+FOOT_FROM_SIDE = 28.0                 # foot centre to the box's side face (owner's choice, 2026-12-24)
 TILT_DEG = 2.0                        # owner, 2026-12-24: backward, the front feet out, the back feet fully in
-MIN_ENGAGE = 10.0                     # M8 thread left in the zinc E-nut under a front foot: 1.25 x d
+MIN_ENGAGE = 10.0                     # M8 thread left in the zinc E-nut, and used in the cone, under a front foot: 1.25 x d
+TWEETER_ABOVE_FLOOR = 906.0           # owner, 2026-12-24: "tweeter stays at 906mm"
 CORNER_BLOCK = dict(size=60.0, layers=2, t=19.0)                    # per inner corner of the floor, glued before assembly
 STUD_INSERT_D, STUD_INSERT_DEPTH = 8.5, 15.0                         # the head's M6 E-nuts (head/README: at most 15 deep)
 
 
-def feet_xy() -> list:
-    """(x, y) of the four feet: on the corner blocks' centres"""
+def corner_blocks_xy() -> list:
+    """(x, y) of the four corner blocks' centres, each block in an inner corner of the floor"""
     c = CORNER_BLOCK['size'] / 2
     return [(sx * (IW / 2 - c), y) for sx in (-1, 1) for y in (Y0 + TB + c, Y0 + D - T - c)]
+
+
+def feet_xy() -> list:
+    """(x, y) of the four feet, in the order of corner_blocks_xy(): FOOT_FROM_SIDE from the side faces; front to back on
+    the corner blocks' centres"""
+    return [((W / 2 - FOOT_FROM_SIDE) * (1 if x > 0 else -1), y) for x, y in corner_blocks_xy()]
 
 
 def feet_span() -> float:
@@ -293,8 +487,25 @@ def tilt_front_out() -> float:
 
 
 def front_engaged() -> float:
-    """thread a front foot keeps in its E-nut: the shorter of stud and E-nut, less what stands out"""
-    return min(FEET['stud_l'], FEET['enut_l']) - tilt_front_out()
+    """thread a front foot's screw keeps in its E-nut: its length, less what stands out and what goes into the cone"""
+    return min(FEET['screw_front_l'] - tilt_front_out() - FEET['cone_thread_used'], FEET['enut_l'])
+
+
+def tweeter_above_floor(h: float = None, foot_h: float = None) -> float:
+    """the tweeter's centre above the floor, tilted: the coax's axis (layout.Z4) at its flange front (es.DRIVER_FRONT_Y),
+    the box of height h on feet foot_h tall, leaning back TILT_DEG about the back feet's contact"""
+    h = H if h is None else h
+    foot_h = FEET['h'] if foot_h is None else foot_h
+    y_back = max(y for _, y in feet_xy())
+    up = L.Z4 - ZT + h + foot_h                              # untilted, above the floor
+    ahead = y_back - L.es.DRIVER_FRONT_Y                     # in front of the back feet
+    t = math.radians(TILT_DEG)
+    return up * math.cos(t) + ahead * math.sin(t)
+
+
+def height_for_tweeter(target: float = TWEETER_ABOVE_FLOOR, foot_h: float = None) -> float:
+    """the box height that puts the tweeter's centre at target above the floor on feet foot_h tall"""
+    return H + (target - tweeter_above_floor(H, foot_h)) / math.cos(math.radians(TILT_DEG))
 GUIDE_LIP_D = L.CABLE_GUIDE['lip_d']
 
 
@@ -350,31 +561,66 @@ def guards() -> dict:
     with open(os.path.join(HERE, 'guards_report.json'), encoding='utf-8') as fh:
         r = json.load(fh)
     return dict(woofer=[tuple(p) for p in r['woofer']['anchors_xz']], radiator=[tuple(p) for p in r['radiator']['anchors_xy']],
-                hole_d=r['socket']['hole_d'], hole_depth=r['socket']['hole_depth'])
+                hole_d=r['socket']['hole_d'], hole_depth=r['socket']['hole_depth'], woofer_anchor_r=r['woofer']['anchor_r'],
+                flange_d=r['socket']['flange_d'])
+
+
+GUARD_FRAME_MIN = 0.4                   # the woofer guard's socket flanges off its frame: build_guards ANCHOR_GAP leaves 0.5, its report
+                                        # gives the positions to 0.001 mm
+
+
+def guard_socket_clearances() -> dict:
+    """the woofer guard's sockets (guards_report.json) against the woofer as placed here, on the baffle face: their flanges off its
+    frame (Ø234), their holes off its cut-out (Ø205), and the most any stands off the guard's anchor circle round the woofer's centre.
+    A report written for another woofer position fails here (ruling R33: the woofer moved up 55 mm and the old report's sockets sat
+    on its frame)"""
+    g = guards()
+    r = [math.hypot(x - WOOFER_X, z - WOOFER_Z) for x, z in g['woofer']]
+    return dict(frame_mm=min(r) - WOOFER_FRAME_D / 2 - g['flange_d'] / 2, cutout_mm=min(r) - WOOFER_CUTOUT_D / 2 - g['hole_d'] / 2,
+                off_circle_mm=max(abs(v - g['woofer_anchor_r']) for v in r))
 
 
 # ---------------------------------------------------------------- screws (clamps while the glue sets; design §2)
 SCREW = dict(size='4.0 x 50 chipboard screw, countersunk', pilot=3.0, clearance=4.5, edge=40.0, pitch=150.0)
 
 
+def uncut_along(origin, direction, length: float) -> tuple:
+    """(lo, hi): the stretch of the line origin + p direction, 0 <= p <= length, that both corner cuts leave"""
+    lo, hi = 0.0, length
+    for s in (-1, 1):
+        n, d = L.corner_cut(s, W)
+        f0, f1 = float(n @ np.array(origin, float)) - d, float(n @ np.array(direction, float))
+        if f1 > 1e-12:
+            hi = min(hi, -f0 / f1)
+        elif f1 < -1e-12:
+            lo = max(lo, -f0 / f1)
+        elif f0 > 0:
+            return 0.0, 0.0
+    return lo, hi
+
+
 def screw_rows() -> list:
     """(panel screwed through, panel screwed into, along, positions along the joint from its start) - the plan the
-    drawings show. Each screw sits on the middle of the receiving edge's thickness."""
+    drawings show. Each screw sits on the middle of the receiving edge's thickness. Where a corner cut crosses a row's line on the
+    face the screws go in from, the joint ends at the cut: the screws keep the same SCREW['edge'] from it, so none is sawn through
+    (a screw runs into the box from its head, away from the cut, so the head is its nearest point to it)"""
     rows = []
 
-    def spaced(length):
-        n = max(2, int(math.ceil((length - 2 * SCREW['edge']) / SCREW['pitch'])) + 1)
-        step = (length - 2 * SCREW['edge']) / (n - 1)
-        return [round(SCREW['edge'] + i * step, 1) for i in range(n)]
+    def spaced(length, line):
+        lo, hi = uncut_along(*line, length)
+        a, b = lo + SCREW['edge'], hi - SCREW['edge']
+        n = max(2, int(math.ceil((b - a) / SCREW['pitch'])) + 1)
+        step = (b - a) / (n - 1)
+        return [round(a + i * step, 1) for i in range(n)]
 
-    for cap in ('top', 'bottom'):
-        rows.append((cap, 'baffle', 'width', spaced(W)))
-        rows.append((cap, 'back', 'width', spaced(W)))
-        rows.append((cap, 'side_left', 'depth', spaced(ID)))
-        rows.append((cap, 'side_right', 'depth', spaced(ID)))
-    for face in ('baffle', 'back'):
-        rows.append((face, 'side_left', 'height', spaced(IH)))
-        rows.append((face, 'side_right', 'height', spaced(IH)))
+    for cap, zf in (('top', ZT), ('bottom', ZB)):                     # each row's line on the cap's outer face
+        rows.append((cap, 'baffle', 'width', spaced(W, ((-W / 2, Y0 + TB / 2, zf), (1, 0, 0)))))
+        rows.append((cap, 'back', 'width', spaced(W, ((-W / 2, Y0 + D - T / 2, zf), (1, 0, 0)))))
+        rows.append((cap, 'side_left', 'depth', spaced(ID, ((-W / 2 + T / 2, Y0 + TB, zf), (0, 1, 0)))))
+        rows.append((cap, 'side_right', 'depth', spaced(ID, ((W / 2 - T / 2, Y0 + TB, zf), (0, 1, 0)))))
+    for face, yf in (('baffle', Y0), ('back', Y0 + D)):
+        rows.append((face, 'side_left', 'height', spaced(IH, ((-W / 2 + T / 2, yf, ZB + T), (0, 0, 1)))))
+        rows.append((face, 'side_right', 'height', spaced(IH, ((W / 2 - T / 2, yf, ZB + T), (0, 0, 1)))))
     # the braces: glued on all four edges, pulled tight by two screws through each side and two through the back (none
     # through the baffle, the show face: glue and clamps there). Positions along the brace's edge, at its mid-thickness.
     for brace in ('upper', 'lower'):
@@ -385,6 +631,30 @@ def screw_rows() -> list:
 
 
 # ---------------------------------------------------------------- volume
+def _corner_in_box(a: float, sizes) -> float:
+    """the volume of the corner {u, v, w >= 0, u + v + w <= a} that lies in the box [0, A] x [0, B] x [0, C] at its corner:
+    inclusion-exclusion over the box's three far faces, sum over subsets S of (-1)^|S| max(0, a - sum S)^3 / 6 (the formula for the
+    distribution of a sum of uniform variables; Barrow and Smith, 1979)"""
+    out = 0.0
+    for k in range(8):
+        sub = [s for i, s in enumerate(sizes) if k >> i & 1]
+        out += (-1) ** len(sub) * max(0.0, a - sum(sub)) ** 3 / 6.0
+    return out
+
+
+def cut_corners_l() -> float:
+    """the air the two corner cuts and their backing blocks take, litres: per corner the block, plus the corner of the inside the
+    cut's plane takes off (a tetrahedron, legs sqrt(3) x the inside corner's distance behind the plane), less the part of it in the
+    block. The block sits in the inside corner, so both are corners of the same (u, v, w) frame"""
+    out = 0.0
+    for b in CUT_BLOCKS:
+        n, d = L.corner_cut(b['side'], W)
+        a = math.sqrt(3.0) * max(0.0, float(n @ np.array((b['side'] * IW / 2, Y0 + TB, ZT - T))) - d)
+        size = (b['x'][1] - b['x'][0], b['y'][1] - b['y'][0], b['z'][1] - b['z'][0])
+        out += math.prod(size) + _corner_in_box(a, (IW, ID, IH)) - _corner_in_box(a, size)
+    return out * 1e-6
+
+
 def displacement_ledger() -> list:
     """(item, litres taken from the air (+) or given to it (-), basis)"""
     wd, rd = woofer_displacement_l(), radiator_displacement_l()
@@ -415,6 +685,8 @@ def displacement_ledger() -> list:
         ('inner cable guide', guide, 'CH_CableGuide outline'),
         ('corner blocks under the feet', 4 * CORNER_BLOCK['layers'] * CORNER_BLOCK['t'] * CORNER_BLOCK['size'] ** 2 * 1e-6,
          'owner: two 19 mm MDF squares 60 x 60 in each corner'),
+        ('corner cuts and backing blocks', cut_corners_l(),
+         'two 19 mm MDF squares %g x %g in each upper front corner, and the inside the cuts take beyond them' % ((CUT_BLOCK['size'],) * 2)),
         ('wires, binding posts\' studs, screws', 0.04, 'estimate'),
         ('wall lining', 0.0, 'fibre: its fibres take about 1 % of its volume, and it makes the air behave slightly larger; counted as nothing'),
     ]
@@ -469,9 +741,25 @@ def problems() -> list:
     (_, u1, u0), (_, l1, l0) = braces()
     if abs(net_air_l() - 50.0) > 0.3:
         out.append('net air %.2f L, 50.0 wanted (height for 50 L: %.1f mm)' % (net_air_l(), height_for()))
+    # the woofer's cut-out above the upper brace, which no longer follows it (UPPER_BRACE_TOP)
     cut_bot = WOOFER_Z - WOOFER_CUTOUT_D / 2
     if cut_bot - u1 < 5.0:
-        out.append('upper brace %.1f mm under the woofer cut-out' % (cut_bot - u1))
+        out.append('the woofer\'s cut-out %.1f mm above the upper brace (5 wanted)' % (cut_bot - u1))
+    # the corner cuts (spec section 6): clear of the woofer's frame, MDF behind every cut face, the backing blocks clear of the
+    # woofer's cut-out and T-nuts
+    if cut_to_woofer_frame() < CUT_FRAME_MIN:
+        out.append('the corner cuts %.1f mm off the woofer\'s frame (%.0f wanted)' % (cut_to_woofer_frame(), CUT_FRAME_MIN))
+    if mdf_behind_cut() < CUT_MDF_MIN:
+        out.append('%.1f mm of MDF behind a corner cut\'s face (%.0f wanted)' % (mdf_behind_cut(), CUT_MDF_MIN))
+    for what, v in cut_block_clearances().items():
+        if v < CUT_BLOCK_CLEAR:
+            out.append('a backing block %.1f mm off the woofer\'s %s (%.0f wanted)' % (
+                v, 'cut-out' if what == 'cutout_mm' else 'T-nut flanges', CUT_BLOCK_CLEAR))
+    gs = guard_socket_clearances()
+    if gs['off_circle_mm'] > 0.01 or gs['frame_mm'] < GUARD_FRAME_MIN or gs['cutout_mm'] < 0.0:
+        out.append('the woofer guard\'s sockets do not fit the woofer: %.2f mm off the guard\'s circle, flanges %.1f mm off its frame '
+                   '(%.1f wanted), holes %.1f mm off its cut-out; rerun build_guards.py' % (
+                       gs['off_circle_mm'], gs['frame_mm'], GUARD_FRAME_MIN, gs['cutout_mm']))
     rz = radiator_z()
     if u0 - (rz + RAD_KEEP_R) < 5.0 or (rz - RAD_KEEP_R) - l1 < 5.0:
         out.append('a brace inside the radiators\' keep-out')
@@ -501,21 +789,25 @@ def problems() -> list:
             out.append('board %s does not pass the Ø%.0f cut-out with its parts on' % (n, WOOFER_CUTOUT_D))
     if bbs['C']['z0'] - bbs['W']['z1'] < 8.0:
         out.append('the boards %.1f mm apart (8 wanted)' % (bbs['C']['z0'] - bbs['W']['z1']))
-    # feet: the buffer inside the bottom's outline, the stud's end inside the corner blocks, the blocks under the lower brace
-    for x, y in feet_xy():
-        edge = min(W / 2 - abs(x), y - Y0, Y0 + D - y) - FEET['buffer_d'] / 2
-        if edge < 10.0:
-            out.append('a foot %.1f mm from the box edge (10 wanted)' % edge)
+    # feet: the pad inside the bottom's outline, over a corner block, the screw's end inside the blocks
+    c = CORNER_BLOCK['size'] / 2
+    for (x, y), (bx, by) in zip(feet_xy(), corner_blocks_xy()):
+        edge = min(W / 2 - abs(x), y - Y0, Y0 + D - y) - FEET['pad_d'] / 2
+        if edge < 2.0:
+            out.append('a foot\'s pad %.1f mm from the box edge (2 wanted)' % edge)
+        if max(abs(x - bx), abs(y - by)) > c - FEET['enut_drill'] / 2 - 3.0:
+            out.append('a foot\'s insert not over its corner block')
     stack = T + CORNER_BLOCK['layers'] * CORNER_BLOCK['t']
     if FEET['bore_depth'] > stack - 5.0:
         out.append('the feet\'s stud clearance reaches within 5 mm of the corner blocks\' top')
-    if FEET['bore_depth'] < max(FEET['enut_l'], FEET['stud_l']) + 2.0:
-        out.append('a back foot\'s stud cannot go fully in')
+    if FEET['bore_depth'] < FEET['enut_l'] + 2.0:
+        out.append('a back foot\'s screw cannot go fully in')
     if FEET['enut_l'] > stack - 10.0:
         out.append('the E-nut leaves under 10 mm of the bottom and blocks above it')
     out_f = tilt_front_out()
-    if front_engaged() < MIN_ENGAGE:
-        out.append('a front foot keeps %.1f mm of thread engaged (%.0f wanted)' % (front_engaged(), MIN_ENGAGE))
+    if front_engaged() < MIN_ENGAGE or FEET['cone_thread_used'] < MIN_ENGAGE:
+        out.append('a front foot keeps %.1f mm of thread in the E-nut and %.1f in the cone (%.0f wanted)' % (
+            front_engaged(), FEET['cone_thread_used'], MIN_ENGAGE))
     if FEET['bore_depth'] - 0.3 * FEET['stud_clear_d'] < 28.0 + 1.0:      # a 118 deg drill point is 0.3 d deep
         out.append('the feet\'s bore, less its drill point, does not take a 28 mm stud fully in')
     # the woofer's T-nut flanges (on the baffle's inner face) clear of the upper brace
@@ -575,6 +867,8 @@ def cut_list() -> list:
     rows.append(('brace', 2, IW, ID, BRACE_T, 'width x depth; window %.0f x %.0f, corners R%.0f' % (ww, wd, BRACE_CORNER_R)))
     rows.append(('corner block', 4 * CORNER_BLOCK['layers'], CORNER_BLOCK['size'], CORNER_BLOCK['size'], CORNER_BLOCK['t'],
                  'two glued in each inner corner of the floor, under the feet'))
+    rows.append(('backing block', len(CUT_BLOCKS) * CUT_BLOCK['layers'], CUT_BLOCK['size'], CUT_BLOCK['size'], CUT_BLOCK['t'],
+                 'two glued in each upper front inner corner, against the top, the baffle and the side, behind the corner cut'))
     return rows
 
 
@@ -593,13 +887,24 @@ def report() -> dict:
         braces=[dict(name=n, top_below_top=round(below_top(a), 2), bottom_below_top=round(below_top(b), 2),
                      top_from_bottom=round(from_bottom(a), 2)) for n, a, b in braces()],
         brace_window=brace_window(), brace_open_pct=round(100 * brace_window()[0] * brace_window()[1] / (IW * ID), 1),
+        corner_cuts=dict(leg_mm=CUT_LEG, depth_at_corner_mm=round(CUT_LEG / math.sqrt(3.0), 2),
+                         to_woofer_frame_mm=round(cut_to_woofer_frame(), 2), mdf_behind_min_mm=round(mdf_behind_cut(), 2),
+                         blocks=[dict(side=b['side'], from_left=[round(from_left(v), 1) for v in b['x']],
+                                      from_front=[round(from_front(v), 1) for v in b['y']],
+                                      below_top=[round(below_top(v), 1) for v in reversed(b['z'])], layers=b['layers']) for b in CUT_BLOCKS],
+                         blocks_clear_mm={k: round(v, 2) for k, v in cut_block_clearances().items()},
+                         air_l=round(cut_corners_l(), 4)),
         boards={n: dict(BOARDS[n], left_from_left_inner=round(board_box(n)['x0'] + IW / 2, 1),
                         top_below_inner_top=round((ZT - T) - board_box(n)['z1'], 1),
                         parts_to_motor_mm=round(board_box(n)['y_front'] - (Y0 + WOOFER_BEHIND_FLANGE), 1)) for n in BOARDS},
         heatsink=HEATSINK,
         feet=dict(FEET, at_from_left_front=[(round(from_left(x), 1), round(from_front(y), 1)) for x, y in feet_xy()],
                   span_front_back=feet_span(), tilt_deg=TILT_DEG, front_out_mm=round(tilt_front_out(), 2),
-                  front_engaged_mm=round(front_engaged(), 2)),
+                  front_engaged_mm=round(front_engaged(), 2), from_side_mm=FOOT_FROM_SIDE,
+                  tweeter_above_floor_mm=round(tweeter_above_floor(), 1),
+                  box_height_for_906_mm=round(height_for_tweeter(), 1),
+                  note='cone_d, pad_d and h are the listing\'s; the owner measures one cone on its pad, then H is set '
+                       'so that the tweeter stays at 906 mm (height_for_tweeter)'),
         holes=[dict(h._asdict(), from_left=round(from_left(h.x), 2), from_front=round(from_front(h.y), 2),
                     from_bottom=round(from_bottom(h.z), 2)) for h in holes()],
         panel_modes_hz=[dict(panel=p, section=s, span_mm=[round(a, 1), round(b, 1)], t=t, f_hz=round(f)) for p, s, a, b, t, f in panel_spans()],

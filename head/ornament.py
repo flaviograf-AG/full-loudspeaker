@@ -175,13 +175,20 @@ def spine(bvh, rays):
     return t, Z, N
 
 
+def stripe_fit(length):
+    """whole keys for a stripe this long along the spine, and the step they then stand at (mm): a step of room at either end,
+    between the keys and the frame. Over STEP the grooves' lean can fold a line's floor on a 45-degree slope (2026-12-17)"""
+    w = LINE * STEP
+    keys = int(round(((length - w) / STEP - 2) / 4))
+    return keys, (length - w) / (4 * keys + 2)
+
+
 def stripe(bvh, rays, up):
     """tool for one piece of the stripe: whole keys in a closed frame. up: which way along the model's Y the part prints"""
     t, Z, N = spine(bvh, rays)
     w, length = LINE * STEP, t[-1]
-    keys = int(round(((length - w) / STEP - 2) / 4))
+    keys, u = stripe_fit(length)
     steps = 4 * keys + 2                           # a step of room at either end, between keys and frame
-    u = (length - w) / steps
 
     def place(p, h):
         n = Vector((0.0, np.interp(p[0], t, N[:, 0]), np.interp(p[0], t, N[:, 1]))).normalized()

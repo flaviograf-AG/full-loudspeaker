@@ -20,8 +20,7 @@ sys.path.insert(0, HERE)
 from shells import orient_shells                                  # noqa: E402  (normals that keep hollows hollow)
 REP = json.load(open(os.path.join(HERE, 'closed_head_report.json')))
 Z4 = REP['params']['Z4']
-# out to r 100, from in front of the ring to 4 mm behind the insert holes' ends (the SICA 5.5 sits 8 mm deeper than the
-# 6.5 that TL v2's -98 was set for: its holes end at Y_SEAT + 14 = -94.5)
+# out to r 100, from in front of the ring to 4 mm behind the insert holes' ends (they end at Y_SEAT + 14 = -94.5)
 R, Y0 = 100.0, -135.0
 Y1 = REP['params']['Y_SEAT'] + REP['head_info']['seat']['hole_depth'] + 4.0
 bm = bmesh.new()

@@ -7,9 +7,10 @@ Run from head/:
 
 Reads closed_head_report.json (written by build_closed_head.py), adds an "audit" block to it, and writes pictures into
 renders/.
-Checks: closed meshes, bed fit in the print orientation, and nothing in front of the documented waveguide surface,
-head and ring together (rays every 1 mm and 1 deg). TL v2's air-path stations, clearances between its parts and its
-line estimate are gone with its body and cap.
+Checks: closed meshes, bed fit in the print orientation, the Q front against q_profile (rays square to it, 72 azimuths x 20
+points; writes max_dev_mm into the report's q_front block) and the wall where Q's back meets the bubble (min_wall_at_meet_mm),
+the closed bubble, the woofer and the driver. TL v2's air-path stations, clearances between its parts and its line estimate
+are gone with its body and cap; the flower's waveguide check went with the flower (Q head, 2026-12-24).
 """
 import bpy, bmesh, sys, os, json, math
 from math import pi, sin, cos
@@ -18,7 +19,11 @@ from mathutils.bvhtree import BVHTree
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
-import es_profile as es             # the waveguide's curve: the one definition the build also reads
+import numpy as np                  # noqa: E402
+import es_profile as es             # the driver's face and the ring: the definitions the build also reads
+import q_profile as qp              # the Q front: the one definition the build also reads
+import layout                       # the cut to the box (layout.in_cut_tool)
+import bubble                       # the 0.75 teardrop, revision 2026-12-22
 REP = os.path.join(HERE, 'closed_head_report.json')
 OUT = os.path.join(HERE, 'renders')
 os.makedirs(OUT, exist_ok=True)
@@ -55,87 +60,118 @@ for k, ob in obs.items():
     bvh[k] = BVHTree.FromBMesh(bm, epsilon=0.0)
     bm.free()
 
-# ---- waveguide: nothing may stand in front of the documented acoustic surface.
-# Rays from in front of the mouth, every 1 mm in radius and every 1 deg round the axis, out to 1 mm inside the outline: the first hit,
-# on the head or on the ring round the driver, must be the surface itself (a fin outline once cut 2.2 mm in front of it at
-# 12 azimuths; 32 probe points missed it). The two alignment marks are grooves on purpose: rays into them are counted apart.
-WG_Z4 = rep['params']['Z4']
-# petal rim (2026-12-13), written here a second time and not taken from the build script: outline between two radii, highest on the
-# diagonals; from WG_BW inside it the surface bends back on a circle of radius WG_BR
-WG_LO, WG_HI, WG_BW, WG_BR = (rep['params'][k] for k in ('RIM_LO', 'RIM_HI', 'RIM_BEND_W', 'RIM_BEND_R'))
-WG_OUT = [WG_LO + (WG_HI - WG_LO) * (1 - math.cos(4 * 2 * pi * k / 2880)) / 2 for k in range(2880)]        # radius every 1/8 degree
-WG_PTS = [(r * sin(2 * pi * k / 2880), r * cos(2 * pi * k / 2880)) for k, r in enumerate(WG_OUT)]
-
-
-def wg_to_edge(x, z, k):
-    """distance from (x, z) to the outline: the nearest of its points within 60 degrees of index k (0.5 mm apart)"""
-    return math.sqrt(min((WG_PTS[(k + i) % 2880][0] - x) ** 2 + (WG_PTS[(k + i) % 2880][1] - z) ** 2 for i in range(-480, 481, 2)))
+# ---- Q's front (spec check 1): the built front against q_profile, square to it. 72 azimuths (5 degrees), 20 points each, evenly
+# along the meridian's front from 0.5 mm outside the seam (r 82) to 0.5 mm short of the widest point: a ray from 5 mm in front of the
+# point back along the front's normal must meet the head 5 mm out, within 0.2 mm. Left out: the head's alignment mark (a groove on
+# purpose, from the ring's report) and what the cut to the box took (points within 0.5 mm of its tool).
+Z4 = rep['params']['Z4']
+QF = rep['q_front']
+HEAD_MARKS = [m for m in rep['ring']['marks'] if m['part'] == 'CH_Head']
 
 
 def in_mark(r, th):
-    """does (r, th) fall in one of the alignment marks the build reports (0.1 mm margin)?"""
-    for m in WG_MARKS:
+    """does (r, th) fall in the head's alignment mark (0.1 mm margin)? th from straight down, as the build's azimuths"""
+    for m in HEAD_MARKS:
         off = abs((math.degrees(th) - m['az'] + 180.0) % 360.0 - 180.0) * pi / 180.0 * r
         if m['r'][0] - 0.1 <= r <= m['r'][1] + 0.1 and off <= m['w'] / 2 + 0.1:
             return True
     return False
 
 
-bm = bm_of(bpy.data.objects['CH_Ring']); WG_RING = BVHTree.FromBMesh(bm); bm.free()
-WG_MARKS = rep['ring']['marks']
-wg_rays = wg_proud = wg_sunk = wg_marked = 0; wg_worst = (0.0, None, None); wg_deep = (0.0, None, None)
-WG_START = es.R_S + 0.5            # the ring carries the curve from the driver frame's top edge, r = es.R_S (2026-12-17)
-WG_Y0 = float(es.surface_y(es.R_LAND)) - 50.0
-for ir in range(int(WG_HI - WG_START) + 1):
-    r = WG_START + ir
-    for k in range(360):
-        th = 2 * pi * k / 360
-        if r > WG_OUT[8 * k] - 1.0:
-            continue
+def meridian(th, r, y, z0=None):
+    """the point at (r, y) on the meridian th (from straight down, the build's convention); z0=0: the direction (r, y) there"""
+    return Vector((r * sin(th), y, (Z4 if z0 is None else z0) - r * cos(th)))
+
+
+def along(curve, n, s0, s1):
+    """n points evenly along the polyline curve (rows (r, y)) from arc length s0 to s1 from its start; with unit normals, the
+    curve's tangent turned to the right (towards the air, for a front from the seam outwards)"""
+    seg = np.hypot(*np.diff(curve, axis=0).T)
+    s = np.r_[0.0, np.cumsum(seg)]
+    t = np.linspace(s0, s[-1] - s1, n)
+    P = np.c_[np.interp(t, s, curve[:, 0]), np.interp(t, s, curve[:, 1])]
+    T = np.c_[np.interp(t + 0.05, s, curve[:, 0]) - np.interp(t - 0.05, s, curve[:, 0]),
+              np.interp(t + 0.05, s, curve[:, 1]) - np.interp(t - 0.05, s, curve[:, 1])]
+    T /= np.hypot(T[:, 0], T[:, 1])[:, None]
+    return P, np.c_[T[:, 1], -T[:, 0]]
+
+
+qf_rays, qf_skipped, qf_miss, qf_worst = 0, dict(mark=0, cut=0), [], (0.0, None)
+for k in range(72):
+    th = 2 * pi * k / 72
+    front = qp.profile(th, 400, 50)[0]                     # (r, y) from the seam to the widest point
+    P2, N2 = along(front, 20, 0.5, 0.5)
+    for (r, y), (nr, ny) in zip(P2, N2):
+        p = meridian(th, r, y)
+        n = meridian(th, nr, ny, 0.0).normalized()                         # into the air
         if in_mark(r, th):
-            wg_marked += 1
+            qf_skipped['mark'] += 1
             continue
-        o = Vector((r * sin(th), WG_Y0, WG_Z4 - r * cos(th)))
-        hits = [h for h in (t.ray_cast(o, Vector((0.0, 1.0, 0.0))) for t in (bvh['head'], WG_RING)) if h[0] is not None]
-        if not hits:
+        if layout.in_cut_tool(np.array([p[:], (p + n * 5.0)[:]]), -0.5).any():
+            qf_skipped['cut'] += 1
             continue
-        h = min(hits, key=lambda h: h[3])
-        wg_rays += 1
-        e = WG_BW - wg_to_edge(r * sin(th), r * cos(th), 8 * k) if r > WG_LO - WG_BW - 1.0 else 0.0
-        back = WG_BR - math.sqrt(WG_BR ** 2 - e * e) if e > 0 else 0.0
-        d = (float(es.surface_y(r)) + back) - h[0].y    # > 0: something in front of the surface
-        if d > 0.05:
-            wg_proud += 1
-            if d > wg_worst[0]:
-                wg_worst = (round(d, 2), r, round(math.degrees(th), 1))
-        d *= abs(h[1].y)                          # square to the surface: the bent edge is up to 64 degrees steep
-        if -d > 0.3:                              # behind the curve by more than the facets explain (about 0.1 mm)
-            wg_sunk += 1
-        if -d > wg_deep[0]:
-            wg_deep = (round(-d, 3), r, round(math.degrees(th), 1))
-audit['waveguide'] = dict(rays=wg_rays, start_r=WG_START, in_marks=wg_marked, proud_over_0_05mm=wg_proud, worst_mm=wg_worst[0], worst_r=wg_worst[1],
-                         worst_azimuth_deg=wg_worst[2], behind_over_0_3mm=wg_sunk, deepest_behind_mm=wg_deep[0], deepest_r=wg_deep[1])
-if wg_sunk:
-    audit['problems'].append('waveguide: %d rays find the surface more than 0.3 mm behind the curve (deepest %.2f mm at r=%.1f)'
-                             % (wg_sunk, wg_deep[0], wg_deep[1]))
-if wg_proud:
-    audit['problems'].append('waveguide: %d of %d rays hit something in front of the acoustic surface (worst %.2f mm at r=%.1f, %.1f deg)'
-                             % (wg_proud, wg_rays, wg_worst[0], wg_worst[1], wg_worst[2]))
+        # 1 um to the side, as the bubble's rays: a ray in a meridian of the head's columns slipped between their triangles at 270
+        # degrees (19 misses with the surface within 0.008 mm, first Q build, 2026-12-25)
+        h = bvh['head'].ray_cast(p + n * 5.0 + Vector((cos(th), 0.0, sin(th))) * 1e-3, -n, 10.0)
+        qf_rays += 1
+        if h[0] is None:
+            qf_miss.append([round(math.degrees(th), 1), round(float(r), 1)])
+            continue
+        dev = abs(h[3] - 5.0)
+        if dev > qf_worst[0]:
+            qf_worst = (dev, [round(math.degrees(th), 1), round(float(r), 1), round(float(y), 2)])
+QF.update(max_dev_mm=round(qf_worst[0], 3), max_dev_at_deg_r_y=qf_worst[1], dev_rays=qf_rays, dev_skipped=qf_skipped, dev_misses=len(qf_miss),
+          dev_miss_at_deg_r=qf_miss[:20])
+if qf_miss or qf_worst[0] > 0.2:
+    audit['problems'].append('Q front: %d rays miss it, the worst lies %.3f mm off q_profile at %s' % (len(qf_miss), qf_worst[0], qf_worst[1]))
+
+# ---- the wall where Q's back meets the bubble (review focus 3): from 16 mm before the crease (q_profile.meet_y) along the profile to the
+# back's end on the bubble, 9 points at each of 72 azimuths, a ray square to the outside into the plastic: the wall is how far it runs
+# before it comes out into air. Counted only where it comes out on the bubble's inside (within 0.5 mm of bubble.inner_r; elsewhere it
+# runs into a pocket on purpose, a pipe's bore or the seat), and not where the cut to the box took the outside.
+mw_min, mw_at, mw_rays, mw_other = 99.0, None, 0, 0
+for k in range(72):
+    th = 2 * pi * k / 72
+    back = qp.profile(th, 64, 400)[1]                      # (r, y) from the widest point to the back's end on the bubble
+    seg = np.hypot(*np.diff(back, axis=0).T); s = np.r_[0.0, np.cumsum(seg)]
+    i_meet = int(np.argmin(np.abs(back[:, 1] - qp.meet_y(th))))          # Y rises all along the back
+    P2, N2 = along(back, 9, max(0.0, s[i_meet] - 16.0), 0.0)
+    for (r, y), (nr, ny) in zip(P2, N2):
+        p = meridian(th, r, y)
+        n = -meridian(th, nr, ny, 0.0).normalized()                        # the curve's right-hand normal points into the air
+        if layout.in_cut_tool(np.array([p[:]]), -0.5).any():
+            continue
+        h1 = bvh['head'].ray_cast(p - n * 1.0, n, 3.0)       # the outside, from 1 mm out
+        if h1[0] is None:
+            continue
+        h2 = bvh['head'].ray_cast(h1[0] + n * 1e-3, n, 400.0)
+        if h2[0] is None:
+            continue
+        q = h2[0]
+        if abs(math.hypot(q.x, q.z - Z4) - bubble.inner_r(q.y)) > 0.5:
+            mw_other += 1
+            continue
+        mw_rays += 1
+        w = h2[3] + 1e-3
+        if w < mw_min:
+            mw_min, mw_at = w, [round(math.degrees(th), 1), round(float(r), 1), round(float(y), 1)]
+QF.update(min_wall_at_meet_mm=round(mw_min, 2), min_wall_at_deg_r_y=mw_at, wall_rays=mw_rays, wall_rays_into_other_air=mw_other)
+if mw_min < 2.4:
+    audit['problems'].append('Q back: only %.2f mm of wall where it meets the bubble, at %s' % (mw_min, mw_at))
+print('AUDIT q_front', json.dumps(QF))
 
 # ---- the closed bubble (plan Task 8): rays every 5 mm from Y -80 to the tail's inner tip, 72 round the axis, outwards through
 # head and tail together. Each starts 4 mm inside the bubble's inner wall (bubble.inner_r, clipped flat at the inner floor), so the
 # wool holder's bars and hoops are passed. Each must cross exactly one plastic interval and then nothing more, unless the air it
 # passes after the wall is a pocket made on purpose or the open air round the head (open_air); a ray that crosses none is an
 # escape (a leak). A ray that starts inside a fin or a hook drops that piece first. The thinnest interval is recorded, rays
-# through the seam (socket, spigot and their joint, from 2 mm ahead of the socket to 2 mm behind the seam) and the magnet pockets'
-# channels left out of it. In the socket and the tail the rays start 4 mm inside the spigot's bore (Task 3, M2), so they cross the
+# through the seam (socket, spigot and their joint, from 2 mm ahead of the socket to 2 mm behind the seam) left out of it (and, until
+# the Q head, the magnet pockets' channels). In the socket and the tail the rays start 4 mm inside the spigot's bore (Task 3, M2), so they cross the
 # spigot, the socket and the gap between; one more section, through the O-ring's groove, crosses the groove too. Where a front
 # foot's scoop dents the lower flank (head revision, Task 4), the rays start 4 mm inside the scoop's inner wall.
-import layout                                                    # noqa: E402
-import bubble                                                    # noqa: E402  (the 0.75 teardrop, revision 2026-12-22)
 tail = bpy.data.objects['CH_Tail']
 bm = bm_of(tail); bvh['tail'] = BVHTree.FromBMesh(bm, epsilon=0.0); bm.free()
-Z4 = rep['params']['Z4']; Y_SEAM = rep['params']['Y_SEAM']
+Y_SEAM = rep['params']['Y_SEAM']
 TIP_IN = bubble.tip()['inner_end_y']
 SOCKET_Y0 = Y_SEAM - layout.SOCKET_L                             # the socket's front face, where the spigot's end sits
 SPIGOT_R_IN = bubble.inner_r(Y_SEAM) - layout.SEAM_CLEAR - layout.SPIGOT_T
@@ -201,23 +237,11 @@ DIRS = [Vector((i, j, k)).normalized() for i in (-1, 0, 1) for j in (-1, 0, 1) f
 def open_air(p):
     """True if a straight line from p in one of 26 directions meets neither part: p lies in the air round the head, not in a
     void inside it (a sealed void is closed on every side). Since the bubble shrank (2026-12-22) a ray out through its wall can
-    pass such air and meet the head again: the shallow wave in the petals' back that the smaller bubble no longer covers, and,
-    below the flat underside, the flower's lobes beside the box"""
+    pass such air and meet the head again: Q's petal backs, which stand out over the bubble before they close on it, and, below
+    the flat underside, the faces the head keeps over the box's corner cuts"""
     return any(all(t.ray_cast(p, d_, 2000.0)[0] is None for t in (bvh['head'], bvh['tail'])) for d_ in DIRS)
 
 
-def magnet_axes():
-    """(seat P, unit axis w into the plastic) of each magnet pocket, from its seat in the report and the waveguide's slope there"""
-    out = []
-    for q in rep['guard']['pockets']:
-        P = Vector(q['seat_xyz']); r = math.hypot(P.x, P.z - Z4)
-        er = Vector((P.x, 0.0, P.z - Z4)).normalized(); ey = Vector((0.0, 1.0, 0.0))
-        dz = (es.surface_y(r + 1e-3) - es.surface_y(r - 1e-3)) / 2e-3
-        out.append((P, -((er * dz - ey) / math.sqrt(1 + dz * dz))))
-    return out
-
-
-MAG = magnet_axes()
 # the cable pipes (head revision, Task 5): each bore, from the report. A head built before them has none
 CABLES = rep['cable']['pipe_list'] if 'cable' in rep else []
 CABLE_NEAR = 3.0                 # a point this near a pipe's bore is in the pipe's boss (its wall is 2.5) or in the bore itself
@@ -259,16 +283,11 @@ def late_on_purpose(p):
 def in_feature(p):
     """places where the wall holds something on purpose (each with 2 mm to spare): the cable pipes (their bores and the bosses round
     them: within CABLE_NEAR of a bore, not 3 mm of its axis, as the plan had it: the bore itself reaches 4.35 mm from its axis along
-    its long side), the seam (the head's socket, the tail's spigot in it and the joint between them) and the magnet pockets'
-    channels"""
+    its long side) and the seam (the head's socket, the tail's spigot in it and the joint between them)"""
     if to_cable(p) <= CABLE_NEAR:
         return 'cable'
     if SEAM_Y[0] < p.y <= SEAM_Y[1]:             # strictly behind its front end: the section at 80 is plain wall (Task 3 review, M1)
         return 'seam'
-    for P, w in MAG:
-        v = p - P; s_ = v.dot(w)
-        if -1.0 <= s_ <= 120.0 and (v - w * s_).length <= rep['guard']['guard']['pocket']['d_mm'] / 2 + 2.0:
-            return 'magnet'
     return None
 
 
@@ -471,7 +490,7 @@ shoot('05_three_quarter_rear', (1, 1.2, 0.5), scale=700.0)
 shoot('06_top', (0, 0, 1))
 shoot('09_underside', (0.0, 0.2, -1), scale=700.0)      # 2026-12-18: floor, lands, front face (closed head)
 # 2026-12-23 (owner: "gel pads for the front facing waveguide, where are the place holders? can't see them"): the faces that rest on
-# the box, seen from behind and below, with cavity shading so the pads' pockets and the groove round the lowest magnet's film show
+# the box, seen from behind and below, with cavity shading so the pads' pockets show (the lowest magnet's film went with the Q head)
 sh.show_cavity = True; sh.cavity_type = 'BOTH'; sh.cavity_ridge_factor = 1.5; sh.cavity_valley_factor = 2.0
 shoot('10_box_side_from_behind_below', (0.3, 1.0, -0.3), scale=430.0, res=(1100, 800),
       target=Vector((0.0, -100.0, rep['params']['Z4'] - 115.0)))
@@ -545,6 +564,20 @@ def block_ob(name, lo, hi, colour):
     return ob
 
 
+def cut_corners(ob, w=layout.BOX_W):
+    """the box's two upper front corner cuts (spec 2026-12-24, section 6) on a picture's block: the corner beyond each of
+    layout.corner_cut's planes taken off and the cut face closed, the plane that box/build_box.py's corner_cutter takes off the panels"""
+    bm = bmesh.new(); bm.from_mesh(ob.data)
+    for side in (-1, 1):
+        n, d = layout.corner_cut(side, w)
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=tuple(float(c) * d for c in n),
+                               plane_no=tuple(float(c) for c in n), clear_outer=True)
+        bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=0)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    bm.to_mesh(ob.data); bm.free(); ob.data.update()
+    return ob
+
+
 def ring_ob(name, c, r_out, r_in, y0, y1, colour, n=96):
     bm = bmesh.new()
     rings_ = [[bm.verts.new((c[0] + r * cos(2 * pi * k / n), y, c[1] + r * sin(2 * pi * k / n))) for k in range(n)]
@@ -570,8 +603,8 @@ def post_ob(name, x, y, z0, z1, r, colour, n=24):
 
 z4 = rep['params']['Z4']
 hw = layout.BOX_W / 2
-scene_extra = [block_ob('pic_box', (-hw, layout.BAFFLE_Y, layout.BOX_TOP_Z - 450.0), (hw, layout.box_back_y(), layout.BOX_TOP_Z),
-                        (0.86, 0.86, 0.86, 1)),
+scene_extra = [cut_corners(block_ob('pic_box', (-hw, layout.BAFFLE_Y, layout.BOX_TOP_Z - 450.0),
+                                    (hw, layout.box_back_y(), layout.BOX_TOP_Z), (0.86, 0.86, 0.86, 1))),
                ring_ob('pic_woofer_frame', (0.0, layout.WOOFER_Z), layout.WOOFER_FRAME_R, 102.5, layout.BAFFLE_Y - 8.5,
                        layout.BAFFLE_Y + 0.5, (0.25, 0.25, 0.28, 1)),
                ring_ob('pic_woofer_cone', (0.0, layout.WOOFER_Z), 102.5, 0.01, layout.BAFFLE_Y - 3.0, layout.BAFFLE_Y + 0.5,
@@ -599,28 +632,15 @@ for o in sc.objects:
     o.hide_render = was.get(o.name, True)                # the box and the hardware stay hidden until the overview pictures
 if tail is not None:
     tail.color = tail_colour
-guard = bpy.data.objects.get('CH_Guard')        # driver protector and its magnet pockets (decision 45, 2026-12-10)
+guard = bpy.data.objects.get('CH_Guard')        # driver protector (decision 45, 2026-12-10); its magnets are printed in (plan Task 5)
 if guard is not None:
     z4 = rep['params']['Z4']
     guard.hide_render = False; guard.color = (0.95, 0.5, 0.1, 1.0)
     shoot('36_guard_front', (0, -1, 0), scale=470.0, target=Vector((0.0, -150.0, z4)))
     shoot('36_guard_three_quarter', (-0.8, -1, 0.45), scale=330.0, target=Vector((0.0, -140.0, z4)))
-    guard.hide_render = True
-    shoot('36_magnet_pockets_from_behind', (0.35, 1, 0.9), scale=520.0, target=Vector((0.0, -60.0, z4)))
-    show_head(False); guard.hide_render = False
+    show_head(False)
     shoot('36_guard_alone_from_behind', (0.5, 1, 0.5), scale=300.0, target=Vector((0.0, -145.0, z4)))
-    halves = []                                   # cut through the first seat: pocket, skin, foot
-    sa = math.radians(rep['guard']['pockets'][0]['azimuth_deg']); sr, sn = Vector((sin(sa), 0, cos(sa))), Vector((cos(sa), 0, -sin(sa)))
-    for ob in [obs['head'], guard] + riders:
-        bm = bm_of(ob)
-        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=Vector((0, 0, z4)) + sn * 0.05, plane_no=sn, clear_outer=True)
-        me = bpy.data.meshes.new('sec3'); bm.to_mesh(me); bm.free()
-        h = bpy.data.objects.new('sec3_' + ob.name, me); sc.collection.objects.link(h); h.color = ob.color
-        halves.append(h)
     guard.hide_render = True
-    shoot('36_magnet_pocket_section', sn, scale=140.0, res=(1000, 1000), target=Vector((0.0, -122.0, z4)) + sr * 118.0)
-    for h in halves:
-        bpy.data.objects.remove(h)
     for ob in pics.values():
         ob.hide_render = False
 
@@ -663,7 +683,7 @@ if guard is not None:
 box_ctr = Vector((0.0, 40.0, z4 - 130.0))
 # from the right, a little above the axis: both right-hand feet on the plate, the front one's scoop, the right cable boss
 shoot('closed_head_side', (1, 0, 0.12), scale=800.0, res=(1100, 1100), target=box_ctr)
-# from the front, turned 35 degrees to the right and from above: the flower, and behind it the plate and the right rear foot
+# from the front, turned 35 degrees to the right and from above: Q's front, and behind it the plate and the right rear foot
 shoot('closed_head_front', (0.7, -1, 0.45), scale=800.0, res=(1100, 1100), target=box_ctr)
 halves = []                                       # the plane X = 0, seen from +X
 for ob in shown + scene_extra:
@@ -715,7 +735,6 @@ for ob in scene_extra + hardware + cords:
 rep['audit'] = audit
 json.dump(rep, open(REP, 'w'), indent=1)
 print('AUDIT parts', json.dumps(audit['parts']))
-print('AUDIT waveguide', json.dumps(audit['waveguide']))
 print('AUDIT problems (%d):' % len(audit['problems']))
 for p in audit['problems'][:40]:
     print('   -', p)

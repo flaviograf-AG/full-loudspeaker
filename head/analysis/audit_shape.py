@@ -32,9 +32,11 @@ PARTS = ('CH_Head', 'CH_Tail')
 PICTURE_PARTS = PARTS + ('CH_Ring',)   # the ring is checked with the build (check_ring); here it is only shown
 THIN, THIN_NOTE, THICK, GAP_MIN = 1.6, 2.2, 12.0, 1.0      # mm
 # voids sealed on purpose, by the Y they lie in: the O-ring's groove on the tail's spigot, closed by the head's socket and, in the
-# voxels, by the plug over the O-ring's band (head revision, Task 3)
+# voxels, by the plug over the O-ring's band (head revision, Task 3); the four magnets' pockets, printed into the head (Q head, plan
+# Task 5), from their roofs to their backs (the build's magnets block)
 GROOVE_Y = (T.layout.ORING_Y - T.layout.ORING['groove_w'] / 2, T.layout.ORING_Y + T.layout.ORING['groove_w'] / 2)
-KNOWN_VOIDS = dict(oring_groove=dict(y=[GROOVE_Y[0] - 1.0, GROOVE_Y[1] + 1.0]))
+MAG_Y = (min(p['roof_y'] for p in REPORT['magnets']['pockets']), max(p['back_y'] for p in REPORT['magnets']['pockets']))
+KNOWN_VOIDS = dict(oring_groove=dict(y=[GROOVE_Y[0] - 1.0, GROOVE_Y[1] + 1.0]), magnet_pocket=dict(y=[MAG_Y[0] - 1.0, MAG_Y[1] + 1.0]))
 VOX = 1.0                                                  # voxel edge (mm)
 OUT = os.path.join(HERE, 'renders')
 CACHE = os.path.join(tempfile.gettempdir(), 'closed_head_shape_audit')

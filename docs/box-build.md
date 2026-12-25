@@ -1,11 +1,16 @@
 # Building the box (one pair)
 
 The box is a 19 mm MDF column, 260 wide, 360 deep and 771 tall, with a 22 mm front panel and two window braces inside.
-The woofer goes in the front, near the top. A passive radiator goes on each side, between the braces. The crossover sits
-on two printed boards on the inside of the back, and the printed head sits on top. On its rubber feet the box stands
-801 mm tall at the back and leans back 2° (the owner's choice), because the front feet stand 9.0 mm further out. The
-tweeter's centre, 95 mm above the box top, is then 906 mm above the floor, and its axis rises to about 1.01 m at 3 m,
-seated ear height. This guide gives every cut, hole, screw and glue step for one box; build the pair side by side.
+The woofer goes in the front, near the top, and the two upper front corners are cut off at 45 degrees. A passive
+radiator goes on each side, between the braces. The crossover sits
+on two printed boards on the inside of the back, and the printed head sits on top. The box stands on four aluminium
+spike cones and leans back 2° (the owner's choice), because the front feet stand 9.0 mm further out. The tweeter's
+centre, 95 mm above the box top, sits 906 mm above the floor, and its axis rises to about 1.01 m at 3 m, seated ear
+height. This guide gives every cut, hole, screw and glue step for one box; build the pair side by side.
+
+**The box's height is not final.** 771 mm puts the tweeter at 906 on feet 30 mm tall. The cones' height on their pads
+is still to be measured (the listing says 42 mm, its text 2 cm), and each millimetre of foot comes off the box: 758.7
+for 42 mm. Measure one cone before cutting the baffle, the back and the sides (section 12).
 
 Every number here comes from `box/box_layout.py` (the single source of the box's sizes) and `box/board_layout.py`
 (the crossover boards). The program writes the full hole and screw tables into
@@ -20,16 +25,17 @@ All sizes are in millimetres. "From the left edge" means seen from the front unl
 
 | | |
 |---|---|
-| Outer size | 260 wide x 360 deep x 771 tall (801 on the feet at the back; leaning back 2°) |
+| Outer size | 260 wide x 360 deep x 771 tall (provisional: set by the feet's measured height, section 12); leaning back 2° |
 | Panels | 19 mm MDF; the front panel (baffle) 22 mm MDF |
 | How the panels meet | top and bottom cover everything; the baffle and back cover the sides' front and back edges; the sides stand between them |
 | Inside | 222 x 319 x 733 |
-| Air | 51.91 L inside, 50.05 L net (the air budget below; target 50 L) |
+| Air | 51.91 L inside, 50.15 L net (the air budget below; target 50 L) |
 | Braces | two window frames, 19 mm, glued to all four walls: the upper one's top face 303.5 below the top, the lower one's 544.5 below the top |
-| Woofer | SB Acoustics SB23CACS45-4, centre 192 below the top, on 8 M4 T-nuts |
+| Woofer | SB Acoustics SB23CACS45-4, centre 137 below the top (232 under the coax's axis), on 8 M4 T-nuts |
+| Corner cuts | the two upper front corners sawn off at 45°, 80 along each of the three edges, each backed inside by a backing block: two glued 19 mm MDF squares 40 x 40 (section 7) |
 | Passive radiators | 2 x SB Acoustics SB20PFCR-00 with 35 g added on each, one per side, centres 433.5 below the top and 181.5 behind the front face, on 8 M4 T-nuts each |
 | Crossover | board W (woofer) and board C (coax) on the back's inner face above the upper brace; the 50 W resistor Rz on an aluminium plate on the right side |
-| Feet | 4 rubber-metal buffers Ø50 x 30 with M8 studs, in zinc M8 E-nuts 20 long, over two glued 19 mm MDF squares in each inner corner of the floor; the front pair 9.0 mm further out for a 2° backward tilt (section 12) |
+| Feet | 4 Preffair SP1500 aluminium cones on floor pads, centres 28 from the side faces, on headless M8 screws in zinc M8 E-nuts 20 long, over two glued 19 mm MDF squares in each inner corner of the floor; the front pair 9.0 mm further out for a 2° backward tilt (section 12) |
 | Binding posts | 2 through Ø4.5 holes in the back, 100 above the bottom face, red (+) on the right seen from behind |
 
 ![The whole speaker](../box/renders/assembly_front_three_quarter.png)
@@ -38,15 +44,16 @@ All sizes are in millimetres. "From the left edge" means seen from the front unl
 
 The bass was designed for 50 L of net air. That is the space inside the walls, less everything that stands in it,
 plus the air in the drivers' cut-outs. `box/box_layout.py` keeps this budget (its `displacement_ledger()`), and
-`box/build_box.py` measures the braces, boards and corner blocks again as solids in the 3D model and fails if the two
-disagree.
+`box/build_box.py` measures the braces, boards, corner blocks and backing blocks (with the cuts) again as solids in the
+3D model and fails if the two disagree.
 
 | item | litres | how |
 |---|---|---|
 | inside the walls | 51.910 | 222 x 319 x 733 |
 | two window braces | -1.254 | each 222 x 319 x 19 less its window 152 x 249 with R6 corners: (70 818 - 37 817) mm² x 19 = 0.627 L |
 | corner blocks under the feet | -0.547 | 4 stacks of 2 x 60 x 60 x 19 |
-| crossover parts | -0.681 | each stocked part's own size (`analysis/parts_bom.json`) |
+| backing blocks and corner cuts | -0.122 | 2 stacks of 2 x 40 x 40 x 19; the cuts take the inside's corner only where the blocks fill it |
+| crossover parts | -0.490 | each stocked part's own size (`analysis/parts_bom.json`; the 50 W resistor in the next row but one) |
 | crossover boards | -0.248 | the two printed boards with their ribs and feet |
 | hot resistor on its plate | -0.093 | plate 140 x 150 x 3, plus the resistor |
 | inner cable guide | -0.015 | its outline |
@@ -54,7 +61,7 @@ disagree.
 | woofer | +0.179 | its Ø205 x 22 cut-out holds 0.726 L of air, and its motor, basket arms, cone and rim behind the baffle's front take 0.547 L (SB's 3D model) |
 | two radiators | +0.838 | each Ø190 x 19 cut-out holds 0.539 L, and the radiator's parts inside take 0.12 L |
 | felt lining, sealant | 0 | not counted: the felt's fibre takes 0.1-1 L (2-20 % of its volume, by type) but makes the air behave slightly larger, and the sealant fillets take about 0.1-0.2 L; together at most about 0.2 Hz of tuning |
-| **net** | **50.049** | |
+| **net** | **50.118** | |
 
 A box 1 L smaller tunes about 0.2 Hz higher, so the estimates in this budget hardly matter. The added mass on the
 radiators sets the tuning (section 13).
@@ -65,9 +72,9 @@ radiators sets the tuning (section 13).
 
 | item | quantity | note |
 |---|---|---|
-| MDF 19 mm | half of one 2440 x 1220 sheet | the pair's walls, braces and the 16 corner blocks all come from one sheet (drawing B08) |
+| MDF 19 mm | half of one 2440 x 1220 sheet | the pair's walls, braces, 16 corner blocks and 8 backing blocks all come from one sheet (drawing B08) |
 | MDF 22 mm | one piece 260 x 733 | the baffle; one 1220 x 610 piece makes both baffles |
-| wood glue, PVA, D3 | about 250 ml | all glued joints, the corner blocks |
+| wood glue, PVA, D3 | about 250 ml | all glued joints, the corner and backing blocks |
 | sealant, acrylic or polyurethane | one cartridge | a bead along every inside joint, the posts, the T-nuts, the cable guide |
 | epoxy, 5-minute | small pack | under the T-nuts' flanges, on the E-nuts' threads |
 | wood filler, primer, paint | as needed | screw heads and edges |
@@ -76,12 +83,13 @@ radiators sets the tuning (section 13).
 
 | item | quantity | where |
 |---|---|---|
-| chipboard screw 4.0 x 50, countersunk | 60 | panel joints (48) and braces (12); positions in B00 and on each sheet |
+| chipboard screw 4.0 x 50, countersunk | 59 | panel joints (47) and braces (12); positions in B00 and on each sheet |
 | T-nut M4, four prongs, barrel 8 long, flange Ø16 | 24 | woofer 8, radiators 2 x 8, pressed into Ø5.6 holes from inside (McMaster gives 5.6 for M4; check yours in the off-cut) |
 | socket-head screw M4 x 30 (DIN 912) | 8 | woofer: through its flange (8.5) and the foam tape into the baffle (22), the screw takes 4.5 mm of the T-nut's 8 mm barrel with the tape uncompressed and about 6 with it squeezed, at least the screw's own diameter either way |
 | socket-head screw M4 x 25 (DIN 912) | 16 | radiators: flange 6.5 + tape + side 19, the same 4.5-6 mm in the barrel |
 | closed-cell foam tape 3 x 10 | about 2.2 m | gasket under the woofer's and radiators' flanges |
-| rubber-metal buffer Ø50 x 30, M8 stud 20 long (up to 28 fits), one side rubber | 4 | the feet (owner's choice) |
+| Preffair SP1500 speaker spikes with floor pads, a set of 4 (each with a headless M8 screw) | 1 set | the feet (owner's choice); the seller rates a set "up to 30 kg", about the speaker's weight (estimate) |
+| headless screw M8 x 30, ISO 4026 | 2 | the front feet (the supplied screws look shorter) |
 | zinc alloy E-nut M8, 20 long | 4 | in the bottom, from outside |
 | nut M8 (6.5 thick) and washer M8 (1.6) | 2 each | lock the front feet against the bottom |
 | M6 threaded insert for wood (E-nut), 13-15 long | 4 | in the top, for the head's studs (head/README), in Ø8.5 x 15 holes |
@@ -103,35 +111,50 @@ radiators sets the tuning (section 13).
 |---|---|---|
 | `box/print/XB_GrommetTest.stl` | 1 | print first: tabs with 3.6 / 3.8 / 4.0 holes; snap a grommet into each and keep the size that holds without tearing (the boards use 3.8) |
 | `box/print/XB_BoardW.stl` | 1 | board W, 210 x 106, face down, no supports, 134 g |
-| `box/print/XB_BoardC.stl` | 1 | board C, 210 x 144, face down, no supports, 174 g |
+| `box/print/XB_BoardC.stl` | 1 | board C, 210 x 144, face down, no supports, 175 g |
 | `head/print/CH_CableGuide.stl` | 2 | one glued on each face of the top, around the cable hole |
 | `head/print/CH_DrillGuide.stl` | 1 | guides the drill for the head's studs |
 | `box/print/BX_WooferGuard.stl` (1), `BX_RadiatorGuard.stl` (2), `BX_Socket.stl` (11), `BX_WooferTemplate.stl`, `BX_RadiatorTemplate.stl` | as listed | the driver guards, their sockets and drilling templates (design: docs/superpowers/specs/2026-12-19-driver-guards-design.md) |
 
 ### Crossover parts (one box)
 
-From `analysis/parts_bom.json`; the values were rounded to stocked parts and the response checked again with them
-(chart `analysis/charts/19_stocked_parts.png`).
+**Don't buy these yet.** They are fitted to the manufacturers' published curves. Measure the finished box and head
+first (section 13 and `docs/measuring.md`), refit the crossover to those measurements, and buy what the refit names:
+some values will move.
 
-| part | value | item(s) | board |
-|---|---|---|---|
-| L1 | 5.6 mH | Jantzen P-core 1.4 mm 000-5176 (Jantzen's name: Iron Core Coil With Discs) | W |
-| C1 | 180 µF | Mundorf ECap 63 V 180 µF | W |
-| Lz | 15 mH | Jantzen P-core 1.4 mm 000-5241 (Iron Core Coil With Discs) | W |
-| Cz = Cza + Czb | 607 µF | Mundorf ECap 63 V 560 µF + JB bipolar 100 V 47 µF, in parallel | W |
-| Rz | 3.3 Ω 50 W | Arcol HS50 | aluminium plate |
-| Rm = Rma + Rmb | 6.1 Ω | Monacor LSR-10 3.9 Ω + 2.2 Ω, in series | C |
-| C2 | 150 µF | Mundorf ECap 63 V 150 µF | C |
-| L2 | 4.0 mH | Jantzen air 1.4 mm 1099 | C |
-| L3 | 0.82 mH | Jantzen air 1.0 mm 000-1676 | C |
-| C3 = C3a + C3b | 5.17 µF | Monacor MKP 250 V 4.7 µF + Audaphon MKP 400 V 0.47 µF, in parallel | C |
-| R3 | 0.47 Ω | 5 W cement | C |
-| Rt | 3.9 Ω | Monacor LSR-10 3.9 Ω | C |
-| C4 = C4a + C4b | 1.72 µF | Monacor MKP 250 V 1.5 µF + Audaphon MKP 400 V 0.22 µF, in parallel | C |
-| L4 | 0.22 mH | Intertechnik air 1.4 mm I-0050 | C |
-| C5 | 12 µF | Monacor MKP 250 V 12 µF | C |
+From `analysis/parts_bom.json`: one stocked part per position (14 parts), all from quint-store's crossover range
+except the 50 W resistor, which quint-store doesn't stock (its largest is 20 W). The values were rounded to stocked
+parts and the response checked again with them (chart `analysis/charts/19_stocked_parts.png`). Prices are
+quint-store's on 2026-12-24, VAT included; the resistor's is RS Ireland's, as a guide.
 
-The speaker's impedance falls to 2.9 Ω near 27 Hz. Use an amplifier rated for 4 Ω loads that stays stable below that.
+| part | value | item | board | price |
+|---|---|---|---|---|
+| L1 | 6.8 mH | Jantzen H-core coil 1.4 mm, 000-5173 (0.28 Ω) | W | € 35.76 |
+| C1 | 150 µF | Jantzen ECap 100 V, 001-0080 | W | € 5.32 |
+| Lz | 15 mH | Jantzen H-core coil 1.4 mm, 000-5241 (0.55 Ω) | W | € 53.86 |
+| Cz | 560 µF | Jantzen ECap 100 V, 001-0095 | W | € 15.88 |
+| Rz | 3.3 Ω 50 W | Arcol HS50 (RS) | aluminium plate | € 4.61 |
+| Rm | 3.3 Ω | Jantzen ceramic 20 W | C | € 1.99 |
+| C2 | 56 µF | Jantzen ECap 100 V, 001-0065 | C | € 3.22 |
+| L2 | 6.8 mH | Jantzen air-core 0.7 mm, 000-1333 (2.85 Ω) | C | € 19.36 |
+| L3 | 1.0 mH | Jantzen air-core 0.7 mm, 000-1409 (0.85 Ω) | C | € 9.10 |
+| C3 | 3.9 µF | Jantzen Cross Cap 400 V, 001-0246 | C | € 2.63 |
+| Rt | 4.3 Ω | Jantzen ceramic 20 W | C | € 1.99 |
+| C4 | 2.7 µF | Jantzen Cross Cap 400 V, 001-0240 | C | € 2.03 |
+| L4 | 0.12 mH | Jantzen air-core 1.0 mm, 000-1682 (0.14 Ω) | C | € 4.84 |
+| C5 | 18 µF | Jantzen Cross Cap 400 V, 001-0270 | C | € 11.32 |
+| | | | **one speaker** | **€ 171.91** |
+
+The pair costs € 343.82 in parts, before shipping, wire and the resistor's plate. (These are the values of the crossover
+refit of 2026-12-25, with the Q head's simulated effect in the model and the woofer 232 mm under the coax: L1, C2, L2
+and C3 changed; before it, 5.6 mH, 82 µF, 4.7 mH and 5.1 µF, € 359.76 the pair.)
+
+The speaker's impedance falls to 3.1 Ω near 27 Hz (3.0 Ω with the fitted values). Use an amplifier rated into 2 Ω.
+
+**Two limits of the 20 W resistors.** Music puts well under 1 W into each (10 W of pink noise: 0.45 W in Rm,
+0.59 W in Rt). A long sine at full power is another matter: 100 W into the speaker puts 15.3 W into Rm near 560 Hz,
+inside its rating, and 28.4 W into Rt near 10 kHz, over it. So don't run long loud sine sweeps or test tones; the
+tweeter behind Rt would take as much heat, and SICA gives it no power rating of its own.
 
 ## 3. Tools
 
@@ -139,6 +162,8 @@ The speaker's impedance falls to 2.9 Ω near 27 Hz. Use an amplifier rated for 4
 - A router with a circle jig and a 6-8 mm spiral bit for the round cut-outs, and a straight bit with a guide bush or
   bearing for the brace windows.
 - A drill with a depth stop, bits Ø2, 3, 4.5, 5.6, 8.5, 9, 10, 11 and 12, and a countersink.
+- A fine pull saw (a Japanese ryoba or dozuki) and a straight, flat board about 300 long with 120-grit paper glued on,
+  for the corner cuts (section 7).
 - A digital angle gauge (or a phone's level) for the tilt.
 - Clamps: at least six that open to 800 mm. A large square.
 - A soldering iron of 60 W or more (for the coils' 1.4 mm wire), solder, heat-shrink, a multimeter.
@@ -162,6 +187,7 @@ Cut list for one box (the pair needs twice this):
 | side (left, right) | 2 | 319 x 733 | 19 |
 | brace | 2 | 222 x 319 | 19 |
 | corner block | 8 | 60 x 60 | 19 |
+| backing block | 4 | 40 x 40 | 19 |
 
 Drawing B08 lays the pair's 19 mm parts on one 2440 x 1220 sheet:
 
@@ -169,8 +195,9 @@ Drawing B08 lays the pair's 19 mm parts on one 2440 x 1220 sheet:
 2. Rip strip 2 at 360 wide. Cross-cut it into four caps (tops and bottoms) of 260 and four braces of 222. Then rip the
    braces to 319, on the same fence setting as the sides' width.
 3. The off-cut is about 120 mm wide. Rip one 60 mm strip from it and cross-cut the 16 corner blocks (60 x 60, about
-   1010 mm of the strip). Keep the rest for test pieces: try the router jig, a T-nut, a guard socket and an E-nut in it
-   before touching the real panels.
+   1010 mm of the strip). Rip one 40 mm strip and cross-cut the 8 backing blocks (40 x 40, about 350 mm of it). Keep
+   the rest for test pieces: try the router jig, a T-nut, a guard socket and an E-nut in it before touching the real
+   panels, and practise the corner cut on a corner glued up from three scraps.
 
 Cut all parts that share a size on one stop, so that they match each other exactly. If the sides differ by half a
 millimetre, the box will not close airtight.
@@ -187,18 +214,19 @@ top and bottom, "v" is measured from the front edge.
 
 ### 5.1 Baffle (22 mm), drawing B04
 
-1. **Woofer cut-out Ø205**, centre 130 from the left edge and 560 from the bottom edge. Rout it in three or four passes
+1. **Woofer cut-out Ø205**, centre 130 from the left edge and 615 from the bottom edge. Rout it in three or four passes
    with the circle jig, the panel screwed to a sacrificial board.
 2. **Eight Ø5.6 holes for the woofer's T-nuts**, through, on a Ø219 circle round the same centre. The first is 22.5°
    clockwise from straight up, the rest every 45°, so no hole sits on the level line and none on a guard socket.
-   Positions (u from the left edge, v from the bottom edge): (171.9, 661.2), (231.2, 601.9), (231.2, 518.1),
-   (171.9, 458.8), (88.1, 458.8), (28.8, 518.1), (28.8, 601.9), (88.1, 661.2). Check them against the woofer itself:
+   Positions (u from the left edge, v from the bottom edge): (171.9, 716.2), (231.2, 656.9), (231.2, 573.1),
+   (171.9, 513.8), (88.1, 513.8), (28.8, 573.1), (28.8, 656.9), (88.1, 716.2). Check them against the woofer itself:
    lay it on the cut-out with its terminals pointing down.
 3. **Press the T-nuts in from the inner face.** Turn each so that no prong points at the cut-out: the flanges reach
    to 1 mm inside its edge, and the prongs land on a 4 mm web. Put a drop of epoxy under each flange, then pull it home
    with an M4 screw and a large washer from the front. Leave the guard sockets for later (section 11).
 4. **Twelve screw holes** for the joints into the sides: Ø4.5 through, countersunk on the front, 9.5 from each side edge,
-   at 40, 170.6, 301.2, 431.8, 562.4 and 693 from the bottom edge.
+   at 40, 160.3, 280.6, 400.9, 521.2 and 641.5 from the bottom edge. The top pair stops 40 short of where the corner
+   cut will cross the screw line (681.5), so the saw meets no screw; the same holds on the top (5.4).
 
 ### 5.2 Sides (two, both the same), drawing B06
 
@@ -223,8 +251,9 @@ The sides take no other screws: the baffle, back, top and bottom screw into thei
 1. **Binding posts: two Ø4.5 holes**, through, 81 from the bottom edge (100 above the box's bottom face), 117.5 and
    142.5 from the left edge seen from behind (25 apart, centred). The red (+) post goes in the right-hand hole seen from
    behind.
-2. **Sixteen screw holes**, Ø4.5, countersunk on the outer face. Twelve go into the sides, 9.5 from each side edge at the
-   same heights as the baffle's. Four go into the braces, at (59, 198), (201, 198), (59, 439) and (201, 439) seen from
+2. **Sixteen screw holes**, Ø4.5, countersunk on the outer face. Twelve go into the sides, 9.5 from each side edge,
+   at 40, 170.6, 301.2, 431.8, 562.4 and 693 from the bottom edge (not the baffle's heights: the corner cuts do not reach
+   the back, so its rows run the full height). Four go into the braces, at (59, 198), (201, 198), (59, 439) and (201, 439) seen from
    behind.
 3. **Inner face: eight Ø2 pilots, 14 deep**, for the boards' feet. They sit at 35 and 225 from the left edge (seen
    from the front), and at 466.5 and 552.5 (board W) and 584 and 708 (board C) from the bottom edge. Better: hold each
@@ -233,23 +262,28 @@ The sides take no other screws: the baffle, back, top and bottom screw into thei
 
 ### 5.4 Top, drawing B02
 
-1. **Cable hole Ø12**, through, 130 from the left edge and 280.3 from the front edge.
-2. **Twelve screw holes**, Ø4.5, countersunk on the outer face:
-   - into the baffle: 11 from the front edge, at 40, 130 and 220 from the left edge;
-   - into the back: 9.5 from the back edge, at the same three positions;
-   - into the sides: 9.5 from each side edge, at 62, 181.5 and 301 from the front edge.
+1. **Cable hole Ø12**, through, 130 from the left edge and 281.5 from the front edge.
+2. **Eleven screw holes**, Ø4.5, countersunk on the outer face:
+   - into the baffle: 11 from the front edge, at 109 and 151 from the left edge (two only: the corner cuts take the
+     front corners);
+   - into the back: 9.5 from the back edge, at 40, 130 and 220 from the left edge;
+   - into the sides: 9.5 from each side edge, at 110.5, 205.8 and 301 from the front edge.
+
+   Each screw stays 40 from where the corner cut crosses its line.
 3. The head's four M6 E-nuts are drilled later, through `CH_DrillGuide`, on the finished box (section 11).
 
 ### 5.5 Bottom and corner blocks, drawing B03
 
-1. **Twelve screw holes**, as the top's, countersunk on the outer (under) face.
+1. **Twelve screw holes**, countersunk on the outer (under) face: into the baffle 11 from the front edge and into the
+   back 9.5 from the back edge, each at 40, 130 and 220 from the left edge; into the sides 9.5 from each side edge, at
+   62, 181.5 and 301 from the front edge.
 2. **Corner blocks.** Glue two 60 x 60 squares on top of each other, then glue each stack on the bottom's inner face
    in the corner that the walls will make, 1 mm in from the walls' lines so that no block can stop a wall seating:
    20 to 80 from a side edge, 23 to 83 from the front edge at the front, and 20 to 80 from the back edge at the back.
-   The blocks go inside the box; only the rubber feet are outside. Clamp for an hour.
-3. **Feet, drilled from outside once the glue has set**, at 49 and 211 from the left edge and at 52 and 311 from the
-   front edge, each within 1 mm of its block's centre:
-   - Ø9, 32 deep: through the bottom and 13 into the block, so that a stud up to 28 long goes fully in (the drill's
+   The blocks go inside the box; only the feet are outside. Clamp for an hour.
+3. **Feet, drilled from outside once the glue has set**, at 28 and 232 from the left edge and at 52 and 311 from the
+   front edge: each over its block, 8 mm in from the block's edge along the wall:
+   - Ø9, 32 deep: through the bottom and 13 into the block, so that a screw up to 28 long goes fully in (the drill's
      point takes the last 2.7 mm). The bore ends 25 under the block's top.
    - Ø11, 20 deep: the E-nut's bore. The E-nut is 20 long against the bottom's 19, so its last millimetre sits in the
      block. Accu-Components and McMaster both give Ø11 for an M8 x 20 zinc insert; try one in the off-cut first.
@@ -263,6 +297,12 @@ The sides take no other screws: the baffle, back, top and bottom screw into thei
 2. **Wire hole Ø10** through the back rail, on the middle: 111 from either side edge and 17.5 from the back edge. The
    binding posts' wires pass up through both braces here.
 
+### 5.7 Backing blocks (two stacks), drawings B02, B04 and B06
+
+Glue two 40 x 40 squares face to face, edges flush, and clamp; make two stacks, each 40 x 40 x 38. They fill the
+top compartment's two front corners, behind the corner cuts: without them the cut would open the box, because its
+plane passes 11.5 inside the box's inner corner. They go in during the glue-up (section 7, step 8).
+
 ## 6. Dry fit
 
 Clamp the bottom, the back, both sides, both braces and the baffle together without glue, with the top laid on.
@@ -270,7 +310,9 @@ Check that:
 
 - the diagonals of the front and of each side are equal (within 1 mm);
 - the braces slide in without forcing and touch all four walls;
-- the woofer sits in its cut-out with its holes on the T-nuts, and each radiator in its side.
+- the woofer sits in its cut-out with its holes on the T-nuts, and each radiator in its side;
+- each backing block stands in its top front corner against the baffle and the side, its top face level with their
+  top edges, and clears the woofer's cut-out (by 4.5).
 
 ## 7. Glue-up (in this order)
 
@@ -307,19 +349,35 @@ compartment) and the radiators' cut-outs (middle compartment, and through the lo
    - Mount the aluminium plate on four 10 mm spacers with 4.0 x 25 screws into the pilots. Fix Rz onto its inner face
      with two M3 screws, thermal paste under it and its terminals towards the back. Solder 0.8 m of wire to each
      terminal.
-   - Glue felt on the sides above the upper brace, 30 mm clear of the plate's edges. The back above the upper brace
-     stays bare for the boards.
+   - Glue felt on the sides above the upper brace, 30 mm clear of the plate's edges and clear of the backing blocks'
+     places (the top 38 of the side's front 40). The back above the upper brace stays bare for the boards.
 7. **Baffle.** Glue the sides' front edges, both braces' front edges and the bottom's front strip. Set the baffle on the
    bottom, flush with the sides. Screw through the baffle into the sides (12), and through the bottom into the baffle
    (3). Then seal the baffle's inside joints: in the top compartment from the open top, in the middle one through a
    radiator cut-out, and in the bottom one through a radiator cut-out and the lower brace's window. For that one, push
    a 300 mm length of 8 mm tube over the sealant cartridge's nozzle.
-8. **Top.** Glue one `CH_CableGuide` to the top's inner face first, its bore over the cable hole and its W and T marks
+8. **Backing blocks.** Glue a stack into each top front corner, against the baffle and the side: 40 along each from
+   the corner, its top face flush with their top edges (check with a straight-edge laid across them). Glue its top
+   face too in the next step. Run sealant along its edges against the baffle and the side.
+9. **Top.** Glue one `CH_CableGuide` to the top's inner face first, its bore over the cable hole and its W and T marks
    as head/README shows. Put sealant on its lip: it also seals the hole. Glue felt on the top's inner face round it,
-   clear of the glue lands. Glue the top edges of the sides, back and baffle, lay the top on, flush all round, and
-   screw through it into all four walls (12 screws). Check that the cable guide's bore still lines up with the hole.
+   clear of the glue lands and the backing blocks. Glue the top edges of the sides, back and baffle and the blocks'
+   top faces, lay the top on, flush all round, and screw through it into all four walls (11 screws). Check that the cable guide's bore still lines up with the hole.
    Seal the top's inside joints through the woofer's cut-out.
-9. **Finish.** Fill the screw heads and any gaps, then sand.
+10. **Corner cuts**, once the glue has set (a day). Each takes the upper front corner off at 45 degrees in every view,
+    80 along each of the corner's three edges. The plane meets the top, the baffle, the side and the backing block, so
+    no table saw can make it in one pass.
+    1. **Mark the triangle.** From the corner, mark 80 along the top's front edge, 80 along the top's side edge, and
+       80 down the front edge between the baffle and the side. Join the three marks with straight lines, one on each
+       face: on the top, on the baffle and on the side.
+    2. **Saw just outside the lines** with the pull saw, about 1 mm on the waste side, keeping the blade in the plane of
+       all three lines. Start at the corner's tip and watch two lines at once.
+    3. **Sand flat to the lines** on the straight board, moving it across the whole face so that it stays one plane;
+       check with a straight-edge in several directions.
+
+    The cut face leaves at least 10.4 mm of MDF behind it everywhere (at the backing block's lower inner corner),
+    so the box stays airtight; the cut passes 15.2 clear of the woofer's frame.
+11. **Finish.** Fill the screw heads and any gaps, then sand.
    - If you round the edges, leave the top's front and side edges sharp where the drilling guide's lips bear on them,
      so that the guide stays seated.
    - Prime and paint, keeping paint out of the T-nuts and E-nuts.
@@ -362,6 +420,11 @@ the radiators. The air budget counts the lining as taking no air.
 
 ## 10. Crossover, wiring and drivers
 
+**Order.** The crossover is bought and the boards printed only after the finished speaker has been measured
+(`docs/measuring.md`). So fit the drivers first (10.2), then the guards and the head (11) and the feet (12), measure,
+and come back to 10.1 once the refit has fixed the parts. The boards, with their parts on, pass through the woofer's
+cut-out.
+
 ### 10.1 Boards
 
 1. Print `XB_GrommetTest` first, then the boards with the hole size that held.
@@ -379,8 +442,8 @@ the radiators. The air budget counts the lining as taking no air.
 |---|---|
 | W-in | wire from the red (+) post, L1 |
 | W-A | L1 (other lead), C1, Lz, the wire to the woofer's + terminal (WOOF+) |
-| W-B | Lz (other lead), Cza, Czb |
-| W-C | Cza (other lead), Czb (other lead), one Rz wire |
+| W-B | Lz (other lead), Cz |
+| W-C | Cz (other lead), one Rz wire |
 | W-gnd | C1 (other lead), the other Rz wire, the wire to the woofer's - terminal (WOOF-), wire from the black (-) post |
 
 That puts L1 in series with the woofer, C1 across it, and the compensation chain Lz - Cz - Rz across it too.
@@ -389,16 +452,14 @@ That puts L1 in series with the woofer, C1 across it, and the compensation chain
 
 | joint | leads and wires joined |
 |---|---|
-| C-in | wire from the red (+) post, Rma, Rt |
-| M1 | Rma (other lead), Rmb |
-| M2 | Rmb (other lead), C2 |
-| M3 | C2 (other lead), L2, L3 |
-| M4 | L3 (other lead), C3a, C3b, the coax mid's hot cord (to its - terminal) |
-| M5 | C3a (other lead), C3b (other lead), R3 |
-| T1 | Rt (other lead), C4a, C4b |
-| T2 | C4a (other lead), C4b (other lead), L4, C5 |
+| C-in | wire from the red (+) post, Rm, Rt |
+| M1 | Rm (other lead), C2 |
+| M2 | C2 (other lead), L2, L3 |
+| M3 | L3 (other lead), C3, the coax mid's hot cord (to its - terminal) |
+| T1 | Rt (other lead), C4 |
+| T2 | C4 (other lead), L4, C5 |
 | T3 | C5 (other lead), the coax tweeter's hot cord (to its - terminal) |
-| C-gnd | L2, R3, L4 (other leads), wire from the black (-) post, the coax mid's return cord (to its + terminal), the coax tweeter's return cord (to its + terminal) |
+| C-gnd | L2, C3, L4 (other leads), wire from the black (-) post, the coax mid's return cord (to its + terminal), the coax tweeter's return cord (to its + terminal) |
 
 **The coax is wired reversed on purpose.** Both its mid and its tweeter take the network's hot side on their - terminal
 (the note "W,T HOT TO -" is cut into board C). The crossover was fitted with that polarity; wired normally, the mid and
@@ -409,11 +470,11 @@ the woofer cancel round 220 Hz.
    | between | reads about |
    |---|---|
    | red post and WOOF+ | 0.3 Ω (L1) |
-   | W-A and W-B | 0.6 Ω (Lz) |
+   | W-A and W-B | 0.55 Ω (Lz) |
    | the two Rz wires | 3.3 Ω |
-   | red post and M2 | 6.1 Ω (Rm) |
-   | red post and T1 | 3.9 Ω (Rt) |
-   | M3 and the black post | 0.7 Ω (L2) |
+   | red post and M1 | 3.3 Ω (Rm) |
+   | red post and T1 | 4.3 Ω (Rt) |
+   | M2 and the black post | 2.9 Ω (L2) |
    | red and black posts | open: no direct path |
 
 5. **Mount the boards.**
@@ -421,15 +482,31 @@ the woofer cancel round 220 Hz.
    - Hold board W (the lower one) on its pilots and drive a 3.0 x 20 screw with an M3 washer through each foot, from
      the board's face. Tighten until the washer just meets the rubber, no more: the rubber carries the board, and the
      screw only holds it there.
-   - Then fit board C above it. Use a long, thin screwdriver through the woofer's cut-out.
+   - Then fit board C above it. Use a long, thin screwdriver through the woofer's cut-out. Board W's lower feet sit
+     about 46 mm under the cut-out's lower edge: reach them with the screwdriver at a slant through the opening.
 
 ### 10.2 Drivers
 
 1. **Woofer.** Connect its wires, WOOF+ and WOOF- (1.5 mm²), to its terminals, red to +. Put foam tape on the back of
    its flange, turn its terminals to point down, and drive eight M4 x 30 into the T-nuts. Tighten crosswise, firmly
    but not hard: the T-nuts sit in MDF.
-2. **Radiators.** Weigh each added mass to 35 g (an M6 bolt and washers) and screw it into the radiator's rear thread.
-   Fit each with foam tape and eight M4 x 25.
+2. **Radiators.** Each radiator carries 35 g on the M6 thread at the centre of its cone's back. This weight tunes the
+   box to 29.6 Hz (section 13). Without it the box tunes to 35.7 Hz and the bass stops about 3 Hz higher.
+   - **Make the weight.** An M6 bolt 16 or 20 long (about 6 g), three M6 x 30 x 1.5 body washers (about 7.9 g each)
+     and two M6 DIN 9021 washers (about 2.8 g each) come to about 35 g. These masses are estimates: weigh each bolt
+     with its washers on a 0.1 g scale and trim with small M6 washers to 35 g. Anything from 30 to 45 g gives the same
+     bass, so ±2 g is plenty. Make both weights the same within 0.5 g: the radiators face each other, and their pushes
+     on the box cancel only when they are equal.
+   - **Keep it small.** In SB's drawing the M6 sits in a centre boss about 33 mm across, ringed by the radiator's rear
+     suspension (scaled from the drawing: check it on the part). Use washers no wider than 30 mm, centred on the bolt,
+     so that nothing touches the suspension or the basket as the cone moves ±11 mm. SB's own DW50 weight does not fit:
+     it is 50 g, takes an M8 bolt and is not listed for this radiator.
+   - **Bolt length.** SB gives no depth for the thread. Screw a bolt in by hand until it stops and measure how far it
+     went. Choose a bolt that engages at least 6 mm and stops 1 mm short of the bottom.
+   - **Lock it.** A drop of medium-strength, removable thread locker on the thread. A loose weight rattles and detunes
+     the box.
+
+   Fit each radiator with foam tape and eight M4 x 25.
 3. **Battery check.** Hold a 1.5 V cell on the posts, red to +: the woofer's cone moves out. Once the head is on, the
    coax's cones kick in briefly (their capacitors pass only the moment of contact). That is the reversal above, not a
    fault.
@@ -438,46 +515,84 @@ the woofer cancel round 220 Hz.
 
 1. **Guard sockets.** Drill through `BX_WooferTemplate` (on the woofer's frame) and `BX_RadiatorTemplate` (on each
    radiator's frame), Ø10 and 13 deep:
-   - three on the baffle, at (130, 435.5), (28, 631.4) and (232, 631.4);
+   - three on the baffle, at (130, 490.5), (18.1, 669.6) and (241.9, 669.6). The guard's side arms rise 26° (64° from
+     straight up), so the upper two stay 7.5 mm clear of the corner cuts and 11.1 from the side edges;
    - four on each side, at (77.1, 236.1), (241.9, 236.1), (77.1, 400.9) and (241.9, 400.9).
 
    Glue a `BX_Socket` into each and snap the guards on.
 2. **Head.** Follow [`head/README.md`](../head/README.md): measure the finished box's width and rebuild the drilling guide
    to it.
    1. Lay `CH_DrillGuide` on the top against the baffle, and drill the four Ø8.5 x 15 E-nut holes through it: at 30
-      and 230 from the left edge, and at 115.3 and 205.3 from the front edge.
+      and 230 from the left edge, and at 116.5 and 206.5 from the front edge.
    2. Fit the E-nuts.
    3. Glue the outer `CH_CableGuide` on the cable hole, and feed the coax's cords down through it to board C.
    4. Seat the head on its gel pads and studs.
 
 ## 12. Feet and tilt
 
-The box leans back 2°, so that the coax aims slightly up towards a seated listener's ears. Over the 259 mm between
-the front and back feet (centre to centre), 2° takes 259 x tan 2° = 9.0 mm. If the feet were 300 apart it would
-take 10.5.
+The box stands on four Preffair SP1500 aluminium cones, each with its point in a floor pad, and leans back 2°, so that
+the coax aims slightly up towards a seated listener's ears. Over the 259 mm between the front and back feet (centre to
+centre), 2° takes 259 x tan 2° = 9.0 mm. The feet's centres sit 28 mm from the side faces, as close to the edges as
+the pads allow (Ø49 by the listing), so that the speaker is harder to tip sideways.
 
-1. **Back feet:** screw them fully into their E-nuts, until the buffer's metal plate sits on the bottom.
-2. **Front feet:** first run an M8 nut and a washer onto each stud, down against the buffer's plate. Then screw the
-   foot in until 9.0 mm of stud shows between the bottom and the buffer's plate. From fully in, that is 7.2 turns out
-   (the M8 thread's pitch is 1.25). 11 mm of thread stays in the E-nut.
-3. Run the nut and washer up to the bottom and tighten them gently. They lock the foot and fill 8.1 of the 9.0 mm.
+**First, measure one cone standing on its pad**, from the floor to the cone's flat top, and the depth of the cone's
+threaded hole. The listing gives 42 mm, but its text says the feet raise a speaker "by 2 centimeters", and it shows
+no drawing. The box's height follows from that measurement, so that the tweeter stays at 906 mm: 771 on 30 mm feet,
+758.7 on 42 mm; each millimetre of foot is a millimetre off the box. Put the measured height into `FEET['h']` in
+`box/box_layout.py`, set `H` to what `height_for_tweeter()` returns, round to the half millimetre, and run
+`box_layout.py` and `box_drawings.py` again before cutting the baffle, the back and the sides. A box 12 mm lower holds
+0.85 L less air, which moves the tuning by about 0.2 Hz.
+
+1. **Back feet:** screw the supplied headless screw halfway into the cone, then screw the cone onto its E-nut until
+   the cone's flat top sits tight on the bottom.
+2. **Front feet:** they stand 9.0 mm off the bottom on an M8 x 30 headless screw (ISO 4026): 10 mm in the cone,
+   9.0 mm showing, 11 mm in the E-nut. The cone's hole has to be at least 10 deep. Screw the screw 10 mm into the cone,
+   run an M8 nut and a washer onto it, down against the cone, and screw the whole into the E-nut until 9.0 mm shows
+   between the bottom and the cone's top.
+3. Run the nut and washer up to the bottom and tighten them gently: they lock the screw and fill 8.1 of the 9.0 mm.
    Pulled hard, the nut would draw the zinc E-nut out of the MDF.
-4. Check the angle with the gauge held upright on the baffle's front face, below the woofer: it should read 2.0° from
-   vertical, leaning back. Half a turn on both front feet changes it by 0.14°.
+4. Stand the speaker with each cone's point in its pad. Check the angle with the gauge held upright on the baffle's
+   front face, below the woofer: it should read 2.0° from vertical, leaning back. Half a turn of both front cones on
+   their screws changes it by 0.14°.
 
-Tilted, the tweeter's centre is 906 mm above the floor and the woofer's 620. The tweeter's axis reaches 976 mm at
+**Load.** The seller rates a set of four "up to 30 kg", and the speaker comes to about 30 kg (an estimate: MDF
+16 kg, the head 6.6 kg, the drivers and crossover about 7 kg). That leaves no margin on the seller's own figure,
+which comes with no test; a solid aluminium cone carrying 7.5 kg is far from its strength.
+
+With the box height set as above, the tweeter's centre is 906 mm above the floor and the woofer's 674. The tweeter's axis reaches 976 mm at
 2 m, 1011 at 3 m and 1029 at 3.5 m.
 
 ## 13. Tuning check
 
-Measure the speaker's impedance from 10 to 200 Hz. In the bass it shows two peaks. The low point between them is the
-box's tuning. It should be 29.6 Hz with 35 g on each radiator.
+The box is tuned to 29.6 Hz by the 35 g on each radiator (10.2). This check shows whether the built box came out there.
 
-- Adding 1 g to each radiator lowers it by about 0.13 Hz (each radiator moves 76.7 g of its own, plus the 35 g
-  added).
+**How to measure.** Measure the impedance at the binding posts from 10 to 200 Hz, at a low level: REW's impedance
+measurement (an audio interface with two inputs and a reference resistor, as REW's help describes it) or a
+ready-made impedance meter.
+
+**What to read.** The bass network across the woofer (Rz, Lz, Cz) flattens the curve, so the box's tuning does not
+show as the classic dip between two tall peaks. Look for:
+
+- a peak near 16 Hz (about 14 Ω);
+- then the lowest point, near **27.5 Hz** (about 3 Ω);
+- then a small bump near 38 Hz (about 4 Ω).
+
+That low point sits 2 Hz below the tuning: with the crossover as listed it reads 27.5 Hz when the box is tuned to
+29.6 Hz. The tolerances of the crossover parts move it by less than 0.2 Hz. A second dip near 52 Hz belongs to the bass
+network, not to the box: ignore it.
+
+**What to do.**
+
+- Within ±1 Hz of 27.5 Hz, leave it as it is.
+- Too high: add mass. Too low: take some off. About 9 g on each radiator moves the low point by 1 Hz (adding lowers
+  it). Change both radiators by the same amount.
 - A box 1 L smaller raises it by about 0.2 Hz.
 
-Within ±1 Hz of 29.6, leave it as it is.
+**Woofer alone (optional).** Measured at the woofer's own terminals, with nothing else connected, the classic shape
+shows: peaks near 19 and 45 Hz (26 to 30 Ω), with the dip between them at 29.4 Hz.
+
+**Rub check.** Play a 25 to 35 Hz tone, fairly loud, and listen at each radiator for scraping or rattling. The weights
+hang on a horizontal axis.
 
 ## 14. Why it is built this way
 
@@ -488,10 +603,15 @@ of the public copy. These are the ones that matter for building:
 - **The box's height comes from the 50 L of net air.** It was 750 tall, then 760 when the corner blocks took 0.55 L,
   then 771 when the walls went from 18 to 19 mm (owner). The woofer and the boards are placed from the top, so each
   added height went in below them.
+- **The corner cuts sit on backing blocks.** The cut's plane passes 11.5 inside the box's inner corner, so without a
+  block it would open the box. 40 x 40 rather than the floor's 60 x 60: 60 would reach over the woofer's cut-out and
+  onto its top T-nuts.
 - **T-nuts, not wood screws.** Wood screws in MDF strip after the drivers have been taken out twice.
 - **The screws clamp the glue; they are not the joint.** A bead of sealant on every inside joint makes it airtight.
-- **The braces stop at the drivers.** The upper brace sits under the woofer's cut-out and 2 mm under its lowest
-  T-nuts' flanges, and the radiators sit between the braces with 6 mm round their keep-out. The lowest panel resonance
+- **The braces stop at the drivers.** The upper brace's top face sits 303.5 below the top, a height of its own: it
+  was set just under the woofer's lowest T-nuts when the woofer sat 55 mm lower, and stayed when the woofer moved up
+  (the woofer's cut-out ends 64 above it), so the radiators, the boards and the heat sink kept their places. The
+  radiators sit between the braces with 6 mm round their keep-out. The lowest panel resonance
   is 426 Hz, close to an octave above the 220 Hz crossover. The calculation treats the panel edges as simply
   supported, so the real figure is higher.
 - **The 2° tilt costs nothing at the crossover.** It moves the coax 10 mm back from the woofer as seen from the

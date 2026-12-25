@@ -19,26 +19,6 @@
    "air gap height 6 (= top plate)": 5.91
   }
  },
- "Z004102_LF": {
-  "source": "datasheets/Sica_Z004102_2023.pdf (SICA 6,5 C 1,5 CP, sheet dated 14/12/23)",
-  "px_per_mm": 4.277,
-  "motor_front_mm_behind_flange_front": 44.66,
-  "front_plate_mm_behind_flange_front": [
-   44.66,
-   52.61
-  ],
-  "front_plate_thickness_mm": 7.95,
-  "magnet_thickness_mm": 20.11,
-  "back_plate_thickness_mm": 5.85,
-  "acoustic_centre_mm_behind_flange_front": 48.64,
-  "acoustic_centre_if_plate_is_gap_depth_5mm": 47.16,
-  "printed_checks": {
-   "motor height 34.0": 33.9,
-   "flange front to motor 45.0": 44.66,
-   "very top to flange front 0.5": 0.58
-  },
-  "note": "the front plate is drawn 8.0 mm thick while the sheet gives a 5 mm magnetic gap depth; the centre of the drawn plate and the centre of a 5 mm gap at the plate front differ by about 1.5 mm"
- },
  "Z002810_LF": {
   "source": "datasheets/Sica_Z002810_2023.pdf (SICA 5,5 C 1,5 CP, sheet dated 14/12/23)",
   "px_per_mm": 4.871,

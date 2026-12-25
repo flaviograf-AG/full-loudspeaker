@@ -4,7 +4,7 @@ on one amplifier, summed as complex pressures.
 The solver is the textbook chain (ABCD) matrix of a two-port ladder: a few lines of complex algebra, the same thing
 VituixCAD and XSim do internally (both installed, GUI only, no scripting, so they stay the owner's cross-check and
 the tool for the final crossover from measurements). It is checked against closed forms and against SICA's own
-crossover for each coax, which SICA measured (data sheet p. 3, traced by sica_trace.py).
+crossover for the coax, which SICA measured (data sheet p. 3, traced by sica_trace.py).
 
 Prior art checked: VituixCAD, XSim (installed; no scripting), loudspeaker-sim's crossover.rs (owner's; ladder of
 fixed topologies driving T/S models, cannot take traced FRD/ZMA per branch from a script), lcapy / PySpice
@@ -17,12 +17,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def sica_file(code, part, kind, measured=True):
-    """a SICA driver file: the measured one where SICA sent it (analysis/sica_<code>/<code>_<part>.<kind>, written by
-    sica_measured.py; the 5.5 since 2026-12-23), else the one traced from the data sheet (<code>_<part>_traced.<kind>,
-    sica_trace.py). measured=False: always the traced one."""
-    folder = os.path.join(HERE, 'sica_' + code.lower())
-    path = os.path.join(folder, '%s_%s.%s' % (code, part, kind))
-    return path if measured and os.path.exists(path) else os.path.join(folder, '%s_%s_traced.%s' % (code, part, kind))
+    """a SICA driver file: the measured one SICA sent (analysis/sica_<code>/<code>_<part>.<kind>, written by
+    sica_measured.py, since 2026-12-23), or with measured=False the one traced from the data sheet
+    (<code>_<part>_traced.<kind>, sica_trace.py)."""
+    return os.path.join(HERE, 'sica_' + code.lower(), '%s_%s%s.%s' % (code, part, '' if measured else '_traced', kind))
 
 
 # ---------- parts: each is a function of frequency returning a complex impedance
@@ -103,10 +101,9 @@ def db(p):
     return 20 * np.log10(np.abs(p) / 20e-6 + 1e-30)
 
 
-# SICA's own crossover for each coax (data sheet p. 3): woofer coil mH; tweeter series R ohm, C uF, shunt coil mH, C uF
-SICA_XOVER = {'Z004102': dict(lw=1.6, rt=3.3, c1=2.2),      # ZC04102, 27/06/2023
-              'Z002810': dict(lw=1.5, rt=5.6, c1=1.5)}      # ZC02810, 27/06/2023; both: woofer shunt 4.7 uF + 3.3 ohm,
-                                                            # tweeter shunt coil 0.36 mH, then 4.7 uF
+# SICA's own crossover for the coax (data sheet p. 3, ZC02810, 27/06/2023): woofer coil mH, then a shunt 4.7 uF + 3.3
+# ohm; tweeter series R ohm, C uF, a shunt coil 0.36 mH, then 4.7 uF
+SICA_XOVER = {'Z002810': dict(lw=1.5, rt=5.6, c1=1.5)}
 
 
 def sica_check(code, dcr_coil=0.5):

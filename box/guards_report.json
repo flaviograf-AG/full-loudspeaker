@@ -2,23 +2,23 @@
  "woofer": {
   "shape": "T",
   "azimuths_deg": [
-   -55.0,
-   55.0,
+   -64.0,
+   64.0,
    180.0
   ],
   "anchor_r": 124.5,
   "anchors_xz": [
    [
-    -101.984,
-    262.012
+    -111.9,
+    300.179
    ],
    [
-    101.984,
-    262.012
+    111.9,
+    300.179
    ],
    [
     0.0,
-    66.101
+    121.101
    ]
   ],
   "moving_front_mm": 26.7,
@@ -26,10 +26,11 @@
   "measured_nearest_to_mdf_in_cone_area_mm": 31.0,
   "foot_to_frame_mm": 2.0,
   "flange_to_frame_mm": 0.5,
-  "to_head_mm": 21.79,
+  "to_head_mm": 79.49,
   "overlaps_head": false,
-  "hole_edge_to_side_panel_inner_face_mm": 4.02,
-  "flange_to_box_edge_mm": 21.02
+  "hole_edge_to_side_panel_inner_face_mm": -5.9,
+  "flange_to_box_edge_mm": 11.1,
+  "flange_to_cut_edge_mm": 7.51
  },
  "radiator": {
   "shape": "X",
@@ -97,12 +98,12 @@
   },
   "bores": [
    [
-    -101.98,
-    71.41
+    -111.9,
+    54.58
    ],
    [
-    101.98,
-    71.41
+    111.9,
+    54.58
    ],
    [
     0.0,
@@ -111,7 +112,7 @@
   ],
   "bore_d": 10.2,
   "bore_error_mm": [
-   0.0001,
+   0.0,
    0.0002,
    0.0003
   ]
@@ -182,8 +183,8 @@
    "starts_in_air": 0,
    "starts_in_air_at": [],
    "size_mm": [
-    215.0,
-    206.9,
+    234.8,
+    190.1,
     49.1
    ],
    "cm3": 36.7,

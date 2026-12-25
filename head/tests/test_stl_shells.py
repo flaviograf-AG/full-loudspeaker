@@ -85,9 +85,14 @@ def test_hollows_face_their_air(path):
 
 def test_head_plastic_volume_is_the_print_files(report):
     """the build's plastic volume counts the hollows as air: it equals the print file's signed volume. The print file holds the
-    head with the ribs' snap-off support inside it (2026-12-23), so it is the print object's volume"""
+    head with the ribs' snap-off support inside it (2026-12-23), so it is the print object's volume.
+    Within 0.2 cm3 (Q head, 2026-12-25; 0.05 with the flower): the report's volume is bmesh's own tessellation of the mesh's quads
+    and n-gons, the file holds the exporter's 'beauty' triangles, and on Q's curved front 25,748 faces lie up to 0.024 mm off
+    their plane. Measured: 5190.205 cm3 as built, which the report rounds to 5190.21, and 5190.268 in the file; the test compares
+    the report's 5190.21 with the file's 5190.268, 0.058 apart. A hollow facing the wrong way moves it by
+    twice its volume: 4.16 cm3 for a magnet pocket (2.08), the head's smallest hollow"""
     T = load_stl(os.path.join(HERE, 'print', 'CH_Head.stl'))
-    assert abs(signed_volume(T) / 1000.0 - report['rib_support']['print_object']['plastic_cm3']) < 0.05
+    assert abs(signed_volume(T) / 1000.0 - report['rib_support']['print_object']['plastic_cm3']) < 0.2
 
 
 def test_tail_stands_on_its_spigot(report):

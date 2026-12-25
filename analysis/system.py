@@ -9,13 +9,15 @@ Sources (manufacturers' data; nothing measured here yet):
   238 and 400 Hz) where its impedance is smooth to 0.01 ohm, so the ripple is the measurement's (room, or SB's own
   near-field splice), not the driver's; above it the ceramic cone rises 1-3 dB toward its 4 kHz breakup, which only the
   measurement has. 400-700 Hz is where the two differ least (1.3 dB max-min; 3.5 dB at 120-190 Hz). Then the box front's textbook baffle step (one pole, f = 115 / width;
-  Linkwitz, Olson), half space -> full space below it. ESTIMATE: a BEM of box and head would replace it (the TL v2
-  pipeline, waveguide_bem.py, needs bempp-cl installed). The two other woofers (T/S only) stay for the bass study.
+  Linkwitz, Olson), half space -> full space below it. ESTIMATE in the fit: the boundary-element run of the box with the Q
+  head on it (head_bem.py, in .venv-bem; head_gain.json's woofer_box, read by box_step() below) replaces it since the
+  crossover refit of 2026-12-25 (USE_HEAD). The two other woofers (T/S only) stay for the bass study.
 - coax mid and tweeter (SICA 5.5 C 1.5 CP, Z002810, since 2026-12-19): SICA's measured curves (since 2026-12-23;
   sica_measured.py: sica_z002810/*.frd, *.zma, minimum phase), the mid moved from SICA's 8 L vented test box into the
-  closed bubble by the ratio of the two T/S models, and what the printed head adds at 0-60 degrees (TL v2 BEM,
-  head_gain.json: TL v2 analysis/waveguide/gain.json at 9d32b71, copied 2026-12-23; run with the 6.5's cone, the mid's
-  spread moved to the 5.5's cone by cone_spread: an ESTIMATE).
+  closed bubble by the ratio of the two T/S models; off axis, SICA's polar plots (data sheet page 2, read by
+  sica_trace.py into sica_z002810/polar.json; since 2026-12-24): level only, no extra delay off axis. IN THE FIT since
+  the crossover refit of 2026-12-25: what the printed head itself does to the response and its spread, simulated for the
+  Q head (head_gain.json, 2026-12-25; head_gain() below, USE_HEAD); to be confirmed by measuring the built speaker.
 - crossover parts: xover.py. Iron-core coils for the woofer (DCR 0.06 ohm/mH, e.g. Jantzen P-Core), air-core
   1.0-1.2 mm for the coax (0.35 ohm/mH): Claude's calls, stated in the note.
 - the woofer's compensation network (owner's choice, 2026-12-23): a series R-L-C across the woofer. Without it the
@@ -44,11 +46,12 @@ C0 = 343.2
 ANGLES = ('0', '10', '20', '30', '40', '50', '60')
 WINDOW = ('0', '10', '20', '30')
 WIDTH_M = 0.26
-SPACING_M = 0.287          # woofer centre below the coax centre
-# the woofer's acoustic centre behind the coax's: from the head's layout (head/layout.py acoustic_offset_mm), read there so the
-# two cannot drift apart. 2.82 mm with the SICA 5.5 at its 23-degree cone (2026-12-19); the 6.5 head gave 4.7.
+# the woofer's centre below the coax's and its acoustic centre behind the coax's: from the head's layout (head/layout.py
+# WOOFER_Z and acoustic_offset_mm), read there so the two cannot drift apart. The Q head: 232 mm (287 until 2026-12-24, a typed-in
+# copy) and 1.55 mm (2.82 with the flower front).
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'head'))
 import layout as _layout                                       # noqa: E402
+SPACING_M = (_layout.Z4 - _layout.WOOFER_Z) / 1000.0
 WOOFER_BEHIND_M = _layout.acoustic_offset_mm() / 1000.0
 LISTEN_M = 3.0
 K_IRON, K_AIR = 0.06, 0.35  # coil resistance per mH
@@ -119,8 +122,49 @@ def pr_choice(drv):
 
 
 def baffle_step(width_m=WIDTH_M):
+    """the textbook baffle step (one pole, f = 115 / width; Linkwitz, Olson): half space -> full space. Used for the bass
+    study's other box widths; the owner's box takes box_step() instead"""
     w0 = 2 * np.pi * 115.0 / width_m
     return (S / w0 + 0.5) / (S / w0 + 1)
+
+
+# The printed head and the box, by the boundary-element method (head_bem.py, fitted by head_gain.py; 2026-12-24). None if
+# head_gain.json is missing; USE_HEAD = False switches it off (the model as it was before, for comparison).
+_HG = os.path.join(HERE, 'head_gain.json')
+HEAD = json.load(open(_HG, encoding='utf-8')) if os.path.exists(_HG) else None
+USE_HEAD = True    # on since the crossover refit of 2026-12-25 (the fit before it, 2026-12-24, had it off)
+
+
+def _curve(f, db, later, f0=None, db0=None):
+    """a complex gain on F from dB and degrees-later on frequencies f (interpolated on log f, held beyond the ends); with f0,
+    one more point below (db0, 0 degrees): where the gain must end at the lowest frequencies"""
+    f, db, later = list(f), list(db), list(later)
+    if f0 is not None:
+        f, db, later = [f0] + f, [db0] + db, [0.0] + later
+    x = np.log10(f)
+    return 10 ** (np.interp(np.log10(F), x, db) / 20) * np.exp(-1j * np.radians(np.interp(np.log10(F), x, later)))
+
+
+def head_gain(part, ang, plane='side'):
+    """what the printed head adds to SICA's measured curve for part 'woofer' (the coax's mid, SICA's word) or 'tweeter', at
+    angle ang in plane 'side', 'up' or 'down': the head (on the box below 1.35 kHz) against SICA's test box at the same angle,
+    the mean of eight descriptions of the cone (head_gain.py). Towards 20 Hz both radiate alike (0 dB); above 8 kHz it fades
+    to 0 dB by 10 kHz (not computed: the driver beams there and the edge gets little sound). 1 when switched off."""
+    if HEAD is None or not USE_HEAD:
+        return np.ones_like(F, dtype=complex)
+    h = HEAD[part]
+    return _curve(h['freq_hz'], h['ratio_db'][plane][str(int(ang))], h['ratio_later_deg'][plane][str(int(ang))], 20.0, 0.0)
+
+
+def box_step(plane='side', ang=0):
+    """the woofer on the box with the head on it, against the same woofer (a flat piston) in an endless wall: the box's own
+    step from half space to full space, by the boundary-element method (60 Hz - 1.35 kHz, held above; towards 20 Hz it ends at
+    -6.02 dB, the exact low-frequency limit). The one-pole baffle_step when switched off."""
+    if HEAD is None or not USE_HEAD:
+        return baffle_step(WIDTH_M)
+    h = HEAD['woofer_box']
+    return _curve(h['freq_hz'], h['box_step_db'][plane][str(int(ang))], h['box_step_later_deg'][plane][str(int(ang))],
+                  20.0, 20 * math.log10(0.5))
 
 
 def woofer(drv=None, pr=None, n_pr=2, vb_l=50.0, width_m=WIDTH_M):
@@ -140,7 +184,7 @@ def woofer(drv=None, pr=None, n_pr=2, vb_l=50.0, width_m=WIDTH_M):
     else:
         shift = drv['sens_2v83_db'] - float(bp.simulate(drv, vb_l, None, 0, np.array([400.0]), ql=math.inf)['spl_half_db'][0])
         half = model * 10 ** (shift / 20)
-    p = half * baffle_step(width_m)
+    p = half * (box_step() if width_m == WIDTH_M else baffle_step(width_m))
     bare = dict({k: v for k, v in drv.items() if k not in ('ze_k', 'ze_n')}, Le=0.0)       # the coil a plain Re
     box = np.abs(bp.simulate(bare, vb_l, pr, n_pr, F, ql=10.0, volts=2.83)['U'] * F)
     nat = np.where(F < 400, np.minimum(box / box[np.argmin(abs(F - 400))], 1.0), 1.0)
@@ -149,48 +193,29 @@ def woofer(drv=None, pr=None, n_pr=2, vb_l=50.0, width_m=WIDTH_M):
                 model_shift_db=shift, drv=drv)
 
 
-# ---------- the coax. The owner chose the SICA 5.5 C 1.5 CP (Z002810) on 2026-12-19, for its flatter mid near the
-# tweeter crossover and its wider spread there; the 6.5 C 1.5 CP (Z004102) stays for comparison. T/S from each data
-# sheet (driver pages dated 14/12/23; Z004102 as TL v2 tl_model.DRV); SICA's vented test box from page 1 of each.
+# ---------- the coax: the owner's SICA 5.5 C 1.5 CP (Z002810, chosen 2026-12-19). T/S from SICA's data sheet (driver
+# page dated 14/12/23; the same on SICA's product page); SICA's vented test box from page 1.
 COAXES = {
-    'Z004102': dict(name='SICA 6.5 C 1.5 CP', Re=5.1, Le=0.44e-3, Bl=7.21, Mms=13.1e-3, Cms=745e-6, Qms=6.09, Sd=122.7e-4,
-                    fs=50.8, test_box_l=18.0, test_fb_hz=55.0),
     'Z002810': dict(name='SICA 5.5 C 1.5 CP', Re=5.1, Le=0.50e-3, Bl=7.89, Mms=10.6e-3, Cms=621e-6, Qms=4.67, Sd=78.5e-4,
                     fs=62.0, test_box_l=8.0, test_fb_hz=68.0),
 }
 for _c in COAXES.values():
     _c['Rms'] = 2 * np.pi * _c['fs'] * _c['Mms'] / _c['Qms']
 COAX = 'Z002810'
-# The bubble's net air: the closed head as built round the 5.5 at 23 deg (head/closed_head_report.json, net_l: 14.14 L on
-# 2026-12-19; the 6.5 head had 14.44), read from the build's report so the two cannot drift apart
+# The bubble's net air: the closed head as built (head/closed_head_report.json, net_l), read from the build's report so
+# the two cannot drift apart
 BUBBLE_L = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'head',
                                        'closed_head_report.json'), encoding='utf-8'))['bubble']['net_l']
-GAIN = json.load(open(os.path.join(HERE, 'head_gain.json')))     # TL v2's BEM of the head (see the top)
+POLAR = json.load(open(os.path.join(HERE, 'sica_' + COAX.lower(), 'polar.json'), encoding='utf-8'))   # SICA's polar plots
 
 
-def head_gain(src, ang):
-    g = np.log10(F)
-    x = np.log10([40.0] + GAIN[src]['freq_hz'])
-    mag = np.interp(g, x, [0.0] + GAIN[src]['gain_db'][ang])
-    ph = np.interp(g, x, [0.0] + GAIN[src]['later_deg'][ang])
-    return 10 ** (mag / 20) * np.exp(-1j * np.radians(ph))
-
-
-def piston(code, ang):
-    """|2 J1(x) / x|, x = k a sin(angle): a flat piston of the coax cone's effective radius (from Sd) in a wall"""
-    from scipy.special import j1
-    a = math.sqrt(COAXES[code]['Sd'] / math.pi)
-    x = np.maximum(W / C0 * a * math.sin(math.radians(float(ang))), 1e-9)
-    return np.abs(2 * j1(x) / x)
-
-
-def cone_spread(code, ang):
-    """TL v2's BEM moved the 6.5's cone (seven rings) in the head. For another coax its mid's spread is moved by the
-    ratio of two flat pistons of the two cones' radii, each floored at -20 dB so that the 6.5's first null (4 kHz at
-    60 degrees) cannot blow the ratio up. ESTIMATE: a BEM run of the reworked head (waveguide_bem.py) would replace it."""
-    if code == 'Z004102':
-        return np.ones_like(F)
-    return np.maximum(piston(code, ang), 0.1) / np.maximum(piston('Z004102', ang), 0.1)
+def polar_gain(part, ang):
+    """SICA's polar plot (data sheet page 2) for part 'woofer' (the coax's mid) or 'tweeter': the level at angle ang
+    (degrees, either side) against on axis, on F. SICA plots five frequencies an octave apart; between them the level
+    in dB is interpolated on log f, beyond them held. Level only: SICA gives no phase, so no extra delay off axis."""
+    p = POLAR[part]
+    at = [np.interp(abs(float(ang)), POLAR['angle_deg'], p['db'][str(h)]) for h in p['hz']]
+    return 10 ** (np.interp(np.log10(F), np.log10(p['hz']), at) / 20)
 
 
 _COIL = {}
@@ -219,7 +244,7 @@ def _sica_cone(code, zbox):
 
 def mid(code=None):
     """the coax's mid in the bubble: SICA's curve (xo.sica_file) moved from SICA's vented test box into the closed bubble by
-    the ratio of the two T/S models, then the head (TL v2 BEM) and the cone's spread. u: cone velocity in the bubble."""
+    the ratio of the two T/S models; off axis SICA's polar plot (polar_gain). u: cone velocity in the bubble."""
     code = code or COAX
     c = COAXES[code]
     rho = bp.RHO
@@ -234,7 +259,7 @@ def mid(code=None):
     out_b = u_b * c['Sd']
     pub = xo.on_grid(F, xo.sica_file(code, 'woofer', 'frd'), 'frd')
     base = pub * out_b / out_s
-    return dict(p={a: base * head_gain('woofer', a) * cone_spread(code, a) for a in ANGLES}, z=z_b, u=u_b)
+    return dict(p={a: base * polar_gain('woofer', a) * head_gain('woofer', a) for a in ANGLES}, z=z_b, u=u_b)
 
 
 def tweeter(code=None):
@@ -244,7 +269,7 @@ def tweeter(code=None):
     pub = xo.on_grid(F, path, 'frd')
     pub = np.where(F < f0, pub * (F / f0) ** 4, pub)                   # below the data: falls off (it is filtered anyway)
     z = xo.on_grid(F, xo.sica_file(code, 'tweeter', 'zma'), 'zma')
-    return dict(p={a: pub * head_gain('tweeter', a) for a in ANGLES}, z=z)
+    return dict(p={a: pub * polar_gain('tweeter', a) * head_gain('tweeter', a) for a in ANGLES}, z=z)
 
 
 # ---------- targets and networks
@@ -260,21 +285,32 @@ def pw_mean(ps):
 
 def networks_a(x):
     """x: woofer series L1 mH, shunt C1 uF, and across the woofer the compensation network Rz ohm + Lz mH (iron core) +
-    Cz uF in series; mid series C2 uF, shunt L2 mH, series L3 mH, shunt C3 uF + R3, series Rm; tweeter series Rt, C4 uF,
-    shunt L4 mH, C5 uF. (A 3rd-order woofer low-pass, option B until 2026-12-23, lifted 60 Hz by 4 dB: removed.)"""
-    l1, c1, c2, l2, l3, c3, r3, rm, rt, c4, l4, c5, rz, lz, cz = x
+    Cz uF in series; mid series Rm, C2 uF, shunt L2 mH, series L3 mH, shunt C3 uF; tweeter series Rt, C4 uF, shunt L4 mH,
+    C5 uF. 14 parts (owner's option A, 2026-12-24): the resistor in series with C3 (SICA's own network has one) is
+    gone, as the fit drove it to about 0.5 ohm and taking it out changed nothing measurable (scratch study of
+    2026-12-24: window rms 0.72 dB with it and without). (A 3rd-order woofer low-pass, option B until 2026-12-23,
+    lifted 60 Hz by 4 dB: removed.)"""
+    l1, c1, c2, l2, l3, c3, rm, rt, c4, l4, c5, rz, lz, cz = x
     w = [series(L(l1 * 1e-3, K_IRON * l1)), shunt(C(c1 * 1e-6)), shunt(ser(R(rz), L(lz * 1e-3, K_IRON * lz), C(cz * 1e-6)))]
     m = [series(R(rm)), series(C(c2 * 1e-6)), shunt(L(l2 * 1e-3, K_AIR * l2)), series(L(l3 * 1e-3, K_AIR * l3)),
-         shunt(ser(C(c3 * 1e-6), R(r3)))]
+         shunt(C(c3 * 1e-6))]
     t = [series(R(rt)), series(C(c4 * 1e-6)), shunt(L(l4 * 1e-3, K_AIR * l4)), series(C(c5 * 1e-6))]
     return w, m, t
 
 
 # Start: textbook LR2 at 220 Hz for a 4 ohm woofer (L = 2R/w, C = 1/(2Rw)), SICA's values in the coax network, and the
 # compensation network the first test found (2026-12-23: 4.8 ohm, 13 mH, 650 uF, tuned to 54 Hz)
-X0 = [5.5, 100.0, 100.0, 6.0, 1.6, 4.7, 3.3, 1.0, 4.0, 2.2, 0.36, 4.7, 4.8, 13.0, 650.0]
-LO = [1.0, 20, 20, 0.5, 0.2, 0.5, 0.5, 0.01, 0.01, 0.5, 0.05, 0.5, 0.5, 1.0, 50.0]
-HI = [8.0, 330, 330, 12, 3, 20, 10, 20, 10, 15, 1.5, 20, 30.0, 60.0, 3000.0]     # Rm to 20 ohm (2026-12-23: 10.3 wanted)
+X0 = [5.5, 100.0, 100.0, 6.0, 1.6, 4.7, 1.0, 4.0, 2.2, 0.36, 4.7, 4.8, 13.0, 650.0]
+LO = [1.0, 20, 20, 0.5, 0.2, 0.5, 0.01, 0.01, 0.5, 0.10, 0.5, 0.5, 1.0, 50.0]
+# L4 (the tweeter's shunt coil) from 0.10 mH (0.05 until the refit of 2026-12-25): with the head in the model the fit
+# took it to 0.063 mH, a shunt of 3 ohm at 8 kHz, for no gain (window rms 0.77 dB either way); with stocked parts that
+# put 71 W of a 100 W sine in Rt (20 W) at 8 kHz against 28 W, and left the window less flat (worst 2.33 against
+# 2.15 dB). From 0.10 the tweeter's network comes out as before: 4.3 ohm, 2.7 uF, 0.12 mH, 18 uF (scratch study).
+HI = [8.0, 330, 330, 12, 3, 20, 20, 10, 15, 1.5, 20, 30.0, 60.0, 3000.0]     # Rm to 20 ohm (2026-12-23: 10.3 wanted)
+XO_MIN_HZ = 3000.0        # SICA's minimum crossover for the 5.5's tweeter (product page: "HF recommended crossover 3.0 kHz")
+XO_HI_HZ = 3150.0         # the mid-tweeter pins: a sixteenth of an octave above it, so that rounding to stocked parts
+                          # (+-1/50 octave, parts_round) keeps the crossing at XO_MIN_HZ or above (owner, 2026-12-24)
+XO_MARGIN_DB = 0.5        # see fit(): below XO_MIN_HZ the tweeter stays this much under the mid
 Z_MIN = 3.2               # ohm, 80 % of 4 (IEC 60268-5): dips below it are penalised. Since the compensation network
                           # (2026-12-23) only the dip just below the box's tuning (about 27 Hz) stays under it
 
@@ -306,7 +342,7 @@ def default_level(drv):
     return float(np.mean(xo.db(drv['w']['p'][m] / drv['w']['nat'][m]))) - 0.7
 
 
-def fit(drv, f_lo=220.0, f_hi=3000.0, level=None, net=None, x0=None, lo=None, hi=None, pols=None, free_level=True, flat_from=30.0):
+def fit(drv, f_lo=220.0, f_hi=XO_HI_HZ, level=None, net=None, x0=None, lo=None, hi=None, pols=None, free_level=True, flat_from=30.0):
     """All parts at once, as VituixCAD's optimiser: the listening-window sum (0-30 deg, power average) flat at
     `level` over the box's own bass roll-off, flat_from (30 Hz since 2026-12-23: the bass must follow the woofer's own
     from there; 40 Hz before) to 16 kHz. No branch may exceed a 12 dB/oct Linkwitz-Riley
@@ -315,7 +351,7 @@ def fit(drv, f_lo=220.0, f_hi=3000.0, level=None, net=None, x0=None, lo=None, hi
     2026-12-23, plan rulings) costs a worse bass from 30 to 300 Hz (-1.27 against -0.73 dB), a lower load (2.74 against
     2.98 ohm) and three times the compensation capacitor (1760 uF), and gains no maximum output (travel per dB does not
     depend on the filter), so it is allowed.
-    Both crossover points are pinned (see pins). Every polarity pairing of mid and tweeter is tried; the best
+    Both crossover points are pinned (see pins), and the mid-tweeter one may not fall below f_hi. Every polarity pairing of mid and tweeter is tried; the best
     one is returned. free_level: the system's level may be up to 4 dB below `level` (the woofer's own full-space
     level), never above it: the coax is padded down to the woofer, and no filter may lift the woofer (2026-12-23:
     allowed 4 dB above, the fit sat 2.2 dB above and reached it at 80 Hz through the coil's resonance with the cone)."""
@@ -333,6 +369,9 @@ def fit(drv, f_lo=220.0, f_hi=3000.0, level=None, net=None, x0=None, lo=None, hi
     # the crossover points are the owner's (220 Hz) and SICA's minimum for its tweeter (3 kHz): at each, both
     # branches are 6 dB below the target level (Linkwitz-Riley), within a sixth of an octave either side
     pins = [(k, (F > fc * 2 ** (-1 / 6)) & (F < fc * 2 ** (1 / 6))) for k, fc in ((0, f_lo), (1, f_lo), (1, f_hi), (2, f_hi))]
+    # and below f_hi the tweeter stays XO_MARGIN_DB under the mid: the two meet at f_hi or above, never below SICA's
+    # minimum (owner, 2026-12-24; the pins alone let the fit settle at 2.96 kHz, and with no margin it stayed there)
+    below = (F > XO_MIN_HZ / 2) & (F < XO_MIN_HZ)
     llo, lhi = np.log(lo), np.log(hi)
     best = None
     for pol in (pols or [(1, 1, 1), (1, -1, 1), (1, 1, -1), (1, -1, -1)]):
@@ -348,6 +387,8 @@ def fit(drv, f_lo=220.0, f_hi=3000.0, level=None, net=None, x0=None, lo=None, hi
             for k, band in pins:
                 got = pw_mean([r[a]['each'][k] for a in WINDOW])
                 out.append((20 * np.log10(got / p_t / nat) + 6)[band] * 2)
+            tw_over = 20 * np.log10(pw_mean([r[a]['each'][2] for a in WINDOW]) / pw_mean([r[a]['each'][1] for a in WINDOW]))
+            out.append(np.clip(tw_over + XO_MARGIN_DB, 0, None)[below] * 4)
             out.append(np.clip(Z_MIN - np.abs(r['0']['zin']), 0, None) * 3)
             return np.concatenate(out)
         dlo = -4.0 if free_level else -1e-6
@@ -371,7 +412,7 @@ def summary(best, drv, net=None):
                 z_min_ohm=round(float(np.abs(r['0']['zin']).min()), 2), r=r)
 
 
-NAMES = ['L1 mH', 'C1 uF', 'C2 uF', 'L2 mH', 'L3 mH', 'C3 uF', 'R3 ohm', 'Rm ohm', 'Rt ohm', 'C4 uF', 'L4 mH', 'C5 uF', 'Rz ohm',
+NAMES = ['L1 mH', 'C1 uF', 'C2 uF', 'L2 mH', 'L3 mH', 'C3 uF', 'Rm ohm', 'Rt ohm', 'C4 uF', 'L4 mH', 'C5 uF', 'Rz ohm',
          'Lz mH', 'Cz uF']
 
 

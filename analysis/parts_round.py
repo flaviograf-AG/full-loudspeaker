@@ -1,20 +1,21 @@
 """parts_round.py - the fitted crossover rounded to parts that are stocked, and the response checked again with them.
 
 Method (as VituixCAD's optimiser and XSim are used by hand): round one part at a time to the stocked values next to it,
-refit all the parts not yet rounded after each, keep the candidate that leaves the lowest cost; coils first (their
-resistance comes with the part), then the capacitors, the resistors last (they take up what is left). Real coil
-resistances and electrolytic capacitors' ESR replace the per-mH estimates of system.py once a part is chosen. Big
-capacitors may be two or three stocked values in parallel, resistors two in series. Then a tolerance spread: each part
-drawn within its tolerance (Monte Carlo), the listening window's spread reported.
+refit all the parts not yet rounded after each, keep the candidate that leaves the lowest cost (of those within 0.3 %
+of it, the cheapest, then the smallest); coils first (their resistance comes with the part), then the capacitors, the
+resistors last (they take up what is left). Real coil resistances and electrolytic capacitors' ESR replace the per-mH
+estimates of system.py once a part is chosen. One stocked part per position, never two in parallel or in series
+(owner's option A, 2026-12-24: fewer parts in the signal; the scratch study of that day found the same response).
+Then a tolerance spread: each part drawn within its tolerance (Monte Carlo), the listening window's spread reported.
 
-Part data (values stocked, resistance, ESR, sizes, tolerances) with their sources: analysis/parts_catalogue.json.
+Part data (values stocked, resistance, ESR, sizes, tolerances, prices) with their sources: analysis/parts_catalogue.json
+(quint-store, the owner's preferred shop, 2026-12-24; the 50 W resistor from elsewhere).
 Writes analysis/parts_bom.json (read by box/box_layout.py and box/build_board.py) and chart 19.
 
 Prior art checked: VituixCAD (optimiser with E-series rounding; the method copied, the program cannot be scripted);
 XSim (manual rounding); the "round the coils first, resistors last" order is the usual hand method (e.g. Troels
 Gravesen's and Jeff Bagby's write-ups); scipy's least_squares is system.fit's own.
 """
-import itertools
 import json
 import math
 import os
@@ -31,14 +32,15 @@ from xover import series, shunt, L, C, R, ser                         # noqa: E4
 
 CAT = json.load(open(os.path.join(HERE, 'parts_catalogue.json'), encoding='utf-8'))
 
-# the 15 parts of system.networks_a, in its order, with the family each is bought from
+# the 14 parts of system.networks_a, in its order, with the family each is bought from. Rm and Rt: 20 W (the audit
+# of 2026-12-24 found up to 16 W in them from a 100 W sine), Rz: 50 W on its plate (see test_hot_resistor)
 PARTS = [('L1', 'iron_coil'), ('C1', 'bipolar'), ('C2', 'bipolar'), ('L2', 'air_coil'), ('L3', 'air_coil'), ('C3', 'film'),
-         ('R3', 'resistor_5w'), ('Rm', 'resistor_10w'), ('Rt', 'resistor_10w'), ('C4', 'film'), ('L4', 'air_coil'),
-         ('C5', 'film'), ('Rz', 'resistor_50w'), ('Lz', 'iron_coil'), ('Cz', 'bipolar')]
-ORDER = ['Lz', 'L1', 'L2', 'L3', 'L4', 'Cz', 'C1', 'C2', 'C5', 'C3', 'C4', 'Rz', 'Rm', 'Rt', 'R3']
+         ('Rm', 'resistor_20w'), ('Rt', 'resistor_20w'), ('C4', 'film'), ('L4', 'air_coil'), ('C5', 'film'),
+         ('Rz', 'resistor_50w'), ('Lz', 'iron_coil'), ('Cz', 'bipolar')]
+ORDER = ['Lz', 'L1', 'L2', 'L3', 'L4', 'Cz', 'C1', 'C2', 'C5', 'C3', 'C4', 'Rz', 'Rm', 'Rt']
 IDX = {n: i for i, (n, _) in enumerate(PARTS)}
-MAX_PAR = dict(bipolar=3, film=2)        # capacitors in parallel at most
-MAX_SER = dict(resistor_10w=2, resistor_5w=1, resistor_50w=1)
+TIE = 0.02                    # candidates within 2 % of the best fit's cost count as the same sound: the window's rms
+                              # moves by about 0.03 dB (scratch study 2026-12-24: 0.3 % EUR 225, 2 % EUR 181 a speaker)
 
 
 def Cdf(c, df):
@@ -56,47 +58,29 @@ def net_with(chosen):
         return c['dcr'] if c else k * l
 
     def net(x):
-        l1, c1, c2, l2, l3, c3, r3, rm, rt, c4, l4, c5, rz, lz, cz = x
+        l1, c1, c2, l2, l3, c3, rm, rt, c4, l4, c5, rz, lz, cz = x
         k_i, k_a = sy.K_IRON, sy.K_AIR
         w = [series(L(l1 * 1e-3, dcr('L1', l1, k_i))), shunt(Cdf(c1 * 1e-6, df)),
              shunt(ser(R(rz), L(lz * 1e-3, dcr('Lz', lz, k_i)), Cdf(cz * 1e-6, df)))]
         m = [series(R(rm)), series(Cdf(c2 * 1e-6, df)), shunt(L(l2 * 1e-3, dcr('L2', l2, k_a))),
-             series(L(l3 * 1e-3, dcr('L3', l3, k_a))), shunt(ser(C(c3 * 1e-6), R(r3)))]
+             series(L(l3 * 1e-3, dcr('L3', l3, k_a))), shunt(C(c3 * 1e-6))]
         t = [series(R(rt)), series(C(c4 * 1e-6)), shunt(L(l4 * 1e-3, dcr('L4', l4, k_a))), series(C(c5 * 1e-6))]
         return w, m, t
     return net
 
 
 def candidates(name, family, target):
-    """stocked choices near the target: dicts with value, the parts that make it, resistance or ESR, sizes"""
-    fam = CAT[family]
-    singles = fam['parts']
-    out = []
-    if family.endswith('coil'):
-        for p in singles:
-            if 0.8 * target <= p['value'] <= 1.25 * target:
-                out.append(dict(value=p['value'], items=[p], dcr=p['dcr']))
-    elif family in ('bipolar', 'film'):
-        for n in range(1, MAX_PAR[family] + 1):
-            for combo in itertools.combinations_with_replacement(singles, n):
-                v = sum(p['value'] for p in combo)
-                if 0.84 * target <= v <= 1.16 * target:      # the refit of the parts not yet rounded takes up the rest
-                    out.append(dict(value=v, items=list(combo)))
-    else:
-        for n in range(1, MAX_SER[family] + 1):
-            for combo in itertools.combinations_with_replacement(singles, n):
-                v = sum(p['value'] for p in combo)
-                if 0.9 * target <= v <= 1.1 * target:
-                    out.append(dict(value=v, items=list(combo)))
-    # fewest parts first, then nearest; keep the few best of each count
-    out.sort(key=lambda c: (len(c['items']), abs(math.log(c['value'] / target))))
-    keep, seen = [], {}
-    for c in out:
-        k = len(c['items'])
-        if seen.get(k, 0) < (4 if k == 1 else 3):
-            keep.append(c)
-            seen[k] = seen.get(k, 0) + 1
-    return keep
+    """stocked parts near the target, one part each (option A): dicts with value, the part, its resistance (coils).
+    The nearest few values within -20/+25 % (coils), 16 % (capacitors) or 10 % (resistors), and always the nearest
+    stocked value below and above, however far (quint-store's electrolytics jump from 150 to 220 uF); the refit of the
+    parts not yet rounded takes up the rest. Every coil of those values: each wire gauge and core is a choice of its own."""
+    span = (0.8, 1.25) if family.endswith('coil') else (0.84, 1.16) if family in ('bipolar', 'film') else (0.9, 1.1)
+    parts = CAT[family]['parts']
+    stocked = sorted({p['value'] for p in parts})
+    near = [v for v in stocked if span[0] * target <= v <= span[1] * target]
+    values = set(sorted(near, key=lambda v: abs(math.log(v / target)))[:4])
+    values |= {max([v for v in stocked if v <= target], default=None), min([v for v in stocked if v >= target], default=None)}
+    return [dict(value=p['value'], items=[p], **({'dcr': p['dcr']} if 'dcr' in p else {})) for p in parts if p['value'] in values]
 
 
 def refit(drv, x, pol, fixed, chosen):
@@ -121,16 +105,18 @@ def round_all(drv, best):
             f2, c2 = dict(fixed), dict(chosen)
             f2[n], c2[n] = c['value'], c
             b = refit(drv, cur['x'], pol, f2, c2)
-            # a part more costs a little: one more part is worth 0.5 % of the cost
-            trials.append((b['cost'] * (1 + 0.005 * (len(c['items']) - 1)), c, b))
+            trials.append((b['cost'], c, b))
         if not trials:
             raise RuntimeError('no stocked %s near %.3g' % (n, target))
-        # of those within 0.3 % of the best, the smallest (a coil of 92 x 39 against one of 55 x 30 for the same sound)
+        # of those within TIE of the best, the cheapest, then the smallest (the same sound for less)
         top = min(t[0] for t in trials)
-        _, c, b = min([t for t in trials if t[0] <= top * 1.003], key=lambda t: part_volume_l(t[1]['items']))
+        _, c, b = min([t for t in trials if t[0] <= top * (1 + TIE)],
+                      key=lambda t: (part_eur(t[1]['items']), part_volume_l(t[1]['items'])))
         fixed[n], chosen[n], cur = c['value'], c, b
         log.append(dict(part=n, fitted=round(float(target), 4), chosen=c['value'], items=[p['label'] for p in c['items']],
-                        cost=round(b['cost'], 3), level=round(b['level'], 3)))
+                        cost=round(b['cost'], 3), level=round(b['level'], 3),
+                        tried=[dict(item=t[1]['items'][0]['label'], cost=round(t[0], 3), eur=t[1]['items'][0].get('eur'))
+                               for t in sorted(trials, key=lambda t: t[0])]))
     return cur, chosen, log
 
 
@@ -153,6 +139,11 @@ def tolerance_spread(drv, best, chosen, n=300, seed=1):
     return dict(worst_dev_db=dict(median=round(float(np.median(devs)), 2), p90=round(float(np.percentile(devs, 90)), 2),
                                   max=round(float(np.max(devs)), 2)),
                 band_db=dict(lo=np.percentile(curves, 5, axis=0), hi=np.percentile(curves, 95, axis=0)))
+
+
+def part_eur(items):
+    """price of the items (EUR); a part with none listed counts as free here and is reported as unpriced"""
+    return sum(p.get('eur', 0.0) for p in items)
 
 
 def part_volume_l(items):
@@ -195,7 +186,7 @@ def stresses(x, drv, chosen, v_rms=20.0):
     _, zin = sy.transfers(x, drv, net=net_with(chosen))
     vt = v_rms * zin / (zin + 0.1)                 # at the terminals, through the amplifier's 0.1 ohm
     el = dict(w=walk(w, drv['w']['z'], vt), m=walk(m, drv['m']['z'], vt), t=walk(t, drv['t']['z'], vt))
-    l1, c1, c2, l2, l3, c3, r3, rm, rt, c4, l4, c5, rz, lz, cz = x
+    l1, c1, c2, l2, l3, c3, rm, rt, c4, l4, c5, rz, lz, cz = x
     df = CAT['bipolar']['dissipation_factor']
     zc = lambda c, d=0.0: Cdf(c * 1e-6, d)(sy.F)
     zl = lambda l, n: 2j * np.pi * sy.F * l * 1e-3 + (chosen[n]['dcr'] if n in chosen else 0.0)
@@ -211,7 +202,6 @@ def stresses(x, drv, chosen, v_rms=20.0):
         'L2': (el['m'][2]['i'], el['m'][2]['v'], None),
         'L3': (el['m'][3]['i'], el['m'][3]['v'], None),
         'C3': (notch, notch * zc(c3), None),
-        'R3': (notch, notch * r3, np.abs(notch) ** 2 * r3),
         'Rt': (el['t'][0]['i'], el['t'][0]['v'], np.abs(el['t'][0]['i']) ** 2 * rt),
         'C4': (el['t'][1]['i'], el['t'][1]['v'], None),
         'L4': (el['t'][2]['i'], el['t'][2]['v'], None),
@@ -232,33 +222,60 @@ def stresses(x, drv, chosen, v_rms=20.0):
 
 
 # Jantzen publishes no saturation current for these coils, and no shop does. Jantzen lists L1 (000-5176) and Lz
-# (000-5241) as "Iron Core Coil With Discs" (Parts Express sells the series as "P-Core"), and with them the 1.0 mH
-# 000-5117: all 1.4 mm wire, all 46 mm tall, 45, 55 and 70 mm across (jantzen-audio.com). The one independent
-# measurement found (MTG Designs, "Inductor testing", parts 1-3) is of that 1.0 mH coil, bought as a Jantzen "1.0mH
-# 15 gauge P-Core", in series with a 4 ohm load, swept with a sine up to 1200 W: 0.5 % distortion (mostly the 3rd
-# harmonic, the core's hysteresis) at 50.5 V, about 12.3 A rms; high harmonics still low in the 1200 W sweep (67.9 V,
-# 16.6 A rms through 4 + 0.095 ohm), "not really reaching saturation". One height for every value: one core, more turns
-# (inferred). On one core the flux goes with sqrt(L) x I, so a coil of L mH reaches the same flux at sqrt(1.0 / L) of
-# the current (MTG measured 0.72-0.73 per doubling on one family of steel-cored coils; sqrt(1/2) = 0.71). Scaled so,
-# these are lower bounds for saturation, and the material is assumed unchanged since MTG's test.
+# (000-5241) as "Iron Core Wire Coils with Discs" (quint-store: H-Kern; Parts Express: "P-Core"), and with them the
+# 1.0 mH 000-5117: all 1.4 mm wire, all 46 mm tall. The one independent measurement found (MTG Designs, "Inductor
+# testing", parts 1-3) is of that 1.0 mH coil, bought as a Jantzen "1.0mH 15 gauge P-Core", in series with a 4 ohm load,
+# swept with a sine up to 1200 W: 0.5 % distortion (mostly the 3rd harmonic, the core's hysteresis) at 50.5 V, about
+# 12.3 A rms; high harmonics still low in the 1200 W sweep (67.9 V, 16.6 A rms through 4 + 0.095 ohm), "not really
+# reaching saturation". On one core the flux goes with sqrt(L) x I, so a coil of L mH reaches the same flux at
+# sqrt(1.0 / L) of the current (MTG measured 0.72-0.73 per doubling on one family of steel-cored coils; sqrt(1/2) =
+# 0.71). Not one core, though (corrected 2026-12-24): Jantzen's list gives each coil's iron, 0.252 kg on the measured
+# 1.0 mH (and every value to 4.7 mH but 2.7), 0.325 kg on the 5.6 to 15 mH, L1 and Lz. A wider core of the same
+# material and height reaches the same flux at more current (about 1.2 x for 29 % more iron, if all its widths grow
+# alike), so the scaled figures below should still be lower bounds; that is reasoned, not measured, and the material
+# is assumed unchanged since MTG's test.
 IRON_TEST = dict(source='https://www.mtg-designs.com/tips-tricks-tests/inductor-testing', coil='Jantzen P-core 1.0 mH 15 AWG',
                  mh=1.0, i_no_saturation_a=16.6, i_thd05_a=12.3)
 IRON_PARTS = ('L1', 'Lz')
 AMP_W = 200.0                                    # the amplifier the duty is worked for (into 4 ohm, sine at clipping)
 
 
-def coil_duty(x, drv, chosen, amp_w=AMP_W):
-    """the iron coils' heaviest duty: the most current through each with a sine at every frequency, held to the first
-    limit any driver reaches (sound_design.limits, with these parts) and to the amplifier; against the MTG result
-    scaled to the coil's inductance (IRON_TEST)"""
+def held(x, drv, chosen, amp_w=AMP_W):
+    """the loudest sine at each frequency: the amplifier voltage held to the first limit any driver reaches
+    (sound_design.limits, with these parts: woofer and radiator travel, woofer and mid power, mid travel; the tweeter
+    has no published rating) and to the amplifier. Returns the voltage, the limits' names, which one holds at each
+    frequency, and every element of the three ladders walked at that voltage."""
     net = net_with(chosen)
     lim = sd.limits(drv, dict(x=x), drv['w']['sim'], net=net)
     names = list(lim) + ['amplifier (%.0f W into 4 ohm)' % amp_w]
     vs = np.vstack(list(lim.values()) + [np.full(len(sy.F), math.sqrt(amp_w * 4.0))])
     v, first = vs.min(axis=0), vs.argmin(axis=0)
-    w, _, _ = net(x)
+    w, m, t = net(x)
     _, zin = sy.transfers(x, drv, net=net)
-    el = walk(w, drv['w']['z'], v * zin / (zin + 0.1))
+    vt = v * zin / (zin + 0.1)
+    el = dict(w=walk(w, drv['w']['z'], vt), m=walk(m, drv['m']['z'], vt), t=walk(t, drv['t']['z'], vt))
+    return v, names, first, el
+
+
+def resistor_duty(x, drv, chosen, amp_w=AMP_W):
+    """each resistor's heaviest heat from a sine at every frequency, held as held() holds it, against its rating"""
+    v, names, first, el = held(x, drv, chosen, amp_w)
+    where = dict(Rz=('w', 2), Rm=('m', 0), Rt=('t', 0))
+    out = {}
+    for n, (lad, k) in where.items():
+        pw = np.abs(el[lad][k]['i']) ** 2 * x[IDX[n]]
+        j = int(np.argmax(pw))
+        out[n] = dict(p_max_w=round(float(pw[j]), 1), at_hz=int(round(float(sy.F[j]))), limit=names[first[j]],
+                      rated_w=CAT[dict(PARTS)[n]]['watts'])
+    out['_basis'] = 'sine at each frequency, held to the first driver limit and to a %.0f W amplifier' % amp_w
+    return out
+
+
+def coil_duty(x, drv, chosen, amp_w=AMP_W):
+    """the iron coils' heaviest duty: the most current through each with a sine at every frequency, held as held()
+    holds it; against the MTG result scaled to the coil's inductance (IRON_TEST)"""
+    v, names, first, el = held(x, drv, chosen, amp_w)
+    el = el['w']
     cur = dict(L1=np.abs(el[0]['i']), Lz=np.abs(el[2]['i']))
     out = {}
     for n in IRON_PARTS:
@@ -271,18 +288,18 @@ def coil_duty(x, drv, chosen, amp_w=AMP_W):
                       i_no_saturation_a=round(IRON_TEST['i_no_saturation_a'] * s, 2), i_thd05_a=round(IRON_TEST['i_thd05_a'] * s, 2),
                       margin=round(IRON_TEST['i_no_saturation_a'] * s / float(i[k]), 2))
     out['_basis'] = ('sine at each frequency, held to the first driver limit and to a %.0f W amplifier; A rms unless peak. '
-                     'i_no_saturation_a and i_thd05_a: %s (%s) scaled by sqrt(%.1f mH / L), the same core assumed'
+                     'i_no_saturation_a and i_thd05_a: %s (%s) scaled by sqrt(%.1f mH / L): a lower bound if the larger core (0.325 kg of iron against 0.252) saturates no sooner (parts_round.IRON_TEST)'
                      % (amp_w, IRON_TEST['coil'], IRON_TEST['source'], IRON_TEST['mh']))
     return out
 
 
 def bom(chosen):
-    """the bill of materials"""
+    """the bill of materials, with each part's price (EUR) and shop page"""
     out = []
     for n, fam in PARTS:
         c = chosen[n]
         out.append(dict(part=n, family=fam, value=c['value'], unit=CAT[fam]['unit'], items=[dict(label=p['label'], value=p['value'],
-                    size=p['size'], source=p.get('source', CAT[fam].get('source'))) for p in c['items']],
+                    size=p['size'], eur=p.get('eur'), source=p.get('source', CAT[fam].get('source'))) for p in c['items']],
                     dcr=c.get('dcr'), tolerance=CAT[fam]['tolerance']))
     return out
 
@@ -296,16 +313,22 @@ def main(write=True):
     summ = sy.summary(rounded, drv, net=net_with(chosen))
     stress = stresses(rounded['x'], drv, chosen)
     duty = coil_duty(rounded['x'], drv, chosen)
+    heat = resistor_duty(rounded['x'], drv, chosen)
     spread = tolerance_spread(drv, rounded, chosen)
     items = [p for c in chosen.values() for p in c['items']]
     out = dict(
         note='The fitted crossover rounded to stocked parts (analysis/parts_catalogue.json), one part at a time with a refit '
-             'of the rest; real coil resistances and capacitor ESR.',
+             'of the rest, one stocked part per position; real coil resistances and capacitor ESR.',
         fitted=dict(level_db=round(best['level'], 2), window_rms_db=base['window_rms_db'], window_dev_db=base['window_dev_db'],
                     z_min_ohm=base['z_min_ohm'], x=[round(float(v), 4) for v in best['x']]),
         rounded=dict(level_db=round(rounded['level'], 2), window_rms_db=summ['window_rms_db'], window_dev_db=summ['window_dev_db'],
                      z_min_ohm=summ['z_min_ohm'], x=[round(float(v), 4) for v in rounded['x']], pol=list(rounded['pol'])),
-        steps=log, parts=bom(chosen), stress=stress, iron_coils=duty, parts_count=len(items), parts_volume_l=round(sum(part_volume_l([p]) for p in items), 3),
+        steps=log, parts=bom(chosen), stress=stress, iron_coils=duty, resistors=heat, parts_count=len(items),
+        parts_volume_l=round(sum(part_volume_l([p]) for p in items), 3),
+        price=dict(eur_per_speaker=round(part_eur(items), 2), eur_pair=round(2 * part_eur(items), 2),
+                   basis='the parts above at the prices in parts_catalogue.json (quint-store, incl. VAT, 2026-12-24; the 50 W '
+                         'resistor RS Ireland, indicative); no shipping, wire, board or the resistor\'s plate',
+                   unpriced=[p['label'] for p in items if p.get('eur') is None]),
         tolerance=dict(spread['worst_dev_db'], basis='%d draws, each part uniform within its tolerance' % 300))
     if write:
         with open(os.path.join(HERE, 'parts_bom.json'), 'w', encoding='utf-8') as fh:
@@ -344,6 +367,7 @@ def chart(drv, best, rounded, chosen, spread, out):
 
 if __name__ == '__main__':
     out = main()[0]
-    print(json.dumps({k: out[k] for k in ('fitted', 'rounded', 'parts_count', 'parts_volume_l', 'tolerance')}, indent=1))
+    print(json.dumps({k: out[k] for k in ('fitted', 'rounded', 'parts_count', 'parts_volume_l', 'tolerance', 'price',
+                                          'resistors')}, indent=1))
     for s in out['steps']:
         print(s)

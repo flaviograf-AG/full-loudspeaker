@@ -8,3 +8,8 @@ __pycache__/
 # other box widths' outputs (CH_OUT=closed_head_w<width>: 254, 300, the owner's measured box)
 closed_head_w[0-9]*
 box/*.log
+
+# the head simulation: its Python environment and the skins it rebuilds from the head (analysis/head_bem.py)
+.venv-bem/
+analysis/head_bem/skins/
+analysis/head_bem/run.log

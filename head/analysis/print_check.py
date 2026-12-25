@@ -12,10 +12,10 @@ magnet test piece), each looked at in its print position (PRINT_UP, the way expo
 with the ribs' snap-off support inside it, as its print file holds them (CH_HeadPrint, 2026-12-23)
 on its seam face (Y 110), the tail tip up (+Y up) on its spigot's front end (Y 82), the ring round the driver on its back, the
 drilling guide upside down (-Z up), the test pieces as the head prints. A part the report names and PRINT_UP does not stops the
-check. The 30-degree overhangs (flatter than 30 degrees from level) that need supports are also split three ways (design
-2026-12-22, printing: supports only under the front contact face and under the tail's seam ring):
-  head:  front_face_overhang_cm2    on the front contact face, its pad lands and pockets (|y - FRONT_Y| < 1.2, facing +Y)
-         inside_bubble_over_45_cm2  face centre in the bubble's air, steeper than 45 degrees (must be none: no supports inside)
+check. The 30-degree overhangs (flatter than 30 degrees from level) that need supports are also split (design 2026-12-22,
+printing: supports only under the tail's seam ring; the head's front contact face, which printed on supports, went with the flower:
+on the Q head only the wool holder's snap-off support remains, spec check 4):
+  head:  inside_bubble_over_45_cm2  face centre in the bubble's air, steeper than 45 degrees (must be none: no supports inside)
          other_overhang_cm2         everything else
   tail:  seam_ring_overhang_cm2     the seam face, round the spigot (|y - Y_SEAM| < 1.2, facing -Y): printed on outside supports
          inside_over_45_cm2         face centre in the tail's air, steeper than 45 degrees (must be none)
@@ -25,6 +25,15 @@ tail's bed), each seam countersink's front crescent on the head, and both again 
 front of the groove. The ribs' rear edges stand on the snap-off support (owner 2026-12-23): their faces are summed apart
 (on_support), and each rib is cut every 0.1 mm up from the bed: the support's foot, the band where only its tabs cross, and where
 the rib runs whole onto the ring.
+The protector's magnets are printed into the head (Q head, plan Task 5): the print pauses where their pockets are done, the magnets
+drop in, and the pockets' roofs bridge over them (20.5 mm). On the head and the magnet test piece the roofs are summed apart
+(magnet_roofs), and the block pause gives the layer (layer_y, and its height above the bed), each roof's span and other_starts: every
+other face that faces the bed (flatter than 45 degrees from level) within PAUSE_BAND of that layer, where the pause would spoil it
+(plan review focus 4). Each part's widest other bridge is named too (bridge_max_mm, at the 45-degree threshold).
+The head's gel pads (Q head, plan Task 6) sit in 1 mm pockets in lands 1 mm proud of the floor; the pockets' front walls and the
+lands' rear walls face the bed. They are summed apart (pad_walls; ruling R27), found on the pads' outlines as the build reports
+them, and given per pad (pad_walls_by_pad) and in all (pad_walls_cm2), at the 30-degree threshold, so that other_overhang_cm2
+still shows any new face.
 
 Prior art checked: the overhang test is the one slicers and Blender's 3D-Print Toolbox use (a face whose normal
 points down within a threshold angle of straight down). Thresholds: 30 degrees from level, the default of
@@ -36,12 +45,15 @@ slices are a plane-triangle cut in numpy, as a slicer's first step does (the 3D-
 What it reports per part
   fit          footprint and height against the bed, with the spare room; bed_model_y (or _z): the model coordinate on the bed
   footing      area on the bed, where the centre of gravity stands relative to it
+  pause        (head, magnet test piece) the pause's layer, the roofs over the magnets and what else starts there
   overhangs    area per threshold, split three ways:
                  from the bed  - nothing of the part (or the print film) underneath: a slicer set to
                                  'supports on build plate only' supports these
                  over the part - something of the part underneath: left alone by that setting
                  bridges       - faces with a wall on both sides no more than BRIDGE_MAX apart: print without supports
                  on_support    - (head) the ribs' rear edges, on the snap-off support's tabs and bridged between them
+                 magnet_roofs  - (head, magnet test piece) the magnets' pockets' roofs, bridged over them after the pause
+                 pad_walls     - (head) the gel pads' pocket and land walls, 1 mm steps that print without supports
   support      volume of the columns from the bed to those overhangs (what supports would fill, before density)
 """
 import bpy, bmesh, os, sys, json, math
@@ -51,7 +63,7 @@ from mathutils.bvhtree import BVHTree
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
-import layout                     # noqa: E402  (FRONT_Y, FLOOR_IN_Z, Z4, Y_SEAM)
+import layout                     # noqa: E402  (FLOOR_IN_Z, Z4, Y_SEAM)
 import bubble                     # noqa: E402  (the tail's inside behind its bore: bubble.inner_r, as the build's tail_inner_r)
 REP = json.load(open(os.path.join(HERE, 'closed_head_report.json')))
 IN_YR = np.array(REP['bubble']['inner_yr'])          # the bubble's inner outline (y, r), from the build
@@ -61,6 +73,44 @@ SEAM = REP['seam']
 PRINT_SOURCE = {'CH_Head': REP['rib_support']['print_object']['name']}
 REAR_Y = REP['cage_ribs']['rear_y']   # the ribs' rear edges, on the support's tabs
 RIB_HALF_T = 1.5                      # half the ribs' thickness (RIB_T 3.0 in the build)
+POCKETS = REP['magnets']['pockets']   # the head magnets' printed-in pockets, as built (plan Task 5)
+ROOF_PARTS = ('head', 'magnet_test')  # the parts that hold them: the head, and the test piece cut from it in place
+PAUSE_BAND = layout.PAUSE_BAND        # mm either side of the pause's layer where nothing else may start facing the bed (0.5; the
+                                      # pads' layout keeps their walls out of it too, layout.pad_problems)
+PAD_LP = REP['pads'][0]['land_plane']   # the pads' land face (plan Task 6); their walls rise 1 mm from it, to the floor or the pocket's
+PAD_WALL_H = max(layout.LAND_PROUD, layout.PAD_POCKET)   # bottom
+PAD_RIMS = []                         # per pad as built (the report's place and turn): its pocket's and its land's outline as segments
+for _p in REP['pads']:
+    _pad = layout.Pad(_p['name'], _p['kind'], _p['x'], _p['y'], _p['angle_deg'])
+    for _grow in (layout.PAD_CLEAR, layout.PAD_CLEAR + layout.LAND_MARGIN):
+        _xy = layout.pad_outline(_pad, _grow)
+        PAD_RIMS.append((_p['name'], _xy, np.roll(_xy, -1, axis=0) - _xy, _xy.min(axis=0) - 0.1, _xy.max(axis=0) + 0.1))
+
+
+def on_roof(c, n):
+    """which magnet pocket's roof a face facing the bed lies on (its index in POCKETS), or None: a face square to Y facing +Y (into
+    the pocket) at the roof's Y, its centre within the pocket's disc"""
+    if n.y <= 0.99:
+        return None
+    for k, p in enumerate(POCKETS):
+        if abs(c.y - p['roof_y']) < 0.02 and math.hypot(c.x - p['centre_xz'][0], c.z - p['centre_xz'][1]) < REP['magnets']['pocket_mm'][0] / 2 + 0.05:
+            return k
+    return None
+
+
+def on_pad_wall(c, n):
+    """which pad's wall a face facing the bed lies on (its name), or None: a face square to Z, its centre in the 1 mm band above the
+    land face and within 0.02 mm of the pad's pocket outline or land outline in plan"""
+    if abs(n.z) > 0.01 or not PAD_LP - 0.01 < c.z < PAD_LP + PAD_WALL_H + 0.01:
+        return None
+    q = np.array((c.x, c.y))
+    for name, a, e, lo, hi in PAD_RIMS:
+        if (q < lo).any() or (q > hi).any():
+            continue
+        t = np.clip(((q - a) * e).sum(axis=1) / (e * e).sum(axis=1), 0.0, 1.0)
+        if np.hypot(*(a + t[:, None] * e - q).T).min() < 0.02:
+            return name
+    return None
 
 
 def on_rib_rear_edge(c, n):
@@ -89,8 +139,8 @@ PRINT_UP = {'CH_Head': ('head', DOWN_Y),               # nose up, on its seam fa
             'CH_MagnetTest': ('magnet_test', DOWN_Y),  # piece of the head round one magnet pocket, as the head prints
             'CH_DrillGuide': ('drill_guide', DOWN_Z),  # upside down: the frame's top on the bed
             'CH_CableGuide': ('cable_guide', UP_Z),    # on its lip, as it lies on the box top (2026-12-23)
-            'CH_FootTest': ('foot_test', DOWN_Y),      # pieces of the head (a front foot and its scoop; front corner), as it prints
-            'CH_CornerTest': ('corner_test', DOWN_Y),
+            'CH_FootTest': ('foot_test', DOWN_Y),      # a piece of the head (a front foot and its scoop), as it prints
+            'CH_PadTest': ('pad_test', DOWN_Y),        # the floor round the bean's pocket and a corner oval's, as the head prints
             'CH_SeamTest': ('seam_test', DOWN_Y)}      # the seam's two rings: the head's ring on its seam face, the tail's (turned
                                                        # over) on its spigot's end
 NAMES = list(REP['parts']) + ['CH_GuardPlugs', 'CH_MagnetTest'] + list(REP['test_pieces'])
@@ -286,12 +336,16 @@ def check(key, name, up):
              overhangs={})
     if key == 'tail' and abs(r['bed_model_y'] - SPIGOT['y0']) > 1e-3:
         raise RuntimeError('print_check: the tail stands on Y %.3f, not on its spigot\'s front end (Y %.3f)' % (r['bed_model_y'], SPIGOT['y0']))
-    bins = dict(front=0.0, ring=0.0, inside45=0.0, other=0.0)
+    bins = dict(ring=0.0, inside45=0.0, other=0.0)
     worst45, other_at = [], []
+    pad_walls = (0.0, {})                          # the head's pads' walls at the 30-degree threshold: in all and per pad
     air = in_bubble if key == 'head' else in_tail if key == 'tail' else None
     for label, thr in (('30', 30.0), ('45', 45.0)):
         lim = -math.cos(math.radians(thr))
-        tot = dict(from_bed=0.0, over_part=0.0, bridges=0.0, **({'on_support': 0.0} if key == 'head' else {}))
+        tot = dict(from_bed=0.0, over_part=0.0, bridges=0.0, **({'on_support': 0.0, 'pad_walls': 0.0} if key == 'head' else {}),
+                   **({'magnet_roofs': 0.0} if key in ROOF_PARTS else {}))
+        by_pad = {}
+        widest = (0.0, None)                       # the widest bridge but the magnets' roofs, and where
         colv = dict(from_bed=0.0, over_part=0.0)
         tall = dict(from_bed=0.0, over_part=0.0)
         spots = {}
@@ -303,6 +357,14 @@ def check(key, name, up):
             if key == 'head' and on_rib_rear_edge(c, f.normal):
                 tot['on_support'] += a             # a rib's rear edge: on the snap-off support's tabs, bridged between them
                 continue
+            if key in ROOF_PARTS and on_roof(c, f.normal) is not None:
+                tot['magnet_roofs'] += a           # a magnet pocket's roof: bridged over the magnet after the pause (pause_layer)
+                continue
+            pw = on_pad_wall(c, f.normal) if key == 'head' else None
+            if pw is not None:
+                tot['pad_walls'] += a              # a pad's pocket or land wall: a 1 mm step (ruling R27)
+                by_pad[pw] = by_pad.get(pw, 0.0) + a
+                continue
             hit = tree.ray_cast(c + f.normal * 0.02 - up * 0.02, -up, 2000.0)
             drop = h if hit[0] is None else (c - hit[0]).length
             if hit[0] is not None and drop < 1.0:
@@ -312,17 +374,16 @@ def check(key, name, up):
             inside = air is not None and air(c, f.normal)
             if s is not None and s <= (BRIDGE_MAX_INSIDE if inside and key == 'head' else BRIDGE_MAX):
                 tot['bridges'] += a
+                if s > widest[0]:
+                    widest = (s, [round(c.x, 1), round(c.y, 1), round(c.z, 1)])
                 continue
             k = 'from_bed' if hit[0] is None else 'over_part'
             tot[k] += a; colv[k] += a * -d * drop; tall[k] = max(tall[k], drop)
             if air is not None:
                 if label == '30':
-                    if key == 'head':
-                        sup = abs(c.y - layout.FRONT_Y) < 1.2 and f.normal.y > 0.99         # the front contact face
-                    else:
-                        sup = abs(c.y - layout.Y_SEAM) < 1.2 and f.normal.y < -0.99         # the tail's seam face
+                    sup = key == 'tail' and abs(c.y - layout.Y_SEAM) < 1.2 and f.normal.y < -0.99   # the tail's seam face
                     if sup:
-                        bins['front' if key == 'head' else 'ring'] += a
+                        bins['ring'] += a
                     elif not inside:
                         bins['other'] += a
                         other_at.append((round(a, 1), [round(c.x), round(c.y), round(c.z - layout.Z4)]))
@@ -338,9 +399,16 @@ def check(key, name, up):
             cm2={k: round(v / 100, 1) for k, v in tot.items()},
             support_column_litres={k: round(v / 1e6, 2) for k, v in colv.items()},
             tallest_mm={k: round(v) for k, v in tall.items()},
-            largest_spots=[dict(kind=k[0], x=k[1] * 40, y=k[2] * 40, z=k[3] * 40, cm2=round(v[0] / 100, 1), support_mm=round(v[1])) for k, v in big])
+            largest_spots=[dict(kind=k[0], x=k[1] * 40, y=k[2] * 40, z=k[3] * 40, cm2=round(v[0] / 100, 1), support_mm=round(v[1])) for k, v in big],
+            bridge_max_mm=round(widest[0], 1), bridge_max_at=widest[1])
+        if key == 'head' and label == '30':
+            pad_walls = (tot['pad_walls'], by_pad)
+    if key in ROOF_PARTS:
+        r['pause'] = pause_layer(part, tree, up, bed)
     if key == 'head':
-        r.update(front_face_overhang_cm2=round(bins['front'] / 100, 1), other_overhang_cm2=round(bins['other'] / 100, 1),
+        r.update(other_overhang_cm2=round(bins['other'] / 100, 1),
+                 pad_walls_cm2=round(pad_walls[0] / 100, 2),
+                 pad_walls_by_pad={k: round(v / 100, 2) for k, v in sorted(pad_walls[1].items())},
                  inside_bubble_over_45_cm2=round(bins['inside45'] / 100, 1),
                  inside_bubble_over_45_at=[w for w in sorted(worst45, reverse=True)[:20]],
                  inside_bubble_over_45_cells=cells(worst45), other_overhang_cells=cells(other_at))
@@ -371,6 +439,43 @@ def check(key, name, up):
                                    countersink_front_crescents=crescents(Fh, up))
     part.free()
     return r
+
+
+def pause_layer(part, tree, up, bed):
+    """the print's one pause (plan Task 5, review focus 4), on the part's faces: each magnet roof's Y (its faces' area-weighted mean),
+    area and span across its pocket (span, from the roof's middle); layer_y, the first roof to begin (nose up, the largest Y), and its
+    height above the bed; other_starts, every other face that faces the bed flatter than 45 degrees from level with any part within
+    PAUSE_BAND of that height: printed just after the pause, it would start on a layer that cooled and may carry a blob"""
+    roofs = {}
+    for f in part.faces:
+        k = on_roof(f.calc_center_median(), f.normal)
+        if k is not None:
+            roofs.setdefault(k, []).append(f)
+    if not roofs:
+        raise RuntimeError('print_check: no magnet roof found in a part that holds the magnets')
+    rows = []
+    for k, fs in sorted(roofs.items()):
+        p = POCKETS[k]
+        a = sum(f.calc_area() for f in fs)
+        y = sum(f.calc_area() * f.calc_center_median().y for f in fs) / a
+        s = span(tree, Vector((p['centre_xz'][0], y, p['centre_xz'][1])), up)
+        rows.append(dict(azimuth_deg=p['azimuth_deg'], roof_y=round(y, 4), cm2=round(a / 100, 2), span_mm=None if s is None else round(s, 2)))
+    layer = max(r_['roof_y'] for r_ in rows)
+    h = Vector((0.0, layer, 0.0)).dot(up) - bed
+    mine = {f.index for fs in roofs.values() for f in fs}
+    lim = -math.cos(math.radians(45.0))
+    starts = []
+    for f in part.faces:
+        if f.index in mine or f.normal.dot(up) >= lim:
+            continue
+        hs = [v.co.dot(up) - bed for v in f.verts]
+        if min(hs) <= h + PAUSE_BAND and max(hs) >= h - PAUSE_BAND:
+            c = f.calc_center_median()
+            starts.append(dict(mm2=round(f.calc_area(), 3), deg=round(float(overhang_deg(np.array([tuple(f.normal)]), up)[0]), 1),
+                               at=[round(c.x, 1), round(c.y, 2), round(c.z - layout.Z4, 1)], height_mm=[round(min(hs), 2), round(max(hs), 2)]))
+    return dict(layer_y=round(layer, 4), height_above_bed_mm=round(h, 3), band_mm=PAUSE_BAND, roofs=rows, other_starts=starts,
+                note='pause the print before the first layer above height_above_bed_mm (the bed is the part\'s lowest point, a model Y '
+                     'of bed_model_y, so a model Y sits bed_model_y - Y above it); drop the magnets in, then resume (README)')
 
 
 # ---- the ribs in the nose-up print (P-T2-6): the head cut every half millimetre up from the bed
@@ -463,7 +568,8 @@ out['head']['rib_supports_note'] = ('each rib\'s rear edge stands on the snap-of
                                     'other four by a ring), then only the tabs cross the gap (tabs_only_mm, print heights from the bed), '
                                     'and from rib_whole_at_mm the rib runs whole onto the ring. After printing: snip the tabs, lift the '
                                     'support out (README)')
-print('PRINT head bins', json.dumps({k: out['head'][k] for k in ('front_face_overhang_cm2', 'other_overhang_cm2', 'inside_bubble_over_45_cm2')}))
+print('PRINT head bins', json.dumps({k: out['head'][k] for k in ('other_overhang_cm2', 'pad_walls_cm2', 'pad_walls_by_pad',
+                                                                 'inside_bubble_over_45_cm2')}))
 print('PRINT tail bins', json.dumps({k: out['tail'][k] for k in ('seam_ring_overhang_cm2', 'other_overhang_cm2', 'inside_over_45_cm2')}))
 json.dump(out, open(os.environ.get('CH_PRINT_CHECK_OUT', os.path.join(HERE, 'closed_head_print_check.json')), 'w'), indent=1)
 for k, r in out.items():
@@ -474,7 +580,7 @@ for k, r in out.items():
         print('PRINT %s overhang %s deg: cm2 %s | column litres %s | tallest %s' % (k, label, json.dumps(o['cm2']), json.dumps(o['support_column_litres']), json.dumps(o['tallest_mm'])))
         for s_ in o['largest_spots'][:(10 if label == '30' else 0)]:
             print('        ', json.dumps(s_))
-    for x in ('seam_spots', 'front_lip', 'other_overhang_cells'):
+    for x in ('seam_spots', 'front_lip', 'other_overhang_cells', 'pause'):
         if x in r:
             print('PRINT %s %s %s' % (k, x, json.dumps(r[x])))
 for rb in out['head']['rib_supports']:

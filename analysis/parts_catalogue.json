@@ -1,1122 +1,3052 @@
 {
- "note": "Stocked crossover parts with their published values, coil resistances and sizes (research of 2026-12-23, each entry with its shop page). Sizes: coils D x H (axis along H), capacitors D x L (axial), resistors L x W x H. \"assumed\" marks what the sources did not give.",
+ "note": "Crossover parts stocked by quint-store.com (Weichenbauteile; the owner's preferred shop, 2026-12-24): values, coil resistances and prices (EUR, incl. 19 % VAT, 2026-12-24) from its pages; part numbers and sizes from Jantzen's part lists linked from those pages. Sizes: coils D x H (axis along H), capacitors D x L (axial), resistors L x W x H. The one part quint-store does not stock (a resistor above 20 W) is from elsewhere and says so. Left out: what neither Jantzen's list nor a larger listed part sizes (ECap 820 uF).",
  "iron_coil": {
   "unit": "mH",
   "tolerance": 0.03,
-  "tolerance_source": "Jantzen: L +-3 %, DCR +-3 %",
-  "note": "Jantzen P-core (iron powder), 1.4 mm wire. Jantzen lists these as \"Iron Core Coil With Discs\". No shop publishes a saturation current or a weight; the saturation is checked against MTG Designs' measurement of the series' 1.0 mH coil (parts_round.IRON_TEST, docs/sound-design.md).",
+  "tolerance_source": "quint-store: +-3 %",
+  "note": "Jantzen H-core (\"Iron Core Coils + Discs\"), 1.4 mm wire only: the family of the coil MTG Designs measured (parts_round.IRON_TEST); no shop or Jantzen list gives a saturation current, so the thinner-wire H-core families (other cores) are left out.",
   "parts": [
    {
-    "label": "Jantzen P-core 1.4 mm 000-5228 3.9 mH",
+    "label": "Jantzen H-core 1.4 mm 000-5117 1 mH",
+    "value": 1.0,
+    "dcr": 0.1,
+    "eur": 19.8,
+    "size": {
+     "d": 45,
+     "h": 46
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-h-kern-spulen-o1-4mm"
+   },
+   {
+    "label": "Jantzen H-core 1.4 mm 000-5004 1.2 mH",
+    "value": 1.2,
+    "dcr": 0.11,
+    "eur": 20.96,
+    "size": {
+     "d": 45,
+     "h": 46
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-h-kern-spulen-o1-4mm"
+   },
+   {
+    "label": "Jantzen H-core 1.4 mm 000-5203 1.5 mH",
+    "value": 1.5,
+    "dcr": 0.13,
+    "eur": 21.8,
+    "size": {
+     "d": 45,
+     "h": 46
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-h-kern-spulen-o1-4mm"
+   },
+   {
+    "label": "Jantzen H-core 1.4 mm 000-5355 1.8 mH",
+    "value": 1.8,
+    "dcr": 0.13,
+    "eur": 23.0,
+    "size": {
+     "d": 45,
+     "h": 46
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-h-kern-spulen-o1-4mm"
+   },
+   {
+    "label": "Jantzen H-core 1.4 mm 000-5156 2 mH",
+    "value": 2.0,
+    "dcr": 0.15,
+    "eur": 23.66,
+    "size": {
+     "d": 45,
+     "h": 46
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-h-kern-spulen-o1-4mm"
+   },
+   {
+    "label": "Jantzen H-core 1.4 mm 000-5010 2.2 mH",
+    "value": 2.2,
+    "dcr": 0.16,
+    "eur": 24.32,
+    "size": {
+     "d": 45,
+     "h": 46
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-h-kern-spulen-o1-4mm"
+   },
+   {
+    "label": "Jantzen H-core 1.4 mm 000-5118 2.7 mH",
+    "value": 2.7,
+    "dcr": 0.16,
+    "eur": 26.12,
+    "size": {
+     "d": 55,
+     "h": 46
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-h-kern-spulen-o1-4mm"
+   },
+   {
+    "label": "Jantzen H-core 1.4 mm 000-5012 3 mH",
+    "value": 3.0,
+    "dcr": 0.19,
+    "eur": 26.8,
+    "size": {
+     "d": 46,
+     "h": 46
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-h-kern-spulen-o1-4mm"
+   },
+   {
+    "label": "Jantzen H-core 1.4 mm 000-5227 3.3 mH",
+    "value": 3.3,
+    "dcr": 0.21,
+    "eur": 27.92,
+    "size": {
+     "d": 46,
+     "h": 46
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-h-kern-spulen-o1-4mm"
+   },
+   {
+    "label": "Jantzen H-core 1.4 mm 000-5220 3.9 mH",
     "value": 3.9,
     "dcr": 0.21,
+    "eur": 28.8,
     "size": {
-     "d": 55,
+     "d": 48,
      "h": 46
     },
-    "source": "https://www.soundimports.eu/en/jantzen-audio-000-5228.html"
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-h-kern-spulen-o1-4mm"
    },
    {
-    "label": "Jantzen P-core 1.4 mm 000-5119 4.7 mH",
+    "label": "Jantzen H-core 1.4 mm 000-5043 4.7 mH",
     "value": 4.7,
-    "dcr": 0.23,
+    "dcr": 0.26,
+    "eur": 31.48,
     "size": {
-     "d": 55,
+     "d": 51,
      "h": 46
     },
-    "source": "https://www.soundimports.eu/en/jantzen-audio-000-5119.html",
-    "assumed": "size not published: taken as its neighbours (55 x 46)"
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-h-kern-spulen-o1-4mm"
    },
    {
-    "label": "Jantzen P-core 1.4 mm 000-5176 5.6 mH",
+    "label": "Jantzen H-core 1.4 mm 000-5176 5.6 mH",
     "value": 5.6,
     "dcr": 0.26,
+    "eur": 32.7,
     "size": {
      "d": 55,
      "h": 46
     },
-    "source": "https://www.soundimports.eu/en/jantzen-audio-000-5176.html"
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-h-kern-spulen-o1-4mm"
    },
    {
-    "label": "Jantzen P-core 1.4 mm 000-5173 6.8 mH",
+    "label": "Jantzen H-core 1.4 mm 000-5173 6.8 mH",
     "value": 6.8,
-    "dcr": 0.29,
+    "dcr": 0.28,
+    "eur": 35.76,
     "size": {
      "d": 55,
      "h": 46
     },
-    "source": "https://www.parts-express.com/Jantzen-5173-6.8mH-15-AWG-P-Core-Inductor-255-120"
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-h-kern-spulen-o1-4mm"
    },
    {
-    "label": "Jantzen P-core 1.4 mm 000-5329 8.2 mH",
+    "label": "Jantzen H-core 1.4 mm 000-5329 8.2 mH",
     "value": 8.2,
     "dcr": 0.34,
+    "eur": 38.58,
     "size": {
      "d": 56,
      "h": 46
     },
-    "source": "https://www.soundimports.eu/en/jantzen-audio-000-5329.html"
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-h-kern-spulen-o1-4mm"
    },
    {
-    "label": "Jantzen P-core 1.4 mm 000-5387 10.0 mH",
+    "label": "Jantzen H-core 1.4 mm 000-5387 10 mH",
     "value": 10.0,
-    "dcr": 0.4,
+    "dcr": 0.39,
+    "eur": 43.0,
     "size": {
-     "d": 63,
-     "h": 56
-    },
-    "source": "https://www.soundimports.eu/en/jantzen-audio-000-5387.html"
-   },
-   {
-    "label": "Jantzen P-core 1.4 mm 000-5356 12.0 mH",
-    "value": 12.0,
-    "dcr": 0.47,
-    "size": {
-     "d": 67,
+     "d": 59,
      "h": 46
     },
-    "source": "https://www.soundimports.eu/en/jantzen-audio-000-5356.html"
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-h-kern-spulen-o1-4mm"
    },
    {
-    "label": "Jantzen P-core 1.4 mm 000-5241 15.0 mH",
+    "label": "Jantzen H-core 1.4 mm 000-5356 12 mH",
+    "value": 12.0,
+    "dcr": 0.45,
+    "eur": 47.5,
+    "size": {
+     "d": 64,
+     "h": 46
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-h-kern-spulen-o1-4mm"
+   },
+   {
+    "label": "Jantzen H-core 1.4 mm 000-5241 15 mH",
     "value": 15.0,
     "dcr": 0.55,
+    "eur": 53.86,
     "size": {
      "d": 70,
      "h": 46
     },
-    "source": "https://www.soundimports.eu/en/jantzen-audio-000-5241.html"
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-h-kern-spulen-o1-4mm"
    }
   ]
  },
  "air_coil": {
   "unit": "mH",
   "tolerance": 0.03,
-  "tolerance_source": "Jantzen: +-3 %; Intertechnik air coils assumed the same",
+  "tolerance_source": "quint-store: +-3 %",
   "parts": [
    {
-    "label": "Jantzen air 1.0 mm 1289 0.18 mH",
+    "label": "Jantzen air 0.5 mm 000-1106 0.05 mH",
+    "value": 0.05,
+    "dcr": 0.26,
+    "eur": 5.22,
+    "size": {
+     "d": 15,
+     "h": 8
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-d0-5mm"
+   },
+   {
+    "label": "Jantzen air 0.5 mm 000-1809 0.1 mH",
+    "value": 0.1,
+    "dcr": 0.44,
+    "eur": 5.38,
+    "size": {
+     "d": 21,
+     "h": 8
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-d0-5mm"
+   },
+   {
+    "label": "Jantzen air 0.5 mm 000-1325 0.12 mH",
+    "value": 0.12,
+    "dcr": 0.44,
+    "eur": 5.5,
+    "size": {
+     "d": 18,
+     "h": 8
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-d0-5mm"
+   },
+   {
+    "label": "Jantzen air 0.5 mm 000-1324 0.15 mH",
+    "value": 0.15,
+    "dcr": 0.49,
+    "eur": 5.58,
+    "size": {
+     "d": 19,
+     "h": 8
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-d0-5mm"
+   },
+   {
+    "label": "Jantzen air 0.5 mm 000-1820 0.18 mH",
     "value": 0.18,
-    "dcr": 0.2,
+    "dcr": 0.55,
+    "eur": 5.62,
+    "size": {
+     "d": 23,
+     "h": 8
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-d0-5mm"
+   },
+   {
+    "label": "Jantzen air 0.5 mm 000-1073 0.2 mH",
+    "value": 0.2,
+    "dcr": 0.6,
+    "eur": 5.68,
+    "size": {
+     "d": 24,
+     "h": 8
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-d0-5mm"
+   },
+   {
+    "label": "Jantzen air 0.5 mm 000-1323 0.22 mH",
+    "value": 0.22,
+    "dcr": 0.64,
+    "eur": 5.92,
+    "size": {
+     "d": 21,
+     "h": 8
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-d0-5mm"
+   },
+   {
+    "label": "Jantzen air 0.5 mm 000-1525 0.25 mH",
+    "value": 0.25,
+    "dcr": 0.64,
+    "eur": 5.84,
+    "size": {
+     "d": 24,
+     "h": 8
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-d0-5mm"
+   },
+   {
+    "label": "Jantzen air 0.5 mm 000-1322 0.27 mH",
+    "value": 0.27,
+    "dcr": 0.71,
+    "eur": 5.92,
+    "size": {
+     "d": 22,
+     "h": 8
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-d0-5mm"
+   },
+   {
+    "label": "Jantzen air 0.5 mm 000-1833 0.3 mH",
+    "value": 0.3,
+    "dcr": 0.75,
+    "eur": 6.0,
+    "size": {
+     "d": 25,
+     "h": 8
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-d0-5mm"
+   },
+   {
+    "label": "Jantzen air 0.5 mm 000-1321 0.33 mH",
+    "value": 0.33,
+    "dcr": 0.79,
+    "eur": 6.02,
+    "size": {
+     "d": 23,
+     "h": 8
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-d0-5mm"
+   },
+   {
+    "label": "Jantzen air 0.5 mm 000-1450 0.35 mH",
+    "value": 0.35,
+    "dcr": 0.8,
+    "eur": 6.06,
+    "size": {
+     "d": 26,
+     "h": 8
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-d0-5mm"
+   },
+   {
+    "label": "Jantzen air 0.5 mm 000-1838 0.39 mH",
+    "value": 0.39,
+    "dcr": 0.86,
+    "eur": 6.08,
+    "size": {
+     "d": 26,
+     "h": 8
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-d0-5mm"
+   },
+   {
+    "label": "Jantzen air 0.5 mm 000-1845 0.47 mH",
+    "value": 0.47,
+    "dcr": 0.95,
+    "eur": 6.2,
+    "size": {
+     "d": 27,
+     "h": 8
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-d0-5mm"
+   },
+   {
+    "label": "Jantzen air 0.5 mm 000-1327 0.5 mH",
+    "value": 0.5,
+    "dcr": 1.0,
+    "eur": 6.34,
+    "size": {
+     "d": 28,
+     "h": 8
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-d0-5mm"
+   },
+   {
+    "label": "Jantzen air 0.5 mm 000-1847 0.56 mH",
+    "value": 0.56,
+    "dcr": 1.1,
+    "eur": 6.38,
+    "size": {
+     "d": 28,
+     "h": 8
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-d0-5mm"
+   },
+   {
+    "label": "Jantzen air 0.5 mm 000-1853 0.68 mH",
+    "value": 0.68,
+    "dcr": 1.22,
+    "eur": 6.56,
+    "size": {
+     "d": 31,
+     "h": 10
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-d0-5mm"
+   },
+   {
+    "label": "Jantzen air 0.5 mm 000-1105 0.75 mH",
+    "value": 0.75,
+    "dcr": 1.28,
+    "eur": 6.64,
+    "size": {
+     "d": 30,
+     "h": 8
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-d0-5mm"
+   },
+   {
+    "label": "Jantzen air 0.5 mm 000-1858 0.82 mH",
+    "value": 0.82,
+    "dcr": 1.35,
+    "eur": 6.72,
+    "size": {
+     "d": 31,
+     "h": 8
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-d0-5mm"
+   },
+   {
+    "label": "Jantzen air 0.5 mm 000-1089 1 mH",
+    "value": 1.0,
+    "dcr": 1.57,
+    "eur": 7.16,
+    "size": {
+     "d": 26,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-d0-5mm"
+   },
+   {
+    "label": "Jantzen air 0.5 mm 000-1133 1.2 mH",
+    "value": 1.2,
+    "dcr": 1.76,
+    "eur": 7.34,
+    "size": {
+     "d": 27,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-d0-5mm"
+   },
+   {
+    "label": "Jantzen air 0.5 mm 000-1866 1.5 mH",
+    "value": 1.5,
+    "dcr": 1.98,
+    "eur": 7.76,
+    "size": {
+     "d": 28,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-d0-5mm"
+   },
+   {
+    "label": "Jantzen air 0.5 mm 000-1868 1.8 mH",
+    "value": 1.8,
+    "dcr": 2.2,
+    "eur": 8.04,
+    "size": {
+     "d": 29,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-d0-5mm"
+   },
+   {
+    "label": "Jantzen air 0.5 mm 000-1778 2 mH",
+    "value": 2.0,
+    "dcr": 2.41,
+    "eur": 8.36,
+    "size": {
+     "d": 30,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-d0-5mm"
+   },
+   {
+    "label": "Jantzen air 0.5 mm 000-1033 2.2 mH",
+    "value": 2.2,
+    "dcr": 2.51,
+    "eur": 8.46,
+    "size": {
+     "d": 31,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-d0-5mm"
+   },
+   {
+    "label": "Jantzen air 0.5 mm 000-1118 2.5 mH",
+    "value": 2.5,
+    "dcr": 2.71,
+    "eur": 8.52,
+    "size": {
+     "d": 37,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-d0-5mm"
+   },
+   {
+    "label": "Jantzen air 0.5 mm 000-0823 2.7 mH",
+    "value": 2.7,
+    "dcr": 2.9,
+    "eur": 9.32,
+    "size": {
+     "d": 28,
+     "h": 17
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-d0-5mm"
+   },
+   {
+    "label": "Jantzen air 0.5 mm 000-1779 3 mH",
+    "value": 3.0,
+    "dcr": 3.04,
+    "eur": 9.04,
+    "size": {
+     "d": 32,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-d0-5mm"
+   },
+   {
+    "label": "Jantzen air 0.5 mm 000-1871 3.3 mH",
+    "value": 3.3,
+    "dcr": 3.09,
+    "eur": 9.1,
     "size": {
      "d": 33,
      "h": 15
     },
-    "source": "https://www.parts-express.com/Jantzen-1289-0.18mH-18-AWG-Air-Core-Inductor-255-208"
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-d0-5mm"
    },
    {
-    "label": "Jantzen air 1.0 mm 000-1822 0.2 mH",
-    "value": 0.2,
-    "dcr": 0.2,
+    "label": "Jantzen air 0.5 mm 000-1139 3.9 mH",
+    "value": 3.9,
+    "dcr": 3.45,
+    "eur": 9.74,
     "size": {
-     "d": 39,
+     "d": 35,
      "h": 15
     },
-    "source": "https://www.soundimports.eu/en/jantzen-audio-000-1822.html"
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-d0-5mm"
    },
    {
-    "label": "Jantzen air 1.0 mm 000-1998 0.22 mH",
-    "value": 0.22,
-    "dcr": 0.23,
+    "label": "Jantzen air 0.5 mm 000-1607 4.7 mH",
+    "value": 4.7,
+    "dcr": 4.3,
+    "eur": 11.06,
     "size": {
-     "d": 26,
+     "d": 30,
+     "h": 27
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-d0-5mm"
+   },
+   {
+    "label": "Jantzen air 0.5 mm 000-1611 5.6 mH",
+    "value": 5.6,
+    "dcr": 4.74,
+    "eur": 12.0,
+    "size": {
+     "d": 31,
+     "h": 27
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-d0-5mm"
+   },
+   {
+    "label": "Jantzen air 0.5 mm 000-1609 6.8 mH",
+    "value": 6.8,
+    "dcr": 5.83,
+    "eur": 12.58,
+    "size": {
+     "d": 33,
+     "h": 27
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-d0-5mm"
+   },
+   {
+    "label": "Jantzen air 0.5 mm 000-1608 8.2 mH",
+    "value": 8.2,
+    "dcr": 5.83,
+    "eur": 13.4,
+    "size": {
+     "d": 33,
+     "h": 27
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-d0-5mm"
+   },
+   {
+    "label": "Jantzen air 0.7 mm (no.?) 0.025 mH",
+    "value": 0.025,
+    "dcr": 0.13,
+    "eur": 5.6,
+    "size": {
+     "d": 13,
      "h": 25
     },
-    "source": "https://www.soundimports.eu/en/jantzen-audio-000-1998.html"
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm",
+    "size_assumed": "not in Jantzen's list: the size of the next larger part listed (an upper bound)"
    },
    {
-    "label": "Intertechnik air 1.4 mm I-0050 0.22 mH",
-    "value": 0.22,
-    "dcr": 0.13,
+    "label": "Jantzen air 0.7 mm 000-1318 0.05 mH",
+    "value": 0.05,
+    "dcr": 0.17,
+    "eur": 5.65,
     "size": {
-     "d": 55,
-     "h": 30
-    },
-    "source": "https://lautsprechershop.de/hifi/intertechnik_coils_en.htm"
-   },
-   {
-    "label": "Intertechnik air 1.4 mm I-0054 0.47 mH",
-    "value": 0.47,
-    "dcr": 0.19,
-    "size": {
-     "d": 55,
-     "h": 30
-    },
-    "source": "https://lautsprechershop.de/hifi/intertechnik_coils_en.htm"
-   },
-   {
-    "label": "Intertechnik air 1.4 mm I-0055 0.56 mH",
-    "value": 0.56,
-    "dcr": 0.22,
-    "size": {
-     "d": 62,
-     "h": 41
-    },
-    "source": "https://lautsprechershop.de/hifi/intertechnik_coils_en.htm"
-   },
-   {
-    "label": "Jantzen air 1.0 mm 1285 0.8 mH",
-    "value": 0.8,
-    "dcr": 0.43,
-    "size": {
-     "d": 51,
+     "d": 20,
      "h": 15
     },
-    "source": "https://www.parts-express.com/Jantzen-1285-0.80mH-18-AWG-Air-Core-Inductor-255-242"
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
    },
    {
-    "label": "Jantzen air 1.0 mm 000-1676 0.82 mH",
-    "value": 0.82,
-    "dcr": 0.439,
+    "label": "Jantzen air 0.7 mm 000-1517 0.08 mH",
+    "value": 0.08,
+    "dcr": 0.2,
+    "eur": 5.8,
     "size": {
-     "d": 50,
-     "h": 15
+     "d": 25,
+     "h": 8
     },
-    "source": "https://www.soundimports.eu/en/jantzen-audio-000-1676.html"
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
    },
    {
-    "label": "Jantzen air 1.4 mm 1862 0.91 mH",
-    "value": 0.91,
+    "label": "Jantzen air 0.7 mm 000-1148 0.1 mH",
+    "value": 0.1,
     "dcr": 0.26,
+    "eur": 5.96,
     "size": {
-     "d": 55,
+     "d": 24,
+     "h": 8
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
+   },
+   {
+    "label": "Jantzen air 0.7 mm 000-1261 0.12 mH",
+    "value": 0.12,
+    "dcr": 0.26,
+    "eur": 6.06,
+    "size": {
+     "d": 27,
+     "h": 8
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
+   },
+   {
+    "label": "Jantzen air 0.7 mm 000-1146 0.15 mH",
+    "value": 0.15,
+    "dcr": 0.29,
+    "eur": 6.26,
+    "size": {
+     "d": 25,
+     "h": 8
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
+   },
+   {
+    "label": "Jantzen air 0.7 mm 000-1291 0.18 mH",
+    "value": 0.18,
+    "dcr": 0.32,
+    "eur": 6.38,
+    "size": {
+     "d": 30,
+     "h": 8
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
+   },
+   {
+    "label": "Jantzen air 0.7 mm 000-1100 0.2 mH",
+    "value": 0.2,
+    "dcr": 0.35,
+    "eur": 6.46,
+    "size": {
+     "d": 30,
+     "h": 10
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
+   },
+   {
+    "label": "Jantzen air 0.7 mm 000-1263 0.22 mH",
+    "value": 0.22,
+    "dcr": 0.35,
+    "eur": 6.58,
+    "size": {
+     "d": 31,
+     "h": 8
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
+   },
+   {
+    "label": "Jantzen air 0.7 mm 000-1645 0.25 mH",
+    "value": 0.25,
+    "dcr": 0.38,
+    "eur": 6.68,
+    "size": {
+     "d": 32,
+     "h": 8
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
+   },
+   {
+    "label": "Jantzen air 0.7 mm 000-1019 0.27 mH",
+    "value": 0.27,
+    "dcr": 0.41,
+    "eur": 6.78,
+    "size": {
+     "d": 26,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
+   },
+   {
+    "label": "Jantzen air 0.7 mm 000-1223 0.3 mH",
+    "value": 0.3,
+    "dcr": 0.43,
+    "eur": 6.9,
+    "size": {
+     "d": 34,
+     "h": 10
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
+   },
+   {
+    "label": "Jantzen air 0.7 mm 000-1264 0.33 mH",
+    "value": 0.33,
+    "dcr": 0.44,
+    "eur": 6.98,
+    "size": {
+     "d": 34,
+     "h": 8
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
+   },
+   {
+    "label": "Jantzen air 0.7 mm 000-1292 0.39 mH",
+    "value": 0.39,
+    "dcr": 0.49,
+    "eur": 7.22,
+    "size": {
+     "d": 35,
+     "h": 8
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
+   },
+   {
+    "label": "Jantzen air 0.7 mm 000-1030 0.47 mH",
+    "value": 0.47,
+    "dcr": 0.57,
+    "eur": 7.56,
+    "size": {
+     "d": 29,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
+   },
+   {
+    "label": "Jantzen air 0.7 mm 000-1040 0.56 mH",
+    "value": 0.56,
+    "dcr": 0.61,
+    "eur": 8.1,
+    "size": {
+     "d": 30,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
+   },
+   {
+    "label": "Jantzen air 0.7 mm 000-1044 0.68 mH",
+    "value": 0.68,
+    "dcr": 0.7,
+    "eur": 8.36,
+    "size": {
+     "d": 32,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
+   },
+   {
+    "label": "Jantzen air 0.7 mm 000-1860 0.82 mH",
+    "value": 0.82,
+    "dcr": 0.76,
+    "eur": 8.72,
+    "size": {
+     "d": 33,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
+   },
+   {
+    "label": "Jantzen air 0.7 mm 000-1409 1 mH",
+    "value": 1.0,
+    "dcr": 0.85,
+    "eur": 9.1,
+    "size": {
+     "d": 34,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
+   },
+   {
+    "label": "Jantzen air 0.7 mm 000-1863 1.2 mH",
+    "value": 1.2,
+    "dcr": 0.95,
+    "eur": 9.62,
+    "size": {
+     "d": 36,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
+   },
+   {
+    "label": "Jantzen air 0.7 mm 000-1865 1.5 mH",
+    "value": 1.5,
+    "dcr": 1.1,
+    "eur": 10.36,
+    "size": {
+     "d": 38,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
+   },
+   {
+    "label": "Jantzen air 0.7 mm 000-1466 1.8 mH",
+    "value": 1.8,
+    "dcr": 1.25,
+    "eur": 11.0,
+    "size": {
+     "d": 40,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
+   },
+   {
+    "label": "Jantzen air 0.7 mm 000-1482 2 mH",
+    "value": 2.0,
+    "dcr": 1.33,
+    "eur": 11.46,
+    "size": {
+     "d": 41,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
+   },
+   {
+    "label": "Jantzen air 0.7 mm 000-1355 2.2 mH",
+    "value": 2.2,
+    "dcr": 1.38,
+    "eur": 11.7,
+    "size": {
+     "d": 41,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
+   },
+   {
+    "label": "Jantzen air 0.7 mm 000-1378 2.7 mH",
+    "value": 2.7,
+    "dcr": 1.56,
+    "eur": 12.56,
+    "size": {
+     "d": 42,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
+   },
+   {
+    "label": "Jantzen air 0.7 mm 000-1392 3 mH",
+    "value": 3.0,
+    "dcr": 1.68,
+    "eur": 13.16,
+    "size": {
+     "d": 43,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
+   },
+   {
+    "label": "Jantzen air 0.7 mm 000-1200 3.3 mH",
+    "value": 3.3,
+    "dcr": 1.76,
+    "eur": 13.78,
+    "size": {
+     "d": 45,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
+   },
+   {
+    "label": "Jantzen air 0.7 mm 000-1326 3.9 mH",
+    "value": 3.9,
+    "dcr": 2.1,
+    "eur": 15.26,
+    "size": {
+     "d": 41,
      "h": 30
     },
-    "source": "https://www.parts-express.com/Jantzen-1862-0.91mH-15-AWG-Air-Core-Inductor-255-420"
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
    },
    {
-    "label": "Jantzen air 1.0 mm 1954 0.95 mH",
-    "value": 0.95,
-    "dcr": 0.48,
+    "label": "Jantzen air 0.7 mm 000-1520 4.7 mH",
+    "value": 4.7,
+    "dcr": 2.33,
+    "eur": 16.48,
     "size": {
-     "d": 52,
-     "h": 15
+     "d": 43,
+     "h": 30
     },
-    "source": "https://www.parts-express.com/Jantzen-1954-0.95mH-18-AWG-Air-Core-Inductor-255-248"
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
    },
    {
-    "label": "Jantzen air 1.0 mm 000-1239 1.0 mH",
-    "value": 1.0,
-    "dcr": 0.48,
+    "label": "Jantzen air 0.7 mm 000-1653 5.6 mH",
+    "value": 5.6,
+    "dcr": 2.65,
+    "eur": 17.6,
     "size": {
-     "d": 52,
-     "h": 15
+     "d": 44,
+     "h": 30
     },
-    "source": "https://www.soundimports.eu/en/jantzen-audio-000-1239.html"
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
    },
    {
-    "label": "Jantzen air 1.0 mm 1063 2.0 mH",
-    "value": 2.0,
-    "dcr": 0.81,
+    "label": "Jantzen air 0.7 mm 000-1333 6.8 mH",
+    "value": 6.8,
+    "dcr": 2.85,
+    "eur": 19.36,
+    "size": {
+     "d": 45,
+     "h": 30
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
+   },
+   {
+    "label": "Jantzen air 0.7 mm 000-1023 8.2 mH",
+    "value": 8.2,
+    "dcr": 3.35,
+    "eur": 20.84,
     "size": {
      "d": 48,
      "h": 30
     },
-    "source": "https://www.parts-express.com/Jantzen-1063-2.0mH-18-AWG-Air-Core-Inductor-255-266"
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
    },
    {
-    "label": "Intertechnik air 1.4 mm I-0064 2.2 mH",
-    "value": 2.2,
-    "dcr": 0.46,
+    "label": "Jantzen air 0.7 mm 000-1248 10 mH",
+    "value": 10.0,
+    "dcr": 3.7,
+    "eur": 22.88,
     "size": {
-     "d": 78,
+     "d": 49,
      "h": 30
     },
-    "source": "https://lautsprechershop.de/hifi/intertechnik_coils_en.htm"
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
    },
    {
-    "label": "Intertechnik air 1.4 mm I-0067 3.3 mH",
+    "label": "Jantzen air 0.7 mm 000-0964 12 mH",
+    "value": 12.0,
+    "dcr": 4.71,
+    "eur": 29.04,
+    "size": {
+     "d": 49,
+     "h": 60
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
+   },
+   {
+    "label": "Jantzen air 0.7 mm 000-1561 15 mH",
+    "value": 15.0,
+    "dcr": 5.27,
+    "eur": 32.24,
+    "size": {
+     "d": 51,
+     "h": 60
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
+   },
+   {
+    "label": "Jantzen air 0.7 mm 000-1699 18 mH",
+    "value": 18.0,
+    "dcr": 5.78,
+    "eur": 36.96,
+    "size": {
+     "d": 52,
+     "h": 60
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
+   },
+   {
+    "label": "Jantzen air 0.7 mm 000-1663 25 mH",
+    "value": 25.0,
+    "dcr": 7.0,
+    "eur": 41.86,
+    "size": {
+     "d": 55,
+     "h": 60
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
+   },
+   {
+    "label": "Jantzen air 0.7 mm 000-0959 30 mH",
+    "value": 30.0,
+    "dcr": 8.0,
+    "eur": 48.56,
+    "size": {
+     "d": 56,
+     "h": 60
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
+   },
+   {
+    "label": "Jantzen air 0.7 mm 000-1662 35 mH",
+    "value": 35.0,
+    "dcr": 9.96,
+    "eur": 56.14,
+    "size": {
+     "d": 46,
+     "h": 75
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o0-7mm"
+   },
+   {
+    "label": "Jantzen air 1.0 mm (no.?) 0.033 mH",
+    "value": 0.033,
+    "dcr": 0.07,
+    "eur": 6.16,
+    "size": {
+     "d": 25,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm",
+    "size_assumed": "not in Jantzen's list: the size of the next larger part listed (an upper bound)"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 000-0939 0.05 mH",
+    "value": 0.05,
+    "dcr": 0.09,
+    "eur": 5.8,
+    "size": {
+     "d": 25,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm"
+   },
+   {
+    "label": "Jantzen air 1.0 mm (no.?) 0.055 mH",
+    "value": 0.055,
+    "dcr": 0.09,
+    "eur": 5.74,
+    "size": {
+     "d": 25,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm",
+    "size_assumed": "not in Jantzen's list: the size of the next larger part listed (an upper bound)"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 000-0828 0.07 mH",
+    "value": 0.07,
+    "dcr": 0.1,
+    "eur": 5.52,
+    "size": {
+     "d": 33,
+     "h": 8
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 000-1234 0.1 mH",
+    "value": 0.1,
+    "dcr": 0.12,
+    "eur": 5.12,
+    "size": {
+     "d": 35,
+     "h": 10
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 000-1682 0.12 mH",
+    "value": 0.12,
+    "dcr": 0.14,
+    "eur": 4.84,
+    "size": {
+     "d": 37,
+     "h": 10
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 000-1051 0.15 mH",
+    "value": 0.15,
+    "dcr": 0.16,
+    "eur": 4.34,
+    "size": {
+     "d": 37,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 000-1010 0.18 mH",
+    "value": 0.18,
+    "dcr": 0.18,
+    "eur": 8.18,
+    "size": {
+     "d": 39,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 000-1276 0.2 mH",
+    "value": 0.2,
+    "dcr": 0.19,
+    "eur": 8.36,
+    "size": {
+     "d": 41,
+     "h": 10
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 000-1278 0.22 mH",
+    "value": 0.22,
+    "dcr": 0.2,
+    "eur": 8.64,
+    "size": {
+     "d": 41,
+     "h": 10
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 000-1076 0.25 mH",
+    "value": 0.25,
+    "dcr": 0.22,
+    "eur": 8.98,
+    "size": {
+     "d": 40,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 000-1446 0.27 mH",
+    "value": 0.27,
+    "dcr": 0.23,
+    "eur": 9.1,
+    "size": {
+     "d": 40,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 000-1313 0.3 mH",
+    "value": 0.3,
+    "dcr": 0.24,
+    "eur": 9.32,
+    "size": {
+     "d": 36,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 000-1746 0.33 mH",
+    "value": 0.33,
+    "dcr": 0.31,
+    "eur": 10.3,
+    "size": {
+     "d": 35,
+     "h": 30
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 000-1624 0.39 mH",
+    "value": 0.39,
+    "dcr": 0.28,
+    "eur": 10.12,
+    "size": {
+     "d": 42,
+     "h": 12
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 000-1539 0.47 mH",
+    "value": 0.47,
+    "dcr": 0.33,
+    "eur": 10.74,
+    "size": {
+     "d": 37,
+     "h": 20
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 000-1035 0.56 mH",
+    "value": 0.56,
+    "dcr": 0.36,
+    "eur": 11.18,
+    "size": {
+     "d": 46,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 000-1287 0.68 mH",
+    "value": 0.68,
+    "dcr": 0.41,
+    "eur": 11.96,
+    "size": {
+     "d": 48,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 000-1676 0.82 mH",
+    "value": 0.82,
+    "dcr": 0.43,
+    "eur": 12.74,
+    "size": {
+     "d": 50,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 000-1239 1 mH",
+    "value": 1.0,
+    "dcr": 0.48,
+    "eur": 14.02,
+    "size": {
+     "d": 52,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 000-1467 1.2 mH",
+    "value": 1.2,
+    "dcr": 0.55,
+    "eur": 15.16,
+    "size": {
+     "d": 48,
+     "h": 20
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 000-1283 1.5 mH",
+    "value": 1.5,
+    "dcr": 0.64,
+    "eur": 16.52,
+    "size": {
+     "d": 57,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 000-1290 1.8 mH",
+    "value": 1.8,
+    "dcr": 0.7,
+    "eur": 17.84,
+    "size": {
+     "d": 60,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 000-1063 2 mH",
+    "value": 2.0,
+    "dcr": 0.8,
+    "eur": 19.9,
+    "size": {
+     "d": 48,
+     "h": 30
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 000-1941 2.2 mH",
+    "value": 2.2,
+    "dcr": 0.8,
+    "eur": 19.58,
+    "size": {
+     "d": 57,
+     "h": 20
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 000-1939 2.7 mH",
+    "value": 2.7,
+    "dcr": 0.9,
+    "eur": 21.68,
+    "size": {
+     "d": 58,
+     "h": 20
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 000-1068 3 mH",
+    "value": 3.0,
+    "dcr": 0.99,
+    "eur": 23.34,
+    "size": {
+     "d": 51,
+     "h": 30
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 000-1070 3.3 mH",
     "value": 3.3,
-    "dcr": 0.6,
+    "dcr": 1.04,
+    "eur": 24.56,
     "size": {
-     "d": 92,
-     "h": 39
+     "d": 54,
+     "h": 30
     },
-    "source": "https://lautsprechershop.de/hifi/intertechnik_coils_en.htm"
-   },
-   {
-    "label": "Intertechnik air 1.4 mm I-0069 3.9 mH",
-    "value": 3.9,
-    "dcr": 0.67,
-    "size": {
-     "d": 92,
-     "h": 39
-    },
-    "source": "https://lautsprechershop.de/hifi/intertechnik_coils_en.htm"
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm"
    },
    {
     "label": "Jantzen air 1.0 mm 000-1930 3.9 mH",
     "value": 3.9,
-    "dcr": 1.25,
+    "dcr": 1.2,
+    "eur": 26.52,
     "size": {
-     "d": 55,
+     "d": 54,
      "h": 30
     },
-    "source": "https://www.soundimports.eu/en/jantzen-audio-000-1930.html"
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm"
    },
    {
-    "label": "Jantzen air 1.0 mm 1956 4.0 mH",
-    "value": 4.0,
-    "dcr": 1.27,
+    "label": "Jantzen air 1.0 mm 000-1240 4.7 mH",
+    "value": 4.7,
+    "dcr": 1.3,
+    "eur": 28.8,
     "size": {
      "d": 57,
      "h": 30
     },
-    "source": "https://www.parts-express.com/Jantzen-1956-4.0mH-18-AWG-Air-Core-Inductor-255-280"
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm"
    },
    {
-    "label": "Jantzen air 1.4 mm 1099 4.0 mH",
-    "value": 4.0,
-    "dcr": 0.72,
+    "label": "Jantzen air 1.0 mm 000-1538 5.6 mH",
+    "value": 5.6,
+    "dcr": 1.4,
+    "eur": 31.66,
+    "size": {
+     "d": 60,
+     "h": 30
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 000-1707 6.8 mH",
+    "value": 6.8,
+    "dcr": 1.59,
+    "eur": 35.1,
+    "size": {
+     "d": 63,
+     "h": 30
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 000-1238 8.2 mH",
+    "value": 8.2,
+    "dcr": 1.78,
+    "eur": 39.02,
     "size": {
      "d": 66,
-     "h": 61
+     "h": 30
     },
-    "source": "https://www.parts-express.com/Jantzen-1099-4.0mH-15-AWG-Air-Core-Inductor-255-440"
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 000-1962 10 mH",
+    "value": 10.0,
+    "dcr": 1.95,
+    "eur": 42.52,
+    "size": {
+     "d": 70,
+     "h": 30
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 000-1971 12 mH",
+    "value": 12.0,
+    "dcr": 2.23,
+    "eur": 47.02,
+    "size": {
+     "d": 72,
+     "h": 30
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm"
+   },
+   {
+    "label": "Jantzen air 1.0 mm (no.?) 15 mH",
+    "value": 15.0,
+    "dcr": 2.44,
+    "eur": 53.2,
+    "size": {
+     "d": 75,
+     "h": 30
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm",
+    "size_assumed": "not in Jantzen's list: the size of the next larger part listed (an upper bound)"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 000-0840 18 mH",
+    "value": 18.0,
+    "dcr": 2.81,
+    "eur": 58.04,
+    "size": {
+     "d": 77,
+     "h": 30
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm"
+   },
+   {
+    "label": "Jantzen air 1.0 mm (no.?) 22 mH",
+    "value": 22.0,
+    "dcr": 3.17,
+    "eur": 64.94,
+    "size": {
+     "d": 70,
+     "h": 60
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm",
+    "size_assumed": "not in Jantzen's list: the size of the next larger part listed (an upper bound)"
+   },
+   {
+    "label": "Jantzen air 1.0 mm 000-1659 25 mH",
+    "value": 25.0,
+    "dcr": 3.7,
+    "eur": 78.46,
+    "size": {
+     "d": 70,
+     "h": 60
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm"
+   },
+   {
+    "label": "Jantzen air 1.0 mm (no.?) 33 mH",
+    "value": 33.0,
+    "dcr": 4.2,
+    "eur": 84.16,
+    "size": {
+     "d": 92,
+     "h": 30
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-0mm",
+    "size_assumed": "not in Jantzen's list: the size of the next larger part listed (an upper bound)"
+   },
+   {
+    "label": "Jantzen air 1.4 mm 000-1535 0.1 mH",
+    "value": 0.1,
+    "dcr": 0.075,
+    "eur": 10.02,
+    "size": {
+     "d": 43,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-4mm"
+   },
+   {
+    "label": "Jantzen air 1.4 mm 000-1543 0.12 mH",
+    "value": 0.12,
+    "dcr": 0.08,
+    "eur": 10.58,
+    "size": {
+     "d": 43,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-4mm"
+   },
+   {
+    "label": "Jantzen air 1.4 mm 000-1485 0.15 mH",
+    "value": 0.15,
+    "dcr": 0.1,
+    "eur": 11.4,
+    "size": {
+     "d": 45,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-4mm"
+   },
+   {
+    "label": "Jantzen air 1.4 mm 000-1273 0.18 mH",
+    "value": 0.18,
+    "dcr": 0.1,
+    "eur": 12.34,
+    "size": {
+     "d": 56,
+     "h": 10
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-4mm"
+   },
+   {
+    "label": "Jantzen air 1.4 mm 000-1612 0.2 mH",
+    "value": 0.2,
+    "dcr": 0.11,
+    "eur": 12.84,
+    "size": {
+     "d": 56,
+     "h": 10
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-4mm"
+   },
+   {
+    "label": "Jantzen air 1.4 mm 000-1268 0.22 mH",
+    "value": 0.22,
+    "dcr": 0.12,
+    "eur": 13.06,
+    "size": {
+     "d": 50,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-4mm"
+   },
+   {
+    "label": "Jantzen air 1.4 mm 000-1269 0.25 mH",
+    "value": 0.25,
+    "dcr": 0.12,
+    "eur": 13.62,
+    "size": {
+     "d": 52,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-4mm"
+   },
+   {
+    "label": "Jantzen air 1.4 mm 000-1275 0.27 mH",
+    "value": 0.27,
+    "dcr": 0.13,
+    "eur": 14.08,
+    "size": {
+     "d": 52,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-4mm"
+   },
+   {
+    "label": "Jantzen air 1.4 mm 000-1272 0.3 mH",
+    "value": 0.3,
+    "dcr": 0.14,
+    "eur": 14.44,
+    "size": {
+     "d": 53,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-4mm"
+   },
+   {
+    "label": "Jantzen air 1.4 mm 000-1071 0.33 mH",
+    "value": 0.33,
+    "dcr": 0.15,
+    "eur": 15.3,
+    "size": {
+     "d": 53,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-4mm"
+   },
+   {
+    "label": "Jantzen air 1.4 mm 000-1274 0.39 mH",
+    "value": 0.39,
+    "dcr": 0.16,
+    "eur": 16.16,
+    "size": {
+     "d": 56,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-4mm"
+   },
+   {
+    "label": "Jantzen air 1.4 mm 000-1242 0.47 mH",
+    "value": 0.47,
+    "dcr": 0.19,
+    "eur": 17.92,
+    "size": {
+     "d": 59,
+     "h": 15
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-4mm"
+   },
+   {
+    "label": "Jantzen air 1.4 mm 000-1896 0.56 mH",
+    "value": 0.56,
+    "dcr": 0.22,
+    "eur": 20.24,
+    "size": {
+     "d": 49,
+     "h": 30
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-4mm"
+   },
+   {
+    "label": "Jantzen air 1.4 mm 000-1854 0.68 mH",
+    "value": 0.68,
+    "dcr": 0.24,
+    "eur": 21.76,
+    "size": {
+     "d": 49,
+     "h": 30
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-4mm"
+   },
+   {
+    "label": "Jantzen air 1.4 mm 000-1897 0.82 mH",
+    "value": 0.82,
+    "dcr": 0.27,
+    "eur": 23.56,
+    "size": {
+     "d": 52,
+     "h": 30
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-4mm"
+   },
+   {
+    "label": "Jantzen air 1.4 mm 000-1898 1 mH",
+    "value": 1.0,
+    "dcr": 0.3,
+    "eur": 26.36,
+    "size": {
+     "d": 54,
+     "h": 30
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-4mm"
+   },
+   {
+    "label": "Jantzen air 1.4 mm 000-1336 1.2 mH",
+    "value": 1.2,
+    "dcr": 0.33,
+    "eur": 27.98,
+    "size": {
+     "d": 73,
+     "h": 21
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-4mm"
+   },
+   {
+    "label": "Jantzen air 1.4 mm 000-1469 1.5 mH",
+    "value": 1.5,
+    "dcr": 0.38,
+    "eur": 31.36,
+    "size": {
+     "d": 59,
+     "h": 30
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-4mm"
+   },
+   {
+    "label": "Jantzen air 1.4 mm 000-1484 1.8 mH",
+    "value": 1.8,
+    "dcr": 0.42,
+    "eur": 34.24,
+    "size": {
+     "d": 61,
+     "h": 30
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-4mm"
+   },
+   {
+    "label": "Jantzen air 1.4 mm 000-1254 2 mH",
+    "value": 2.0,
+    "dcr": 0.42,
+    "eur": 40.14,
+    "size": {
+     "d": 79,
+     "h": 21
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-4mm"
+   },
+   {
+    "label": "Jantzen air 1.4 mm (no.?) 2.2 mH",
+    "value": 2.2,
+    "dcr": 0.39,
+    "eur": 38.12,
+    "size": {
+     "d": 80,
+     "h": 31
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-4mm",
+    "size_assumed": "not in Jantzen's list: the size of the next larger part listed (an upper bound)"
+   },
+   {
+    "label": "Jantzen air 1.4 mm 000-1247 2.7 mH",
+    "value": 2.7,
+    "dcr": 0.52,
+    "eur": 42.38,
+    "size": {
+     "d": 69,
+     "h": 30
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-4mm"
+   },
+   {
+    "label": "Jantzen air 1.4 mm 000-0947 3 mH",
+    "value": 3.0,
+    "dcr": 0.54,
+    "eur": 44.3,
+    "size": {
+     "d": 77,
+     "h": 20
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-4mm"
+   },
+   {
+    "label": "Jantzen air 1.4 mm 000-1199 3.3 mH",
+    "value": 3.3,
+    "dcr": 0.61,
+    "eur": 46.72,
+    "size": {
+     "d": 72,
+     "h": 30
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-4mm"
+   },
+   {
+    "label": "Jantzen air 1.4 mm 000-1241 3.9 mH",
+    "value": 3.9,
+    "dcr": 0.66,
+    "eur": 51.08,
+    "size": {
+     "d": 74,
+     "h": 30
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-4mm"
+   },
+   {
+    "label": "Jantzen air 1.4 mm 000-1187 4.7 mH",
+    "value": 4.7,
+    "dcr": 0.76,
+    "eur": 56.6,
+    "size": {
+     "d": 76,
+     "h": 30
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-4mm"
+   },
+   {
+    "label": "Jantzen air 1.4 mm 000-1546 5.6 mH",
+    "value": 5.6,
+    "dcr": 0.87,
+    "eur": 66.98,
+    "size": {
+     "d": 69,
+     "h": 60
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-4mm"
+   },
+   {
+    "label": "Jantzen air 1.4 mm 000-1547 6.8 mH",
+    "value": 6.8,
+    "dcr": 0.96,
+    "eur": 74.76,
+    "size": {
+     "d": 71,
+     "h": 60
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-4mm"
+   },
+   {
+    "label": "Jantzen air 1.4 mm 000-1602 8.2 mH",
+    "value": 8.2,
+    "dcr": 1.1,
+    "eur": 85.38,
+    "size": {
+     "d": 74,
+     "h": 60
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-4mm"
+   },
+   {
+    "label": "Jantzen air 1.4 mm 000-1601 10 mH",
+    "value": 10.0,
+    "dcr": 1.2,
+    "eur": 93.6,
+    "size": {
+     "d": 76,
+     "h": 60
+    },
+    "source": "https://quint-store.com/weichenbauteile/spulen/jantzen-luftspulen-o1-4mm"
    }
   ]
  },
  "bipolar": {
   "unit": "uF",
   "tolerance": 0.1,
-  "tolerance_source": "assumed: +-10 %, usual for bipolar electrolytics (not in the pages read)",
+  "tolerance_source": "quint-store: +-10 %",
   "dissipation_factor": 0.1,
   "df_source": "lautsprechershop.de capacitor guide: 0.08-0.12 (0.10 used); ESR = DF / (2 pi f C), so it is counted at every frequency",
   "parts": [
    {
-    "label": "Mundorf ECap 100 V 10 uF",
+    "label": "Jantzen ECap 100 V 001-0008 1.5 uF",
+    "value": 1.5,
+    "eur": 1.2,
+    "size": {
+     "d": 8,
+     "h": 18
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-electrolytic-caps"
+   },
+   {
+    "label": "Jantzen ECap 100 V 001-0011 2.2 uF",
+    "value": 2.2,
+    "eur": 1.2,
+    "size": {
+     "d": 8,
+     "h": 18
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-electrolytic-caps"
+   },
+   {
+    "label": "Jantzen ECap 100 V 001-0014 2.7 uF",
+    "value": 2.7,
+    "eur": 1.26,
+    "size": {
+     "d": 8,
+     "h": 18
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-electrolytic-caps"
+   },
+   {
+    "label": "Jantzen ECap 100 V 001-0017 3.3 uF",
+    "value": 3.3,
+    "eur": 1.26,
+    "size": {
+     "d": 8,
+     "h": 18
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-electrolytic-caps"
+   },
+   {
+    "label": "Jantzen ECap 100 V 001-0020 3.9 uF",
+    "value": 3.9,
+    "eur": 1.3,
+    "size": {
+     "d": 8,
+     "h": 18
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-electrolytic-caps"
+   },
+   {
+    "label": "Jantzen ECap 100 V 001-0023 4.7 uF",
+    "value": 4.7,
+    "eur": 1.3,
+    "size": {
+     "d": 10,
+     "h": 19
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-electrolytic-caps"
+   },
+   {
+    "label": "Jantzen ECap 100 V 001-0026 5.6 uF",
+    "value": 5.6,
+    "eur": 1.58,
+    "size": {
+     "d": 10,
+     "h": 20
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-electrolytic-caps"
+   },
+   {
+    "label": "Jantzen ECap 100 V 001-0029 6.8 uF",
+    "value": 6.8,
+    "eur": 1.64,
+    "size": {
+     "d": 10,
+     "h": 20
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-electrolytic-caps"
+   },
+   {
+    "label": "Jantzen ECap 100 V 001-0032 8.2 uF",
+    "value": 8.2,
+    "eur": 1.62,
+    "size": {
+     "d": 10,
+     "h": 20
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-electrolytic-caps"
+   },
+   {
+    "label": "Jantzen ECap 100 V 001-0035 10 uF",
     "value": 10.0,
+    "eur": 1.68,
     "size": {
      "d": 10,
-     "h": 30
+     "h": 20
     },
-    "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-electrolytic-caps"
    },
    {
-    "label": "Mundorf ECap 100 V 15 uF",
+    "label": "Jantzen ECap 100 V 001-0038 12 uF",
+    "value": 12.0,
+    "eur": 1.68,
+    "size": {
+     "d": 10,
+     "h": 20
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-electrolytic-caps"
+   },
+   {
+    "label": "Jantzen ECap 100 V 001-0041 15 uF",
     "value": 15.0,
+    "eur": 1.72,
     "size": {
      "d": 10,
-     "h": 30
+     "h": 20
     },
-    "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-electrolytic-caps"
    },
    {
-    "label": "Mundorf ECap 100 V 22 uF",
+    "label": "Jantzen ECap 100 V 001-0044 18 uF",
+    "value": 18.0,
+    "eur": 1.86,
+    "size": {
+     "d": 10,
+     "h": 20
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-electrolytic-caps"
+   },
+   {
+    "label": "Jantzen ECap 100 V 001-0047 22 uF",
     "value": 22.0,
+    "eur": 1.92,
     "size": {
-     "d": 12,
-     "h": 30
+     "d": 10,
+     "h": 24
     },
-    "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-electrolytic-caps"
    },
    {
-    "label": "Mundorf ECap 100 V 33 uF",
-    "value": 33.0,
-    "size": {
-     "d": 12,
-     "h": 30
-    },
-    "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
-   },
-   {
-    "label": "Mundorf ECap 100 V 47 uF",
-    "value": 47.0,
-    "size": {
-     "d": 14,
-     "h": 37
-    },
-    "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
-   },
-   {
-    "label": "Mundorf ECap 100 V 56 uF",
-    "value": 56.0,
-    "size": {
-     "d": 14,
-     "h": 38
-    },
-    "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
-   },
-   {
-    "label": "Mundorf ECap 100 V 68 uF",
-    "value": 68.0,
-    "size": {
-     "d": 16,
-     "h": 39
-    },
-    "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
-   },
-   {
-    "label": "Mundorf ECap 100 V 82 uF",
-    "value": 82.0,
-    "size": {
-     "d": 18,
-     "h": 39
-    },
-    "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
-   },
-   {
-    "label": "Mundorf ECap 100 V 100 uF",
-    "value": 100.0,
-    "size": {
-     "d": 18,
-     "h": 39
-    },
-    "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
-   },
-   {
-    "label": "Mundorf ECap 63 V 150 uF",
-    "value": 150.0,
-    "size": {
-     "d": 14,
-     "h": 37
-    },
-    "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
-   },
-   {
-    "label": "Mundorf ECap 63 V 180 uF",
-    "value": 180.0,
-    "size": {
-     "d": 16,
-     "h": 39
-    },
-    "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
-   },
-   {
-    "label": "Mundorf ECap 63 V 220 uF",
-    "value": 220.0,
-    "size": {
-     "d": 16,
-     "h": 39
-    },
-    "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
-   },
-   {
-    "label": "Mundorf ECap 63 V 270 uF",
-    "value": 270.0,
-    "size": {
-     "d": 21,
-     "h": 36
-    },
-    "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
-   },
-   {
-    "label": "Mundorf ECap 63 V 330 uF",
-    "value": 330.0,
-    "size": {
-     "d": 21,
-     "h": 36
-    },
-    "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
-   },
-   {
-    "label": "Mundorf ECap 63 V 390 uF",
-    "value": 390.0,
-    "size": {
-     "d": 25,
-     "h": 38
-    },
-    "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
-   },
-   {
-    "label": "Mundorf ECap 63 V 470 uF",
-    "value": 470.0,
-    "size": {
-     "d": 25,
-     "h": 38
-    },
-    "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
-   },
-   {
-    "label": "Mundorf ECap 63 V 560 uF",
-    "value": 560.0,
-    "size": {
-     "d": 25,
-     "h": 38
-    },
-    "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
-   },
-   {
-    "label": "Mundorf ECap 63 V 680 uF",
-    "value": 680.0,
-    "size": {
-     "d": 25,
-     "h": 38
-    },
-    "source": "https://lautsprechershop.de/hifi/electrolytic_capacitor_en.htm"
-   },
-   {
-    "label": "JB bipolar 100 V 47 uF",
-    "value": 47.0,
+    "label": "Jantzen ECap 100 V 001-0050 27 uF",
+    "value": 27.0,
+    "eur": 2.3,
     "size": {
      "d": 13,
      "h": 27
     },
-    "source": "https://lautsprechershop.de/hifi/jb_electrolytic_capacitors_en.htm"
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-electrolytic-caps"
    },
    {
-    "label": "JB bipolar 100 V 68 uF",
+    "label": "Jantzen ECap 100 V 001-0056 33 uF",
+    "value": 33.0,
+    "eur": 2.5,
+    "size": {
+     "d": 13,
+     "h": 27
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-electrolytic-caps"
+   },
+   {
+    "label": "Jantzen ECap 100 V 001-0059 39 uF",
+    "value": 39.0,
+    "eur": 2.82,
+    "size": {
+     "d": 13,
+     "h": 27
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-electrolytic-caps"
+   },
+   {
+    "label": "Jantzen ECap 100 V 001-0062 47 uF",
+    "value": 47.0,
+    "eur": 2.96,
+    "size": {
+     "d": 13,
+     "h": 27
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-electrolytic-caps"
+   },
+   {
+    "label": "Jantzen ECap 100 V 001-0065 56 uF",
+    "value": 56.0,
+    "eur": 3.22,
+    "size": {
+     "d": 13,
+     "h": 32
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-electrolytic-caps"
+   },
+   {
+    "label": "Jantzen ECap 100 V 001-0068 68 uF",
     "value": 68.0,
+    "eur": 3.4,
     "size": {
      "d": 13,
      "h": 32
     },
-    "source": "https://lautsprechershop.de/hifi/jb_electrolytic_capacitors_en.htm"
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-electrolytic-caps"
    },
    {
-    "label": "JB bipolar 100 V 82 uF",
+    "label": "Jantzen ECap 100 V 001-0071 82 uF",
     "value": 82.0,
+    "eur": 3.5,
     "size": {
-     "d": 13,
-     "h": 32
+     "d": 16,
+     "h": 33
     },
-    "source": "https://lautsprechershop.de/hifi/jb_electrolytic_capacitors_en.htm"
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-electrolytic-caps"
    },
    {
-    "label": "JB bipolar 100 V 100 uF",
+    "label": "Jantzen ECap 100 V 001-0074 100 uF",
     "value": 100.0,
+    "eur": 4.48,
+    "size": {
+     "d": 16,
+     "h": 33
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-electrolytic-caps"
+   },
+   {
+    "label": "Jantzen ECap 100 V 001-0077 120 uF",
+    "value": 120.0,
+    "eur": 5.12,
     "size": {
      "d": 16,
      "h": 34
     },
-    "source": "https://lautsprechershop.de/hifi/jb_electrolytic_capacitors_en.htm"
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-electrolytic-caps"
    },
    {
-    "label": "JB bipolar 100 V 150 uF",
+    "label": "Jantzen ECap 100 V 001-0080 150 uF",
     "value": 150.0,
+    "eur": 5.32,
     "size": {
      "d": 16,
      "h": 34
     },
-    "source": "https://lautsprechershop.de/hifi/jb_electrolytic_capacitors_en.htm"
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-electrolytic-caps"
    },
    {
-    "label": "JB bipolar 100 V 220 uF",
+    "label": "Jantzen ECap 100 V 001-0083 220 uF",
     "value": 220.0,
+    "eur": 6.42,
     "size": {
-     "d": 16,
+     "d": 18,
+     "h": 27
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-electrolytic-caps"
+   },
+   {
+    "label": "Jantzen ECap 100 V 001-0086 270 uF",
+    "value": 270.0,
+    "eur": 8.94,
+    "size": {
+     "d": 22,
+     "h": 44
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-electrolytic-caps"
+   },
+   {
+    "label": "Jantzen ECap 100 V 001-0092 330 uF",
+    "value": 330.0,
+    "eur": 10.84,
+    "size": {
+     "d": 18,
      "h": 43
     },
-    "source": "https://lautsprechershop.de/hifi/jb_electrolytic_capacitors_en.htm"
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-electrolytic-caps"
+   },
+   {
+    "label": "Jantzen ECap 100 V (no.?) 470 uF",
+    "value": 470.0,
+    "eur": 13.58,
+    "size": {
+     "d": 22,
+     "h": 44
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-electrolytic-caps",
+    "size_assumed": "not in Jantzen's list: the size of the next larger part listed (an upper bound)"
+   },
+   {
+    "label": "Jantzen ECap 100 V 001-0095 560 uF",
+    "value": 560.0,
+    "eur": 15.88,
+    "size": {
+     "d": 22,
+     "h": 44
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-electrolytic-caps"
    }
   ]
  },
  "film": {
   "unit": "uF",
   "tolerance": 0.05,
-  "tolerance_source": "Audaphon MKP: +-5 % (its page); Monacor MKP assumed the same",
+  "tolerance_source": "quint-store: +-5 %",
   "dissipation_factor": 0.0,
   "df_source": "MKP: about 0.001, left out",
   "parts": [
    {
-    "label": "Audaphon MKP 400 V 0.22 uF",
+    "label": "Jantzen Cross Cap 400 V 001-0202 0.12 uF",
+    "value": 0.12,
+    "eur": 1.08,
+    "size": {
+     "d": 8,
+     "h": 19
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
+   },
+   {
+    "label": "Jantzen Cross Cap 400 V 001-0204 0.15 uF",
+    "value": 0.15,
+    "eur": 1.14,
+    "size": {
+     "d": 10,
+     "h": 19
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
+   },
+   {
+    "label": "Jantzen Cross Cap 400 V 001-0206 0.18 uF",
+    "value": 0.18,
+    "eur": 1.28,
+    "size": {
+     "d": 7,
+     "h": 19
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
+   },
+   {
+    "label": "Jantzen Cross Cap 400 V 001-0208 0.22 uF",
     "value": 0.22,
+    "eur": 1.36,
     "size": {
-     "d": 9.5,
-     "h": 20.0
+     "d": 8,
+     "h": 19
     },
-    "source": "https://lautsprechershop.de/hifi/audaphon_capacitors_en.htm"
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
    },
    {
-    "label": "Audaphon MKP 400 V 0.33 uF",
+    "label": "Jantzen Cross Cap 400 V 001-0210 0.27 uF",
+    "value": 0.27,
+    "eur": 1.36,
+    "size": {
+     "d": 8,
+     "h": 19
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
+   },
+   {
+    "label": "Jantzen Cross Cap 400 V 001-0212 0.3 uF",
+    "value": 0.3,
+    "eur": 1.36,
+    "size": {
+     "d": 10,
+     "h": 19
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
+   },
+   {
+    "label": "Jantzen Cross Cap 400 V 001-0214 0.33 uF",
     "value": 0.33,
+    "eur": 1.36,
     "size": {
-     "d": 8.0,
-     "h": 26.0
+     "d": 10,
+     "h": 19
     },
-    "source": "https://lautsprechershop.de/hifi/audaphon_capacitors_en.htm"
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
    },
    {
-    "label": "Audaphon MKP 400 V 0.47 uF",
-    "value": 0.47,
+    "label": "Jantzen Cross Cap 400 V 001-0216 0.39 uF",
+    "value": 0.39,
+    "eur": 1.36,
     "size": {
-     "d": 9.5,
-     "h": 26.0
+     "d": 10,
+     "h": 19
     },
-    "source": "https://lautsprechershop.de/hifi/audaphon_capacitors_en.htm"
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
    },
    {
-    "label": "Audaphon MKP 400 V 0.68 uF",
-    "value": 0.68,
-    "size": {
-     "d": 11.0,
-     "h": 25.5
-    },
-    "source": "https://lautsprechershop.de/hifi/audaphon_capacitors_en.htm"
-   },
-   {
-    "label": "Monacor MKP 250 V 1 uF",
-    "value": 1.0,
-    "size": {
-     "d": 9.5,
-     "h": 31
-    },
-    "source": "https://lautsprechershop.de/hifi/monacor_capacitors_en.htm"
-   },
-   {
-    "label": "Monacor MKP 250 V 1.5 uF",
-    "value": 1.5,
+    "label": "Jantzen Cross Cap 400 V 001-0218 0.43 uF",
+    "value": 0.43,
+    "eur": 1.36,
     "size": {
      "d": 11,
-     "h": 31
+     "h": 19
     },
-    "source": "https://lautsprechershop.de/hifi/monacor_capacitors_en.htm"
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
    },
    {
-    "label": "Monacor MKP 250 V 2.2 uF",
-    "value": 2.2,
+    "label": "Jantzen Cross Cap 400 V 001-0220 0.47 uF",
+    "value": 0.47,
+    "eur": 1.36,
     "size": {
-     "d": 13.5,
-     "h": 31
+     "d": 11,
+     "h": 19
     },
-    "source": "https://lautsprechershop.de/hifi/monacor_capacitors_en.htm"
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
    },
    {
-    "label": "Monacor MKP 250 V 3.3 uF",
-    "value": 3.3,
+    "label": "Jantzen Cross Cap 400 V 001-0222 0.51 uF",
+    "value": 0.51,
+    "eur": 1.38,
+    "size": {
+     "d": 12,
+     "h": 19
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
+   },
+   {
+    "label": "Jantzen Cross Cap 400 V 001-0224 0.56 uF",
+    "value": 0.56,
+    "eur": 1.44,
+    "size": {
+     "d": 12,
+     "h": 19
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
+   },
+   {
+    "label": "Jantzen Cross Cap 400 V 001-0226 0.68 uF",
+    "value": 0.68,
+    "eur": 1.48,
+    "size": {
+     "d": 13,
+     "h": 19
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
+   },
+   {
+    "label": "Jantzen Cross Cap 400 V 001-0228 0.82 uF",
+    "value": 0.82,
+    "eur": 1.48,
+    "size": {
+     "d": 10,
+     "h": 26
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
+   },
+   {
+    "label": "Jantzen Cross Cap 400 V 001-0230 1 uF",
+    "value": 1.0,
+    "eur": 1.58,
+    "size": {
+     "d": 11,
+     "h": 24
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
+   },
+   {
+    "label": "Jantzen Cross Cap 400 V 001-0232 1.1 uF",
+    "value": 1.1,
+    "eur": 1.63,
+    "size": {
+     "d": 12,
+     "h": 26
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
+   },
+   {
+    "label": "Jantzen Cross Cap 400 V 001-0234 1.2 uF",
+    "value": 1.2,
+    "eur": 1.68,
+    "size": {
+     "d": 12,
+     "h": 26
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
+   },
+   {
+    "label": "Jantzen Cross Cap 400 V 001-0236 1.5 uF",
+    "value": 1.5,
+    "eur": 1.73,
+    "size": {
+     "d": 14,
+     "h": 26
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
+   },
+   {
+    "label": "Jantzen Cross Cap 400 V 001-0237 1.8 uF",
+    "value": 1.8,
+    "eur": 1.77,
+    "size": {
+     "d": 14,
+     "h": 26
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
+   },
+   {
+    "label": "Jantzen Cross Cap 400 V (no.?) 2 uF",
+    "value": 2.0,
+    "eur": 1.93,
+    "size": {
+     "d": 16,
+     "h": 26
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap",
+    "size_assumed": "not in Jantzen's list: the size of the next larger part listed (an upper bound)"
+   },
+   {
+    "label": "Jantzen Cross Cap 400 V 001-0240 2.7 uF",
+    "value": 2.7,
+    "eur": 2.03,
     "size": {
      "d": 17,
-     "h": 31
+     "h": 26
     },
-    "source": "https://lautsprechershop.de/hifi/monacor_capacitors_en.htm"
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
    },
    {
-    "label": "Monacor MKP 250 V 4.7 uF",
-    "value": 4.7,
+    "label": "Jantzen Cross Cap 400 V 001-0242 3.3 uF",
+    "value": 3.3,
+    "eur": 2.3,
+    "size": {
+     "d": 17,
+     "h": 36
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
+   },
+   {
+    "label": "Jantzen Cross Cap 400 V 001-0244 3.6 uF",
+    "value": 3.6,
+    "eur": 2.53,
+    "size": {
+     "d": 17,
+     "h": 36
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
+   },
+   {
+    "label": "Jantzen Cross Cap 400 V 001-0246 3.9 uF",
+    "value": 3.9,
+    "eur": 2.63,
+    "size": {
+     "d": 17,
+     "h": 36
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
+   },
+   {
+    "label": "Jantzen Cross Cap 400 V 001-0247 4.1 uF",
+    "value": 4.1,
+    "eur": 2.68,
     "size": {
      "d": 19,
-     "h": 31
+     "h": 36
     },
-    "source": "https://lautsprechershop.de/hifi/monacor_capacitors_en.htm"
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
    },
    {
-    "label": "Audaphon MKP 400 V 5.6 uF",
-    "value": 5.6,
+    "label": "Jantzen Cross Cap 400 V 001-0248 4.3 uF",
+    "value": 4.3,
+    "eur": 2.8,
     "size": {
-     "d": 22,
-     "h": 41
+     "d": 19,
+     "h": 36
     },
-    "source": "https://lautsprechershop.de/hifi/audaphon_capacitors_en.htm"
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
    },
    {
-    "label": "Monacor MKP 250 V 6.8 uF",
-    "value": 6.8,
+    "label": "Jantzen Cross Cap 400 V 001-0250 4.7 uF",
+    "value": 4.7,
+    "eur": 3.95,
     "size": {
      "d": 18,
-     "h": 45
+     "h": 36
     },
-    "source": "https://lautsprechershop.de/hifi/monacor_capacitors_en.htm"
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
    },
    {
-    "label": "Monacor MKP 250 V 8.2 uF",
-    "value": 8.2,
+    "label": "Jantzen Cross Cap 400 V 001-0252 5.1 uF",
+    "value": 5.1,
+    "eur": 3.94,
     "size": {
      "d": 20,
-     "h": 46
+     "h": 36
     },
-    "source": "https://lautsprechershop.de/hifi/monacor_capacitors_en.htm"
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
    },
    {
-    "label": "Monacor MKP 250 V 10 uF",
+    "label": "Jantzen Cross Cap 400 V 001-0254 5.6 uF",
+    "value": 5.6,
+    "eur": 4.16,
+    "size": {
+     "d": 21,
+     "h": 36
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
+   },
+   {
+    "label": "Jantzen Cross Cap 400 V 001-0256 6.2 uF",
+    "value": 6.2,
+    "eur": 4.33,
+    "size": {
+     "d": 21,
+     "h": 36
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
+   },
+   {
+    "label": "Jantzen Cross Cap 400 V 001-0258 6.8 uF",
+    "value": 6.8,
+    "eur": 4.86,
+    "size": {
+     "d": 22,
+     "h": 36
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
+   },
+   {
+    "label": "Jantzen Cross Cap 400 V 001-0260 7.5 uF",
+    "value": 7.5,
+    "eur": 4.94,
+    "size": {
+     "d": 23,
+     "h": 36
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
+   },
+   {
+    "label": "Jantzen Cross Cap 400 V 001-0262 8.2 uF",
+    "value": 8.2,
+    "eur": 5.03,
+    "size": {
+     "d": 24,
+     "h": 36
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
+   },
+   {
+    "label": "Jantzen Cross Cap 400 V 001-0264 10 uF",
     "value": 10.0,
+    "eur": 8.4,
     "size": {
-     "d": 21.5,
-     "h": 46
+     "d": 26,
+     "h": 36
     },
-    "source": "https://lautsprechershop.de/hifi/monacor_capacitors_en.htm"
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
    },
    {
-    "label": "Monacor MKP 250 V 12 uF",
+    "label": "Jantzen Cross Cap 400 V 001-0266 12 uF",
     "value": 12.0,
+    "eur": 9.16,
     "size": {
-     "d": 23.5,
-     "h": 46
+     "d": 26,
+     "h": 44
     },
-    "source": "https://lautsprechershop.de/hifi/monacor_capacitors_en.htm"
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
    },
    {
-    "label": "Monacor MKP 250 V 15 uF",
+    "label": "Jantzen Cross Cap 400 V 001-0268 15 uF",
     "value": 15.0,
+    "eur": 9.68,
     "size": {
-     "d": 24.5,
+     "d": 29,
+     "h": 44
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
+   },
+   {
+    "label": "Jantzen Cross Cap 400 V 001-0270 18 uF",
+    "value": 18.0,
+    "eur": 11.32,
+    "size": {
+     "d": 31,
+     "h": 44
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
+   },
+   {
+    "label": "Jantzen Cross Cap 400 V 001-0272 22 uF",
+    "value": 22.0,
+    "eur": 12.88,
+    "size": {
+     "d": 34,
+     "h": 44
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
+   },
+   {
+    "label": "Jantzen Cross Cap 400 V 001-0274 27 uF",
+    "value": 27.0,
+    "eur": 13.76,
+    "size": {
+     "d": 33,
      "h": 56
     },
-    "source": "https://lautsprechershop.de/hifi/monacor_capacitors_en.htm"
-   }
-  ]
- },
- "resistor_10w": {
-  "unit": "ohm",
-  "tolerance": 0.05,
-  "tolerance_source": "assumed: +-5 %, cement resistors",
-  "parts": [
-   {
-    "label": "Monacor LSR-10 1 ohm",
-    "value": 1.0,
-    "size": {
-     "l": 48,
-     "w": 10,
-     "h": 9
-    },
-    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
    },
    {
-    "label": "Monacor LSR-10 1.2 ohm",
-    "value": 1.2,
+    "label": "Jantzen Cross Cap 400 V 001-0276 30 uF",
+    "value": 30.0,
+    "eur": 15.66,
     "size": {
-     "l": 48,
-     "w": 10,
-     "h": 9
+     "d": 33,
+     "h": 56
     },
-    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
    },
    {
-    "label": "Monacor LSR-10 1.5 ohm",
-    "value": 1.5,
-    "size": {
-     "l": 48,
-     "w": 10,
-     "h": 9
-    },
-    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
-   },
-   {
-    "label": "Monacor LSR-10 1.8 ohm",
-    "value": 1.8,
-    "size": {
-     "l": 48,
-     "w": 10,
-     "h": 9
-    },
-    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
-   },
-   {
-    "label": "Monacor LSR-10 2.2 ohm",
-    "value": 2.2,
-    "size": {
-     "l": 48,
-     "w": 10,
-     "h": 9
-    },
-    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
-   },
-   {
-    "label": "Monacor LSR-10 2.7 ohm",
-    "value": 2.7,
-    "size": {
-     "l": 48,
-     "w": 10,
-     "h": 9
-    },
-    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
-   },
-   {
-    "label": "Monacor LSR-10 3.3 ohm",
-    "value": 3.3,
-    "size": {
-     "l": 48,
-     "w": 10,
-     "h": 9
-    },
-    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
-   },
-   {
-    "label": "Monacor LSR-10 3.9 ohm",
-    "value": 3.9,
-    "size": {
-     "l": 48,
-     "w": 10,
-     "h": 9
-    },
-    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
-   },
-   {
-    "label": "Monacor LSR-10 4.7 ohm",
-    "value": 4.7,
-    "size": {
-     "l": 48,
-     "w": 10,
-     "h": 9
-    },
-    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
-   },
-   {
-    "label": "Monacor LSR-10 5.6 ohm",
-    "value": 5.6,
-    "size": {
-     "l": 48,
-     "w": 10,
-     "h": 9
-    },
-    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
-   },
-   {
-    "label": "Monacor LSR-10 6.8 ohm",
-    "value": 6.8,
-    "size": {
-     "l": 48,
-     "w": 10,
-     "h": 9
-    },
-    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
-   },
-   {
-    "label": "Monacor LSR-10 8.2 ohm",
-    "value": 8.2,
-    "size": {
-     "l": 48,
-     "w": 10,
-     "h": 9
-    },
-    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
-   },
-   {
-    "label": "Monacor LSR-10 10 ohm",
-    "value": 10.0,
-    "size": {
-     "l": 48,
-     "w": 10,
-     "h": 9
-    },
-    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
-   },
-   {
-    "label": "Monacor LSR-10 12 ohm",
-    "value": 12.0,
-    "size": {
-     "l": 48,
-     "w": 10,
-     "h": 9
-    },
-    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
-   },
-   {
-    "label": "Monacor LSR-10 15 ohm",
-    "value": 15.0,
-    "size": {
-     "l": 48,
-     "w": 10,
-     "h": 9
-    },
-    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
-   },
-   {
-    "label": "Monacor LSR-10 18 ohm",
-    "value": 18.0,
-    "size": {
-     "l": 48,
-     "w": 10,
-     "h": 9
-    },
-    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
-   },
-   {
-    "label": "Monacor LSR-10 22 ohm",
-    "value": 22.0,
-    "size": {
-     "l": 48,
-     "w": 10,
-     "h": 9
-    },
-    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
-   },
-   {
-    "label": "Monacor LSR-10 27 ohm",
-    "value": 27.0,
-    "size": {
-     "l": 48,
-     "w": 10,
-     "h": 9
-    },
-    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
-   },
-   {
-    "label": "Monacor LSR-10 33 ohm",
+    "label": "Jantzen Cross Cap 400 V 001-0278 33 uF",
     "value": 33.0,
+    "eur": 16.62,
     "size": {
-     "l": 48,
-     "w": 10,
-     "h": 9
+     "d": 36,
+     "h": 56
     },
-    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
    },
    {
-    "label": "Monacor LSR-10 39 ohm",
+    "label": "Jantzen Cross Cap 400 V 001-0280 39 uF",
     "value": 39.0,
+    "eur": 21.52,
     "size": {
-     "l": 48,
-     "w": 10,
-     "h": 9
+     "d": 39,
+     "h": 56
     },
-    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
    },
    {
-    "label": "Monacor LSR-10 47 ohm",
+    "label": "Jantzen Cross Cap 400 V 001-0282 47 uF",
     "value": 47.0,
+    "eur": 23.28,
     "size": {
-     "l": 48,
-     "w": 10,
-     "h": 9
+     "d": 44,
+     "h": 56
     },
-    "source": "https://www.lautsprechershop.de/monacor/monacor_widerstaende_en.htm"
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
+   },
+   {
+    "label": "Jantzen Cross Cap 400 V 001-0284 56 uF",
+    "value": 56.0,
+    "eur": 27.6,
+    "size": {
+     "d": 46,
+     "h": 58
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
+   },
+   {
+    "label": "Jantzen Cross Cap 400 V 001-0286 68 uF",
+    "value": 68.0,
+    "eur": 279.82,
+    "size": {
+     "d": 47,
+     "h": 58
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
+   },
+   {
+    "label": "Jantzen Cross Cap 400 V 001-0288 82 uF",
+    "value": 82.0,
+    "eur": 34.94,
+    "size": {
+     "d": 54,
+     "h": 58
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
+   },
+   {
+    "label": "Jantzen Cross Cap 400 V 001-0290 100 uF",
+    "value": 100.0,
+    "eur": 41.86,
+    "size": {
+     "d": 59,
+     "h": 58
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
+   },
+   {
+    "label": "Jantzen Cross Cap 400 V 001-0292 120 uF",
+    "value": 120.0,
+    "eur": 55.68,
+    "size": {
+     "d": 40,
+     "h": 110
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
+   },
+   {
+    "label": "Jantzen Cross Cap 400 V 001-0294 150 uF",
+    "value": 150.0,
+    "eur": 66.22,
+    "size": {
+     "d": 47,
+     "h": 110
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
+   },
+   {
+    "label": "Jantzen Cross Cap 400 V 001-0296 220 uF",
+    "value": 220.0,
+    "eur": 89.7,
+    "size": {
+     "d": 54,
+     "h": 110
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
+   },
+   {
+    "label": "Jantzen Cross Cap 400 V 001-0298 270 uF",
+    "value": 270.0,
+    "eur": 106.08,
+    "size": {
+     "d": 60,
+     "h": 110
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
+   },
+   {
+    "label": "Jantzen Cross Cap 400 V 001-0300 330 uF",
+    "value": 330.0,
+    "eur": 144.9,
+    "size": {
+     "d": 68,
+     "h": 110
+    },
+    "source": "https://quint-store.com/weichenbauteile/kondensatoren/jantzen-cross-cap"
    }
   ]
  },
- "resistor_5w": {
+ "resistor_20w": {
   "unit": "ohm",
   "tolerance": 0.05,
-  "tolerance_source": "assumed: +-5 %",
-  "note": "assumed: the usual E12 values from 0.1 ohm (no 5 W series with sizes was found); sized as a generic 5 W cement resistor",
+  "tolerance_source": "assumed: +-5 % (Jantzen ceramic, as its resellers list it; quint-store gives none)",
+  "watts": 20,
+  "size_source": "Jantzen ceramic 20 W body, as listed by hificollective.co.uk (quint-store gives no size)",
   "parts": [
    {
-    "label": "5 W cement 0.1 ohm",
-    "value": 0.1,
-    "size": {
-     "l": 22,
-     "w": 9.5,
-     "h": 9.5
-    },
-    "source": "https://ormix.lv/en/product/22711"
-   },
-   {
-    "label": "5 W cement 0.12 ohm",
-    "value": 0.12,
-    "size": {
-     "l": 22,
-     "w": 9.5,
-     "h": 9.5
-    },
-    "source": "https://ormix.lv/en/product/22711"
-   },
-   {
-    "label": "5 W cement 0.15 ohm",
-    "value": 0.15,
-    "size": {
-     "l": 22,
-     "w": 9.5,
-     "h": 9.5
-    },
-    "source": "https://ormix.lv/en/product/22711"
-   },
-   {
-    "label": "5 W cement 0.18 ohm",
-    "value": 0.18,
-    "size": {
-     "l": 22,
-     "w": 9.5,
-     "h": 9.5
-    },
-    "source": "https://ormix.lv/en/product/22711"
-   },
-   {
-    "label": "5 W cement 0.22 ohm",
-    "value": 0.22,
-    "size": {
-     "l": 22,
-     "w": 9.5,
-     "h": 9.5
-    },
-    "source": "https://ormix.lv/en/product/22711"
-   },
-   {
-    "label": "5 W cement 0.27 ohm",
-    "value": 0.27,
-    "size": {
-     "l": 22,
-     "w": 9.5,
-     "h": 9.5
-    },
-    "source": "https://ormix.lv/en/product/22711"
-   },
-   {
-    "label": "5 W cement 0.33 ohm",
-    "value": 0.33,
-    "size": {
-     "l": 22,
-     "w": 9.5,
-     "h": 9.5
-    },
-    "source": "https://ormix.lv/en/product/22711"
-   },
-   {
-    "label": "5 W cement 0.39 ohm",
-    "value": 0.39,
-    "size": {
-     "l": 22,
-     "w": 9.5,
-     "h": 9.5
-    },
-    "source": "https://ormix.lv/en/product/22711"
-   },
-   {
-    "label": "5 W cement 0.47 ohm",
+    "label": "Jantzen ceramic 20 W 0.47 ohm",
     "value": 0.47,
+    "eur": 1.99,
     "size": {
-     "l": 22,
-     "w": 9.5,
-     "h": 9.5
+     "l": 60,
+     "w": 14,
+     "h": 13.5
     },
-    "source": "https://ormix.lv/en/product/22711"
+    "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
    },
    {
-    "label": "5 W cement 0.56 ohm",
+    "label": "Jantzen ceramic 20 W 0.56 ohm",
     "value": 0.56,
+    "eur": 1.99,
     "size": {
-     "l": 22,
-     "w": 9.5,
-     "h": 9.5
+     "l": 60,
+     "w": 14,
+     "h": 13.5
     },
-    "source": "https://ormix.lv/en/product/22711"
+    "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
    },
    {
-    "label": "5 W cement 0.68 ohm",
+    "label": "Jantzen ceramic 20 W 0.68 ohm",
     "value": 0.68,
+    "eur": 1.99,
     "size": {
-     "l": 22,
-     "w": 9.5,
-     "h": 9.5
+     "l": 60,
+     "w": 14,
+     "h": 13.5
     },
-    "source": "https://ormix.lv/en/product/22711"
+    "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
    },
    {
-    "label": "5 W cement 0.82 ohm",
+    "label": "Jantzen ceramic 20 W 0.82 ohm",
     "value": 0.82,
+    "eur": 1.99,
     "size": {
-     "l": 22,
-     "w": 9.5,
-     "h": 9.5
+     "l": 60,
+     "w": 14,
+     "h": 13.5
     },
-    "source": "https://ormix.lv/en/product/22711"
+    "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
    },
    {
-    "label": "5 W cement 1 ohm",
+    "label": "Jantzen ceramic 20 W 1 ohm",
     "value": 1.0,
+    "eur": 1.99,
     "size": {
-     "l": 22,
-     "w": 9.5,
-     "h": 9.5
+     "l": 60,
+     "w": 14,
+     "h": 13.5
     },
-    "source": "https://ormix.lv/en/product/22711"
+    "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
    },
    {
-    "label": "5 W cement 1.2 ohm",
+    "label": "Jantzen ceramic 20 W 1.1 ohm",
+    "value": 1.1,
+    "eur": 1.99,
+    "size": {
+     "l": 60,
+     "w": 14,
+     "h": 13.5
+    },
+    "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
+   },
+   {
+    "label": "Jantzen ceramic 20 W 1.2 ohm",
     "value": 1.2,
+    "eur": 1.99,
     "size": {
-     "l": 22,
-     "w": 9.5,
-     "h": 9.5
+     "l": 60,
+     "w": 14,
+     "h": 13.5
     },
-    "source": "https://ormix.lv/en/product/22711"
+    "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
    },
    {
-    "label": "5 W cement 1.5 ohm",
+    "label": "Jantzen ceramic 20 W 1.3 ohm",
+    "value": 1.3,
+    "eur": 1.99,
+    "size": {
+     "l": 60,
+     "w": 14,
+     "h": 13.5
+    },
+    "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
+   },
+   {
+    "label": "Jantzen ceramic 20 W 1.5 ohm",
     "value": 1.5,
+    "eur": 1.99,
     "size": {
-     "l": 22,
-     "w": 9.5,
-     "h": 9.5
+     "l": 60,
+     "w": 14,
+     "h": 13.5
     },
-    "source": "https://ormix.lv/en/product/22711"
+    "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
    },
    {
-    "label": "5 W cement 1.8 ohm",
+    "label": "Jantzen ceramic 20 W 1.6 ohm",
+    "value": 1.6,
+    "eur": 1.99,
+    "size": {
+     "l": 60,
+     "w": 14,
+     "h": 13.5
+    },
+    "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
+   },
+   {
+    "label": "Jantzen ceramic 20 W 1.8 ohm",
     "value": 1.8,
+    "eur": 1.99,
     "size": {
-     "l": 22,
-     "w": 9.5,
-     "h": 9.5
+     "l": 60,
+     "w": 14,
+     "h": 13.5
     },
-    "source": "https://ormix.lv/en/product/22711"
+    "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
    },
    {
-    "label": "5 W cement 2.2 ohm",
+    "label": "Jantzen ceramic 20 W 2 ohm",
+    "value": 2.0,
+    "eur": 1.99,
+    "size": {
+     "l": 60,
+     "w": 14,
+     "h": 13.5
+    },
+    "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
+   },
+   {
+    "label": "Jantzen ceramic 20 W 2.2 ohm",
     "value": 2.2,
+    "eur": 1.99,
     "size": {
-     "l": 22,
-     "w": 9.5,
-     "h": 9.5
+     "l": 60,
+     "w": 14,
+     "h": 13.5
     },
-    "source": "https://ormix.lv/en/product/22711"
+    "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
    },
    {
-    "label": "5 W cement 2.7 ohm",
+    "label": "Jantzen ceramic 20 W 2.4 ohm",
+    "value": 2.4,
+    "eur": 1.99,
+    "size": {
+     "l": 60,
+     "w": 14,
+     "h": 13.5
+    },
+    "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
+   },
+   {
+    "label": "Jantzen ceramic 20 W 2.7 ohm",
     "value": 2.7,
+    "eur": 1.99,
     "size": {
-     "l": 22,
-     "w": 9.5,
-     "h": 9.5
+     "l": 60,
+     "w": 14,
+     "h": 13.5
     },
-    "source": "https://ormix.lv/en/product/22711"
+    "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
    },
    {
-    "label": "5 W cement 3.3 ohm",
+    "label": "Jantzen ceramic 20 W 3 ohm",
+    "value": 3.0,
+    "eur": 1.99,
+    "size": {
+     "l": 60,
+     "w": 14,
+     "h": 13.5
+    },
+    "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
+   },
+   {
+    "label": "Jantzen ceramic 20 W 3.3 ohm",
     "value": 3.3,
+    "eur": 1.99,
     "size": {
-     "l": 22,
-     "w": 9.5,
-     "h": 9.5
+     "l": 60,
+     "w": 14,
+     "h": 13.5
     },
-    "source": "https://ormix.lv/en/product/22711"
+    "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
    },
    {
-    "label": "5 W cement 3.9 ohm",
+    "label": "Jantzen ceramic 20 W 3.6 ohm",
+    "value": 3.6,
+    "eur": 1.99,
+    "size": {
+     "l": 60,
+     "w": 14,
+     "h": 13.5
+    },
+    "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
+   },
+   {
+    "label": "Jantzen ceramic 20 W 3.9 ohm",
     "value": 3.9,
+    "eur": 1.99,
     "size": {
-     "l": 22,
-     "w": 9.5,
-     "h": 9.5
+     "l": 60,
+     "w": 14,
+     "h": 13.5
     },
-    "source": "https://ormix.lv/en/product/22711"
+    "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
    },
    {
-    "label": "5 W cement 4.7 ohm",
+    "label": "Jantzen ceramic 20 W 4.3 ohm",
+    "value": 4.3,
+    "eur": 1.99,
+    "size": {
+     "l": 60,
+     "w": 14,
+     "h": 13.5
+    },
+    "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
+   },
+   {
+    "label": "Jantzen ceramic 20 W 4.7 ohm",
     "value": 4.7,
+    "eur": 1.99,
     "size": {
-     "l": 22,
-     "w": 9.5,
-     "h": 9.5
+     "l": 60,
+     "w": 14,
+     "h": 13.5
     },
-    "source": "https://ormix.lv/en/product/22711"
+    "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
    },
    {
-    "label": "5 W cement 5.6 ohm",
+    "label": "Jantzen ceramic 20 W 5.1 ohm",
+    "value": 5.1,
+    "eur": 1.99,
+    "size": {
+     "l": 60,
+     "w": 14,
+     "h": 13.5
+    },
+    "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
+   },
+   {
+    "label": "Jantzen ceramic 20 W 5.6 ohm",
     "value": 5.6,
+    "eur": 1.99,
     "size": {
-     "l": 22,
-     "w": 9.5,
-     "h": 9.5
+     "l": 60,
+     "w": 14,
+     "h": 13.5
     },
-    "source": "https://ormix.lv/en/product/22711"
+    "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
    },
    {
-    "label": "5 W cement 6.8 ohm",
+    "label": "Jantzen ceramic 20 W 6.2 ohm",
+    "value": 6.2,
+    "eur": 1.99,
+    "size": {
+     "l": 60,
+     "w": 14,
+     "h": 13.5
+    },
+    "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
+   },
+   {
+    "label": "Jantzen ceramic 20 W 6.8 ohm",
     "value": 6.8,
+    "eur": 1.99,
     "size": {
-     "l": 22,
-     "w": 9.5,
-     "h": 9.5
+     "l": 60,
+     "w": 14,
+     "h": 13.5
     },
-    "source": "https://ormix.lv/en/product/22711"
+    "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
    },
    {
-    "label": "5 W cement 8.2 ohm",
+    "label": "Jantzen ceramic 20 W 7.5 ohm",
+    "value": 7.5,
+    "eur": 1.99,
+    "size": {
+     "l": 60,
+     "w": 14,
+     "h": 13.5
+    },
+    "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
+   },
+   {
+    "label": "Jantzen ceramic 20 W 8.2 ohm",
     "value": 8.2,
+    "eur": 1.99,
     "size": {
-     "l": 22,
-     "w": 9.5,
-     "h": 9.5
+     "l": 60,
+     "w": 14,
+     "h": 13.5
     },
-    "source": "https://ormix.lv/en/product/22711"
+    "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
    },
    {
-    "label": "5 W cement 10 ohm",
-    "value": 10.0,
+    "label": "Jantzen ceramic 20 W 9.1 ohm",
+    "value": 9.1,
+    "eur": 1.99,
     "size": {
-     "l": 22,
-     "w": 9.5,
-     "h": 9.5
+     "l": 60,
+     "w": 14,
+     "h": 13.5
     },
-    "source": "https://ormix.lv/en/product/22711"
+    "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
+   },
+   {
+    "label": "Jantzen ceramic 20 W 10 ohm",
+    "value": 10.0,
+    "eur": 1.99,
+    "size": {
+     "l": 60,
+     "w": 14,
+     "h": 13.5
+    },
+    "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
+   },
+   {
+    "label": "Jantzen ceramic 20 W 12 ohm",
+    "value": 12.0,
+    "eur": 1.99,
+    "size": {
+     "l": 60,
+     "w": 14,
+     "h": 13.5
+    },
+    "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
+   },
+   {
+    "label": "Jantzen ceramic 20 W 15 ohm",
+    "value": 15.0,
+    "eur": 1.99,
+    "size": {
+     "l": 60,
+     "w": 14,
+     "h": 13.5
+    },
+    "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
+   },
+   {
+    "label": "Jantzen ceramic 20 W 18 ohm",
+    "value": 18.0,
+    "eur": 1.99,
+    "size": {
+     "l": 60,
+     "w": 14,
+     "h": 13.5
+    },
+    "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
+   },
+   {
+    "label": "Jantzen ceramic 20 W 22 ohm",
+    "value": 22.0,
+    "eur": 1.99,
+    "size": {
+     "l": 60,
+     "w": 14,
+     "h": 13.5
+    },
+    "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
+   },
+   {
+    "label": "Jantzen ceramic 20 W 27 ohm",
+    "value": 27.0,
+    "eur": 1.99,
+    "size": {
+     "l": 60,
+     "w": 14,
+     "h": 13.5
+    },
+    "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
+   },
+   {
+    "label": "Jantzen ceramic 20 W 33 ohm",
+    "value": 33.0,
+    "eur": 1.99,
+    "size": {
+     "l": 60,
+     "w": 14,
+     "h": 13.5
+    },
+    "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
+   },
+   {
+    "label": "Jantzen ceramic 20 W 36 ohm",
+    "value": 36.0,
+    "eur": 1.99,
+    "size": {
+     "l": 60,
+     "w": 14,
+     "h": 13.5
+    },
+    "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
+   },
+   {
+    "label": "Jantzen ceramic 20 W 39 ohm",
+    "value": 39.0,
+    "eur": 1.99,
+    "size": {
+     "l": 60,
+     "w": 14,
+     "h": 13.5
+    },
+    "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
+   },
+   {
+    "label": "Jantzen ceramic 20 W 43 ohm",
+    "value": 43.0,
+    "eur": 1.99,
+    "size": {
+     "l": 60,
+     "w": 14,
+     "h": 13.5
+    },
+    "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
+   },
+   {
+    "label": "Jantzen ceramic 20 W 47 ohm",
+    "value": 47.0,
+    "eur": 1.99,
+    "size": {
+     "l": 60,
+     "w": 14,
+     "h": 13.5
+    },
+    "source": "https://quint-store.com/weichenbauteile/widerstaende/jantzen-20w-drahtwiderstaende"
    }
   ]
  },
@@ -1124,7 +3054,7 @@
   "unit": "ohm",
   "tolerance": 0.05,
   "tolerance_source": "Arcol HS50: +-5 %",
-  "note": "aluminium-housed, screwed to a plate; rated 50 W on a 305 x 305 x 1.5 mm aluminium panel and about 20 W in free air (Vishay RH-50, the same class). Values: those seen on distributors' pages; Arcol makes the E12 series in between too (assumed).",
+  "note": "aluminium-housed, screwed to a plate; rated 50 W on a 305 x 305 x 1.5 mm aluminium panel and about 20 W in free air (Vishay RH-50, the same class). Values: those seen on distributors' pages; Arcol makes the E12 series in between too (assumed). Not from quint-store: its largest resistor is 20 W, and Rz takes up to about 32 W with the loudest sine before the woofer reaches its limits (sound_design).",
   "parts": [
    {
     "label": "Arcol HS50 1 ohm",
@@ -1134,7 +3064,8 @@
      "w": 29.7,
      "h": 14.8
     },
-    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208"
+    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208",
+    "eur": 4.61
    },
    {
     "label": "Arcol HS50 1.2 ohm",
@@ -1144,7 +3075,8 @@
      "w": 29.7,
      "h": 14.8
     },
-    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208"
+    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208",
+    "eur": 4.61
    },
    {
     "label": "Arcol HS50 1.5 ohm",
@@ -1154,7 +3086,8 @@
      "w": 29.7,
      "h": 14.8
     },
-    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208"
+    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208",
+    "eur": 4.61
    },
    {
     "label": "Arcol HS50 1.8 ohm",
@@ -1164,7 +3097,8 @@
      "w": 29.7,
      "h": 14.8
     },
-    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208"
+    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208",
+    "eur": 4.61
    },
    {
     "label": "Arcol HS50 2.2 ohm",
@@ -1174,7 +3108,8 @@
      "w": 29.7,
      "h": 14.8
     },
-    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208"
+    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208",
+    "eur": 4.61
    },
    {
     "label": "Arcol HS50 2.5 ohm",
@@ -1184,7 +3119,8 @@
      "w": 29.7,
      "h": 14.8
     },
-    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208"
+    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208",
+    "eur": 4.61
    },
    {
     "label": "Arcol HS50 2.7 ohm",
@@ -1194,7 +3130,8 @@
      "w": 29.7,
      "h": 14.8
     },
-    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208"
+    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208",
+    "eur": 4.61
    },
    {
     "label": "Arcol HS50 3 ohm",
@@ -1204,7 +3141,8 @@
      "w": 29.7,
      "h": 14.8
     },
-    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208"
+    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208",
+    "eur": 4.61
    },
    {
     "label": "Arcol HS50 3.3 ohm",
@@ -1214,7 +3152,8 @@
      "w": 29.7,
      "h": 14.8
     },
-    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208"
+    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208",
+    "eur": 4.61
    },
    {
     "label": "Arcol HS50 3.9 ohm",
@@ -1224,7 +3163,8 @@
      "w": 29.7,
      "h": 14.8
     },
-    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208"
+    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208",
+    "eur": 4.61
    },
    {
     "label": "Arcol HS50 4 ohm",
@@ -1234,7 +3174,8 @@
      "w": 29.7,
      "h": 14.8
     },
-    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208"
+    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208",
+    "eur": 4.61
    },
    {
     "label": "Arcol HS50 4.7 ohm",
@@ -1244,7 +3185,8 @@
      "w": 29.7,
      "h": 14.8
     },
-    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208"
+    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208",
+    "eur": 4.61
    },
    {
     "label": "Arcol HS50 5 ohm",
@@ -1254,7 +3196,8 @@
      "w": 29.7,
      "h": 14.8
     },
-    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208"
+    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208",
+    "eur": 4.61
    },
    {
     "label": "Arcol HS50 5.6 ohm",
@@ -1264,7 +3207,8 @@
      "w": 29.7,
      "h": 14.8
     },
-    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208"
+    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208",
+    "eur": 4.61
    },
    {
     "label": "Arcol HS50 6.8 ohm",
@@ -1274,7 +3218,8 @@
      "w": 29.7,
      "h": 14.8
     },
-    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208"
+    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208",
+    "eur": 4.61
    },
    {
     "label": "Arcol HS50 8.2 ohm",
@@ -1284,7 +3229,8 @@
      "w": 29.7,
      "h": 14.8
     },
-    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208"
+    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208",
+    "eur": 4.61
    },
    {
     "label": "Arcol HS50 10 ohm",
@@ -1294,8 +3240,11 @@
      "w": 29.7,
      "h": 14.8
     },
-    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208"
+    "source": "https://uk.rs-online.com/web/p/chassis-mount-resistors/1664208",
+    "eur": 4.61
    }
-  ]
+  ],
+  "eur_source": "RS Ireland, Arcol HS50 3R3 J: EUR 3.75 excl. VAT (indicative, 2026-12-24) + 23 % VAT; the same price assumed for every value (https://ie.rs-online.com/web/p/chassis-mount-resistors/0160916)",
+  "watts": 50
  }
 }

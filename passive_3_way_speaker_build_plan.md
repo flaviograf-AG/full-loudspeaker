@@ -4,7 +4,7 @@
 ---
 
 ## 1. System Overview & Workshop Constraints
-* **Top Section (3D-Printed):** Modified bulbous flower head (`11_part_head`) housing a **6.5" Sica coaxial** (tweeter crossed at ~2.8–3 kHz; mid crossed to woofer at ~220 Hz).
+* **Top Section (3D-Printed):** Modified bulbous flower head (`11_part_head`) housing a **5.5" Sica coaxial** (tweeter crossed at ~2.8–3 kHz; mid crossed to woofer at ~220 Hz).
 * **Bottom Section (MDF):** **50L airtight cabinet** housing an **8" SB Acoustics SB23NRXS45-4** woofer on the front baffle and **two flush-mounted oval passive radiators** on the rear panel.
 * **Crossover:** Passive.
 * **Tools Used:** Table saw, handheld router (straight bit, top-bearing pattern/flush-trim bit, 45° chamfer bit, circle-cutting jig), hand saw, and 3D printer (no CNC).
@@ -19,7 +19,7 @@ Adapt `11_part_head` from the original transmission-line design into a self-cont
    * Add **4× M6 clearance holes** arranged in two parallel front-to-back pairs to match the cabinet's slider slots.
 2. **Close the Rear Flange (choose one):**
    * **Option A (Easiest Servicing — Recommended):** Keep the existing 8-hole rear flange and captive nut slots, and print a flat **bolt-on rear cover plate** sealed with a 2–3 mm EPDM foam gasket. This gives easy access for damping wool, wiring, and tightening the slider nuts.
-   * **Option B (Cleanest Look):** Close the rear of the bulb into a continuous smooth dome in CAD (all internal access happens through the front 6.5" driver opening).
+   * **Option B (Cleanest Look):** Close the rear of the bulb into a continuous smooth dome in CAD (all internal access happens through the front 5.5" driver opening).
 3. **Wiring Exit:**
    * Route the coaxial leads out the rear of the head to dedicated binding posts (or through a single small, silicone/epoxy-potted grommet) so the 50L woofer chamber below remains completely unpierced.
 4. **Decoupling Pad:**
@@ -58,7 +58,7 @@ Machine **Layer 2** completely *before* gluing it onto the sealed 50L box.
 5. **Glue Up:** Glue and clamp Layer 2 onto Layer 1, keeping PVA glue strictly out of the underside bolt channels. Slide the bolts back and forth to verify free movement before the glue sets.
 
 ### B. Deep 45° Front-Top Chamfer
-* **Purpose:** Clears the lower flower petals as the head slides back, minimizes vertical center-to-center distance between the 6.5" coaxial and 8" woofer (better phase & vertical lobing), and breaks up early reflections.
+* **Purpose:** Clears the lower flower petals as the head slides back, minimizes vertical center-to-center distance between the 5.5" coaxial and 8" woofer (better phase & vertical lobing), and breaks up early reflections.
 * **Execution (Table Saw):** Tilt the table saw blade to **45°** and bevel the front edge of Layer 2 *before* gluing it down. If the chamfer extends below Layer 2 into Layer 1 and the front baffle, pre-bevel those edges on the table saw to form a continuous 45° plane (or flush-plane/sand them using Layer 2's bevel as a guide).
 * **Clearance Checks:**
   * Stop the lower edge of the chamfer at least **10–15 mm above** the 8" woofer's flush-mount rabbet.
@@ -94,7 +94,7 @@ Complete all recesses, cutouts, and threaded inserts **while the front and rear 
 ## 6. Phase & Time Alignment Procedure (Passive Crossover)
 1. **Set Up Fixed Timing Reference:**
    * Place the measurement mic at listening height (~1 m on-axis).
-   * Measure the 8" SB23 woofer and 6.5" Sica mid separately in REW using a **fixed timing reference** (dual-channel loopback, or acoustic timing reference locked to the Sica tweeter for *both* sweeps).
+   * Measure the 8" SB23 woofer and 5.5" Sica mid separately in REW using a **fixed timing reference** (dual-channel loopback, or acoustic timing reference locked to the Sica tweeter for *both* sweeps).
 2. **Slide & Align:**
    * Set the flower head onto the 4× M6 carriage bolts **without nuts** (the bolts act as straight guide rails) with the EPDM pad underneath.
    * Slide the head forward/back to dial in the physical acoustic offset for the cleanest phase tracking through the ~220 Hz crossover region.
@@ -103,7 +103,7 @@ Complete all recesses, cutouts, and threaded inserts **while the front and rear 
    * Fine-tune the slider position until you measure the **deepest, sharpest null** right at the crossover frequency.
 4. **Lock Down:**
    * Mark the exact position on the top panel with a pencil.
-   * Open the head once (via the rear cover plate or 6.5" driver cutout), install **fender washers and M6 nyloc nuts**, and torque down evenly onto the EPDM pad.
+   * Open the head once (via the rear cover plate or 5.5" driver cutout), install **fender washers and M6 nyloc nuts**, and torque down evenly onto the EPDM pad.
    * Revert the driver polarity to normal.
 
 ---

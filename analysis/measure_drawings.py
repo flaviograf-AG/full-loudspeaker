@@ -1,4 +1,4 @@
-"""Measure the drivers' side-view drawings from their data-sheet PDFs (woofer, and both SICA coaxes).
+"""Measure the drivers' side-view drawings from their data-sheet PDFs (woofer and the SICA coax).
 
 Each sheet's side view is a vector drawing with printed dimensions. This script renders it at a fixed
 resolution, finds the drawn edges along fixed scan lines, sets the scale from two printed dimensions,
@@ -83,13 +83,12 @@ def sb23():
 
 SICA_SHEETS = {
     # code: (pdf, printed total depth, column of that dimension's extension lines, printed flange front to motor, model)
-    'Z004102': ('Sica_Z004102_2023.pdf', 79.5, 1060, 45.0, '6,5 C 1,5 CP'),
     'Z002810': ('Sica_Z002810_2023.pdf', 73.5, 1100, 39.0, '5,5 C 1,5 CP'),
 }
 
 
-def sica(code='Z004102'):
-    """SICA coax side view (sheet dated 14/12/23), driver axis vertical, front at the top. Both sheets draw it alike."""
+def sica(code='Z002810'):
+    """SICA coax side view (sheet dated 14/12/23), driver axis vertical, front at the top."""
     pdf, total, col, motor_dim, model = SICA_SHEETS[code]
     ink = render(pdf, (0.13, 0.49, 0.47, 0.59))
     right = lines(ink[:, col])            # the total depth's two extension lines (from the very top to the back)
@@ -125,7 +124,7 @@ def sica(code='Z004102'):
 
 if __name__ == '__main__':
     res = {'method': 'acoustic centre = middle of the motor top plate (Elliott, ESP, ac-offset.htm)',
-           'SB23NRXS45-4': sb23(), 'Z004102_LF': sica('Z004102'), 'Z002810_LF': sica('Z002810')}
+           'SB23NRXS45-4': sb23(), 'Z002810_LF': sica('Z002810')}
     with open(os.path.join(HERE, 'driver_depths.json'), 'w') as f:
         json.dump(res, f, indent=1)
     print(json.dumps(res, indent=1))

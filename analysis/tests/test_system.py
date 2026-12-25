@@ -1,10 +1,12 @@
 """Tests for system.py: the whole speaker (woofer box, coax in the head, passive crossover).
 
-Values calibrated by running the code first (system.fit on the published data), then asserted: 2026-12-18 with the
-SICA 6.5 (Z004102), again 2026-12-19 with the owner's SICA 5.5 (Z002810), again 2026-12-23 with the manufacturers'
-measured files (SB23CACS45-4, the owner's woofer; SICA's Z002810) and the woofer's compensation network.
+Values calibrated by running the code first (system.fit on the published data), then asserted: 2026-12-19 with the
+owner's SICA 5.5 (Z002810), again 2026-12-23 with the manufacturers' measured files (SB23CACS45-4, the owner's woofer;
+SICA's Z002810) and the woofer's compensation network, and again 2026-12-24: the coax's off axis from SICA's polar plots
+(the printed head's own diffraction no longer modelled), 14 parts (R3 gone, option A), the mid-tweeter crossing held at
+3 kHz or above (system.XO_MIN_HZ).
 """
-import os, sys
+import math, os, sys
 import numpy as np
 import pytest
 
@@ -29,12 +31,14 @@ def window(r):
 
 def test_bass_shape_ends_at_400_hz():
     """The flat target follows the box's own bass roll-off only: the woofer's treble roll-off (its voice coil's
-    inductance, 10 dB from 400 Hz to 8 kHz) must not lower the target there (the fault found 2026-12-18)."""
+    inductance, 10 dB from 400 Hz to 8 kHz) must not lower the target there (the fault found 2026-12-18). With the box's
+    simulated step in place of the one-pole one (crossover refit of 2026-12-25) the woofer falls 11.1 dB from 400 Hz to
+    8 kHz (10.3 before): the simulated step is 1.9 dB higher at 400 Hz, 1.1 dB at 8 kHz."""
     drv = sy.drivers(bp.WOOFERS['SB23NBACS45-4'])
     assert np.all(drv['w']['nat'][F >= 400] == 1.0)
     assert np.all(drv['w']['nat'] <= 1.0)
     i400, i8k = np.argmin(abs(F - 400)), np.argmin(abs(F - 8000))
-    assert xo.db(drv['w']['p'])[i8k] - xo.db(drv['w']['p'])[i400] == pytest.approx(-10.3, abs=0.3)
+    assert xo.db(drv['w']['p'])[i8k] - xo.db(drv['w']['p'])[i400] == pytest.approx(-11.1, abs=0.3)
 
 
 def test_bass_shape_leaves_out_the_voice_coil():
@@ -55,85 +59,98 @@ def test_radiator_mass_comes_from_the_bass_study():
 
 
 def test_fit_meets_the_targets(pick):
-    """2026-12-23 (measured files, compensation network, level never above the woofer's own, judged from 30 Hz, the
-    target the box's own roll-off without the voice coil): level 85.46 dB (the woofer's own 85.64), window rms 0.72 dB,
-    worst 2.00 dB, load 2.98 ohm at 27 Hz. (With the coil in the target, the first refit: 84.51, 0.72, 1.97, 2.95.)
-    Before, on the T/S model of the SB23NBACS45-4 and SICA's traced 5.5: 85.95, 0.87, 2.04, 2.69 (6.5: 86.3, 1.00, 2.36,
-    2.67), the level 2.2 dB above the woofer's own: what the owner saw as the woofer and the speaker not matching
-    (2026-12-19)."""
+    """2026-12-25 (the crossover refit: the Q head and the box simulated, USE_HEAD; the woofer 232 mm under the coax, 1.55
+    mm behind; L4 from 0.10 mH): level 84.71 dB (the woofer's own 86.00, the box's simulated step in it), window rms
+    0.77 dB, worst 2.19 dB, load 3.00 ohm at 27 Hz, crossings 222 Hz and 3173 Hz; below 3 kHz the tweeter at least
+    1.77 dB under the mid. The worst point is the head's own dip near 1 kHz, which the crossover cannot fill.
+    (2026-12-24, SICA's polar plots, 14 parts, crossing held at 3 kHz or above, the head not modelled: 84.80 dB (the
+    woofer's own 85.64), 0.67 dB, 1.80 dB, 2.97 ohm, 219 Hz and 3129 Hz, the tweeter at least 1.70 dB under the mid.) (2026-12-23, the head's BEM of TL v2 and 15 parts: 85.46, 0.72, 2.00, 2.98,
+    the crossing at 2961 Hz. Before, on the T/S model of the SB23NBACS45-4 and SICA's traced 5.5: 85.95, 0.87, 2.04, 2.69,
+    the level 2.2 dB above the woofer's own: what the owner saw as the woofer and the speaker not matching, 2026-12-19.)"""
     drv, best = pick
     sm = sy.summary(best, drv)
     assert best['pol'] == (1, -1, -1)
-    assert best['level'] == pytest.approx(85.46, abs=0.2)
-    assert best['level'] <= sy.default_level(drv) + 1e-9        # 85.64 dB: never above the woofer's own level
-    assert sm['window_rms_db'] <= 0.8
-    assert sm['window_dev_db'] <= 2.1
-    assert sm['z_min_ohm'] >= 2.85
+    assert best['level'] == pytest.approx(84.71, abs=0.2)
+    assert best['level'] <= sy.default_level(drv) + 1e-9        # 86.00 dB: never above the woofer's own level
+    assert sm['window_rms_db'] == pytest.approx(0.77, abs=0.03)
+    assert sm['window_dev_db'] == pytest.approx(2.19, abs=0.1)
+    assert sm['z_min_ohm'] == pytest.approx(3.00, abs=0.03)
     r = sm['r']
     lv = [xo.db(sy.pw_mean([r[a]['each'][k] for a in sy.WINDOW])) for k in range(3)]
     m = (F > 120) & (F < 400)
     cross = F[m][np.argmin(np.abs(lv[0][m] - lv[1][m]))]
     assert cross == pytest.approx(220, rel=0.05)
-    # the tweeter is never louder than the mid below SICA's 3 kHz minimum, except within a third of an octave of it
-    below = (F > 800) & (F < 3000 * 2 ** (-1 / 3))
-    assert np.all(lv[2][below] < lv[1][below])
+    # the tweeter is under the mid all the way to SICA's 3 kHz minimum (owner, 2026-12-24), and they cross above it
+    below = (F > 800) & (F < sy.XO_MIN_HZ)
+    assert np.all(lv[2][below] < lv[1][below] - sy.XO_MARGIN_DB)
+    m = (F > 2000) & (F < 5000)
+    hi = F[m][np.argmin(np.abs(lv[1][m] - lv[2][m]))]
+    assert sy.XO_MIN_HZ <= hi == pytest.approx(3173, rel=0.02)
 
 
 def test_the_mid_must_be_reversed(pick):
     """With 12 dB/oct slopes at 220 Hz the woofer and mid arrive about 120 degrees apart: wired alike they cancel
-    (the fault found 2026-12-18). With the 5.5, reversed: 85.2-86.1 dB at 150-300 Hz; wired alike: at most 76.5 dB
-    (the 6.5: 85.5-86.5 and 76.0); 8.77 dB apart, bound 8.5.
+    (the fault found 2026-12-18). With the 5.5, reversed: 85.2-86.1 dB at 150-300 Hz; wired alike: at most 76.5 dB;
+    8.77 dB apart, bound 8.5.
     The head revision (2026-12-22) shrinks the bubble from 14.14 L to the head as built, 6.0 L: reversed 85.18-86.13 dB,
     wired alike at most 76.73 dB, 8.45 dB apart. The bubble explains it: the same fit with BUBBLE_L 14.138 gives back
     85.23-86.09, 76.45 and 8.77. The bound moves with it and keeps about the original's room under its calibration
     (8.5 was 0.27 dB under 8.77): 8.2, 0.25 dB under 8.45.
     Refitted 2026-12-23 (the owner's woofer from SB's measured files, the compensation network, the target without the
-    voice coil): reversed 84.86-85.84 dB, wired alike at most 76.08, 8.78 dB apart (bound 8.5, the same room)."""
+    voice coil): reversed 84.86-85.84 dB, wired alike at most 76.08, 8.78 dB apart (bound 8.5, the same room).
+    Refitted 2026-12-24: reversed 84.43-85.00 dB, wired alike at most 77.84, 6.58 dB apart; bound 6.3, the same room.
+    The 2.2 dB went with TL v2's BEM of its head (head_gain.json, computed for a larger coax's cone): it delayed the mid by
+    5-14 degrees at 150-450 Hz and lifted it 2.5 dB at 450-1050 Hz; SICA's polar plots, which replaced it, carry no phase.
+    Refitted 2026-12-25 (the Q head's simulation, with its phase, and the woofer at 232 mm): reversed 84.42-84.89 dB, wired
+    alike at most 76.33, 8.09 dB apart; bound 7.8, the same room."""
     drv, best = pick
     band = (F > 150) & (F < 300)
     good = window(sy.run(best['x'], drv, None, (1, -1, -1), angles=sy.WINDOW))[band]
     bad = window(sy.run(best['x'], drv, None, (1, 1, -1), angles=sy.WINDOW))[band]
     assert good.max() - good.min() < 1.5
-    assert good.min() - bad.max() > 8.5
+    assert good.min() - bad.max() > 7.8
 
 
 # ---- the owner's woofer and its bass (2026-12-23: "Response curves of woofer dont match response curve of overall
 # loudspeaker", 2026-12-19). Cause: the low-pass coil resonated with the cone's moving mass (Mms / Bl^2) near 80 Hz.
 def test_the_bass_follows_the_woofer(pick):
     """The speaker's listening-window sum against the box's own bass roll-off (system.woofer: nat) at the system's level:
-    within 1 dB from 30 to 300 Hz (-0.73 dB at 33 Hz to +0.49 dB; 20-30 Hz: -0.44 to +0.89). Before the fix: 2.4 dB
-    short at 40 Hz, -3 dB at 44 Hz instead of 32 Hz."""
+    within 1 dB from 30 to 300 Hz (2026-12-25, the refit: -0.28 dB at 108 Hz to +0.40 dB at 42 Hz; 20-30 Hz, under the
+    box's tuning: +0.18 to +1.91. 2026-12-24: -0.36 dB at 266 Hz to +0.46 dB at 43 Hz; 20-30 Hz: +0.16 to +1.65. 2026-12-23: -0.73 to +0.49; 20-30 Hz: -0.44 to +0.89). Before the fix: 2.4 dB short at 40 Hz,
+    -3 dB at 44 Hz instead of 32 Hz."""
     drv, best = pick
     r = sy.summary(best, drv)['r']
     dev = window(r) - best['level'] - (xo.db(drv['w']['nat']) - xo.db(np.ones(1))[0])
     m = (F >= 30) & (F <= 300)
     assert np.abs(dev[m]).max() <= 1.0
-    assert np.abs(dev[m]).max() == pytest.approx(0.73, abs=0.05)
+    assert np.abs(dev[m]).max() == pytest.approx(0.40, abs=0.05)
 
 
 def test_no_filter_lifts_the_woofer_above_the_box_tuning(pick):
-    """The woofer's filter (voltage on its terminals over the amplifier's) rises at most 0.06 dB over 0 from 30 to 150 Hz.
-    Below 30 Hz, under the box's tuning, it lifts the woofer by 0.65 dB at 23 Hz. There the cone unloads and its travel
+    """The woofer's filter (voltage on its terminals over the amplifier's) does not rise over 0 from 30 to 150 Hz (at
+    most -0.84 dB, 2026-12-25; -0.49 on 2026-12-24). Below 30 Hz, under the box's tuning, it lifts the woofer by 0.88 dB
+    (0.75 on 2026-12-24, 0.65 on 2026-12-23). There the cone unloads and its travel
     climbs fast (3.1 mm per 2.83 V at 23 Hz, 0.9 mm at the tuning), so the lift is allowed only because forbidding it costs more
     (system.fit; plan rulings, 2026-12-23) and the loudest sine before the cone's limit does not depend on the filter."""
     drv, best = pick
     h, _ = sy.transfers(best['x'], drv)
     g = 20 * np.log10(np.abs(h[0]))
     assert g[(F >= 30) & (F <= 150)].max() <= 0.1
-    assert g[F < 30].max() == pytest.approx(0.65, abs=0.1)
+    assert g[F < 30].max() == pytest.approx(0.88, abs=0.05)
 
 
 def test_the_compensation_network_is_what_stops_the_lift(pick):
     """The same parts without the R-L-C across the woofer (its capacitor opened, not refitted): the filter lifts the
-    woofer by 3.65 dB at 70 Hz, the coil and the cone's moving mass (Mms / Bl^2 = 734 uF on the sheet's values) in
-    resonance."""
+    woofer by 4.28 dB at 66 Hz (2026-12-25, L1 6.8 mH; 3.81 dB at 69 Hz on 2026-12-24, 3.65 dB at 70 Hz on 2026-12-23),
+    the coil and the cone's moving mass
+    (Mms / Bl^2 = 734 uF on the sheet's values) in resonance."""
     drv, best = pick
     x = best['x'].copy()
     x[sy.NAMES.index('Cz uF')] = 1e-6
     h, _ = sy.transfers(x, drv)
     g = 20 * np.log10(np.abs(h[0]))
     s = (F >= 50) & (F <= 120)
-    assert g[s].max() == pytest.approx(3.65, abs=0.2) and F[s][np.argmax(g[s])] == pytest.approx(70, rel=0.05)
+    assert g[s].max() == pytest.approx(4.28, abs=0.1) and F[s][np.argmax(g[s])] == pytest.approx(66, rel=0.05)
     w = bp.WOOFERS[sy.PICK]
     assert w['Mms_g'] * 1e-3 / w['Bl'] ** 2 * 1e6 == pytest.approx(734, abs=5)
 
@@ -142,7 +159,8 @@ def test_travel_limits_do_not_depend_on_the_level(pick):
     """Below the crossover the cone's travel per dB is set by its area, the box and the radiators: a level correction
     may move a power limit, never a travel limit (2026-12-23 review). The aluminium and ceramic woofers (same cone area
     and Xmax, levels 1.8 dB apart) reach the same travel limits; and the speaker's woofer-travel limit at 40 Hz is the
-    bass study's half-space one (100.6 dB) less the box front's baffle step (5.9 dB): 94.7 dB."""
+    bass study's half-space one (100.6 dB) less the box's step: 5.7 dB from the boundary-element run since the refit of
+    2026-12-25 (system.box_step), 94.9 dB (the one-pole baffle step's 5.9 dB before, 94.7 dB)."""
     import bass_options as bo, sound_design as sd
     prs = {p['model']: p for p in bo.radiators()}
     caps = {}
@@ -160,7 +178,7 @@ def test_travel_limits_do_not_depend_on_the_level(pick):
     key = [k for k in lim if k.startswith('woofer travel')][0]
     i = np.argmin(abs(F - 40))
     got = window(sy.summary(best, drv)['r'])[i] + 20 * np.log10(lim[key][i] / 2.83)
-    step = 20 * np.log10(np.abs(sy.baffle_step(sy.WIDTH_M)[i]))
+    step = 20 * np.log10(np.abs(sy.box_step()[i]))
     assert half40 == pytest.approx(100.6, abs=0.1) and got == pytest.approx(half40 + step, abs=0.15)
 
 
@@ -213,8 +231,8 @@ def test_the_coax_is_the_5_5():
 def test_the_mid_in_the_bubble_is_a_damped_closed_box():
     """In the bubble the 5.5 becomes a closed box: fc = fs sqrt(1 + Vas / V), Qtc = Qts sqrt(1 + Vas / V) = 0.43 with V
     the head as built (BUBBLE_L, 6.0 L: fc 85.6 Hz; 0.36 in the 14.1 L bubble of 2026-12-19). Its impedance peaks at fc
-    at Re + Bl^2 / Rms (75.5 ohm; the 6.5: 80.8), and an octave below fc its cone gives 7.5 dB less than at fc (ideal
-    second-order high-pass; 7.2 in the 14.1 L bubble; the 6.5: 8.3 dB). The voice coil's own loss adds damping in the
+    at Re + Bl^2 / Rms (75.5 ohm), and an octave below fc its cone gives 7.5 dB less than at fc (ideal second-order
+    high-pass; 7.2 in the 14.1 L bubble). The voice coil's own loss adds damping in the
     model, hence the margin: 0.45 dB with the coil fitted to the traced impedance (7.97 dB), 0.53 dB to SICA's measured one
     (2026-12-23: 8.05 dB; K 4.48, n 0.64 against 4.15, 0.67, 0.6 ohm at 43 Hz against 0.5)."""
     c = sy.COAXES['Z002810']
@@ -231,21 +249,28 @@ def test_the_mid_in_the_bubble_is_a_damped_closed_box():
     assert below == pytest.approx(20 * np.log10(abs(hp(0.5j)) / abs(hp(1j))), abs=0.6)
 
 
-def test_the_smaller_cone_spreads_wider_at_the_tweeter_crossover():
-    """The head's BEM was run with the 6.5's cone: the mid's spread is moved to the 5.5's by the ratio of two flat
-    pistons (radii 50.0 and 62.5 mm): at 3 kHz, 50 degrees off axis, 3.7 dB more; on axis nothing."""
-    i = np.argmin(abs(F - 3000))
-    assert 20 * np.log10(sy.cone_spread('Z002810', '50')[i]) == pytest.approx(3.7, abs=0.3)
-    assert np.allclose(sy.cone_spread('Z002810', '0'), 1.0)
-    assert np.allclose(sy.cone_spread('Z004102', '50'), 1.0)
+def test_off_axis_comes_from_sicas_polar_plots():
+    """SICA's polar plots (data sheet page 2, read 2026-12-24): the mid 2.9 dB down at 30 deg and 10.4 dB at 60 deg at
+    3.2 kHz, the tweeter 11.8 dB down at 60 deg at 8 kHz; on axis nothing; between SICA's octaves interpolated on log f
+    (the mid at 60 deg: 6.0 dB down at 1.6 kHz)."""
+    at = lambda g, hz: 20 * np.log10(np.interp(np.log10(hz), np.log10(F), g))
+    assert at(sy.polar_gain('woofer', 30), 3200) == pytest.approx(-2.9, abs=0.15)
+    assert at(sy.polar_gain('woofer', 60), 3200) == pytest.approx(-10.4, abs=0.15)
+    assert at(sy.polar_gain('tweeter', 60), 8000) == pytest.approx(-11.8, abs=0.15)
+    assert np.allclose(sy.polar_gain('woofer', 0), 1.0) and np.allclose(sy.polar_gain('tweeter', 0), 1.0)
+    assert at(sy.polar_gain('woofer', 60), math.sqrt(1600 * 3200)) == pytest.approx((-6.0 - 10.4) / 2, abs=0.15)
 
 
 def test_timing_matches_the_head_as_built():
-    # the woofer's acoustic centre behind the coax's comes from the head's layout (head/layout.py), not a copy:
-    # 2.817 mm with the SICA 5.5 at its 23-degree cone (2026-12-19; the 6.5 head gave 4.68)
+    # the woofer's acoustic centre behind the coax's and its centre below the coax's both come from the head's layout
+    # (head/layout.py), not copies: the Q head's box front 1 mm behind the flat ring puts the offset at 1.55 mm, and the woofer
+    # sits 232 mm under the coax's axis (spec 2026-12-24-q-head-design.md, sections 1 and 7; was 287)
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'head'))
     import layout
     assert sy.WOOFER_BEHIND_M == pytest.approx(layout.acoustic_offset_mm() / 1000.0, abs=1e-6)
+    assert layout.acoustic_offset_mm() == pytest.approx(1.55, abs=0.01)
+    assert sy.SPACING_M == pytest.approx(0.232, abs=1e-9)
+    assert sy.SPACING_M == pytest.approx((layout.Z4 - layout.WOOFER_Z) / 1000.0, abs=1e-12)
 
 
 def test_bubble_matches_the_head_as_built():

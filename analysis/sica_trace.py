@@ -1,15 +1,16 @@
 """Read SICA's published curves for a coax straight out of its data sheet PDF.
 
-Forked from printed-transmission-line-speaker/analysis/sica_trace.py @ 431b356 (MIT). Since 2026-12-19 it reads any
-SICA coax sheet of the same layout: the model's code, its test box and its resonances come from MODELS below. The
-owner chose the 5.5 C 1.5 CP (Z002810) on 2026-12-19; the 6.5 C 1.5 CP (Z004102) stays readable for comparison.
+Forked from printed-transmission-line-speaker/analysis/sica_trace.py @ 431b356 (MIT), for the owner's coax, the SICA
+5.5 C 1.5 CP (Z002810); the model's code, its test box and its resonances come from MODELS below.
 
-The plots in SICA's 2023 sheets are vector graphics, so the curves are read as numbers (no tracing by eye):
+The plots in SICA's 2023 sheet are vector graphics, so the curves are read as numbers (no tracing by eye):
 page 1  woofer and tweeter response without filter (SICA's vented test box, 1 W, 1 m) and both impedance curves;
+page 2  the polar plots (dated 21/03/2019): tweeter at 1, 2, 4, 8 and 16 kHz, woofer at 200 and 400 Hz, 800 Hz, 1.6 and
+        3.2 kHz, level against angle, 0 dB on axis, rings 6 dB apart -> polar.json (2026-12-24);
 page 3  SICA's passive crossover for the coax: filtered woofer, filtered tweeter and their sum.
 
 Run:  python analysis/sica_trace.py Z002810 [path to the PDF]
-Writes analysis/sica_<code>/: curves.json and four stand-in driver files (<code>_*_traced.frd, *_traced.zma) for
+Writes analysis/sica_<code>/: curves.json, polar.json and four stand-in driver files (<code>_*_traced.frd, *_traced.zma) for
 VituixCAD until SICA sends real ones. Their phase is CALCULATED, not measured: minimum phase for the responses
 (cepstrum method, as VituixCAD and REW do for traced curves), a fitted lumped model for the impedances.
 Prior art checked: VituixCAD "SPL Trace" and WebPlotDigitizer (the usual tools; both trace a picture by hand,
@@ -20,9 +21,7 @@ import numpy as np
 import pymupdf
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MODELS = {   # from each sheet: page dates, SICA's test box (page 1), its own crossover (page 3), fs and Re of both parts
-    'Z004102': dict(sheet='6.5 C 1.5 CP', dates='14/12/23 (driver) and 27/06/2023 (crossover ZC04102)', box='18 L vented',
-                    xover='ZC04102', fs_w=50.8, re_w=5.1, fs_t=1500.0, re_t=6.0, pdf='Sica_Z004102_2023.pdf'),
+MODELS = {   # from the sheet: page dates, SICA's test box (page 1), its own crossover (page 3), fs and Re of both parts
     'Z002810': dict(sheet='5.5 C 1.5 CP', dates='14/12/23 (driver) and 27/06/2023 (crossover ZC02810)', box='8 L vented, 68 Hz',
                     xover='ZC02810', fs_w=62.0, re_w=5.1, fs_t=1500.0, re_t=6.0, pdf='Sica_Z002810_2023.pdf'),
 }
@@ -83,6 +82,64 @@ os.makedirs(OUT, exist_ok=True)
 json.dump(dict(source='SICA data sheet %s %s, pages dated %s' % (CODE, M['sheet'], M['dates']),
                units='Hz; dB SPL at 1 W, 1 m for *_spl and sys_*; ohm for *_z. Values of 60.0 dB are the plot floor, not data.',
                curves=curves), open(os.path.join(OUT, 'curves.json'), 'w'), indent=0)
+
+# ---------- page 2: the polar plots, read as numbers
+# Each plot is a circle of rings 6 dB apart (+6 outside to -36 at the centre, 0 dB = on axis) and five closed curves,
+# one per frequency, a point every 5 degrees, 0 degrees at the top. The colours are the legend's: SICA lists red, black,
+# purple, green and blue from the highest frequency down.
+POLAR_COLOURS = ((0.83, 0.17, 0.17), (0.0, 0.0, 0.0), (0.67, 0.33, 0.66), (0.33, 0.67, 0.34), (0.18, 0.17, 0.83))
+POLAR_HZ = {'tweeter': (16000, 8000, 4000, 2000, 1000), 'woofer': (3200, 1600, 800, 400, 200)}
+POLAR_ANGLES = list(range(0, 181, 5))
+
+
+def polar_plots(page):
+    """{centre: [ring radii]} of the page's polar plots (grey circles drawn as Bezier curves) and their curves."""
+    rings, curves = {}, []
+    for d in page.get_drawings():
+        kinds = [it[0] for it in d['items']]
+        r = d['rect']
+        if kinds.count('c') >= 4 and abs(r.width - r.height) < 1 and r.width > 10:
+            rings.setdefault((round((r.x0 + r.x1) / 2, 1), round((r.y0 + r.y1) / 2, 1)), set()).add(round(r.width / 2, 2))
+        col = tuple(round(v, 2) for v in d['color']) if d.get('color') else None
+        if col in POLAR_COLOURS and kinds.count('l') >= 60:
+            lines = [it for it in d['items'] if it[0] == 'l']
+            curves.append(dict(colour=col, xy=np.array([(lines[0][1].x, lines[0][1].y)] + [(it[2].x, it[2].y) for it in lines])))
+    return {c: sorted(v) for c, v in rings.items() if len(v) == 7}, curves
+
+
+page2 = doc[1]
+tw_title = [b[1] for b in page2.get_text('blocks') if 'TW polar diagram' in b[4] and b[0] > 300]   # the round tweeter plot's title (the woofer's is a picture)
+rings2, curves2 = polar_plots(page2)
+if len(rings2) != 2 or len(curves2) != 10 or len(tw_title) != 1:
+    raise SystemExit('unexpected page 2: %d polar plots, %d curves, %d tweeter titles (expected 2, 10, 1)' % (len(rings2), len(curves2), len(tw_title)))
+tw_centre = min(rings2, key=lambda c: c[1] - tw_title[0] if c[1] > tw_title[0] else 1e9)   # the plot right below that title
+POLAR = dict(source='SICA data sheet %s %s, page 2 (polar plots dated 21/03/2019, SICA\'s test conditions)' % (CODE, M['sheet']),
+             units='dB relative to on axis; angle in degrees from the axis, the mean of both sides', angle_deg=POLAR_ANGLES)
+for (cx, cy), radii in sorted(rings2.items(), key=lambda kv: kv[0][1]):
+    part = 'tweeter' if (cx, cy) == tw_centre else 'woofer'
+    k, r0 = np.polyfit(np.arange(-30, 7, 6), radii, 1)         # radius against dB, rings -30 ... +6 (the centre dot is not a ring)
+    fit_mm = max(abs(np.polyval([k, r0], np.arange(-30, 7, 6)) - radii))
+    mine = [c for c in curves2 if np.hypot(*(c['xy'].mean(0) - (cx, cy))) < 60]
+    out = {}
+    for c in mine:
+        hz = POLAR_HZ[part][POLAR_COLOURS.index(c['colour'])]
+        dx, dy = c['xy'][:, 0] - cx, cy - c['xy'][:, 1]
+        ang = np.degrees(np.arctan2(-dx, dy))                     # 0 at the top, positive to the left (SICA's +30 is upper left)
+        db = (np.hypot(dx, dy) - r0) / k
+        sides = []
+        for sgn in (1, -1):
+            a = sgn * ang
+            o = np.argsort(a)
+            a, d = np.concatenate([a[o] - 360, a[o], a[o] + 360]), np.tile(db[o], 3)
+            sides.append(np.interp(POLAR_ANGLES, a, d))
+        on = [float(np.interp(0.0, np.sort(ang), db[np.argsort(ang)]))]
+        out[str(hz)] = [round(float(v), 2) for v in (sides[0] + sides[1]) / 2 - on[0]]
+        print('polar %-7s %5d Hz: on axis %+.1f dB before normalising, sides differ by up to %.1f dB within 60 deg; 30/60/90 deg: %s'
+              % (part, hz, on[0], max(abs(sides[0] - sides[1])[:13]),
+                 ' '.join('%+.1f' % out[str(hz)][POLAR_ANGLES.index(q)] for q in (30, 60, 90))))
+    print('polar %s: rings fit a straight scale within %.2f pt' % (part, fit_mm))
+    POLAR[part] = dict(hz=sorted(int(h) for h in out), db={h: out[h] for h in sorted(out, key=int)})
+json.dump(POLAR, open(os.path.join(OUT, 'polar.json'), 'w'), indent=0)
 
 # ---------- checks against the sheet's own table, and the stand-in driver files
 fw, zw = map(np.array, curves['woofer_z']); ft, zt = map(np.array, curves['tweeter_z'])

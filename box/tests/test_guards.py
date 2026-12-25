@@ -20,11 +20,13 @@ def rep():
 
 
 def test_woofer_guard_is_a_T_on_three_anchors(rep):
+    """side arms 26 deg above level, one straight down, round the woofer 232 mm under the coax (ruling R33, 2026-12-25: 64 deg from
+    straight up, clear of the upper front corner cuts; 55 deg, with the woofer 55 mm lower, until then)"""
     w = rep['woofer']
-    assert w['azimuths_deg'] == [-55.0, 55.0, 180.0]          # side arms 35 deg above level, one straight down
+    assert w['azimuths_deg'] == [-64.0, 64.0, 180.0]
     assert w['anchor_r'] == pytest.approx(124.5)
     got = sorted((round(x, 1), round(z, 1)) for x, z in w['anchors_xz'])
-    assert got == [(-102.0, 262.0), (0.0, 66.1), (102.0, 262.0)]
+    assert got == [(-111.9, 300.2), (0.0, 121.1), (111.9, 300.2)]
 
 
 def test_radiator_guard_is_an_X_on_four_anchors(rep):
@@ -61,9 +63,21 @@ def test_woofer_holes_inside_the_baffle(rep):
     w = rep['woofer']
     # 5.0 with 18 mm sides; 4.0 with the owner's 19 mm. The box's baffle covers the sides' edges, so the 13 mm hole in the
     # 22 mm baffle never meets a side (the 5 mm rule was for a baffle between the sides: build_guards.BAFFLE_BETWEEN_SIDES)
-    assert w['hole_edge_to_side_panel_inner_face_mm'] == pytest.approx(4.02, abs=0.01)
+    # (-5.90 since the arms turned to 64 deg, ruling R33: the hole lies over the side's front edge, 9 mm of baffle behind it)
+    assert w['hole_edge_to_side_panel_inner_face_mm'] == pytest.approx(-5.90, abs=0.01)
     assert rep['socket']['hole_depth'] < 22.0                          # blind in the baffle
-    assert w['flange_to_box_edge_mm'] >= 10.0
+    assert w['flange_to_box_edge_mm'] == pytest.approx(11.10, abs=0.01)   # FLANGE_EDGE_MIN 10 (21.02 at 55 deg)
+
+
+def test_woofer_flanges_clear_the_corner_cuts(rep):
+    """ruling R33: the T's upper flanges 7.51 mm off the corner cuts' edges on the baffle face, measured on the cut's plane
+    (head/layout.py corner_cut); build_guards.FLANGE_CUT_EDGE_MIN 7. At 55 deg they came 2.62 mm off, and their holes left
+    5.7 mm of MDF behind the cut face"""
+    w = rep['woofer']
+    assert w['flange_to_cut_edge_mm'] == pytest.approx(7.51, abs=0.01)
+    src = open(os.path.join(HERE, 'build_guards.py'), encoding='utf-8').read()
+    assert float(re.search(r'^FLANGE_CUT_EDGE_MIN = ([\d.]+)', src, re.M).group(1)) == 7.0
+    assert B.mdf_behind_cut() == pytest.approx(18 / math.sqrt(3), abs=0.01)     # set by the backing block, not the sockets
 
 
 @pytest.mark.parametrize('part', ['woofer_guard', 'radiator_guard', 'socket', 'woofer_template', 'radiator_template'])

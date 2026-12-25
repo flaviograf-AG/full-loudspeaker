@@ -17,7 +17,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt                                       # noqa: E402
 from matplotlib.backends.backend_pdf import PdfPages                  # noqa: E402
-from matplotlib.patches import Circle, Rectangle, FancyBboxPatch      # noqa: E402
+from matplotlib.patches import Circle, FancyBboxPatch, Polygon, Rectangle   # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -120,6 +120,29 @@ def view_uv(panel, x, y, z, face='outer'):
     if panel.startswith('side'):
         return y - (B.Y0 + B.TB), z - (B.ZB + B.T)
     raise ValueError(panel)
+
+
+def corner_cuts(ax, panel, face='outer'):
+    """the upper front corner cuts on a panel: what they take off this face hatched (they are sawn on the glued box, so the panel
+    itself is cut square), their line on the other face dashed, both in the panel's own view from this face"""
+    view = lambda x, y, z: view_uv(panel, x, y, z, face)
+    other = 'inner' if face == 'outer' else 'outer'
+    for s in (-1, 1):
+        for f, style in ((face, dict(facecolor='white', edgecolor=CUT, hatch='////', lw=1.0)),
+                         (other, dict(facecolor='none', edgecolor=CUT, ls='--', lw=0.7))):
+            poly = B.cut_off(B.face_rect(panel, f), s)
+            if poly:
+                ax.add_patch(Polygon([view(*q) for q in poly], closed=True, **style))
+
+
+def backing_blocks(ax, panel, face='outer'):
+    """the backing blocks behind this panel, dashed: each block's box seen in the panel's view (a side sees only its own)"""
+    for b in B.CUT_BLOCKS:
+        if panel.startswith('side') and (b['side'] > 0) != (panel == 'side_right'):
+            continue
+        uv = [view_uv(panel, x, y, z, face) for x in b['x'] for y in b['y'] for z in b['z']]
+        us, vs = [p[0] for p in uv], [p[1] for p in uv]
+        ax.add_patch(Rectangle((min(us), min(vs)), max(us) - min(us), max(vs) - min(vs), facecolor='none', edgecolor=HIDDEN, ls='--', lw=0.8))
 
 
 def holes_for(panel, face=None):
@@ -237,6 +260,11 @@ def sheet_overview(pdf):
     def zz(z):
         return z - zb
 
+    def cut_faces(ax, uv, sides=(-1, 1)):
+        """the corner cuts' faces seen in a view: each a triangle (box_layout cut_triangle), hatched"""
+        for s in sides:
+            ax.add_patch(Polygon([uv(*p) for p in B.cut_triangle(s)], closed=True, facecolor='white', edgecolor=CUT, hatch='////', lw=1.0))
+
     # front view
     ax = fig.add_axes([0.02, 0.06, 0.22, 0.84])
     setup(ax, -60, B.W + 40, -50, B.H + 40, 'Front')
@@ -252,6 +280,9 @@ def sheet_overview(pdf):
     dim(ax, (0, 0), (0, B.H), 30, side=1)
     dim(ax, (B.W, wz), (B.W, B.H), 18, text=fmt(B.H - wz), side=1)
     ax.text(B.W / 2, wz - 8, 'woofer\ncut-out Ø%g' % B.WOOFER_CUTOUT_D, ha='center', va='top', fontsize=7, color=CUT)
+    cut_faces(ax, lambda x, y, z: (B.from_left(x), zz(z)))
+    dim(ax, (B.W - B.CUT_LEG, B.H), (B.W, B.H), 10, side=1)
+    ax.text(B.W / 2, B.H + 26, 'corner cuts %g x %g x %g, sawn on the glued box' % ((B.CUT_LEG,) * 3), ha='center', fontsize=6.5, color=CUT)
     # side view (right side, from outside: front on the left)
     ax = fig.add_axes([0.25, 0.06, 0.25, 0.84])
     setup(ax, -60, B.D + 40, -50, B.H + 40, 'Right side (from outside)')
@@ -276,6 +307,10 @@ def sheet_overview(pdf):
     dim(ax, (B.D, 0), (B.D, zz(l1)), 30, side=1, text=fmt(zz(l1)))
     dim(ax, (B.D, 0), (B.D, zz(u1)), 46, side=1, text=fmt(zz(u1)))
     ax.text(ry, rz - 8, 'radiator\ncut-out Ø%g' % B.RAD_CUTOUT_D, ha='center', va='top', fontsize=7, color=CUT)
+    cut_faces(ax, lambda x, y, z: (B.from_front(y), zz(z)), sides=(1,))
+    for b in B.CUT_BLOCKS[1:]:                                       # the right one, behind the side
+        ax.add_patch(Rectangle((B.from_front(b['y'][0]), zz(b['z'][0])), b['y'][1] - b['y'][0], b['z'][1] - b['z'][0],
+                               facecolor='none', edgecolor=HIDDEN, ls='--', lw=0.7))
     pz = B.POST_FROM_BOTTOM
     ax.plot([B.D], [pz], marker='o', color=HOLE, ms=3)
     ax.text(B.D + 3, pz + 6, 'posts', fontsize=6.5, color=HOLE)
@@ -286,6 +321,7 @@ def sheet_overview(pdf):
     for hh in holes_for('top'):
         u, v = view_uv('top', hh.x, hh.y, hh.z)
         mark(ax, u, v, hh.d if hh.d else 8, 'hole', None, hh.depth)
+    cut_faces(ax, lambda x, y, z: (B.from_left(x), B.from_front(y)))
     dim(ax, (0, 0), (B.W, 0), 18, side=-1)
     dim(ax, (0, 0), (0, B.D), 18, side=1)
     # section A-A through the middle, seen from the right (front on the left)
@@ -357,7 +393,8 @@ def sheet_brace(pdf):
     rows = [['outer size', '%s x %s x %s' % (fmt(w), fmt(d), fmt(B.BRACE_T)), 'exactly the inside: rip on the same fence setting as the sides\' depth'],
             ['window', '%s x %s, corners R%s' % (fmt(ww), fmt(wd), fmt(B.BRACE_CORNER_R)), '%s %% open; rout with a 12 mm straight bit along clamped straight-edges, 3 passes' % fmt(100 * ww * wd / (w * d))],
             ['hole 1', 'Ø%s through, %s from the back edge, on the middle' % (fmt(B.WIRE_HOLE_D), fmt(B.BRACE_RAIL / 2)), 'the binding posts\' four wires, two to each board'],
-            ['upper brace', 'top face %s below the box top (%s from the bottom face)' % (fmt(B.ZT - u1), fmt(u1 - B.ZB)), 'under the woofer\'s cut-out and 2 mm under its lowest T-nuts\' flanges'],
+            ['upper brace', 'top face %s below the box top (%s from the bottom face)' % (fmt(B.ZT - u1), fmt(u1 - B.ZB)),
+             'a height of its own, not the woofer\'s: its cut-out ends %s above it' % fmt(B.WOOFER_Z - B.WOOFER_CUTOUT_D / 2 - u1)],
             ['lower brace', 'top face %s below the box top (%s from the bottom face)' % (fmt(B.ZT - l1), fmt(l1 - B.ZB)), 'just under the radiators\' keep-out'],
             ['fixing', 'glue on all four edges; 2 screws through each side and 2 through the back, %s from the brace\'s ends, at its mid-thickness' % fmt(B.SCREW['edge']),
              'none through the baffle (the show face): glue and clamp it. Screw positions: B05, B06']]
@@ -380,11 +417,13 @@ def sheet_cutting(pdf):
     for name, x, y, w, h in parts:
         ax.add_patch(Rectangle((x, y), w, h, facecolor=PANEL_FILL, edgecolor=INK, lw=0.9))
         ax.text(x + w / 2, y + h / 2, '%s\n%s x %s' % (name, fmt(w), fmt(h)), ha='center', va='center', fontsize=7.5, color=INK)
+    nb, cb = 2 * len(B.CUT_BLOCKS) * B.CUT_BLOCK['layers'], B.CUT_BLOCK['size']
     ax.text(0, -60, 'Strip 1 (%s wide, ripped along the 2440 length): 4 sides and 2 backs. Strip 2 (%s wide): 4 caps and 4 braces.\n'
-            'Off-cut %s wide: rip one %s strip from it and cross-cut 16 corner blocks %s x %s (about 1010 mm of it), and keep the rest '
-            'for test pieces (the router jig, the T-nuts, the E-nuts, the guard sockets).' % (
+            'Off-cut %s wide: rip one %s strip from it and cross-cut 16 corner blocks %s x %s (about 1010 mm of it), rip one %s strip '
+            'and cross-cut %d backing blocks %s x %s (about %s mm of it), and keep the rest for test pieces (the router jig, the '
+            'T-nuts, the E-nuts, the guard sockets).' % (
                 fmt(B.IH), fmt(B.D), fmt(SH - B.IH - B.D - 2 * KERF), fmt(B.CORNER_BLOCK['size']), fmt(B.CORNER_BLOCK['size']),
-                fmt(B.CORNER_BLOCK['size'])),
+                fmt(B.CORNER_BLOCK['size']), fmt(cb), nb, fmt(cb), fmt(cb), fmt(5 * math.ceil(nb * (cb + KERF) / 5))),
             fontsize=8, color=INK2)
     ax.text(0, -125, 'Baffles: 2 x %s x %s from 22 mm MDF (one 1220 x 610 x 22 piece, or cut to size).' % (fmt(B.W), fmt(B.IH)),
             fontsize=8, color=INK2)
@@ -464,27 +503,36 @@ def main():
         fh.write(tables_md())
     with PdfPages(os.path.join(OUT, 'box_drawings.pdf'), metadata={'CreationDate': None}) as pdf:   # no date: rebuilds match
         sheet_overview(pdf)
+        cut_note = ('Hatched: the upper front corner cuts, %g mm legs, sawn on the glued box (docs/box-build.md, section 7); the panel is '
+                    'cut square. Dashed: the backing blocks behind (2 x %g mm MDF, %g x %g, glued before the top).' % (
+                        B.CUT_LEG, B.CUT_BLOCK['t'], B.CUT_BLOCK['size'], B.CUT_BLOCK['size']))
+
+        def top_extra(ax):
+            corner_cuts(ax, 'top')
+            backing_blocks(ax, 'top')
         sheet_panel(pdf, 'B02 Top (the cap under the head)', 'top', B.W, B.D,
                     'Seen from above, front edge at the bottom. The four stud inserts are drilled through the head\'s CH_DrillGuide after '
-                    'the box is glued (positions here to check); the cable hole Ø12 through, a printed guide glued on each face.',
-                    legend_u='from the left edge (seen from the front)', legend_v='from the front edge', file='B02_top')
+                    'the box is glued (positions here to check); the cable hole Ø12 through, a printed guide glued on each face. ' + cut_note,
+                    extra=top_extra, legend_u='from the left edge (seen from the front)', legend_v='from the front edge', file='B02_top')
         def blocks(ax):
             c = B.CORNER_BLOCK['size']
-            for x, y in B.feet_xy():
-                u, v = view_uv('bottom', x, y, B.ZB)
+            for (x, y), (bx, by) in zip(B.feet_xy(), B.corner_blocks_xy()):
+                u, v = view_uv('bottom', bx, by, B.ZB)
                 ax.add_patch(Rectangle((u - c / 2, v - c / 2), c, c, facecolor='none', edgecolor=HIDDEN, ls='--', lw=0.8))
-                ax.add_patch(Circle((u, v), B.FEET['buffer_d'] / 2, facecolor='none', edgecolor=INK2, ls=':', lw=0.8))
-            ax.text(B.W / 2, B.D / 2, 'dashed: the corner blocks on the inner face\n(2 x %g mm MDF, %g x %g, glued)\ndotted: the rubber '
-                    'feet Ø%g' % (B.CORNER_BLOCK['t'], c, c, B.FEET['buffer_d']), ha='center', va='center', fontsize=7.5, color=INK2)
+                u, v = view_uv('bottom', x, y, B.ZB)
+                ax.add_patch(Circle((u, v), B.FEET['pad_d'] / 2, facecolor='none', edgecolor=INK2, ls=':', lw=0.8))
+            ax.text(B.W / 2, B.D / 2, 'dashed: the corner blocks on the inner face\n(2 x %g mm MDF, %g x %g, glued)\ndotted: the '
+                    'feet\'s pads Ø%g' % (B.CORNER_BLOCK['t'], c, c, B.FEET['pad_d']), ha='center', va='center', fontsize=7.5, color=INK2)
         sheet_panel(pdf, 'B03 Bottom', 'bottom', B.W, B.D,
-                    'Seen from below (the same holes seen from inside: mirror left to right). The four feet: rubber-metal buffers Ø%g x %g '
-                    'with an %s stud, in zinc %s E-nuts %g long, flush. Glue the corner blocks on first, then drill: Ø%g x %g deep '
-                    '(through the bottom into the blocks), then Ø%g x %g for the E-nut (test one in an off-cut first). Tilt %g deg '
-                    'backward: the back feet fully in, the front feet %.1f mm further out (%.1f mm of thread left in the E-nut), each '
-                    'locked with an M8 nut and washer against the bottom.' % (
-                        B.FEET['buffer_d'], B.FEET['buffer_h'], B.FEET['stud'], B.FEET['stud'], B.FEET['enut_l'], B.FEET['stud_clear_d'],
+                    'Seen from below (the same holes seen from inside: mirror left to right). The four feet: %s aluminium cones '
+                    'on pads, each on a headless %s screw in a zinc %s E-nut %g long, flush; centres %g mm from the side faces. Glue the '
+                    'corner blocks on first, then drill: Ø%g x %g deep (through the bottom into the blocks), then Ø%g x %g for the '
+                    'E-nut (test one in an off-cut first). Tilt %g deg backward: the back cones tight against the bottom, the front '
+                    'cones %.1f mm further out on M8 x %g headless screws (%.1f mm of thread left in the E-nut), each locked with an '
+                    'M8 nut and washer against the bottom.' % (
+                        B.FEET['model'], B.FEET['stud'], B.FEET['stud'], B.FEET['enut_l'], B.FOOT_FROM_SIDE, B.FEET['stud_clear_d'],
                         B.FEET['bore_depth'], B.FEET['enut_drill'], B.FEET['enut_l'], B.TILT_DEG, B.tilt_front_out(),
-                        B.FEET['enut_l'] - B.tilt_front_out()),
+                        B.FEET['screw_front_l'], B.front_engaged()),
                     extra=blocks, legend_u='from the left edge (seen from the front)', legend_v='from the front edge',
                     file='B03_bottom')
 
@@ -498,10 +546,12 @@ def main():
                 ax.plot([B.T, B.W - B.T], [zv, zv], color=HIDDEN, ls='--', lw=0.6)
             ax.plot([B.T, B.T], [0, B.IH], color=HIDDEN, ls='--', lw=0.6)
             ax.plot([B.W - B.T, B.W - B.T], [0, B.IH], color=HIDDEN, ls='--', lw=0.6)
+            corner_cuts(ax, 'baffle')
+            backing_blocks(ax, 'baffle')
         sheet_panel(pdf, 'B04 Baffle (22 mm)', 'baffle', B.W, B.IH,
                     'Seen from the front. It sits between the caps and covers the sides\' front edges (dashed: the sides and the braces '
-                    'behind it). Woofer turned %s deg: no screw on the level line. T-nuts pressed in from behind before assembly.' % fmt(B.WOOFER_BOLT_ROT),
-                    extra=frame, legend_u='from the left edge (seen from the front)', legend_v='from the bottom edge', file='B04_baffle')
+                    'behind it). Woofer turned %s deg: no screw on the level line. T-nuts pressed in from behind before assembly. ' % fmt(B.WOOFER_BOLT_ROT)
+                    + cut_note, extra=frame, legend_u='from the left edge (seen from the front)', legend_v='from the bottom edge', file='B04_baffle')
 
         def back_extra(ax):
             for z in [b for _, a, b in B.braces()]:
@@ -528,24 +578,26 @@ def main():
                     extra=board_extra, face='inner', with_screws=False, legend_u='from the left edge (seen from the front)',
                     legend_v='from the bottom edge', file='B05b_back_inner')
 
-        def side_extra(ax):
+        def side_extra(ax, face='outer'):
             ry, rz = view_uv('side_right', 0, B.RADIATOR_Y, B.radiator_z())
             ax.add_patch(Circle((ry, rz), B.RAD_FRAME_D / 2, facecolor='none', edgecolor=HIDDEN, ls='--', lw=0.8))
             ax.add_patch(Circle((ry, rz), B.RAD_BOLT_PCD / 2, facecolor='none', edgecolor=HOLE, ls=':', lw=0.6))
             for z in [b for _, a, b in B.braces()]:
                 zv = z - (B.ZB + B.T)
                 ax.add_patch(Rectangle((0, zv), B.ID, B.BRACE_T, facecolor=BRACE, edgecolor=HIDDEN, ls='--', lw=0.6, alpha=0.6))
+            corner_cuts(ax, 'side_right', face)
+            backing_blocks(ax, 'side_right', face)
         sheet_panel(pdf, 'B06 Side panel (make 2 per box; both the same)', 'side_right', B.ID, B.IH,
                     'Seen from outside of the right side. The left side is the same panel, mirrored front to back. The brace '
-                    'glue strips (shaded) are on the inner face. The heat sink\'s 4 pilots: right side only, inner face (B06b).',
+                    'glue strips (shaded) are on the inner face. The heat sink\'s 4 pilots: right side only, inner face (B06b). ' + cut_note,
                     extra=side_extra, face='outer', with_screws=True, legend_u='from the front edge', legend_v='from the bottom edge',
                     file='B06_side')
         sheet_panel(pdf, 'B06b Right side, inner face', 'side_right', B.ID, B.IH,
                     'The heat sink plate\'s four pilots, on the inner face of the right side only. Drawn like B06, with the front edge on '
                     'the left: measure each pilot from the front edge and the bottom edge, as the table gives. The 50 W resistor\'s '
                     'aluminium plate sits on four 10 mm spacers.',
-                    extra=side_extra, face='inner', with_screws=False, legend_u='from the front edge', legend_v='from the bottom edge',
-                    file='B06b_side_right_inner')
+                    extra=lambda ax: side_extra(ax, 'inner'), face='inner', with_screws=False, legend_u='from the front edge',
+                    legend_v='from the bottom edge', file='B06b_side_right_inner')
         sheet_brace(pdf)
         sheet_cutting(pdf)
 

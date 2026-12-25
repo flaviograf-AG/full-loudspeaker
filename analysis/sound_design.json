@@ -2,58 +2,57 @@
  "note": "Levels at 2.83 V, 1 m equivalent, free field: full space in the deep bass, half space above the box front's baffle step (system.baffle_step; the bass table alone is half space, the woofer on an infinite wall). The system level is fitted, up to 4 dB under the woofer level, never above. Window = power average 0, 10, 20, 30 degrees. From the makers' measured files (SB23CACS45-4, SICA Z002810) and data sheets; to be confirmed by measurement.",
  "woofers": {
   "SB23CACS45-4": {
-   "level_db": 85.5,
+   "level_db": 84.7,
    "polarity": {
     "woofer": "+",
     "mid": "reversed",
     "tweeter": "reversed"
    },
-   "window_max_dev_db": 2.0,
-   "window_rms_db": 0.72,
-   "z_min_ohm": 2.98,
+   "window_max_dev_db": 2.19,
+   "window_rms_db": 0.77,
+   "z_min_ohm": 3.0,
    "z_min_at_hz": 27.0,
    "woofer_mid_cross_hz": [
     219.0
    ],
    "mid_tweeter_cross_hz": [
-    2920.0
+    3129.0
    ],
    "parts": {
     "woofer": [
-     "series coil 5.88 mH (iron core, about 0.35 ohm)",
-     "shunt capacitor 170.0 uF",
-     "across the woofer, in series: resistor 3.78 ohm, at least 50 W, coil 15.1 mH (iron core, about 0.9 ohm), capacitor 581.0 uF (non-polar electrolytics in parallel)"
+     "series coil 7.61 mH (iron core, about 0.46 ohm)",
+     "shunt capacitor 171.0 uF",
+     "across the woofer, in series: resistor 3.12 ohm, at least 50 W, coil 17.5 mH (iron core, about 1.05 ohm), capacitor 607.0 uF (non-polar electrolytic)"
     ],
     "mid": [
-     "series resistor 5.87 ohm",
-     "series capacitor 188.0 uF",
-     "shunt coil 3.76 mH (air core, about 1.32 ohm)",
-     "series coil 0.85 mH (air core, about 0.3 ohm)",
-     "shunt capacitor 5.02 uF + resistor 0.5 ohm"
+     "series resistor 5.03 ohm",
+     "series capacitor 51.0 uF",
+     "shunt coil 8.23 mH (air core, about 2.88 ohm)",
+     "series coil 1.05 mH (air core, about 0.37 ohm)",
+     "shunt capacitor 4.33 uF"
     ],
     "tweeter": [
-     "series resistor 3.08 ohm",
-     "series capacitor 1.59 uF",
-     "shunt coil 0.241 mH (air core)",
-     "series capacitor 11.69 uF"
+     "series resistor 5.01 ohm",
+     "series capacitor 2.91 uF",
+     "shunt coil 0.1 mH (air core)",
+     "series capacitor 20.0 uF"
     ]
    },
    "part_values": [
-    5.877,
-    170.033,
-    187.974,
-    3.761,
-    0.85,
-    5.023,
-    0.5,
-    5.873,
-    3.08,
-    1.59,
-    0.241,
-    11.694,
-    3.777,
-    15.059,
-    581.0
+    7.608,
+    171.355,
+    50.68,
+    8.229,
+    1.05,
+    4.329,
+    5.032,
+    5.014,
+    2.91,
+    0.1,
+    20.0,
+    3.118,
+    17.485,
+    607.185
    ],
    "part_names": [
     "L1 mH",
@@ -62,7 +61,6 @@
     "L2 mH",
     "L3 mH",
     "C3 uF",
-    "R3 ohm",
     "Rm ohm",
     "Rt ohm",
     "C4 uF",
@@ -73,55 +71,55 @@
     "Cz uF"
    ],
    "forward_di_db": {
-    "300": 0.7,
-    "500": 1.8,
-    "1000": 3.3,
-    "2000": 1.2,
-    "3000": 3.3,
-    "5000": 4.2,
-    "8000": 3.9,
-    "12000": 5.4
+    "300": 0.8,
+    "500": 1.7,
+    "1000": 2.3,
+    "2000": 3.9,
+    "3000": 4.9,
+    "5000": 4.1,
+    "8000": 5.4,
+    "12000": 5.0
    },
    "off_axis_db": {
     "30": {
      "500": -0.9,
-     "1000": -1.9,
-     "2000": 0.1,
-     "3000": -1.9,
-     "5000": -2.6,
-     "10000": -2.1
+     "1000": -1.2,
+     "2000": -2.3,
+     "3000": -3.3,
+     "5000": -2.2,
+     "10000": -2.8
     },
     "60": {
-     "500": -3.2,
-     "1000": -6.6,
-     "2000": -3.6,
-     "3000": -7.1,
-     "5000": -8.6,
-     "10000": -10.4
+     "500": -2.9,
+     "1000": -4.6,
+     "2000": -7.6,
+     "3000": -9.7,
+     "5000": -9.1,
+     "10000": -12.2
     }
    },
    "vertical_max_change_150_350hz_db": {
-    "-30": 1.06,
-    "-15": 0.28,
-    "15": 0.5,
-    "30": 1.31
+    "-30": 0.41,
+    "-15": 0.25,
+    "15": 0.67,
+    "30": 1.77
    },
    "window_db": {
-    "40": 84.5,
-    "60": 85.0,
-    "100": 85.3,
-    "150": 85.8,
-    "220": 85.3,
-    "300": 85.1,
-    "500": 86.2,
-    "1000": 84.6,
-    "2000": 86.7,
-    "3000": 84.3,
-    "4000": 85.0,
-    "6000": 84.1,
-    "8000": 87.4,
-    "12000": 84.8,
-    "16000": 86.3
+    "40": 84.1,
+    "60": 84.1,
+    "100": 84.3,
+    "150": 84.9,
+    "220": 84.5,
+    "300": 84.6,
+    "500": 85.6,
+    "1000": 82.7,
+    "2000": 85.4,
+    "3000": 83.7,
+    "4000": 84.3,
+    "6000": 83.4,
+    "8000": 86.5,
+    "12000": 83.8,
+    "16000": 86.5
    }
   }
  },
@@ -379,98 +377,40 @@
   }
  },
  "coax": "SICA 5.5 C 1.5 CP (Z002810)",
- "coax_estimates": "bubble 5.99 L, woofer 2.82 mm behind the coax: the head as built round the 5.5 (cone exit 23 deg, an estimate until measured); the mid's spread: TL v2 BEM (6.5 cone) moved to the 5.5 cone by two flat pistons (system.cone_spread)",
- "coax_compare": {
-  "Z002810": {
-   "name": "SICA 5.5 C 1.5 CP",
-   "level_db": 85.46,
-   "window_max_dev_db": 2.0,
-   "mid_tweeter_cross_hz": [
-    2920.0
-   ],
-   "mid_travel_peak_mm_at_loud": 0.71,
-   "at_hz": 124.0,
-   "level_at_a_third_of_xmax_db": 100.4,
-   "off_axis_db": {
-    "30": {
-     "1000": -1.9,
-     "2000": 0.1,
-     "2500": -0.9,
-     "3000": -1.9,
-     "4000": -2.4,
-     "5000": -2.6
-    },
-    "50": {
-     "1000": -4.8,
-     "2000": -1.9,
-     "2500": -3.7,
-     "3000": -4.7,
-     "4000": -8.8,
-     "5000": -6.0
-    },
-    "60": {
-     "1000": -6.6,
-     "2000": -3.6,
-     "2500": -5.9,
-     "3000": -7.1,
-     "4000": -12.3,
-     "5000": -8.6
-    }
+ "coax_estimates": "bubble 5.99 L, woofer 1.55 mm behind the coax: the head as built round the 5.5 (cone exit 23 deg, an estimate until measured); off axis: SICA's polar plots (data sheet page 2) times the printed Q head's own effect, from the boundary-element run (head_gain.json)",
+ "coax_mid": {
+  "name": "SICA 5.5 C 1.5 CP",
+  "xmax_mm": 4.0,
+  "mid_travel_peak_mm_at_loud": 0.69,
+  "at_hz": 124.0,
+  "level_at_a_third_of_xmax_db": 100.7,
+  "mid_tweeter_cross_hz": [
+   3129.0
+  ],
+  "off_axis_db": {
+   "30": {
+    "1000": -1.2,
+    "2000": -2.3,
+    "2500": -3.0,
+    "3000": -3.3,
+    "4000": -1.9,
+    "5000": -2.2
    },
-   "forward_di_db": {
-    "1000": 3.3,
-    "2000": 1.2,
-    "3000": 3.3,
-    "4000": 4.5,
-    "5000": 4.2,
-    "8000": 3.9
-   }
-  },
-  "Z004102": {
-   "name": "SICA 6.5 C 1.5 CP",
-   "level_db": 85.58,
-   "window_max_dev_db": 2.35,
-   "mid_tweeter_cross_hz": [
-    2473.0,
-    3129.0,
-    3594.0
-   ],
-   "mid_travel_peak_mm_at_loud": 0.55,
-   "at_hz": 126.0,
-   "level_at_a_third_of_xmax_db": 103.7,
-   "off_axis_db": {
-    "30": {
-     "1000": -2.1,
-     "2000": -0.3,
-     "2500": -1.4,
-     "3000": -2.3,
-     "4000": -2.4,
-     "5000": -2.3
-    },
-    "50": {
-     "1000": -5.2,
-     "2000": -3.0,
-     "2500": -5.4,
-     "3000": -5.7,
-     "4000": -7.5,
-     "5000": -5.2
-    },
-    "60": {
-     "1000": -7.0,
-     "2000": -5.1,
-     "2500": -8.1,
-     "3000": -8.5,
-     "4000": -10.7,
-     "5000": -7.8
-    }
+   "50": {
+    "1000": -3.2,
+    "2000": -5.9,
+    "2500": -7.3,
+    "3000": -7.6,
+    "4000": -5.9,
+    "5000": -6.5
    },
-   "forward_di_db": {
-    "1000": 3.5,
-    "2000": 1.9,
-    "3000": 3.9,
-    "4000": 4.4,
-    "5000": 3.8,
-    "8000": 3.9
+   "60": {
+    "1000": -4.6,
+    "2000": -7.6,
+    "2500": -9.5,
+    "3000": -9.7,
+    "4000": -7.9,
+    "5000": -9.1
    }
   }
  },
@@ -478,83 +418,83 @@
   "note": "sine, the first limit reached at each frequency; 1 m equivalent, listening window. The tweeter has no rated power on SICA's sheet and is not limited here, so above the mid/tweeter crossover this is the mid's limit only; the amplifier is not limited either (20 V = 100 W into 4 ohm).",
   "at_hz": {
    "25": {
-    "max_db": 83.5,
-    "amp_volts": 7.0,
+    "max_db": 83.6,
+    "amp_volts": 6.9,
     "limit": "woofer travel (Xmax 6.5 mm)"
    },
    "30": {
-    "max_db": 93.5,
-    "amp_volts": 12.1,
+    "max_db": 93.6,
+    "amp_volts": 12.4,
     "limit": "radiator travel (8.8 mm usable)"
    },
    "40": {
-    "max_db": 94.7,
-    "amp_volts": 9.2,
+    "max_db": 94.9,
+    "amp_volts": 9.9,
     "limit": "woofer travel (Xmax 6.5 mm)"
    },
    "50": {
-    "max_db": 96.3,
-    "amp_volts": 10.1,
+    "max_db": 96.6,
+    "amp_volts": 11.9,
     "limit": "woofer travel (Xmax 6.5 mm)"
    },
    "63": {
-    "max_db": 99.4,
-    "amp_volts": 15.0,
+    "max_db": 99.6,
+    "amp_volts": 16.5,
     "limit": "woofer travel (Xmax 6.5 mm)"
    },
    "80": {
     "max_db": 101.1,
-    "amp_volts": 18.0,
+    "amp_volts": 18.8,
     "limit": "woofer power (60 W on 4 ohm)"
    },
    "100": {
-    "max_db": 102.1,
-    "amp_volts": 19.4,
+    "max_db": 101.8,
+    "amp_volts": 21.2,
     "limit": "woofer power (60 W on 4 ohm)"
    },
    "150": {
-    "max_db": 105.3,
-    "amp_volts": 26.5,
+    "max_db": 106.2,
+    "amp_volts": 32.8,
     "limit": "woofer power (60 W on 4 ohm)"
    },
    "220": {
-    "max_db": 108.0,
-    "amp_volts": 39.0,
+    "max_db": 109.7,
+    "amp_volts": 51.2,
     "limit": "woofer power (60 W on 4 ohm)"
    },
    "300": {
-    "max_db": 111.4,
-    "amp_volts": 58.6,
-    "limit": "woofer power (60 W on 4 ohm)"
+    "max_db": 112.0,
+    "amp_volts": 66.3,
+    "limit": "mid power (120 W on 6.45 ohm)"
    },
    "500": {
-    "max_db": 112.4,
-    "amp_volts": 57.9,
+    "max_db": 110.9,
+    "amp_volts": 52.0,
     "limit": "mid power (120 W on 6.45 ohm)"
    },
    "1000": {
-    "max_db": 110.2,
-    "amp_volts": 53.7,
+    "max_db": 107.3,
+    "amp_volts": 47.9,
     "limit": "mid power (120 W on 6.45 ohm)"
    },
    "3000": {
-    "max_db": 108.1,
-    "amp_volts": 44.0,
+    "max_db": 107.6,
+    "amp_volts": 44.2,
     "limit": "mid power (120 W on 6.45 ohm)"
    }
   }
  },
  "crossover_phase_gap_deg": {
-  "woofer_mid_220hz": 4.0,
-  "mid_tweeter_3khz": 58.0,
+  "woofer_mid_220hz": 13.0,
+  "mid_tweeter_3khz": 44.0,
   "note": "on axis, polarity included: 0 = in step"
  },
  "compensation_resistor": {
-  "watts_at_2v83": 1.32,
-  "watts_at_woofer_rating": 40.0,
-  "at_hz": 50.0,
-  "amp_volts_there_at_first_limit": 10.1,
-  "watts_within_limits": 32.0,
+  "watts_at_2v83": 1.09,
+  "watts_at_woofer_rating": 33.0,
+  "at_hz": 45.0,
+  "amp_volts_there_at_first_limit": 10.4,
+  "watts_within_limits": 24.0,
   "within_at_hz": 69.0,
   "rating_w": 50,
   "note": "sine at 2.83 V; at the woofer's rated 60 W on 4 ohm (15.5 V: past the woofer's travel there, so it cannot be played clean); and at the loudest sine before any part's limit. Music heats it far less; it goes on a heat sink sized from its datasheet, clear of the printed board"

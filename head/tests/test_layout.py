@@ -5,13 +5,14 @@ import pytest
 HEAD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HEAD)
 import bubble as B                                              # noqa: E402
+import es_profile as es                                         # noqa: E402
 import layout as L                                              # noqa: E402
+import q_profile as q                                           # noqa: E402
+import numpy as np                                              # noqa: E402
 
 
-# SICA 5.5 at 23 deg (2026-12-19), worked out by hand: driver front -114.4544; the curve at r 160 is 35.5084 high, so the
-# lower gap's bent edge is at -149.9628 + (50 - sqrt(50^2 - 45^2)) = -121.7573 and its back 5 mm behind: the head's front
-# face may come to -116.7573, and the baffle stands FACE_GAP behind that, at -115.2574 (the 6.5's head gave -116.04).
-BAFFLE = -115.2574
+# Q (2026-12-24): the box front stands 1 mm behind Q's flat ring (spec section 1): ring_y -117.5195, so the baffle at -116.5195
+BAFFLE = -116.5195
 
 
 def test_seam_is_held_all_round():
@@ -24,15 +25,80 @@ def test_seam_is_held_all_round():
     assert L.seam_largest_gap((10.0,)) == pytest.approx(360.0)
 
 
-def test_baffle_follows_the_flowers_lower_edge():
-    assert L.BAFFLE_Y == pytest.approx(BAFFLE, abs=1e-3)
-    assert L.baffle_y() == pytest.approx(BAFFLE, abs=1e-3)
+def test_baffle_is_one_mm_behind_the_ring():
+    assert L.BAFFLE_Y == pytest.approx(-116.5195, abs=1e-3)
+    assert L.baffle_y() == pytest.approx(-116.5195, abs=1e-3)
+    assert L.BAFFLE_Y - q.ring_y() == pytest.approx(1.0)
+
+
+@pytest.mark.parametrize('s', (-1, 1))
+def test_corner_cut_plane(s):
+    n, d = L.corner_cut(s, 260.0)
+    y0, zt = L.BAFFLE_Y, L.BOX_TOP_Z
+    assert float(np.linalg.norm(n)) == pytest.approx(1.0)
+    for p in ((s * 50.0, y0, zt), (s * 130.0, y0, zt - 80.0), (s * 130.0, y0 + 80.0, zt)):
+        assert float(n @ np.array(p) - d) == pytest.approx(0.0, abs=1e-9)
+    corner = np.array((s * 130.0, y0, zt))
+    assert n @ corner > d and not n @ np.array((0.0, y0 + 100.0, zt - 100.0)) > d
+    assert float(n @ corner - d) == pytest.approx(46.19, abs=0.01)
+    assert float(n @ corner - d) == pytest.approx(L.CORNER_CUT / math.sqrt(3.0))
+    assert n[0] * s > 0 and n[1] < 0 and n[2] > 0                     # out of the box: sideways, forward, up
+    assert [abs(float(c)) for c in n] == pytest.approx([1 / math.sqrt(3.0)] * 3)   # 45 degrees in every view
+
+
+def test_corner_cut_width():
+    n3, d3 = L.corner_cut(1, 300.0)                                   # a wider box: the plane keeps its 80 mm legs
+    assert float(n3 @ np.array((150.0, L.BAFFLE_Y, L.BOX_TOP_Z - 80.0)) - d3) == pytest.approx(0.0, abs=1e-9)
 
 
 def test_block_and_planes():
     assert L.block(260.0) == pytest.approx({'x0': -133.0, 'x1': 133.0, 'y0': BAFFLE - 1.5, 'z1': L.Z4 - 93.5}, abs=1e-3)
     assert L.land_plane('top') == pytest.approx(L.Z4 - 94.5)
-    assert L.land_plane('front') == pytest.approx(BAFFLE - 0.5, abs=1e-3)
+    with pytest.raises(ValueError):                             # the front contact face went with the flower (Q head, §4)
+        L.land_plane('front')
+
+
+def test_cut_tool():
+    """spec §3: the cut takes the block less the two corner cuts, each moved 1.5 mm into the box"""
+    import numpy as np
+    planes = L.cut_tool(260.0)
+    assert len(planes) == 8
+    for side in (-1, 1):
+        n, d = L.corner_cut(side, 260.0)
+        pn, pd = planes[6 + (side + 1) // 2]
+        assert pn == pytest.approx(tuple(n)) and pd == pytest.approx(d + 1.5)
+    z1, y0 = L.Z4 - 93.5, BAFFLE - 1.5
+    inside = [(0.0, 0.0, z1 - 0.01), (132.99, 200.0, 1.0), (0.0, y0 + 0.01, z1 - 0.01)]
+    outside = [(0.0, 0.0, z1 + 0.01), (133.01, 0.0, 100.0), (0.0, y0 - 0.01, 100.0),
+               (125.0, BAFFLE + 2.0, L.BOX_TOP_Z - 2.0),          # over the corner cut, near its edge: kept
+               (80.0, -95.0, L.Z4 - 100.0)]                       # the spec's small face at |x| 50 to 95 near the front: kept
+    assert L.in_cut_tool(inside, w=260.0).all() and not L.in_cut_tool(outside, w=260.0).any()
+    # e moves the test inward: 0.01 mm inside each plane is in at e 0 and out at e 0.02
+    assert L.in_cut_tool([(0.0, 0.0, z1 - 0.01)], 0.0, 260.0)[0] and not L.in_cut_tool([(0.0, 0.0, z1 - 0.01)], 0.02, 260.0)[0]
+    assert L.in_cut_tool(np.zeros((0, 3)), w=260.0).shape == (0,)
+
+
+def test_magnet_seats():
+    """spec 2026-12-24 section 5 (amended 2026-12-25), check 11; plan Task 5: the protector's seats at r 94 on Q's four gaps (the
+    diagonals), each head magnet printed in, in a pocket 20.5 x 6.3 along Y whose roof lies 2.0 behind the front's most rearward
+    point over it. Worked out by script for the spec (2026-12-25): skin 2.0 to 4.32, 2.25 to the ring's seam wall, the lower
+    pockets 16.8 above the floor"""
+    assert L.GUARD_AZ == (45.0, 135.0, 225.0, 315.0) and L.GUARD_R == 94.0
+    assert (L.MAG_POCKET_D, L.MAG_POCKET_DEPTH, L.MAG_ROOF) == (20.5, 6.3, 2.0)
+    seats = [L.magnet_seat(a) for a in L.GUARD_AZ]
+    for s, a in zip(seats, L.GUARD_AZ):
+        assert (s['x'], s['z'] - L.Z4) == pytest.approx((94.0 * math.sin(math.radians(a)), 94.0 * math.cos(math.radians(a))), abs=1e-9)
+        assert s['roof_y'] == pytest.approx(seats[0]['roof_y'], abs=1e-9)          # Q repeats every 90 degrees: one pause for all four
+        assert s['roof_y'] - s['front_y_max'] == pytest.approx(2.0, abs=1e-9)
+        assert s['back_y'] - s['roof_y'] == pytest.approx(6.3, abs=1e-9)
+    # by hand: the pocket's outer rim (r 104.25) on the gap's arc (centre r 90, radius 135 - 90), its inner rim (r 83.75) on the flat
+    s = seats[0]
+    assert s['front_y_max'] == pytest.approx(q.ring_y() + 45.0 - math.sqrt(45.0 ** 2 - 14.25 ** 2), abs=1e-3)
+    assert s['front_y_min'] == pytest.approx(q.ring_y(), abs=1e-9)
+    assert s['roof_y'] == pytest.approx(-113.2029, abs=1e-3) and s['roof_y'] - s['front_y_min'] == pytest.approx(4.3166, abs=1e-3)
+    assert L.GUARD_R - L.MAG_POCKET_D / 2 - es.R_SEAM == pytest.approx(2.25)        # the web to the ring's seam wall
+    assert min(t['z'] for t in seats) - L.MAG_POCKET_D / 2 - L.FLOOR_Z == pytest.approx(16.782, abs=1e-3)   # above the floor
+    assert L.Y_SEAM - s['roof_y'] == pytest.approx(223.203, abs=1e-3)              # the pause, above the head's bed (its seam face)
 
 
 def test_box_width_rules():                                     # review focus 1
@@ -70,11 +136,44 @@ def test_scoop_x():                                             # the scoop's fa
     assert len(L.scoop_facets(xf, yf)) == 6
 
 
-def test_eight_pads():
-    want = [('top', s * 70.0, round(BAFFLE + 20.0, 3)) for s in (-1, 1)] + [('front', s * 70.0, round(L.Z4 - 135.0, 3)) for s in (-1, 1)] \
-         + [('top', s * 100.0, y) for s in (-1, 1) for y in (-30.0, 60.0)]
-    assert sorted((p.face, p.x, round(p.u, 3)) for p in L.PADS) == sorted(want)
-    assert all(p.along == ('y' if p.name.startswith('foot_') else 'x') for p in L.PADS)   # ruling T4-q2: the feet's pads turned
+def test_seven_pads():
+    """spec 2026-12-24 section 4 (plan Task 6): a bean across the front, straight side forward; an oval on each corner block, its long
+    side along the cut and 3.25 mm inside its edge (the pocket 3.0); an oval 30 mm ahead of each stud, long side along Y. angle_deg
+    turns a pad's long side from +X towards +Y (seen from above): the right cut runs at 45 degrees, the left at 135"""
+    assert (L.PAD_L, L.PAD_W, L.PAD_T, L.PAD_POCKET, L.PAD_CLEAR) == (32.0, 26.0, 2.0, 1.0, 0.25)   # the owner's 26 mm (TL v2's 25)
+    assert (L.BEAN_L, L.BEAN_W, L.BEAN_WAIST) == (95.0, 24.0, 17.0)
+    got = {p.name: (p.kind, p.x, p.y, p.angle_deg) for p in L.PADS}
+    assert sorted(got) == ['bean', 'corner_l', 'corner_r', 'stud_fl', 'stud_fr', 'stud_rl', 'stud_rr']
+    # the bean's y is its straight side's: BEAN_BACK (4.25, ruling R23) behind the box front
+    assert got['bean'] == ('bean', 0.0, pytest.approx(BAFFLE + 4.25, abs=1e-4), 0.0)
+    # the corner ovals (spec: (+-80.1, -63.5)): the oval's front end 42.75 along the cut, from its front end at (+-50, Y0)
+    assert got['corner_r'] == ('oval', pytest.approx(80.052, abs=1e-3), pytest.approx(-63.486, abs=1e-3), 45.0)
+    assert got['corner_l'] == ('oval', pytest.approx(-80.052, abs=1e-3), pytest.approx(-63.486, abs=1e-3), 135.0)
+    for k, (x, y) in (('stud_fl', (-100.0, -30.0)), ('stud_fr', (100.0, -30.0)), ('stud_rl', (-100.0, 60.0)), ('stud_rr', (100.0, 60.0))):
+        assert got[k] == ('oval', x, y, 90.0)
+    # each corner oval's centre lies PAD_W / 2 + 3.25 inside its cut's edge on the box top, its long side along the cut
+    for p, s in ((L.PADS[1], -1), (L.PADS[2], 1)):
+        assert p.name == ('corner_l' if s < 0 else 'corner_r')
+        x0 = s * (130.0 - 80.0)
+        assert ((p.x - x0) * s - (p.y - L.BAFFLE_Y)) / math.sqrt(2.0) == pytest.approx(-(13.0 + 3.25), abs=1e-9)
+        assert (math.cos(math.radians(p.angle_deg)) * s, math.sin(math.radians(p.angle_deg))) == pytest.approx((2 ** -0.5, 2 ** -0.5))
+    # they move with the box's width, as the cuts and the studs do
+    w300 = {p.name: (p.x, p.y) for p in L.pads(300.0)}
+    assert w300['corner_r'] == pytest.approx((100.052, -63.486), abs=1e-3) and w300['stud_rr'] == (120.0, 60.0)
+    assert w300['bean'] == pytest.approx((0.0, BAFFLE + 4.25), abs=1e-4)
+
+
+def test_stud_holes():
+    """spec section 4: one round hole fixes the place, one cross slot the turn, the rear slots take the tolerance (front left: the
+    stud at x -100)"""
+    assert L.STUD_HOLES == {'fl': ('round', 6.4), 'fr': ('slot_x', 6.4, 12.0), 'rl': ('slot_y', 8.0, 16.0), 'rr': ('slot_y', 8.0, 16.0)}
+    assert [L.stud_key(x, y) for x, y in L.STUDS] == ['fl', 'fr', 'rl', 'rr'] and L.STUDS[0][0] < 0
+    assert [L.hole_size(k) for k in ('fl', 'fr', 'rl', 'rr')] == [(6.4, 6.4), (12.0, 6.4), (8.0, 16.0), (8.0, 16.0)]   # along X, along Y
+    assert L.in_stud_hole(-100.0 + 3.19, 0.0, -100.0, 0.0) and not L.in_stud_hole(-100.0 + 3.21, 0.0, -100.0, 0.0)
+    assert L.in_stud_hole(100.0 + 5.99, 0.0, 100.0, 0.0) and not L.in_stud_hole(100.0, 3.21, 100.0, 0.0)      # across: X 12, Y 6.4
+    assert L.in_stud_hole(100.0, 90.0 + 7.99, 100.0, 90.0) and not L.in_stud_hole(100.0 + 4.01, 90.0, 100.0, 90.0)
+    assert L.in_stud_hole(-100.0 + 3.5, 0.0, -100.0, 0.0, margin=0.5)
+    assert not hasattr(L, 'SLOT_W') and not hasattr(L, 'SLOT_L')                 # one size for all four went with the Q head
 
 
 def test_nut_stack_and_spanner_band():
@@ -104,10 +203,10 @@ def test_oring_gland_tolerates_print_error():                   # review focus 3
 
 def test_timing_and_box():
     # coax: driver front -114.4544 + 43.06 (its drawing, analysis/driver_depths.json) = -71.3944;
-    # woofer: BAFFLE - 8.60 + 55.28 = -68.5774 -> 2.817 mm behind, 0.65 deg at 220 Hz (the 6.5: 4.68 mm, 1.08 deg)
+    # woofer: BAFFLE - 8.60 + 55.28 = -69.8395 -> 1.555 mm behind, 0.36 deg at 220 Hz (Q's baffle 1.262 mm forward: was 2.817 and 0.650)
     assert L.coax_ac_y() == pytest.approx(-71.394, abs=0.005)
-    assert L.acoustic_offset_mm() == pytest.approx(2.817, abs=0.005)
-    assert L.phase_deg(220.0) == pytest.approx(0.650, abs=0.005)
+    assert L.acoustic_offset_mm() == pytest.approx(1.555, abs=0.005)
+    assert L.phase_deg(220.0) == pytest.approx(0.359, abs=0.005)
     # SICA 5.5 sheet: Vas 5.4 L, Qts 0.31, Fs 62.0 Hz: 0.31 sqrt(1 + 5.4 / 14.3), 62.0 sqrt(...)
     assert L.qtc(14.3) == pytest.approx(0.3639, abs=0.0005)
     assert L.fc(14.3) == pytest.approx(72.77, abs=0.01)

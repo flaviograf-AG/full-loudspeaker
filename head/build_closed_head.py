@@ -1,6 +1,6 @@
 """build_closed_head.py - forked from printed-transmission-line-speaker/build_tl_v2.py @ 7afe734 (code MIT, design CC BY-SA 4.0).
 
-The closed flower head of the passive 3-way speaker (docs/superpowers/specs/2026-12-18-closed-head-design.md): the SICA
+The closed Q head of the passive 3-way speaker (docs/superpowers/specs/2026-12-18-closed-head-design.md): the SICA
 coax sits in a sealed bubble that rests on the plain MDF woofer box. No transmission line is built: TL v2 supplies only
 the head's shape. Its body, rear cap and amplifier bay are gone.
 
@@ -16,15 +16,18 @@ Prior art checked: TL v2's build script (forked, not imported: its build_head is
 boolean solvers (used: MANIFOLD, fallback EXACT), as in TL v2.
 
 How it is built
-  Head     : one closed wall profile in (y, r), revolved about the driver axis. Round: nothing trims it towards a body.
-             Cage, ribs: unions. Behind the flare the profile runs down a 45-degree cone, so that space is solid
-             (see BACK_FILL). Since the revision of 2026-12-22 the bubble is bubble.py's 0.75 teardrop: the head carries it
-             to a socket that ends at the seam (layout.Y_SEAM), the tail from its spigot in that socket to tip A.
-  Ring, protector: as in TL v2.
+  Head     : one closed wall outline in (y, r) per azimuth, joined into a skin (column_mesh). Its front is Q (q_profile.py,
+             spec 2026-12-24-q-head-design.md): flat from the seam to r 90, rolled back to the widest point, then the petal back
+             at 45 degrees onto the bubble; the nose between them is solid, printed as infill (see BACK_FILL). Cage, ribs:
+             unions. Since the revision of 2026-12-22 the bubble is bubble.py's 0.75 teardrop: the head carries it to a socket
+             that ends at the seam (layout.Y_SEAM), the tail from its spigot in that socket to tip A. Then the head is cut flush
+             with the box (cut_to_box: its top grown by the gaps, with the two corner cuts).
+  Ring, protector: as in TL v2; the ring flat since the Q head. The protector's four magnets are printed into the head
+             (printed_magnet_pockets: closed pockets, one print pause), its feet hold magnets too.
 """
 import bpy, bmesh, sys, os, json, math
 import numpy as np
-from math import pi, sin, cos, tan, sqrt, radians, hypot, copysign
+from math import pi, sin, cos, tan, sqrt, radians, hypot, copysign, atan2
 from mathutils import Vector
 from mathutils.geometry import delaunay_2d_cdt
 from mathutils.bvhtree import BVHTree
@@ -33,25 +36,22 @@ from mathutils.kdtree import KDTree
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import ornament                                            # noqa: E402  (the engraved pattern)
-import es_profile as es                                    # noqa: E402  (the waveguide's curve, 2026-12-17)
+import es_profile as es                                    # noqa: E402  (the driver's numbers and the ring over its screws)
 import layout                                              # noqa: E402  (the box and the new positions, 2026-12-18)
 import shells                                             # noqa: E402  (normals that keep hollows hollow, 2026-12-19)
 import bubble                                             # noqa: E402  (the bubble's 0.75 teardrop and tip A, 2026-12-22)
+import q_profile as qp                                    # noqa: E402  (the Q front, 2026-12-24)
 
 # ============================== parameters ==============================
 WALL = 6.0
-# waveguide (decided 2026-12-17): one ES curve, from the top edge of the driver's frame along the cone's own line and slope, landing
-# flat at the petal tips. Its formula and the driver's numbers are in es_profile.py. From r 75 to the seam at r 95 it is a separate
-# ring (CH_Ring) that hides the driver's screws; the head carries it from the seam outwards. The seat does not move.
-YM = -187.0                      # TL v2's mouth plane: the ornament's search for the waveguide's edge starts here
-# petal rim (2026-12-13): the round edge sent its echo back all at once, a hole near 2.3 kHz straight in front. Four petals on the
-# diagonals spread the edge's distance from the driver over 80 mm, and the edge is bent back so that the sound leaves it gently
-# (docs/calculations.md, "The waveguide"). The ES curve is unchanged up to RIM_BEND_W inside the outline.
-RIM_LO, RIM_HI = layout.RIM_LO, layout.RIM_HI          # outline: radius in the gaps and at the tips of the petals (160, 240)
-RIM_BEND_W, RIM_BEND_R = layout.RIM_BEND_W, layout.RIM_BEND_R   # width of the bent edge, square to the outline, and its radius (45, 50)
-RIM_T, RIM_SLOPE = layout.RIM_T, layout.RIM_SLOPE        # thickness of the edge along Y (5); the back then falls away 2:1 (63 degrees)
-# driver seat, SICA 5.5 C 1.5 CP (Z002810), sheet dated 14/12/23 (revision 2026-12-19; the 6.5 until then): flange Ø148 x 6.0;
-# cut-out Ø114; 6 holes on Ø138 every 60 deg (its web page: Ø139; holes Ø4.2 on the sheet, Ø5 on the web page)
+# the front (Q head, 2026-12-24): flat at the ring's height (q_profile.z_ring) from the frame's top edge (es.R_S) out to r 90, then
+# rolled back to the outline (four petals, 180 at the tips, 135 in the gaps), and a 45-degree back onto the bubble. Its definition
+# is q_profile.py's, shared with the audits and the simulation's skin. From r 61.5 to the seam at r 81.5 it is a separate ring
+# (CH_Ring) that hides the driver's screws; the head carries it from the seam outwards. The seat does not move.
+# driver seat, SICA 5.5 C 1.5 CP (Z002810), sheet dated 14/12/23 (revision 2026-12-19): flange Ø148 x 6.0;
+# cut-out Ø113 (sheet and web page; the basket is Ø112 on the drawing); 6 holes on Ø138 every 60 deg (its web page: Ø139;
+# holes Ø4.2 on the sheet, Ø5 on the web page). The drawing also shows a 0.5 mm layer over the whole flange front (probably a
+# gasket): the 6.0 is the flange alone (measured on the sheet, 2026-12-24: 6.16 mm from the flange front, 6.67 from the top).
 RB = 87.5                        # TL v2's bore radius (its run 3): kept for the revolve's steps
 FLANGE_DEPTH = 6.0               # recess depth = driver front to back of flange, so the driver's front is flush
 RECESS_R = es.LEDGE_R0           # Ø149: 0.5 mm clearance on the Ø148 flange
@@ -59,7 +59,7 @@ RECESS_R = es.LEDGE_R0           # Ø149: 0.5 mm clearance on the Ø148 flange
 # a wall goes back from the curve to a flat ledge at the driver's front, and the ring rests on the ledge and the flange.
 RECESS_FRONT = es.DRIVER_FRONT_Y
 Y_SEAT = RECESS_FRONT + FLANGE_DEPTH   # seat face: the back of the flange rests here
-OPEN_R = 57.0                    # Ø114 opening: SICA's cut-out, which the basket passes
+OPEN_R = 56.5                    # Ø113 opening: SICA's cut-out (owner, 2026-12-24), the Ø112 basket passes with 0.5 mm all round
 # behind the seat face the ring opens into the bulb along a round (2026-12-08: free air flow towards
 # the back of the driver, while the ring stays thick enough to hold it rigidly): an arc of SEAT_ROUND_R from the seat face's
 # inner edge out to 45 degrees (the head prints mouth-up, so 45 is the most the inside may overhang), a straight
@@ -68,7 +68,7 @@ OPEN_R = 57.0                    # Ø114 opening: SICA's cut-out, which the bask
 # It replaces a 12 mm cylinder at Ø144 and a 43-degree chamfer.
 # SICA 5.5 (2026-12-19): its opening is 15 mm narrower and its seat 7.7 mm further back, so the 45-degree line no longer reaches
 # the bulb ahead of its first knot: it runs on until it meets the bulb's own curve (about Y -33), and the plastic between it and
-# the bulb's front is printed as infill with the space behind the flare (back_fill_props). The arc is 20, not 30: a larger arc
+# the bulb's front is printed as infill with Q's nose (back_fill_props; the space behind the flare until the Q head). The arc is 20, not 30: a larger arc
 # moves the line further in (30 would add 470 g of plastic, 20 adds about 50 g as infill); 20 keeps 2.3 mm to the inserts.
 SEAT_ROUND_R = 20.0
 SEAT_OUT_R = 102.0
@@ -135,26 +135,16 @@ HOOK_T, HOOK_EYE, HOOK_MIN_WEB = 2.4, (2.2, 2.0), 2.0   # thickness; the eye's h
 HOOK_H = 15.0                    # the gusset's height along Y in front of the hoop
 HOOK_REPORT = {}
 BAR_REPORT = []                  # bars that meet the flat floor: clipped to it, on the hoops' cone above it
-# behind the flare (2026-12-10, for printing): the space between the flare's back and a 45-degree cone from the lip
-# down to the bulb belongs to the solid. Printed mouth-up, nothing behind the flare overhangs more than 45 degrees,
-# so it needs no supports (before: 790 to 1 130 cm2 of flare over supports up to 384 mm tall). The slicer fills
-# the space with sparse infill, which carries the acoustic surface. It replaces the 12 fins of 2026-12-08.
-# 2026-12-17: the ES flower is shallower, so both cones moved back by as much as the edge above them did (17.6 mm at the gaps,
-# 24.9 at the tips). Each keeps its 2026-12-10 place behind the edge; check_flare_back() holds BACK_WALL_MIN everywhere.
-WAIST_C = 46.3                   # y + r of the cone that widens from the waist, as with the round head (28.7 until 2026-12-16)
-RIB_FOOT = bubble.rib_foot()     # (y, r) of the point of the 45-degree cone under each petal: (-14.1, 125.9) until 2026-12-22, slid along
-                                 # its own 45-degree line onto the smaller bubble's outside (-12.0, 123.8), so the petals keep their back
-BACK_SMOOTH, BACK_ROUND = 5.0, 12.0   # rounding between cone, rib and edge slope; length of the round into the bulb on either side
-Y_FIX = 10.5                     # bulb outside: the same points at every azimuth behind this y (-28 until 2026-12-16, -3 until 2026-12-22:
-                                 # each time moved with the ribs. The petals' back now meets the smaller bubble at Y -13.0 at their middle,
-                                 # 13.5 mm later than before (-26.6); at -3 back_path had 10.2 mm of bubble there for its 12 mm round)
-FRONT_N, BACK_N = 64, 52         # points from the throat to the outline, and from the bulb to the outline
-BACK_WALL_MIN = 4.0              # least plastic between the flower's surface and its back (2026-12-10 model: 4.07, at the tips' edge)
-BACK_FILL = 0.25                 # share of that space counted as plastic in the mass: 15 % infill plus the cone's skin
+# Q's nose (2026-12-24): the space between the rolled-back front and its 45-degree back is solid. Printed nose up, the arc to 110
+# degrees and the 45-degree back need no support; the slicer fills the nose with sparse infill, which carries the acoustic surface
+# (back_fill_props measures it, beyond a WALL-thick skin under the front).
+Y_FIX = 106.0                    # the bubble's outside: the same points at every azimuth behind this y. Q's backs end on the bubble at
+                                 # Y 103.23 at most (the tips, 16 mm along the profile past where they meet it at 89.17), and the seam
+                                 # face is at Y 110 (ruling R8; back_path raises if a back ends behind it)
+FRONT_N, BACK_N, OUT_N = 64, 52, 64   # points on Q's front (seam to widest point), on its back (widest point to the bubble), and on
+                                 # the bubble from Y_FIX forward to where the back ends (2 mm apart in the gaps, as PROFILE_DY_FAIR)
+BACK_FILL = 0.25                 # share of the nose counted as plastic in the mass: 15 % infill plus the skins
 PROFILE_DY_FAIR = 2.0            # bulb profile step along Y: 6 mm left a row of teeth where the bulb's edge runs over the pipe
-NUT_GATE = 0.5                   # TL v2's nut slots stopped this far inside the collar's rim, so a thin film closed each opening (left open,
-                                 # the slicer stood a 380 mm support tree under every opening it could reach); here it closes the lowest
-                                 # magnet channel's opening after the cut (cut_to_box)
 # speaker cable bores (TL v2, 2026-12-10): two flat 14 AWG pairs ("zip cord": two round insulated conductors side by side),
 # one for each driver of the coax. Each bore is an oval just large enough for the cable. Sized for the thickest common 14 AWG
 # zip cord: a 1.85 mm 19-strand conductor (Liberty 14-2C-P data sheet) in up to 1.07 mm of PVC (Southwire 14-2 CL2 zip,
@@ -201,8 +191,10 @@ RIB_HOLE_RIM, RIB_HOLE_WEB, RIB_HOLE_ASPECT = 9.0, 6.0, 1.4
 RIB_HOLE_B = (20.0, 16.0, 13.0, 10.0, 8.0)      # half-widths across the print direction, largest tried first
 RIB_HOLES = []                                   # report: each holed rib, its plane and its holes
 PETG = 1.27e-6                   # kg per mm3, solid walls
-DRIVER_KG, DRIVER_CG_BEHIND_SEAT = 1.7, 40.0                   # SICA 5.5 net weight (sheet); centre of gravity assumed 40 mm behind the seat
-                                                               # face: the 6.5's 45, less the 5.7 mm its motor sits nearer the seat
+DRIVER_KG, DRIVER_CG_BEHIND_SEAT = 1.7, 44.5                   # SICA 5.5 net weight (sheet); centre of gravity behind the seat face:
+                                                               # an estimate from SICA's drawing and weights (owner, 2026-12-24: use
+                                                               # them): the motor, Ø102 x 34 from 39 behind the flange front, with
+                                                               # the 515 g magnet, holds most of the 1.7 kg; 44-45 (was 40)
 # the wool scales with the bubble's volume (0.75 cubed) and moves with it; the rear joint's bolts went with the joint (2026-12-22)
 # The seam's hardware (head revision, Task 6 ruling 3), from the parts on the model: six M4 x 20 countersunk screws (ISO 10642, steel
 # 7.85 g/cm3: the head's cone, k 2.48 and dk 8.96, less its 2.5 hex socket, and the shank at the thread's pitch diameter: 1.97 g each,
@@ -280,8 +272,7 @@ def seat_round():
     """inside of the driver ring behind the seat face, [(y, r)] from the seat face's inner edge to just before the
     bubble starts (bulb_y0()): arc of SEAT_ROUND_R (tangent to the axis at the seat face) out to 45 degrees, a 45-degree line,
     and a round into the bubble (_seat_join_curve). Since 2026-12-22 the line meets the bubble's r 75 run (bubble.KEEP_R) at
-    about Y -82. (The 6.5's line met the old bulb's first chord ahead of its first knot and turned into it on a circle there;
-    no bubble since the 5.5 does that, so that branch went with the old bulb.)"""
+    about Y -82."""
     if _SEAT_ROUND:
         return list(_SEAT_ROUND)
     out = [(Y_SEAT + SEAT_ROUND_R * sin(radians(a)), OPEN_R + SEAT_ROUND_R * (1 - cos(radians(a)))) for a in range(0, 46, 3)]
@@ -344,101 +335,24 @@ def inner_r(y):
     return OPEN_R
 
 
-def rim_r(th):
-    """radius of the waveguide's outline at azimuth th (0 = towards the body): four petals on the diagonals"""
-    return RIM_LO + (RIM_HI - RIM_LO) * (0.5 + 0.5 * np.cos(4.0 * (np.asarray(th, float) - pi / 4)))
-
-
-_RIM_T = np.linspace(0.0, 2 * pi, 1441)
-_RIM_P = np.stack([rim_r(_RIM_T) * np.sin(_RIM_T), rim_r(_RIM_T) * np.cos(_RIM_T)], 1)
-
-
-def rim_dist(r, th):
-    """distance from points inside the outline to the outline (not along the radius)"""
-    r, th = np.broadcast_arrays(np.asarray(r, float), np.asarray(th, float))
-    P = np.stack([(r * np.sin(th)).ravel(), (r * np.cos(th)).ravel()], 1)
-    A, D = _RIM_P[:-1], np.diff(_RIM_P, axis=0)
-    out = np.empty(len(P))
-    for i in range(0, len(P), 400):
-        q = P[i:i + 400, None, :] - A[None]
-        s = np.clip((q * D).sum(2) / (D * D).sum(1), 0.0, 1.0)
-        out[i:i + 400] = np.sqrt(((q - s[..., None] * D) ** 2).sum(2).min(1))
-    return out.reshape(r.shape)
-
-
-def front_y(r, th):
-    """the waveguide's surface: the ES curve (es_profile), its edge bent back over RIM_BEND_W along the outline"""
-    r, th = np.broadcast_arrays(np.asarray(r, float), np.asarray(th, float))
-    y = np.asarray(es.surface_y(r), float)
-    b = np.clip(RIM_BEND_W - rim_dist(r, th), 0.0, RIM_BEND_W)
-    return y + np.clip((r - es.R_S) / 20.0, 0.0, 1.0) * (RIM_BEND_R - np.sqrt(RIM_BEND_R ** 2 - b * b))
-
-
-def smax(a, b, k):
-    h = np.clip(0.5 + 0.5 * (a - b) / k, 0.0, 1.0)
-    return b * (1 - h) + a * h + k * h * (1 - h)
-
-
-def back_y(r, th):
-    """the back of the waveguide (larger = further back). Everything is carried from below in print: by a 45-degree cone that widens
-    from the waist, and under each petal by a 45-degree cone that stands on the bulb (the rib). Towards the
-    outline it thins to RIM_T on a slope of RIM_SLOPE, so the petals have an even edge."""
-    r, th = np.broadcast_arrays(np.asarray(r, float), np.asarray(th, float))
-    waist = WAIST_C - r
-    a = (th - pi / 4 + pi / 4) % (pi / 2) - pi / 4                      # angle from the nearest petal's middle
-    rib = RIB_FOOT[0] - np.sqrt(np.maximum(r * r + RIB_FOOT[1] ** 2 - 2 * r * RIB_FOOT[1] * np.cos(a), 0.0) + 1.0)
-    d = rim_dist(r, th)
-    edge = front_y(rim_r(th), th) + RIM_T + RIM_SLOPE * d
-    return -smax(-smax(waist, rib, BACK_SMOOTH), -edge, BACK_SMOOTH)
-
-
 def back_path(th):
-    """outside of the head at azimuth th from Y_FIX forward, [(y, r)]: the bulb, a round into the back of the waveguide, the back
-    out to the outline. The same number of points at every azimuth."""
-    if RIB_FOOT[1] > head_outer_r(RIB_FOOT[0]):
-        raise RuntimeError('behind the waveguide: the ribs begin in the air, outside the bulb')
-    f = lambda y: y - float(back_y(head_outer_r(y), th))                 # > 0: the bulb's own surface still shows
-    y = Y_FIX
-    if f(y) <= 0:
-        raise RuntimeError('behind the waveguide: the rib reaches further back than Y %.0f' % Y_FIX)
-    while f(y) > 0:
-        y -= 1.0
-        if y < Y_SEAT:
-            raise RuntimeError('behind the waveguide: its back does not meet the bulb at %.0f degrees' % math.degrees(th))
-    lo, hi = y, y + 1.0
-    for _ in range(40):
-        mid = 0.5 * (lo + hi); lo, hi = (lo, mid) if f(mid) > 0 else (mid, hi)
-    yc = 0.5 * (lo + hi); rc = head_outer_r(yc)
-    R = float(rim_r(th))
-    A = [(v, head_outer_r(v)) for v in np.linspace(Y_FIX, yc, 60)]
-    rr = rc + (R - rc) * np.linspace(0.0, 1.0, 300)
-    B = list(zip(np.asarray(back_y(rr, np.full(300, th)), float), rr))
-    def cut(L, s):                                                       # split a polyline at the length s from its first point
-        for i in range(len(L) - 1):
-            e = hypot(L[i + 1][0] - L[i][0], L[i + 1][1] - L[i][1])
-            if s <= e:
-                q = (lerp(L[i][0], L[i + 1][0], s / e), lerp(L[i][1], L[i + 1][1], s / e)); return [q] + L[i + 1:]
-            s -= e
-        raise RuntimeError('back path too short')
-    def even(L, n):                                                      # n points evenly along it, ends included
-        L = np.array(L, float); s = np.concatenate(([0.0], np.cumsum(np.hypot(*np.diff(L, axis=0).T)))); q = np.linspace(0.0, s[-1], n)
-        return list(zip(np.interp(q, s, L[:, 0]), np.interp(q, s, L[:, 1])))
-    A = cut(A[::-1], BACK_ROUND)[::-1]; B = cut(B, BACK_ROUND)           # the round: a cubic that leaves each side in that side's own direction
-    def ahead(p, q_):                                                    # from p, two thirds of the round's length away from q_
-        d = hypot(p[0] - q_[0], p[1] - q_[1]); return (p[0] + (p[0] - q_[0]) / d * BACK_ROUND * 2 / 3, p[1] + (p[1] - q_[1]) / d * BACK_ROUND * 2 / 3)
-    K = (A[-1], ahead(A[-1], A[-2]), ahead(B[0], B[2]), B[0])
-    C = [tuple(sum(w * k[i] for w, k in zip(((1 - q) ** 3, 3 * q * (1 - q) ** 2, 3 * q * q * (1 - q), q ** 3), K)) for i in (0, 1)) for q in np.linspace(0.0, 1.0, 10)]
-    bl = [p_[1] for p_ in B]                                             # on the back itself: exact heights at even radii
-    br = np.linspace(bl[0], R, BACK_N)
-    return [(v, w, 'out') for v, w in even(A, 32)[:-1]] + [(v, w, 'x') for v, w in C[:-1]] + \
-           [(float(v), float(w), 'back') for v, w in zip(back_y(br, np.full(BACK_N, th)), br)]
+    """outside of the head at azimuth th from Y_FIX forward, [(y, r, kind)]: the bubble from Y_FIX to where Q's back ends on it, then
+    Q's back (q_profile.profile) out to the widest point, which the front carries. The same number of points at every azimuth.
+    Raises if a back ends behind Y_FIX or off the bubble"""
+    back = qp.profile(th, FRONT_N, BACK_N)[1]
+    r_end, y_end = float(back[-1, 0]), float(back[-1, 1])
+    if y_end > Y_FIX:
+        raise RuntimeError('Q: its back ends on the bubble at Y %.2f at %.2f degrees, behind Y_FIX %.1f' % (y_end, math.degrees(th), Y_FIX))
+    if abs(r_end - head_outer_r(y_end)) > 0.01:                        # 0.0011 at most (32.6 degrees from a tip): the cut's interpolation
+        raise RuntimeError('Q: its back ends at r %.3f at %.2f degrees, off the bubble (r %.3f)' % (r_end, math.degrees(th), head_outer_r(y_end)))
+    return [(float(y), float(head_outer_r(float(y))), 'out') for y in np.linspace(Y_FIX, y_end, OUT_N)[:-1]] + \
+           [(float(y), float(r), 'back') for r, y in back[::-1][:-1]]
 
 
 def seat_wedge_props():
     """volume (mm3) and centroid y of the plastic between the seat's 45-degree line and the bubble's front (SICA 5.5, 2026-12-19),
-    beyond WALL square to the line and above the floor plate: it joins the space behind the flare and is printed as infill too.
-    Zero for the 6.5, whose round met the bulb at its first knot, and about zero for the 0.75 bubble (2026-12-22), whose r 75
-    run lies within WALL of the line."""
+    beyond WALL square to the line and above the floor plate: it joins Q's nose and is printed as infill too.
+    About zero for the 0.75 bubble (2026-12-22), whose r 75 run lies within WALL of the line."""
     d, vol, my = 1.0, 0.0, 0.0
     y = bubble.Y_ANCHOR + d / 2
     while y < bulb_y0():
@@ -454,34 +368,56 @@ def seat_wedge_props():
     return vol, (my / vol if vol else 0.0)
 
 
+_FILL = []
+
+
 def back_fill_props():
-    """volume (mm3) and centroid y of the space between a bare flare of WALL and the real back, which is printed as infill;
-    with the seat's wedge (seat_wedge_props) since 2026-12-19"""
-    d, vol, my = 1.0, 0.0, 0.0
-    rs = np.arange(SEAT_OUT_R + d / 2, RIM_HI, d)
-    for th in np.radians(np.arange(0.5, 45.0, 1.0)):                     # one eighth of the turn; the rest is its mirror image
-        q = rs[rs < float(rim_r(th))]; t = np.full(len(q), th)
-        f0 = front_y(q, t); sl = (front_y(q + 0.01, t) - front_y(q - 0.01, t)) / 0.02
-        bare, back = f0 + WALL * np.sqrt(1 + np.minimum(sl * sl, 4.0)), back_y(q, t)
-        for r, y0, y1 in zip(q, bare, back):
-            y = y0 + d / 2
-            while y < y1:
-                if y < Y_SEAT or r > head_outer_r(y):
-                    dv = 8.0 * radians(1.0) * r * d * d
-                    vol += dv; my += dv * y
-                y += d
+    """volume (mm3) and centre (x, y, z) of Q's nose, which is printed as infill: cells of 1 mm by 1 degree outside the bubble's
+    outside (or ahead of the seat face), beyond the seat ring (SEAT_OUT_R), more than WALL from the front, ahead of the back, and
+    not in what the cut to the box takes (in_cut_tool) nor in the magnets' pockets (air, taken off the mesh already: Q head, plan
+    Task 5); with the seat's wedge (seat_wedge_props, on the axis). Measured once"""
+    if _FILL:
+        return _FILL[0]
+    pk = magnet_seats()
+    d, cells = 1.0, {}
+    vol, mom = 0.0, np.zeros(3)
+    for k in range(360):
+        th = radians(k + 0.5)
+        a = round(abs((k + 0.5 + 45.0) % 90.0 - 45.0), 6)              # degrees from the nearest tip: Q is the same there
+        if a not in cells:
+            front, back = qp.profile(radians(a), 600, 400)
+            ra = np.arange(SEAT_OUT_R + d / 2, front[-1, 0], d)
+            ya = np.arange(math.floor(front[:, 1].min()) + d / 2, back[:, 1].max(), d)
+            R, Y = (g.ravel() for g in np.meshgrid(ra, ya, indexing='ij'))
+            ro = np.array([head_outer_r(float(y)) for y in ya])
+            keep = (Y > qp.front_y(R, radians(a))) & (Y < qp.back_y(R, radians(a))) & ((Y < Y_SEAT) | (R > np.interp(Y, ya, ro)))
+            kd = KDTree(len(front))
+            for i, (r_, y_) in enumerate(front):
+                kd.insert((r_, y_, 0.0), i)
+            kd.balance()
+            idx = np.flatnonzero(keep)
+            keep[idx] = [kd.find((R[i], Y[i], 0.0))[2] > WALL for i in idx]
+            cells[a] = (R[keep], Y[keep])
+        R, Y = cells[a]
+        P = np.c_[R * sin(th), Y, Z4 - R * cos(th)]
+        P = P[~in_cut_tool(P)]
+        for s in pk:
+            P = P[~((np.hypot(P[:, 0] - s['x'], P[:, 2] - s['z']) < MAG_POCKET_D / 2) & (P[:, 1] > s['roof_y']) & (P[:, 1] < s['back_y']))]
+        dv = radians(1.0) * np.hypot(P[:, 0], P[:, 2] - Z4) * d * d
+        vol += dv.sum(); mom += (P * dv[:, None]).sum(0)
     wv, wy = seat_wedge_props()
-    return vol + wv, (my + wv * wy) / (vol + wv)
+    _FILL.append((vol + wv, (mom + wv * np.array([0.0, wy, Z4])) / (vol + wv)))
+    return _FILL[0]
 
 
 def head_column(th):
-    """closed wall outline [(y, r, kind)] of the head at azimuth th; the same number of points everywhere"""
-    R = float(rim_r(th))
-    rs = np.linspace(R, es.R_SEAM, FRONT_N)
-    P = [(float(y), float(r), 'front') for y, r in zip(front_y(rs, np.full(FRONT_N, th)), rs)]      # acoustic surface, outline -> seam
+    """closed wall outline [(y, r, kind)] of the head at azimuth th; the same number of points everywhere. The front is Q's
+    (q_profile.profile), from its widest point in to the seam"""
+    front = qp.profile(th, FRONT_N, BACK_N)[0]
+    P = [(float(y), float(r), 'front') for r, y in front[::-1]]           # acoustic surface, widest point -> seam
     P += [(RECESS_FRONT, es.R_SEAM, 'x'), (RECESS_FRONT, RECESS_R, 'x')]   # the seam wall, the ledge under the ring (2026-12-17)
     P += HEAD_INSIDE()
-    P += [(v, w, k) for v, w, k in back_path(th)]
+    P += back_path(th)
     return P
 
 
@@ -548,13 +484,13 @@ def box_mesh(name, lo, hi):
     return sweep_mesh(name, [[(x, lo[1], lo[2]), (x, hi[1], lo[2]), (x, hi[1], hi[2]), (x, lo[1], hi[2])] for x in (lo[0], hi[0])])
 
 
-def column_mesh(name, cols_, ths, z0, toward=-1.0, ridge=(), field=None):
+def column_mesh(name, cols_, ths, z0, toward=-1.0, ridge=()):
     """closed outlines [(y, r, kind)], one for each azimuth in ths (ascending, one turn, same number of points), joined into a skin.
-    ridge: see revolve_mesh. field: {kind: function (r, th) -> y}: faces of that kind are split along the diagonal whose middle lies
-    nearer to the surface the function describes, so that creases which run slantwise stay clean."""
+    ridge: see revolve_mesh. (Until the Q head a field of the flower's surfaces chose the diagonals of its slantwise creases; Q has
+    none.)"""
     bm = bmesh.new()
     cols = [[bm.verts.new((r * sin(th), y, z0 + toward * r * cos(th))) for (y, r, _) in col] for th, col in zip(ths, cols_)]
-    n, nth, jobs = len(cols_[0]), len(ths), {}
+    n, nth = len(cols_[0]), len(ths)
     for j in range(nth):
         j2 = (j + 1) % nth
         for k in range(n):
@@ -567,15 +503,6 @@ def column_mesh(name, cols_, ths, z0, toward=-1.0, ridge=(), field=None):
                 da, db = out(a, c), out(b, d)
                 if abs(da - db) > 0.02:
                     bmesh.utils.face_split(f, *((a, c) if da > db else (b, d)))
-            elif field and ka == kb and ka in field:
-                jobs.setdefault(ka, []).append(f)
-    for kind, fs in jobs.items():
-        mids = np.array([[((f.verts[i].co + f.verts[i + 2].co) / 2)[:] for i in (0, 1)] for f in fs])      # both diagonals' middles
-        want = field[kind](np.hypot(mids[..., 0], mids[..., 2] - z0), np.arctan2(mids[..., 0], toward * (mids[..., 2] - z0)))
-        miss = np.abs(mids[..., 1] - want)
-        for f, (ma, mb) in zip(fs, miss):
-            a, b, c, d = f.verts[:]
-            bmesh.utils.face_split(f, *((a, c) if ma <= mb else (b, d)))
     return new_object(name, bm)
 
 
@@ -752,7 +679,7 @@ def boolean(target, tool, op, keep_tool=False):
 
 
 def head_outer_r(y):
-    """outer radius of the head's wall behind the flare: seat ring, then the bubble's outside (bubble.outer_r: the inside grown by
+    """outer radius of the head's wall behind the front: seat ring, then the bubble's outside (bubble.outer_r: the inside grown by
     a WALL disc in the meridian plane, so the wall is WALL square to the surface)"""
     if y <= -100.0:
         return SEAT_OUT_R
@@ -782,7 +709,7 @@ def is_inside(bvh, p):
 
 
 def check_seat_pattern():
-    """the insert holes must match the driver's hole pattern, and the recess must start where the waveguide starts"""
+    """the insert holes must match the driver's hole pattern, and the head's front must meet the ring on its flat face at the seam"""
     a = sorted(az % 360.0 for az in HOLE_AZ)
     gaps = [round((a[(i + 1) % len(a)] - a[i]) % 360.0, 6) for i in range(len(a))]
     if len(a) != 6 or gaps != [60.0] * 6 or 0.0 in a or abs(2 * HOLE_PCR - 138.0) > 0.01:
@@ -799,13 +726,12 @@ def check_seat_pattern():
     wall = min(seg_dist(p_, inner[i], inner[i + 1]) for p_ in box for i in range(len(inner) - 1))
     if wall < HOLE_WALL_MIN:
         raise RuntimeError('insert holes leave only %.2f mm to the inside (need %.1f)' % (wall, HOLE_WALL_MIN))
-    # the head's acoustic surface is the ES curve and ends at the seam with the ring (2026-12-17)
-    if abs(float(front_y(es.R_SEAM, 0.0)) - es.surface_y(es.R_SEAM)) > 1e-6:
-        raise RuntimeError('the head does not meet the ring on the ES curve: Y %.3f at the seam, the curve %.3f'
-                           % (float(front_y(es.R_SEAM, 0.0)), es.surface_y(es.R_SEAM)))
+    # the head's acoustic surface is Q's and meets the ring at the seam on its flat face (Q head, 2026-12-24)
     fr = [p_ for p_ in head_column(0.0) if p_[2] == 'front']
     if abs(fr[-1][1] - es.R_SEAM) > 1e-9:
         raise RuntimeError("the head's acoustic surface ends at r %.2f, not at the seam (%.1f)" % (fr[-1][1], es.R_SEAM))
+    if max(abs(fr[-1][0] - qp.ring_y()), abs(float(qp.front_y(es.R_SEAM, 0.0)) - qp.ring_y())) > 1e-6:
+        raise RuntimeError('the head does not meet the ring on its flat face: Y %.4f at the seam, the ring %.4f' % (fr[-1][0], qp.ring_y()))
     # the groove for the silicone bead in the seat face: plastic on both sides, room for the whole bead
     g = seat_groove()
     to_open, to_holes = g['r_in'] - OPEN_R, (HOLE_PCR - max(HOLE_R + HOLE_CHAMFER, INSERT_OD / 2)) - g['r_out']
@@ -818,23 +744,6 @@ def check_seat_pattern():
     SEAT_GROOVE_REPORT.update(g, wall_to_inserts_mm=round(to_holes, 2), wall_to_opening_mm=round(to_open, 2), volume_mm3=round(vol),
                               bead_mm3=round(bead))
     return wall
-
-
-def check_flare_back():
-    """the back of the flower (support cones, thinned edge) must stay BACK_WALL_MIN behind its acoustic surface everywhere
-    from the seam to the outline; one eighth of the turn, the rest is its mirror image"""
-    worst = (99.0, None)
-    for d in np.arange(0.0, 45.01, 0.5):
-        th = radians(d)
-        r = np.arange(es.R_SEAM, float(rim_r(th)) + 1e-9, 0.25)
-        w = back_y(r, np.full(len(r), th)) - front_y(r, np.full(len(r), th))
-        i = int(np.argmin(w))
-        if w[i] < worst[0]:
-            worst = (float(w[i]), (float(d), float(r[i])))
-    if worst[0] < BACK_WALL_MIN:
-        raise RuntimeError('behind the waveguide: only %.2f mm between its surface and its back at %.1f deg, r %.1f (need %.1f)'
-                           % (worst[0], worst[1][0], worst[1][1], BACK_WALL_MIN))
-    return dict(min_mm=round(worst[0], 2), at_deg=worst[1][0], at_r=round(worst[1][1], 1))
 
 
 # ============================== build ==============================
@@ -943,12 +852,10 @@ def check_ribs(rib_plates, org, U, head):
 
 def build_head():
     hole_wall = check_seat_pattern()
-    flare_back = check_flare_back()
-    fine = [q * 90 + 45 + e * 0.2 for q in range(4) for e in range(-25, 26)]         # close steps where the point of each rib runs into the bulb
-    ths = sorted({round(t, 9) for t in THETAS} | {round(radians(q), 9) for q in list(range(360)) + fine})
+    ths = sorted({round(t, 9) for t in THETAS} | {round(radians(q), 9) for q in range(360)})     # every degree, and the revolve's steps
     ths = [t for i, t in enumerate(ths) if i == 0 or t - ths[i - 1] > 1e-4]
     cols = [[(y, head_rho(y, r, k, th), k) for y, r, k in head_column(th)] for th in ths]
-    head = column_mesh('CH_Head', cols, ths, Z4, -1.0, ridge=('in', 'out'), field=dict(front=front_y, back=back_y))
+    head = column_mesh('CH_Head', cols, ths, Z4, -1.0, ridge=('in', 'out'))
     print('head shell: non-manifold', nonmanifold(head), 'volume cm3', round(volume(head) / 1000, 1))
     org = (0.0, 0.0, Z4)
 
@@ -1123,13 +1030,12 @@ def build_head():
         prof_h = [(Y_SEAT - 1.0, HOLE_R + HOLE_CHAMFER + 1.0), (Y_SEAT + HOLE_CHAMFER, HOLE_R), (Y_SEAT + HOLE_DEPTH, HOLE_R)]
         rings = [[(cx + rr * cos(2 * pi * i / 32), y, cz + rr * sin(2 * pi * i / 32)) for i in range(32)] for (y, rr) in prof_h]
         boolean(head, sweep_mesh('hole%d' % k, rings), 'DIFFERENCE')     # 45-degree lead-in chamfer, then the bore
-    vw, yw = back_fill_props()
-    back = dict(cone_deg=45.0, rim_r=[RIM_LO, RIM_HI], rim_bend=[RIM_BEND_W, RIM_BEND_R], rib_foot_yr=list(RIB_FOOT),
-                space_cm3=round(vw / 1000.0, 1), space_centroid_y=round(yw, 1), counted_as_plastic=BACK_FILL)
-    back['wall_min'] = flare_back
+    vw, cw = back_fill_props()
+    nose = dict(back_deg=qp.BACK_DEG, outline_r=[qp.NOSE_LO, qp.NOSE_HI], arc_end_deg=qp.ARC_END_DEG, infill_cm3=round(vw / 1000.0, 1),
+                infill_centre_xyz=[round(float(c), 1) for c in cw], counted_as_plastic=BACK_FILL)
     seat = dict(hole_az_deg=list(HOLE_AZ), hole_pcr=HOLE_PCR, hole_depth=HOLE_DEPTH, recess_r=RECESS_R, recess_depth=FLANGE_DEPTH, open_r=OPEN_R,
                 round_r=SEAT_ROUND_R, bulb_from_y=round(bulb_y0(), 2), wedge_cm3=round(seat_wedge_props()[0] / 1000.0, 1))
-    return head, dict(seat=seat, hole_wall_mm=hole_wall, seat_groove=dict(SEAT_GROOVE_REPORT), es=dict(es.fit(), seam_r=es.R_SEAM), behind_flare=back, ribs=len(rib_az), bars=len(bar_az), hooks=len(bar_az), hoops=len(HOOP_FR),
+    return head, dict(seat=seat, hole_wall_mm=hole_wall, seat_groove=dict(SEAT_GROOVE_REPORT), es=dict(seam_r=es.R_SEAM, ring_z=round(qp.z_ring(), 4), ring_y=round(qp.ring_y(), 4)), q_nose=nose, ribs=len(rib_az), bars=len(bar_az), hooks=len(bar_az), hoops=len(HOOP_FR),
                       hoop_spans_mm=[round(2 * r * sin(pi / len(strut_az)), 1) for (_, r) in hoops])
 
 
@@ -1349,62 +1255,79 @@ def self_crossings(bm):
 
 # ============================== driver protector and its magnets (decision 45, 2026-12-10) ==============================
 # A removable guard in front of the driver, four arms (three before the petal rim, 2026-12-13) with a round foot each (after SB Acoustics' Satori tweeter
-# guard); it keeps a hand off, not a finger. It is held by magnets 20 x 6 that are glued, after printing, into pockets
-# bored from the outside behind the flare, at most 3 mm from its surface. Since 2026-12-18 each foot carries a steel
-# disc 20 x 2, and no glue (it holds poorly on PETG): a lip round the pocket's mouth takes the magnet's pull, the disc
-# goes in from behind through the foot, and a printed plug closes the foot again. The protector will be pulled off by
-# its middle, all four feet at once, so the hold must stay well under what the arms take: a beam estimate gives about
-# 12.5 kg at the hub for printed PETG at 40 MPa along its lines. The lip's thickness sets the gap and so the hold: at
-# 2.5 mm (a gap of about 4.8 mm, foot resting on the waveguide) an N42 magnet in the head pulls a 2 mm disc with about
-# 0.8 kg (charge model, scaled to a thin disc), at most 1.2 kg on thick steel: 3.3 to 4.9 kg for the four feet. Magnets
-# in the feet would hold about 11 kg: not offered.
+# guard); it keeps a hand off, not a finger. It is held by four magnets 20 x 6 in the head. Until the Q head they were glued into
+# pockets bored from behind the flare; on Q such a pocket runs into the bubble at every azimuth, so they are printed in (spec
+# 2026-12-24, section 5, amended 2026-12-25; plan Task 5; layout.magnet_seat): each in a closed pocket along Y, its roof 2.0 to 4.3 mm
+# under the front, and the print pauses once to drop them in (printed_magnet_pockets). Each foot carries a magnet 20 x 3 (a steel
+# disc 20 x 2 from 2026-12-18 until the owner's call of 2026-12-25), and no glue (it holds poorly on PETG): a lip
+# round the pocket's mouth takes the pull, the magnet goes in from behind through the foot, and a printed plug closes the foot again.
+# The protector will be pulled off by its middle, all four feet at once, so the hold must stay well under what the arms take: a
+# beam estimate gives about 12.5 kg at the hub for printed PETG at 40 MPa along its lines. The lip's thickness and the roof set the
+# gap and so the hold: the head magnet's face against its roof lies about 6.9 mm behind the foot magnet's face (magnet_gap_mm), where
+# two N42 magnets, 20 x 6 and 20 x 3, pull with about 1.2 kg (charge model, Furlani's surface poles, integrated numerically): about
+# 4.7 kg for the four feet, as the steel discs held at 4.8 mm (3.3 to 4.9 kg).
 # Prior art checked: the Satori guard (shape only); magnet pockets in printed parts (maker guides: pocket = magnet
-# + 0.2 to 0.4 mm, test print first); magnetic speaker grilles with magnets on one side and steel on the other
-# (US 7,856,114). Nothing to reuse as code.
-GUARD_AZ = (20.0, 110.0, 200.0, 290.0)   # seats: degrees from straight up, positive towards +x. One on the flank of each petal, 25 degrees
-                                 # beside its rib: there the back is nearer, so a magnet goes 39 to 54 mm deep instead of over 70 (2026-12-13)
-GUARD_R = 107.0                  # seat centre on the waveguide. The magnet's rim then stays 10.7 mm outside the driver
-                                 # recess (r 88) and the magnet about 80 mm from the driver's ferrite, 105 mm from its gap
-MAG_D, MAG_T = 20.0, 6.0         # the magnets
-MAG_POCKET_D = 20.5              # pocket in the head, on a slant: 0.25 mm play all round
-MAG_SKIN, MAG_SKIN_MAX = 2.0, 3.0  # plastic left between the pocket's end and the waveguide: thinnest, and the limit
-MAG_ACCESS_CLEAR = 30.0          # air behind each pocket's opening along its axis, at least: room to set a magnet in and start a rod.
-                                 # The head lies waveguide down and the magnet drops to the end (2026-12-17: channels about 7 cm deep)
-MAG_SEAM_WEB = 2.0               # plastic between a pocket and the ring's seam wall (2026-12-17; the ring lies against that wall)
-GUARD_FACE_GAP = 0.25            # the foot's face stands this far off the waveguide's highest point under it (in the model; the magnet closes it)
-GUARD_LIP_T, GUARD_LIP_D = 2.5, 19.0   # the disc's face behind the foot's face (sets the hold, see above), and the lip's opening (0.5 mm over the disc's edge)
-GUARD_LIP_MIN_OVER = 0.4         # the lip overlaps the disc's edge by at least this much all round (checked)
-GUARD_SEAT_SLOPE = 65.0          # the lip's underside, where the disc's edge rests, is a cone this steep against the pocket's cross-section: in
+# + 0.2 to 0.4 mm, test print first); magnets embedded at a mid-print pause, the slicers' own feature (PrusaSlicer's pause at a
+# layer, Cura's "Pause at height", firmware M600/M601): the build only gives its height; magnetic speaker grilles with magnets on
+# one side and steel on the other (US 7,856,114). Nothing to reuse as code.
+GUARD_AZ, GUARD_R = layout.GUARD_AZ, layout.GUARD_R   # the seats (layout.py: the positions everything reads)
+MAG_POCKET_D, MAG_POCKET_DEPTH, MAG_ROOF = layout.MAG_POCKET_D, layout.MAG_POCKET_DEPTH, layout.MAG_ROOF
+MAG_D, MAG_T = 20.0, 6.0         # the head's magnets, 20 x 6
+NDFEB = 7.5e-6                   # kg per mm3: sintered NdFeB (makers' sheets give 7.4 to 7.6 g/cm3), for the head magnets' mass
+GUARD_FACE_GAP = 0.25            # the foot's face stands this far off Q's front's highest point under it (in the model; the magnet closes it)
+GUARD_LIP_T, GUARD_LIP_D = 2.5, 19.0   # the foot magnet's face behind the foot's face (sets the hold, see above), and the lip's opening (0.5 mm over its edge)
+GUARD_LIP_MIN_OVER = 0.4         # the lip overlaps the magnet's edge by at least this much all round (checked)
+GUARD_SEAT_SLOPE = 65.0          # the lip's underside, where the magnet's edge rests, is a cone this steep against the pocket's cross-section: in
                                  # print the pocket leans 18 degrees, so it stays 47 degrees from level and needs no support (a flat one did)
-GUARD_PLUG_D, GUARD_PLUG_PLAY = MAG_POCKET_D - 0.2, 0.1   # plug that closes a foot behind its piece: diameter, and axial play to the piece
-GUARD_FOOT_D, GUARD_FOOT_T = 25.0, 8.0     # foot: a round pocket with 2.25 mm of wall; from its face to its back
+GUARD_PLUG_D, GUARD_PLUG_PLAY = MAG_POCKET_D - 0.2, 0.1   # plug that closes a foot behind its magnet: diameter, and axial play to the magnet
+GUARD_FOOT_D, GUARD_FOOT_T = 25.0, 9.0     # foot: a round pocket with 2.25 mm of wall; from its face to its back (8 with the 2 mm discs)
 GUARD_ARM_W, GUARD_ARM_H = 4.0, 12.0   # arm: thin across the sound, deep along it (pressed at the hub with 5 kg it gives about 4 mm)
 GUARD_CLEAR = 22.0               # the arms pass this far in front of the driver's flange face (cone travel 5.7 mm, surround)
 GUARD_HUB_R = 6.0
 GUARD_PAD = (10.0, 16.0)         # each arm ends in a pad this wide and long on the bed; the foot rises from it at 45 degrees or steeper
-GUARD_DISC_T = 2.0               # the steel discs in the feet, 20 x 2
+GUARD_MAG_T = 3.0                # the magnets in the feet, 20 x 3 (steel discs 20 x 2 until the printed-in magnets)
 GUARD_REPORT = {}
+MAGNET_REPORT = {}
+
+
+Q_EXACT_R = 120.0                # Q's front is its flat and its arc exactly out to here: q_profile rounds nothing within 70 mm of the
+                                 # profile's start (r 126.8 at the tips, 123.6 in the gaps)
+
+
+def q_front_near(r, a):
+    """Y of Q's front at radius r (no more than Q_EXACT_R) and azimuth a (radians, from any tip: Q repeats every 90 degrees): flat at
+    q_profile.ring_y out to R_CREST, then the arc that rolls back (centre R_CREST, radius nose - R_CREST). Exact there, and quick
+    where many azimuths are asked, as on the guard's seats (q_profile.front_y builds a curve for each new azimuth)"""
+    if r > Q_EXACT_R:
+        raise RuntimeError('q_front_near: r %.1f is past %.0f, where q_profile rounds the front' % (r, Q_EXACT_R))
+    if r <= qp.R_CREST:
+        return qp.ring_y()
+    rho = qp.nose(a) - qp.R_CREST
+    return qp.ring_y() + rho - sqrt(rho * rho - (r - qp.R_CREST) ** 2)
 
 
 def guard_frame(az):
-    """seat on the waveguide at radius GUARD_R: point P, unit normal n into the air, meridian tangent t (outwards),
-    tangent round the axis ec, radial unit er. From the curve itself, not the mesh."""
+    """seat on the front at radius GUARD_R: point P, unit normal n into the air, meridian tangent t (outwards),
+    tangent round the axis ec, radial unit er. From Q's front itself (q_front_near), not the mesh."""
     a = radians(az)
     er, ec, ey = Vector((sin(a), 0.0, cos(a))), Vector((cos(a), 0.0, -sin(a))), Vector((0.0, 1.0, 0.0))
     h = 1e-3
-    dz = (es.surface_y(GUARD_R + h) - es.surface_y(GUARD_R - h)) / (2 * h)
+    y = q_front_near(GUARD_R, a)
+    if abs(y - float(qp.front_y(GUARD_R, a))) > 1e-3:
+        raise RuntimeError('guard seat at %g degrees: q_front_near %.4f and q_profile %.4f disagree' % (az, y, float(qp.front_y(GUARD_R, a))))
+    dz = (q_front_near(GUARD_R + h, a) - q_front_near(GUARD_R - h, a)) / (2 * h)
     k = sqrt(1 + dz * dz)
-    return Vector((0.0, es.surface_y(GUARD_R), Z4)) + er * GUARD_R, (er * dz - ey) / k, (er + ey * dz) / k, ec, er
+    return Vector((0.0, y, Z4)) + er * GUARD_R, (er * dz - ey) / k, (er + ey * dz) / k, ec, er
 
 
 def seat_height(fr, u, v):
-    """how far the waveguide stands above the seat's tangent plane, towards the air, at the offsets u (along the
+    """how far the front stands above the seat's tangent plane, towards the air, at the offsets u (along the
     meridian) and v (round the axis) in that plane"""
     P, n, t, ec, er = fr
     q, hgt = P + t * u + ec * v, 0.0
     for _ in range(12):
         c = q + n * hgt
-        hgt += (c.y - es.surface_y(hypot(c.x, c.z - Z4))) * -n.y
+        hgt += (c.y - q_front_near(hypot(c.x, c.z - Z4), math.atan2(c.x, c.z - Z4))) * -n.y
     return hgt
 
 
@@ -1418,356 +1341,301 @@ def tilted_cylinder(name, C, axis, e1, e2, r, s0, s1, n=48):
                              for sa in (s0, s1)])
 
 
-def magnet_pockets(head):
-    """bore the magnet pockets into the head, each square to the waveguide at its seat, from the outside
-    behind the flare to MAG_SKIN short of the waveguide. The waveguide's surface is not touched. Raises if the skin
-    would pass the 3 mm limit anywhere, if a pocket comes near anything but the surface it aims at and the outside
-    it starts from, or if it does not open to the outside."""
-    bvh = part_bvh(head)
-    rp, out = MAG_POCKET_D / 2, []
-    for i, az in enumerate(GUARD_AZ):
-        fr = guard_frame(az); P, n, t, ec, er = fr; w = -n
-        lo, hi = seat_extremes(fr, rp)
-        s_end = MAG_SKIN - lo                     # the surface dips 0.14 mm towards the pocket along the meridian
-        if s_end + hi > MAG_SKIN_MAX:
-            raise RuntimeError('magnet pocket %d: skin up to %.2f mm, more than %.1f' % (i, s_end + hi, MAG_SKIN_MAX))
-        rim = [t * (rp * cos(k * pi / 12)) + ec * (rp * sin(k * pi / 12)) for k in range(24)]
-        exits = []
-        for d in rim:
-            h = bvh.ray_cast(P + d + w * 1.0, w, 400.0)
-            if h[0] is None:
-                raise RuntimeError('magnet pocket %d: no way out behind the flare' % i)
-            exits.append(h[3] + 1.0)
-        hc = bvh.ray_cast(P + w * 1.0, w, 400.0)     # where the pocket's axis leaves the plastic behind the flare
-        if hc[0] is None:
-            raise RuntimeError('magnet pocket %d: no way out behind the flare' % i)
-        sa, wall, web = s_end, 99.0, 99.0
-        while sa <= min(exits) - 8.0:             # nothing but the waveguide in front and the outside behind may be near
-            for d in rim:
-                q = bvh.find_nearest(P + d + w * sa)
-                dist = q[3]
-                if hypot(q[0].x, q[0].z - Z4) <= es.R_SEAM + 0.05:     # the seam wall or the ledge under the ring
-                    web = min(web, dist)
-                    if dist < MAG_SEAM_WEB:
-                        raise RuntimeError('magnet pocket %d: only %.1f mm of plastic to the ring %.0f mm deep (need %.1f)' % (i, dist, sa, MAG_SEAM_WEB))
-                elif dist < min(0.9 * sa, 6.0):
-                    raise RuntimeError('magnet pocket %d: only %.1f mm of plastic beside it %.0f mm deep' % (i, dist, sa))
-                if sa > 8.0:
-                    wall = min(wall, dist)
-            sa += 2.0
-        boolean(head, tilted_cylinder('magpocket%d' % i, P, w, t, ec, rp, s_end, max(exits) + 10.0), 'DIFFERENCE')
-        mc = P + w * (s_end + MAG_T / 2)
-        out.append(dict(azimuth_deg=az, seat_xyz=[round(c, 2) for c in P], normal_off_axis_deg=round(math.degrees(math.acos(-n.y)), 1),
-                        skin_mm=[round(s_end + lo, 2), round(s_end + hi, 2)], pocket_end_behind_tangent_plane_mm=round(s_end, 2),
-                        pocket_length_mm=[round(min(exits) - s_end, 1), round(max(exits) - s_end, 1)], channel_mm=round(hc[3] + 1.0 - s_end, 1),
-                        plastic_beside_it_mm=round(wall, 1), web_to_ring_mm=round(web, 2), magnet_centre_r_y=[round(hypot(mc.x, mc.z - Z4), 1), round(mc.y, 1)],
-                        magnet_rim_outside_recess_mm=round(GUARD_R - rp * t.dot(er) - RECESS_R, 1)))
-    bvh = part_bvh(head)
-    for i, az in enumerate(GUARD_AZ):
-        P, n, t, ec, er = guard_frame(az); w = -n
-        a = bvh.ray_cast(P + n * 5.0, w, 60.0)
-        if a[0] is None or abs(a[3] - 5.0) > 0.05:
-            raise RuntimeError('magnet pocket %d: the waveguide surface is not where it was (%s)' % (i, a[3]))
-        skin = bvh.ray_cast(a[0] + w * 0.01, w, 60.0)
-        s_end = out[i]['pocket_end_behind_tangent_plane_mm']
-        if skin[0] is None or abs(skin[3] + 0.01 - s_end) > 0.1:
-            raise RuntimeError('magnet pocket %d: skin at the centre %s, meant %.2f' % (i, skin[3], s_end))
-        # open to the outside, with MAG_ACCESS_CLEAR of air behind the opening (2026-12-17: since the flower is flatter the pockets
-        # point more steeply back, and their axis meets the bulb some way behind the opening)
-        h = bvh.ray_cast(P + w * (s_end + 0.5), w, 400.0)
-        clear = (400.0 if h[0] is None else h[3] + 0.5) - out[i]['channel_mm']
-        if clear < MAG_ACCESS_CLEAR:
-            raise RuntimeError('magnet pocket %d: only %.0f mm clear behind its opening (need %.0f)' % (i, clear, MAG_ACCESS_CLEAR))
-        out[i]['clear_behind_opening_mm'] = round(min(clear, 400.0), 1)
-        out[i]['skin_centre_measured_mm'] = round(skin[3] + 0.01, 2)
+MAG_POCKET_N = 96                # the pockets' sides: corners on MAG_POCKET_D, the flats 0.006 mm inside it
+
+
+def magnet_seats():
+    """the four printed-in pockets (layout.magnet_seat), one per GUARD_AZ"""
+    return [layout.magnet_seat(az) for az in GUARD_AZ]
+
+
+def printed_magnet_pockets(head):
+    """the head magnets' pockets, printed in (spec section 5, amended 2026-12-25; plan Task 5): each a closed cylinder MAG_POCKET_D across,
+    its axis along Y, GUARD_R off the axis on each of GUARD_AZ, from its roof (layout.magnet_seat: MAG_ROOF behind the front's most
+    rearward point over it) MAG_POCKET_DEPTH back, cut from the solid plastic between the front and the seat. Printed nose up, every
+    pocket is done at the layer where its roof begins: the print pauses there (pause_y; above the bed, which is the seam face at
+    Y_SEAM, at Y_SEAM - pause_y), the magnets drop in, and the roofs bridge over them. Raises unless the four roofs lie within 0.05 mm
+    of one height in print (spec check 11). Returns the report's magnets block as built; magnet_pockets_on_mesh measures it"""
+    seats = magnet_seats()
+    roofs = [s['roof_y'] for s in seats]
+    if max(roofs) - min(roofs) > 0.05:
+        raise RuntimeError('magnets: the roofs lie %.3f mm apart in print, more than 0.05: no one pause for all four' % (max(roofs) - min(roofs)))
+    for i, s in enumerate(seats):
+        boolean(head, tilted_cylinder('magpocket%d' % i, Vector((s['x'], 0.0, s['z'])), Vector((0.0, 1.0, 0.0)), Vector((1.0, 0.0, 0.0)),
+                                      Vector((0.0, 0.0, 1.0)), MAG_POCKET_D / 2, s['roof_y'], s['back_y'], MAG_POCKET_N), 'DIFFERENCE')
+    return dict(pocket_mm=[MAG_POCKET_D, MAG_POCKET_DEPTH], roof_mm=MAG_ROOF, magnet_mm=[MAG_D, MAG_T], r=GUARD_R,
+                pause_y=round(max(roofs), 4), pause_above_bed_mm=round(layout.Y_SEAM - max(roofs), 3),
+                pockets=[dict(azimuth_deg=s['az'], centre_xz=[round(s['x'], 4), round(s['z'], 4)], roof_y=round(s['roof_y'], 4),
+                              back_y=round(s['back_y'], 4), front_y_over_it=[round(s['front_y_min'], 4), round(s['front_y_max'], 4)])
+                         for s in seats])
+
+
+def magnet_pockets_on_mesh(ob, seats):
+    """each pocket of seats (layout.magnet_seat) as it is in ob's mesh. closed: its faces are a shell of their own (no edge or corner
+    shared with any other face of the part), closed, facing into the pocket, enclosing the pocket's volume (the MAG_POCKET_N-gon's, to
+    0.5 %), and lying inside the rest of the part (ray parity): a sealed hollow with no way to the outside or the bubble's air.
+    wall_min_mm: how near the rest of the part comes to it (its corners and points every 0.5 mm along its edges), and where. Along Y
+    (the print's axis), rays from 0.5 mm under the roof out through it, on a 1 mm grid over the disc and every 2 degrees 0.02 mm inside
+    its rim: each meets the roof where it belongs (to 0.01 mm), then the front, then nothing: skin_mm, the plastic over the magnet.
+    Returns one dict per seat"""
+    bm = mesh_bm(ob)
+    bm.faces.index_update(); bm.faces.ensure_lookup_table()
+    pieces = shells.face_shells(bm)
+    rp = MAG_POCKET_D / 2
+    want = MAG_POCKET_N / 2 * rp * rp * sin(2 * pi / MAG_POCKET_N) * MAG_POCKET_DEPTH
+    found = []
+    for s in seats:
+        def inside_pocket(co, s=s):
+            return hypot(co.x - s['x'], co.z - s['z']) <= rp + 0.01 and s['roof_y'] - 0.01 <= co.y <= s['back_y'] + 0.01
+        found.append([k for k, sh in enumerate(pieces) if all(inside_pocket(v.co) for f in sh for v in f.verts)])
+    rest = bm.copy()                                # the same faces in the same order: index_update numbers them alike
+    rest.faces.index_update(); rest.faces.ensure_lookup_table()
+    gone = {f.index for ks in found for k in ks for f in pieces[k]}
+    bmesh.ops.delete(rest, geom=[f for f in rest.faces if f.index in gone], context='FACES')
+    rest_bvh, all_bvh = BVHTree.FromBMesh(rest, epsilon=0.0), BVHTree.FromBMesh(bm, epsilon=0.0)
+    rest.free()
+    out, up = [], Vector((0.0, -1.0, 0.0))
+    for s, ks in zip(seats, found):
+        r = dict(azimuth_deg=s['az'], shells=len(ks))
+        if len(ks) == 1:
+            sh = pieces[ks[0]]
+            mine = set(sh)
+            vol = shells.shell_volume(sh)
+            sole = all(g in mine for f in sh for v in f.verts for g in v.link_faces)
+            centre = Vector((s['x'], (s['roof_y'] + s['back_y']) / 2, s['z']))
+            enclosed = is_inside(rest_bvh, centre)
+            pts = [v.co.copy() for v in {v for f in sh for v in f.verts}]
+            for f in sh:
+                for e in f.edges:
+                    a_, b_ = e.verts[0].co, e.verts[1].co
+                    nn = int((b_ - a_).length / 0.5)
+                    pts += [a_.lerp(b_, i / (nn + 1)) for i in range(1, nn + 1)]
+            near = min(((rest_bvh.find_nearest(p)[3], p) for p in pts), key=lambda t: t[0])
+            r.update(closed=bool(shells.is_closed(sh) and vol < 0.0 and abs(-vol - want) < 0.005 * want and sole and enclosed),
+                     shell_closed=shells.is_closed(sh), faces_inward=vol < 0.0, hollow_cm3=round(-vol / 1000.0, 4), pocket_cm3=round(want / 1000.0, 4),
+                     shares_nothing=sole, inside_the_part=enclosed, wall_min_mm=round(near[0], 3),
+                     wall_min_at=[round(near[1].x, 2), round(near[1].y, 2), round(near[1].z, 2)],
+                     seam_web_mm=round(min(hypot(v.co.x, v.co.z - Z4) for f in sh for v in f.verts) - es.R_SEAM, 3),
+                     floor_clear_mm=round(min(v.co.z for f in sh for v in f.verts) - layout.FLOOR_Z, 3))
+        else:
+            r.update(closed=False)
+        skins, bad = [], []
+        grid = [(u, v) for u in np.arange(-rp + 0.5, rp, 1.0) for v in np.arange(-rp + 0.5, rp, 1.0) if hypot(u, v) < rp - 0.3]
+        grid += [((rp - 0.02) * cos(radians(k)), (rp - 0.02) * sin(radians(k))) for k in range(0, 360, 2)]
+        for u, v in grid:
+            o = Vector((s['x'] + u, s['roof_y'] + 0.5, s['z'] + v))
+            h1 = all_bvh.ray_cast(o, up, 5.0)
+            if h1[0] is None or abs(h1[0].y - s['roof_y']) > 0.01 or h1[1].y < 0.99:
+                bad.append(('roof', round(u, 2), round(v, 2))); continue
+            h2 = all_bvh.ray_cast(h1[0] + up * 1e-3, up, 20.0)
+            if h2[0] is None or h2[1].dot(up) <= 0.0:
+                bad.append(('front', round(u, 2), round(v, 2))); continue
+            if all_bvh.ray_cast(h2[0] + up * 1e-3, up, 2000.0)[0] is not None:
+                bad.append(('beyond', round(u, 2), round(v, 2))); continue
+            skins.append(h1[0].y - h2[0].y)
+        if bad:
+            raise RuntimeError('magnets: at %g degrees %d rays out through the roof went wrong, first %s' % (s['az'], len(bad), bad[0]))
+        r.update(skin_mm=[round(min(skins), 3), round(max(skins), 3)], skin_rays=len(skins))
+        out.append(r)
+    bm.free()
     return out
 
 
-# ============================== the cut to the box (2026-12-18, design §5) ==============================
-# The head is built whole and round, its bulb clipped flat inside (head_rho). Then everything in one block is removed: the box
-# with 1.5 mm to spare on its top and front, 3 mm on its sides. A 3 x 3 mm 45-degree notch in the head's inside corner along the
-# box's top-front edge lets an edge that is not quite square fit, and the corner never bears. Its 45-degree face runs from
-# (y0 - 3, z1) to (y0, z1 + 3). The plan's triangle had its third corner on the block's edge (y0, z1), where the two met along a
-# line and left the head open (2026-12-18); the third corner is the box edge's own place, 1.5 mm inside both faces, so the notch
-# also trims 1 mm off the front face's top and the floor's front edge.
-CUT_RELIEF = dict(size_mm=layout.RELIEF, angle_deg=45.0)
-
-
-def relief_prism(name, b):
-    """the 45-degree notch in (Y, Z), across the block's width"""
-    y0, z1, r = b['y0'], b['z1'], layout.RELIEF
-    tri = [(y0 - r, z1), (y0 + layout.FACE_GAP, z1 - layout.FACE_GAP), (y0, z1 + r)]
-    return plate_mesh(name, tri, (0.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0), (1.0, 0.0, 0.0), b['x1'] - b['x0'])
-
-
-def waveguide_kdtree():
-    """the waveguide surface (front_y), sampled every 0.5 mm in radius and 0.25 degree round the axis, from the seam out"""
-    pts = []
-    for th in np.radians(np.arange(0.0, 360.0, 0.25)):
-        rs = np.arange(es.R_SEAM, float(rim_r(th)), 0.5)
-        ys = front_y(rs, np.full(len(rs), th))
-        pts += [(r * sin(th), y, Z4 - r * cos(th)) for r, y in zip(rs, ys)]
-    kd = KDTree(len(pts))
-    for i, q in enumerate(pts):
-        kd.insert(q, i)
-    kd.balance()
-    return kd
-
-
-def check_cut(head, b):
-    """measure the cut head and raise if a rule of design §5 breaks: nothing left inside the block, every cut face 5 mm or more
-    from the waveguide surface, the seat's insert holes 8 mm or more above the floor face"""
-    x0, x1, y0, z1, e = b['x0'], b['x1'], b['y0'], b['z1'], 0.01
-    vs = [v.co for v in head.data.vertices]
-    inside = [v for v in vs if x0 + e < v.x < x1 - e and v.y > y0 + e and v.z < z1 - e]
-    if inside:
-        raise RuntimeError('cut: %d head vertices left inside the block, e.g. %s' % (len(inside), tuple(round(c, 2) for c in inside[0])))
-    k = z1 - y0 + layout.RELIEF                    # the notch's face: z - y = k
-
-    def on_cut(v):
-        if not x0 - e <= v.x <= x1 + e:
-            return False
-        front = abs(v.y - y0) < e and v.z <= z1 + e
-        floor = abs(v.z - z1) < e and v.y >= y0 - e
-        side = (abs(v.x - x0) < e or abs(v.x - x1) < e) and v.y >= y0 - e and v.z <= z1 + e
-        notch = abs((v.z - v.y) - k) < e and y0 - layout.RELIEF - e <= v.y <= y0 + e
-        return front or floor or side or notch
-    cut = [v for v in vs if on_cut(v)]
-    kd = waveguide_kdtree()
-    near = min(((kd.find(v)[2], v) for v in cut), key=lambda q: q[0])
-    if near[0] < 5.0:
-        raise RuntimeError('cut: a cut face comes %.2f mm from the waveguide surface at %s (5.0 wanted)' % (near[0], tuple(round(c, 1) for c in near[1])))
-    low = max(HOLE_PCR * cos(radians(az)) + HOLE_R + HOLE_CHAMFER for az in HOLE_AZ)
-    hole_to_floor = (Z4 - z1) - low
-    if hole_to_floor < 8.0:
-        raise RuntimeError('cut: the seat insert holes reach %.1f mm from the floor face (8 wanted)' % hole_to_floor)
-    nn = Vector((0.0, 1.0, -1.0)).normalized()     # the notch's face points back and down, towards the box's edge
-    relief = sum(p.area for p in head.data.polygons if p.normal.dot(nn) > cos(radians(1.0))
-                 and abs(p.center.y - (y0 - 1.5)) < 2.0 and abs(p.center.z - (z1 + 1.5)) < 2.0)
-    return dict(cut_face_verts=len(cut), min_cut_face_to_waveguide_mm=round(near[0], 2),
-                min_at=[round(c, 1) for c in near[1]], insert_hole_to_floor_mm=round(hole_to_floor, 2),
-                relief_area_mm2=round(relief, 1), verts_inside_block=len(inside))
-
-
-def magnet_way_in(head):
-    """lowest_magnet_after_cut's ray once more, with the base plate and the pads on (head revision, Task 4): from just past the film
-    that closes the channel's opening, along the channel's axis; raises if less than MAG_ACCESS_CLEAR is clear"""
-    pk = next(q for q in GUARD_REPORT['pockets'] if q['azimuth_deg'] == 200.0)
-    P, n, t, ec, er = guard_frame(200.0); w = -n
-    s0 = pk['pocket_end_behind_tangent_plane_mm'] + pk['channel_after_cut_mm'] + 0.5
-    h = part_bvh(head).ray_cast(P + w * s0, w, 400.0)
-    clear = 400.0 if h[0] is None else h[3]
-    if clear < MAG_ACCESS_CLEAR:
-        raise RuntimeError('magnet pocket at 200 deg: only %.0f mm clear past its film with the plate on (need %.0f)' % (clear, MAG_ACCESS_CLEAR))
-    pk['clear_past_film_with_plate_mm'] = round(clear, 1)
-
-
-def lowest_magnet_after_cut(head, b):
-    """TL v2's 'clear behind the opening' ray, repeated on the cut head for the pocket at 200 degrees: its channel now opens
-    through the front contact face (design §5). The magnet is set with the head off the box."""
-    pk = next(q for q in GUARD_REPORT['pockets'] if q['azimuth_deg'] == 200.0)
-    P, n, t, ec, er = guard_frame(200.0); w = -n
-    s_end = pk['pocket_end_behind_tangent_plane_mm']
-    s_old = s_end + pk['channel_mm']              # where the axis left the round head's plastic
-    s_exit, s = s_old, s_end + 0.5
-    while s < s_old:                              # the axis leaves the plastic where it first enters the cut region
-        q = P + w * s
-        if b['x0'] <= q.x <= b['x1'] and ((q.y >= b['y0'] and q.z <= b['z1']) or
-                                         (q.y <= b['y0'] and q.z >= b['z1'] and q.z - q.y <= b['z1'] - b['y0'] + layout.RELIEF)):
-            s_exit = s
-            break
-        s += 0.05
-    h = part_bvh(head).ray_cast(P + w * (s_end + 0.5), w, 400.0)
-    s_hit = s_end + 0.5 + (400.0 if h[0] is None else h[3])
-    clear = s_hit - s_exit
-    if clear < MAG_ACCESS_CLEAR:
-        raise RuntimeError('magnet pocket at 200 deg: only %.0f mm clear behind its opening after the cut (need %.0f)' % (clear, MAG_ACCESS_CLEAR))
-    pk['clear_behind_opening_after_cut_mm'] = round(min(clear, 400.0), 1)
-    pk['channel_after_cut_mm'] = round(s_exit - s_end, 1)
-    return P, w, t, ec, s_end
-
-
-# ---- the bottom magnet channel's opening, marked (owner, 2026-12-23: "can't see one of the tubes connecting to the waveguide
-# magnets at the bottom"; the mark accepted the same day). Its NUT_GATE film lies flush with the front contact face, so a groove
-# round it shows where to push through. MARK_W wide and MARK_D deep (MARK_W bridges in print, on the face that prints on supports),
-# MARK_GAP outside the film's outline on the face. The face's top edge is where the cut's 45-degree notch begins (relief_prism
-# trims 1 mm off the face: z1 - 1.0), and the opening's top lies only 0.7 mm under it, so the groove runs out into the notch's face
-# there and reads as a horseshoe open upwards (final review 2026-12-23: stopped short of that edge, it left a 0.5 mm sliver at each
-# end). It keeps MARK_TO_LAND from the front pads' lands (docs/superpowers/specs/2026-12-23-rear-cap-lower-screws-design.md, item 4)
-MARK_W, MARK_D, MARK_GAP, MARK_TO_LAND = 1.2, 0.6, 1.5, 2.0
-
-
-def face_top_z(b):
-    """Z of the front contact face's top edge: where relief_prism's lower face, from (y0 - RELIEF, z1) to (y0 + FACE_GAP,
-    z1 - FACE_GAP), crosses the face's plane y0 (z1 - 1.0)"""
-    (ya, za), (yb, zb) = (b['y0'] - layout.RELIEF, b['z1']), (b['y0'] + layout.FACE_GAP, b['z1'] - layout.FACE_GAP)
-    return za + (zb - za) * (b['y0'] - ya) / (yb - ya)
-
-
-def magnet_mark(head, pads):
-    """cut the groove round the film over the pocket at 200 degrees, where its channel meets the front contact face, and check it:
-    the face's top edge where face_top_z puts it, the groove's floor all round below that edge, the plastic behind it, the face
-    beside it, its distance to the front pads' lands. Raises where a limit is missed"""
-    P, n, t, ec, er = guard_frame(200.0); w = -n
-    y0, top = layout.FRONT_Y, face_top_z(layout.block())
-    Q = P + w * ((y0 - P.y) / w.y)                                       # the channel's axis on the face
-    r_film = MAG_POCKET_D / 2 + 0.3
-    r_open = r_film / w.y                                                # the film's outline on the face: its long half-axis
-    r_in = r_open + MARK_GAP; r_out = r_in + MARK_W
-    N, ex, ez = Vector((0.0, 1.0, 0.0)), Vector((1.0, 0.0, 0.0)), Vector((0.0, 0.0, 1.0))
-    # 0.5 past the face towards the box: there the notch stands 1.5 high over the face's top, the groove's circle 1.1, so the tool
-    # stays in air on that side (1.0 would nick the notch's far face)
-    tool = tilted_cylinder('magmark_out', Q, N, ex, ez, r_out, -MARK_D, 0.5, n=96)
-    boolean(tool, tilted_cylinder('magmark_in', Q, N, ex, ez, r_in, -MARK_D - 1.0, 2.0, n=96), 'DIFFERENCE')
-    boolean(head, tool, 'DIFFERENCE')
-    bvh = part_bvh(head)
-    # the edge: the face just under it, the notch just over it (above the film's top, at the channel's X)
-    edge_ok = all(h[0] is not None and abs(h[3] - 0.5) < 0.02 for h in [bvh.ray_cast(Vector((Q.x, y0 + 0.5, top - 0.15)), -N, 5.0)])
-    edge_ok &= all(h[0] is None or h[3] > 0.55 for h in [bvh.ray_cast(Vector((Q.x, y0 + 0.5, top + 0.15)), -N, 5.0)])
-    r_mid, floor, behind, n_floor = r_in + MARK_W / 2, 0, 99.0, 0
-    for k in range(72):
-        c, s = cos(2 * pi * (k + 0.37) / 72), sin(2 * pi * (k + 0.37) / 72)
-        q = Q + ex * (r_mid * c) + ez * (r_mid * s)
-        if q.z > top - 0.3:
-            continue
-        n_floor += 1
-        h = bvh.ray_cast(q + N * 0.5, -N, 5.0)
-        if h[0] is not None and abs(h[3] - 0.5 - MARK_D) < 0.02:
-            floor += 1
-            h2 = bvh.ray_cast(h[0] - N * 1e-3, -N, 100.0)
-            behind = min(behind, (h2[3] if h2[0] is not None else 99.0) + 1e-3)
-    beside = sum(1 for k in range(36)
-                 for h in [bvh.ray_cast(Q + ex * ((r_out + 1.0) * cos(2 * pi * k / 36)) + ez * ((r_out + 1.0) * sin(2 * pi * k / 36)) + N * 0.5, -N, 5.0)]
-                 if (Q.z + (r_out + 1.0) * sin(2 * pi * k / 36)) < top and h[0] is not None and abs(h[3] - 0.5) < 0.02)
-    n_beside = sum(1 for k in range(36) if (Q.z + (r_out + 1.0) * sin(2 * pi * k / 36)) < top)
-    to_land = 99.0
-    for p in pads:
-        if p['face'] != 'front':
-            continue
-        cx, cz = p['centre'][0], p['centre'][2]
-        a_, b_ = p['land_mm'][0] / 2, p['land_mm'][1] / 2                  # along x and z (the front pads lie along x)
-        to_land = min(to_land, min(hypot(cx + a_ * cos(2 * pi * j / 720) - Q.x, cz + b_ * sin(2 * pi * j / 720) - Q.z)
-                                   for j in range(720)) - r_out)
-    # the groove's inner edge (a circle) round the film's outline (an ellipse, its long half-axis along the channel's lean): the
-    # plastic between them, least and most, round the ellipse
-    u = Vector((w.x, 0.0, w.z)).normalized(); v = Vector((-u.z, 0.0, u.x))
-    gaps = [r_in - (u * (r_open * cos(2 * pi * j / 720)) + v * (r_film * sin(2 * pi * j / 720))).length for j in range(720)]
-    rep = dict(centre_xyz=[round(c, 3) for c in Q], r_in_mm=round(r_in, 3), r_out_mm=round(r_out, 3), width_mm=MARK_W, depth_mm=MARK_D,
-               gap_to_opening_mm=[round(min(gaps), 3), round(max(gaps), 3)], opening_long_half_axis_mm=round(r_open, 3),
-               face_top_z=round(top, 3), face_top_found=bool(edge_ok),
-               opening_top_to_edge_mm=round(top - (Q.z + hypot(r_open * u.z, r_film * v.z)), 2),
-               floor_rays=[floor, n_floor], face_beside_rays=[beside, n_beside], plastic_behind_mm=round(behind, 2),
-               to_pad_land_mm=round(to_land, 2))
-    problems = []
-    if not edge_ok:
-        problems.append('the face\'s top edge is not at Z %.2f' % top)
-    if floor != n_floor or n_floor < 48:
-        problems.append('its floor found by %d of %d rays' % (floor, n_floor))
-    if beside != n_beside:
-        problems.append('the face beside it found by %d of %d rays' % (beside, n_beside))
-    if behind < 2.0:
-        problems.append('%.2f mm of plastic behind its floor (2 wanted)' % behind)
-    if to_land < MARK_TO_LAND:
-        problems.append('%.2f mm from a pad\'s land (%g wanted)' % (to_land, MARK_TO_LAND))
+def check_magnets(head):
+    """the magnets block measured on the finished head (spec check 11): every pocket closed, the skin over the magnets along Y, the
+    roofs' spread in print, the web to the ring's seam wall and the room above the floor. Raises where check 11 fails"""
+    on = magnet_pockets_on_mesh(head, magnet_seats())
+    roofs = [p['roof_y'] for p in MAGNET_REPORT['pockets']]
+    rep = dict(closed=all(p['closed'] for p in on), skin_min_mm=min(p['skin_mm'][0] for p in on),
+               skin_max_mm=max(p['skin_mm'][1] for p in on), roofs_spread_mm=round(max(roofs) - min(roofs), 4),
+               seam_web_mm=min(p.get('seam_web_mm', 0.0) for p in on), floor_clear_mm=min(p.get('floor_clear_mm', 0.0) for p in on),
+               wall_min_mm=min(p.get('wall_min_mm', 0.0) for p in on))
+    for p, q_ in zip(MAGNET_REPORT['pockets'], on):
+        p.update(q_)
+    # the skin is measured on the mesh (2.003 at least as built); no grace under 2.0 (Task 5 review: the test is strict too)
+    problems = [k for k, bad in (('a pocket is not closed', not rep['closed']), ('skin under 2.0', rep['skin_min_mm'] < MAG_ROOF),
+                                 ('skin over 4.5', rep['skin_max_mm'] > 4.5), ('seam web under 2.0', rep['seam_web_mm'] < 2.0),
+                                 ('under 3.0 above the floor', rep['floor_clear_mm'] < 3.0)) if bad]
     if problems:
-        raise RuntimeError('magnet mark: ' + '; '.join(problems))
+        raise RuntimeError('magnets: %s (%s)' % ('; '.join(problems), json.dumps(on)))
     return rep
 
 
+# ============================== the cut to the box (2026-12-18, design §5; Q head 2026-12-24, spec §3) ==============================
+# The head is built whole and round, its bulb clipped flat inside (head_rho). Then it is cut flush with the box grown by the gaps: the
+# block of layout.block() (1.5 mm over the box top, 3 mm past its sides, from 1.5 mm ahead of the baffle face backwards) less the two
+# corner cuts (layout.corner_cut), each grown 1.5 mm. Under the box top's plane nothing of the head stays but over the corner cuts,
+# where it keeps what lies 1.5 mm or more off them. Q's front is 1 mm ahead of the baffle face at its lowest, so no face of the head
+# lies on the block's front plane (the flower's front contact face and the 45-degree notch along the box's top front edge went with
+# it). Prior art checked: halfspace_solid (the scoops' convex cutters) builds the tool.
+
+
+def cut_planes():
+    """the tool of the cut, as planes (n, d) with n . p <= d inside it (layout.cut_tool)"""
+    return layout.cut_tool(layout.BOX_W)
+
+
+def in_cut_tool(P, e=0.0):
+    """which of the points P (n, 3) lie in the cut's tool, e mm or more inside each of its planes (layout.in_cut_tool)"""
+    return layout.in_cut_tool(P, e, layout.BOX_W)
+
+
+def corner_faces(head):
+    """the head's faces on the two corner cuts moved out by FACE_GAP (their normals within 1 degree of the cut's, pointing at the box,
+    their corners within 0.5 mm of the plane): for each side, the faces' area and the largest distance of a corner from the plane"""
+    me, out = head.data, []
+    for side in (-1, 1):
+        n, d = layout.corner_cut(side, layout.BOX_W)
+        n, d = Vector(tuple(float(c) for c in n)), d + layout.FACE_GAP
+        area, dev = 0.0, 0.0
+        for p in me.polygons:
+            if p.normal.dot(-n) < cos(radians(1.0)):
+                continue
+            off = [abs(me.vertices[i].co.dot(n) - d) for i in p.vertices]
+            if max(off) < 0.5:
+                area += p.area; dev = max(dev, max(off))
+        out.append((area, dev))
+    return out
+
+
 def cut_to_box(head):
-    """cut the round head to the box (design §5) and check it; close the lowest magnet channel's new opening with a NUT_GATE
-    film so no support tree can reach into it (§13; pushed through before the magnet is set)"""
-    b = layout.block()
-    boolean(head, box_mesh('cutblock', (b['x0'], b['y0'], 0.0), (b['x1'], 400.0, b['z1'])), 'DIFFERENCE')
-    boolean(head, relief_prism('cutrelief', b), 'DIFFERENCE')
-    info = check_cut(head, b)
-    P, w, t, ec, s_end = lowest_magnet_after_cut(head, b)
-    film = tilted_cylinder('magfilm', P, w, t, ec, MAG_POCKET_D / 2 + 0.3, s_end, s_end + 60.0)
-    boolean(film, box_mesh('magfilmslab', (b['x0'], b['y0'] - NUT_GATE, 0.0), (b['x1'], b['y0'], b['z1'])), 'INTERSECT')
-    film_cm3 = volume(film) / 1000.0
-    boolean(head, film, 'UNION')
+    """cut the round head flush with the box (spec §3) and measure the floor under the bubble's air; check_cut measures the cut once
+    the plate and the feet are on"""
+    boolean(head, halfspace_solid('cutblock', cut_planes()), 'DIFFERENCE')
     bvh = part_bvh(head)
     h = bvh.ray_cast(Vector((0.0, 30.0, Z4 - 80.0)), Vector((0.0, 0.0, -1.0)), 100.0)
     h2 = bvh.ray_cast(h[0] + Vector((0.0, 0.0, -0.01)), Vector((0.0, 0.0, -1.0)), 100.0)
     floor = dict(inner_z=layout.FLOOR_IN_Z, inner_z_measured=round(h[0].z, 3), thickness_mm=round(h2[3] + 0.01, 3))
-    return dict(cut=dict(block=b, relief=dict(CUT_RELIEF), magnet_film=dict(t_mm=NUT_GATE, cm3=round(film_cm3, 3)), **info),
-                floor=floor)
+    return dict(cut=dict(block=layout.block(), corner_cut_mm=layout.CORNER_CUT, grown_mm=layout.FACE_GAP), floor=floor)
 
 
-# ============================== gel-pad lands (2026-12-18, design §5 and §6) ==============================
-# Eight gel pads (layout.PADS; six until the head revision's Task 4): 2 on the floor behind the baffle, 2 on the face against it and
-# one ahead of each foot under the base plate, no glue: the studs' tension presses them. Each sits in an
-# elliptic pocket (TL v2's pad outline plus PAD_CLEAR) in a land: the pocket's outline plus LAND_MARGIN, standing LAND_PROUD out of
-# its face, so its face is 0.5 mm off the MDF where the rest of the head keeps FACE_GAP. The pad is 2 mm thick in a 1 mm pocket:
-# it is squeezed by PAD_SQUEEZE.
-def pad_frame(pad):
-    """(centre on the land plane, inward unit normal, axis along the pad's long side, axis across) of a pad (layout.Pad): the long
-    side along X, or along Y for a top pad whose layout says so (the feet's, ruling T4-q2)"""
-    lp = layout.land_plane(pad.face)
-    if pad.face == 'top':
-        ex, ey = Vector((1.0, 0.0, 0.0)), Vector((0.0, 1.0, 0.0))
-        return (Vector((pad.x, pad.u, lp)), Vector((0.0, 0.0, 1.0))) + ((ey, ex) if pad.along == 'y' else (ex, ey))
-    return Vector((pad.x, lp, pad.u)), Vector((0.0, -1.0, 0.0)), Vector((1.0, 0.0, 0.0)), Vector((0.0, 0.0, 1.0))
+def inside_volume(ob, tool):
+    """the volume (mm3, to 0.001) of ob that lies inside the closed tool: Blender's MANIFOLD boolean (INTERSECT) on a copy, which
+    may leave nothing (boolean() would count that as a failure); the copy and the tool are removed"""
+    piece = bpy.data.objects.new('inside_probe', ob.data.copy()); bpy.context.scene.collection.objects.link(piece)
+    m = piece.modifiers.new('b', 'BOOLEAN')
+    m.operation, m.object, m.solver = 'INTERSECT', tool, 'MANIFOLD'
+    bpy.context.view_layer.update()
+    for o in bpy.context.scene.objects:
+        o.select_set(False)
+    piece.select_set(True)
+    bpy.context.view_layer.objects.active = piece
+    bpy.ops.object.modifier_apply(modifier=m.name)
+    v = round(abs(volume(piece)), 3) if len(piece.data.polygons) else 0.0
+    for o in (piece, tool):
+        me = o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(me)
+    return v
 
 
-def ellipse_prism(name, C, n, ea, eb, a, b, s0, s1, k=72):
-    """elliptic prism: semi-axes a along ea, b along eb, from C + n * s0 to C + n * s1"""
-    return sweep_mesh(name, [[tuple(C + n * sv + ea * (a * cos(2 * pi * i / k)) + eb * (b * sin(2 * pi * i / k))) for i in range(k)]
-                             for sv in (s0, s1)])
+def check_cut(head):
+    """the cut head, with the plate and the feet, before the pads' lands (they stand proud into the gap on purpose), against the
+    tool (spec check 3): what is left in it, by volume (the head and the tool intersected, a copy) and by vertices 0.01 mm or more
+    inside it; each corner cut's faces on its plane moved out 1.5 mm; the seat's insert holes 8 mm or more above the floor face.
+    Raises where a rule breaks"""
+    inside_mm3 = inside_volume(head, halfspace_solid('cutblock_measure', cut_planes()))
+    V = np.array([v.co[:] for v in head.data.vertices])
+    verts_in = int(in_cut_tool(V, 0.01).sum())
+    corners = corner_faces(head)
+    low = max(HOLE_PCR * cos(radians(az)) + HOLE_R + HOLE_CHAMFER for az in HOLE_AZ)
+    hole_to_floor = (Z4 - layout.block()['z1']) - low
+    rep = dict(inside_box_mm3=inside_mm3, verts_inside_box=verts_in, corner_cut_dev_mm=round(max(c[1] for c in corners), 4),
+               corner_face_mm2=[round(c[0], 1) for c in corners], insert_hole_to_floor_mm=round(hole_to_floor, 2))
+    problems = []
+    if inside_mm3 > 0.0 or verts_in:
+        problems.append('%.3f mm3 and %d vertices of the head left inside the box grown by the gaps' % (inside_mm3, verts_in))
+    if min(c[0] for c in corners) < 10.0 or max(c[1] for c in corners) > 0.05:
+        problems.append('the faces over the corner cuts: %s' % corners)
+    if hole_to_floor < 8.0:
+        problems.append('the seat insert holes reach %.1f mm from the floor face (8 wanted)' % hole_to_floor)
+    if problems:
+        raise RuntimeError('cut: ' + '; '.join(problems))
+    return rep
 
 
-def pad_sizes():
-    """semi-axes of the pocket and of the land"""
-    pa, pb = layout.PAD_L / 2 + layout.PAD_CLEAR, layout.PAD_W / 2 + layout.PAD_CLEAR
-    return (pa, pb), (pa + layout.LAND_MARGIN, pb + layout.LAND_MARGIN)
+# ============================== gel-pad lands (2026-12-18, design §5 and §6; Q head, spec 2026-12-24 section 4) ==============================
+# The gel pads (layout.PADS, plan Task 6): a bean across the front, an oval on each corner block, an oval ahead of each stud; no glue: the
+# studs' tension presses them. Each sits in a pocket (its outline, layout.pad_outline, plus PAD_CLEAR, PAD_POCKET deep) in a land (the
+# pocket's outline plus LAND_MARGIN) standing LAND_PROUD out of the floor, so its face is 0.5 mm off the MDF where the rest of the head
+# keeps FACE_GAP. The pad is 2 mm thick in a 1 mm pocket: it is squeezed by PAD_SQUEEZE. Their layout is checked in layout.pad_problems
+# (spec check 10, shapely; tests/test_pads.py), here on the mesh: every land on the floor, every pocket 1 deep and its outline's size.
+def outline_prism(name, xy, z0, z1):
+    """a prism on an outline [(x, y)] from z0 to z1"""
+    return sweep_mesh(name, [[(float(x), float(y), z) for x, y in xy] for z in (z0, z1)])
 
 
 def pad_lands(head, pads):
     """unite the given pads' lands with the head and cut their pockets; then check them (check_pad_lands)"""
-    (pa, pb), (la, lb) = pad_sizes()
+    lp = layout.land_plane('top')
     for pad in pads:
-        C, n, ea, eb = pad_frame(pad)
-        boolean(head, ellipse_prism('land_' + pad.name, C, n, ea, eb, la, lb, 0.0, layout.LAND_PROUD + 1.0), 'UNION')
-        boolean(head, ellipse_prism('padpocket_' + pad.name, C, n, ea, eb, pa, pb, -1.0, layout.PAD_POCKET), 'DIFFERENCE')
+        land = layout.pad_outline(pad, layout.PAD_CLEAR + layout.LAND_MARGIN)
+        boolean(head, outline_prism('land_' + pad.name, land, lp, lp + layout.LAND_PROUD + 1.0), 'UNION')
+        pocket = layout.pad_outline(pad, layout.PAD_CLEAR)
+        boolean(head, outline_prism('padpocket_' + pad.name, pocket, lp - 1.0, lp + layout.PAD_POCKET), 'DIFFERENCE')
     return check_pad_lands(head, pads)
 
 
+def pocket_measure(bvh, pad):
+    """a pad's pocket measured on a mesh (its BVH) by rays: its depth, up from 0.5 mm below the land plane at the pad's area centre,
+    and its chords at mid-depth: an oval's length and width through its centre; the bean's length along the line through its end
+    caps' centres, its width at each cap's centre and at its waist. Returns (depth, chords)"""
+    lp = layout.land_plane('top')
+    _, cx, cy = layout.outline_area_centre(layout.pad_outline(pad))
+    h = bvh.ray_cast(Vector((cx, cy, lp - 0.5)), Vector((0.0, 0.0, 1.0)), 20.0)
+    depth = None if h[0] is None else h[3] - 0.5
+    ca, sa = round(cos(radians(pad.angle_deg)), 12), round(sin(radians(pad.angle_deg)), 12)   # cos(90) is 6e-17, not 0: BVHTree.ray_cast
+    u, v = Vector((ca, sa, 0.0)), Vector((-sa, ca, 0.0))         # misses along a direction with a tiny negative part (first Task 6 build)
+    zm = lp + layout.PAD_POCKET / 2
+
+    def chord(c, d):
+        hits = [bvh.ray_cast(c, s * d, 200.0) for s in (-1.0, 1.0)]
+        return None if any(q[0] is None for q in hits) else round(hits[0][3] + hits[1][3], 3)
+    if pad.kind == 'oval':
+        c = Vector((pad.x, pad.y, zm))
+        return depth, dict(length=chord(c, u), width=chord(c, v))
+    r, e = layout.BEAN_W / 2, layout.BEAN_L / 2 - layout.BEAN_W / 2
+    o = Vector((pad.x, pad.y, zm))
+    return depth, dict(length=chord(o + v * r, u), end_left=chord(o - u * e + v * r, v), end_right=chord(o + u * e + v * r, v),
+                       waist=chord(o + v * (layout.BEAN_WAIST / 2), v))
+
+
 def check_pad_lands(head, pads):
-    """raise if a land overhangs its face (a ray square to it, just outside its outline, meets no face FACE_GAP behind the
-    MDF), or if a pocket is not PAD_POCKET deep; then count vertices left inside the block outside the lands' footprints"""
+    """raise if a land overhangs the floor (a ray up from 0.5 mm under the land plane, 0.3 mm outside its outline, meets no face
+    FACE_GAP behind the MDF), if a pocket is not PAD_POCKET deep or its outline not the pad's plus PAD_CLEAR; then count vertices left
+    inside the cut's tool outside the lands' footprints"""
     bvh = part_bvh(head)
-    (pa, pb), (la, lb) = pad_sizes()
+    lp = layout.land_plane('top')
     out, e = [], 0.05
     for pad in pads:
-        C, n, ea, eb = pad_frame(pad)
-        for i in range(24):
-            t = 2 * pi * i / 24
-            q = C + ea * ((la + 0.3) * cos(t)) + eb * ((lb + 0.3) * sin(t)) - n * 0.5
-            h = bvh.ray_cast(q, n, 20.0)
+        for q in layout.pad_outline(pad, layout.PAD_CLEAR + layout.LAND_MARGIN + 0.3)[::2]:
+            h = bvh.ray_cast(Vector((q[0], q[1], lp - 0.5)), Vector((0.0, 0.0, 1.0)), 20.0)
             if h[0] is None or h[3] > layout.FACE_GAP + e:
-                raise RuntimeError('pad %s: its land overhangs the face at %s (face %s mm behind the MDF)'
-                                   % (pad.name, tuple(round(c, 1) for c in q), None if h[0] is None else round(h[3], 2)))
-        h = bvh.ray_cast(C - n * 0.5, n, 20.0)
-        depth = None if h[0] is None else h[3] - 0.5
+                raise RuntimeError('pad %s: its land overhangs the floor at (%.1f, %.1f) (face %s mm behind the MDF)'
+                                   % (pad.name, q[0], q[1], None if h[0] is None else round(h[3], 2)))
+        depth, chords = pocket_measure(bvh, pad)
         if depth is None or abs(depth - layout.PAD_POCKET) > e:
             raise RuntimeError('pad %s: pocket %s mm deep, %.1f wanted' % (pad.name, depth, layout.PAD_POCKET))
-        hx = abs(ea.x) * la + abs(eb.x) * lb                          # the land's half-width along X
-        out.append(dict(name=pad.name, face=pad.face, along=pad.along, centre=[round(c, 3) for c in C],
-                        land_plane=layout.land_plane(pad.face), pocket_depth_mm=round(depth, 3), land_on_face=True,
-                        pocket_mm=[2 * pa, 2 * pb], land_mm=[2 * la, 2 * lb], land_x_mm=[round(C.x - hx, 2), round(C.x + hx, 2)]))
-    b, e2 = layout.block(), 0.01
-
-    def in_land(v):
-        for pad in pads:
-            C, n, ea, eb = pad_frame(pad)
-            d = v - C
-            if ((d.dot(ea) / (la + 0.1)) ** 2 + (d.dot(eb) / (lb + 0.1)) ** 2 <= 1.0 and -e2 <= d.dot(n) <= layout.LAND_PROUD + e2):
-                return True
-        return False
-    left = [v.co for v in head.data.vertices
-            if b['x0'] + e2 < v.co.x < b['x1'] - e2 and v.co.y > b['y0'] + e2 and v.co.z < b['z1'] - e2 and not in_land(v.co)]
-    if left:
-        raise RuntimeError('pads: %d head vertices inside the block outside the lands, e.g. %s' % (len(left), tuple(round(c, 2) for c in left[0])))
+        c2 = 2 * layout.PAD_CLEAR
+        want = (dict(length=layout.PAD_L + c2, width=layout.PAD_W + c2) if pad.kind == 'oval' else
+                dict(length=layout.BEAN_L + c2, end_left=layout.BEAN_W + c2, end_right=layout.BEAN_W + c2, waist=layout.BEAN_WAIST + c2))
+        if any(chords[k] is None or abs(chords[k] - w) > 0.02 for k, w in want.items()):
+            raise RuntimeError('pad %s: pocket %s, %s wanted' % (pad.name, chords, want))
+        area, cx, cy = layout.outline_area_centre(layout.pad_outline(pad))
+        land = layout.pad_outline(pad, layout.PAD_CLEAR + layout.LAND_MARGIN)
+        out.append(dict(name=pad.name, kind=pad.kind, x=round(pad.x, 4), y=round(pad.y, 4), angle_deg=pad.angle_deg,
+                        centre=[round(cx, 3), round(cy, 3), lp], area_mm2=round(area, 1), land_plane=lp,
+                        pocket_depth_mm=round(depth, 3), pocket_mm=chords, land_on_face=True,
+                        land_x_mm=[round(float(land[:, 0].min()), 2), round(float(land[:, 0].max()), 2)]))
+    e2 = 0.01
+    lands = [layout.pad_outline(pad, layout.PAD_CLEAR + layout.LAND_MARGIN + 0.1) for pad in pads]
+    V = np.array([v.co[:] for v in head.data.vertices])
+    sel = np.flatnonzero(in_cut_tool(V, e2))
+    on = (V[sel, 2] >= lp - e2) & (V[sel, 2] <= lp + layout.LAND_PROUD + e2)
+    in_land = np.zeros(len(sel), bool)
+    for land in lands:
+        in_land |= _inside_np(V[sel, :2], land)
+    left = sel[~(on & in_land)]
+    if len(left):
+        raise RuntimeError('pads: %d head vertices inside the cut\'s tool outside the lands, e.g. %s' % (len(left), tuple(round(c, 2) for c in V[left[0]])))
     return out, len(left)
 
 
@@ -1788,18 +1656,13 @@ def surface_points(ob, step=0.5, keep=None):
 
 
 def feature_gaps(cutters):
-    """least distance from every pad pocket (layout.PADS) to every cutter (the feet's slots, head revision Task 4) and to the lowest
-    magnet's channel; raise under 3 mm. Returns the least, and each (pad, cutter) pair's distance"""
-    (pa, pb), _ = pad_sizes()
-    pk = next(q for q in GUARD_REPORT['pockets'] if q['azimuth_deg'] == 200.0)
-    P, n, t, ec, er = guard_frame(200.0); w = -n
-    s_end = pk['pocket_end_behind_tangent_plane_mm']
-    ch = tilted_cylinder('ch200', P, w, t, ec, MAG_POCKET_D / 2, s_end, s_end + pk['channel_after_cut_mm'] + 2.0)
-    others = [(c.name, part_bvh(c)) for c in cutters + [ch]]
+    """least distance from every pad pocket (layout.PADS) to every cutter (the studs' holes, head revision Task 4); raise under 3 mm.
+    Returns the least, and each (pad, cutter) pair's distance"""
+    lp = layout.land_plane('top')
+    others = [(c.name, part_bvh(c)) for c in cutters]
     worst, pairs = (99.0, None, None), {}
     for pad in layout.PADS:
-        C, nn, ea, eb = pad_frame(pad)
-        pp = ellipse_prism('gp_' + pad.name, C, nn, ea, eb, pa, pb, -1.0, layout.PAD_POCKET)
+        pp = outline_prism('gp_' + pad.name, layout.pad_outline(pad, layout.PAD_CLEAR), lp - 1.0, lp + layout.PAD_POCKET)
         pts = surface_points(pp)
         for (name, ob) in others:
             d = min(ob.find_nearest(q)[3] for q in pts)
@@ -1807,7 +1670,6 @@ def feature_gaps(cutters):
             if d < worst[0]:
                 worst = (d, pad.name, name)
         me = pp.data; bpy.data.objects.remove(pp); bpy.data.meshes.remove(me)
-    me = ch.data; bpy.data.objects.remove(ch); bpy.data.meshes.remove(me)
     if worst[0] < 3.0:
         raise RuntimeError('pad %s: only %.2f mm to %s (3 wanted)' % (worst[1], worst[0], worst[2]))
     print('FEATURE GAPS', worst)
@@ -1816,8 +1678,8 @@ def feature_gaps(cutters):
 
 # ============================== the base plate, the feet and the scoops (head revision 2026-12-22, Task 4; design §2) ==============
 # The head stands on an 8 mm base plate on the box top (layout.plate), bolted by four studs outside the bubble (layout.STUDS) through
-# 8 x 16 slots, each with a rubber washer, a steel washer and a nut (layout.NUT_STACK) turned with a 10 mm open-end spanner from the
-# box's side (layout.SPANNER). The plate stops INSIDE_OUTER inside the bubble's outside, so the bubble's air stays air and its floor
+# their holes (layout.STUD_HOLES: a round hole, a slot across, two slots along Y), each with a rubber washer, a steel washer and a nut
+# (layout.NUT_STACK) turned with a 10 mm open-end spanner from the box's side (layout.SPANNER). The plate stops INSIDE_OUTER inside the bubble's outside, so the bubble's air stays air and its floor
 # 6 mm; behind the floor's end, where the bubble's underside rises above the plate, the space between them is filled (FILL_X either
 # side of the axis), and the seam face lies flat on the bed. At the front feet the bubble's flanks come within the spanner's reach:
 # a scoop dents each (layout.scoop_face_x, SCOOP_HALF, scoop_top_z), with a wall WALL thick, square to each of its faces, behind it.
@@ -1828,13 +1690,28 @@ def feature_gaps(cutters):
 # spanner), the study that sized them.
 FILL_X, FILL_Y0 = 60.0, 50.0     # the fill: X +-60 (ruling T4-q6), from Y 50 (the underside rises above the plate behind about 62 at x 60)
 INSIDE_OUTER = 3.0               # the plate, its fill and the scoops' walls stop this far inside the bubble's outside
-PLATE_FRONT_IN = 1.5             # the plate starts this far behind the front contact face, inside the flower (ruling T4-q7)
+PLATE_FRONT_IN = 1.5             # the plate starts this far behind the cut's front plane: at the baffle face (ruling T4-q7)
+PLATE_BELOW = 2.0                # the plate is made this far down into the block, which the cut then takes: the floor is one face
 SCOOP_BOUND_OVER_BUBBLE = 2.0    # ruling T4-q4b: the scoops cut this far past the bubble's outside and no further, so the petals'
-                                 # support cones stay whole (T4-q4); 2, not 1: clears the foot of their blend round, 6.23 mm from the spanner
+                                 # support cones stay whole (T4-q4); 2, not 1: clears the foot of their blend round, 6.23 mm from the spanner.
+                                 # Since the Q head the cut also stops short of Q's nose (scoop_trim)
+# the scoops stop short of Q's nose (ruling on the scoop clash, 2026-12-25, option B). Q's nose sits on the bubble where the scoops'
+# 45-degree roofs run up it; cut 2 mm past the bubble there, the scoops took the first 2 mm of the nose (1.52 cm3 a side) and left the
+# rest hanging over an air slot (14 of the audit's rays met a second layer of plastic). So each cut ends where, round the axis, Q's
+# back comes near the bubble: everything ahead of Y(d) stays, d being the angle from the nearest petal tip (scoop_trim). That covers
+# the nose's whole shadow towards the axis (no lip, no slot) and keeps SCOOP_Q_CLEAR from Q's back; the trim face is radial, so it
+# never undercuts what stays. Printed nose up (-Y up) that face looks down: it must climb towards the tip by SCOOP_TRIM_SLOPE or more
+# round the axis to stand 45 degrees or steeper. Grown by 2 mm alone, Q's solid would have left the dent running on under a 2 mm
+# skin and the nose: the same second layer
+SCOOP_Q_CLEAR = 2.2              # mm: Q_BACK_CLEAR (2.0) plus 0.2 for the facets of the cutter and the head
+SCOOP_TRIM_SLOPE = 2.3           # mm a degree: 45 degrees in print out to r 131.8 (the scoops reach r 127.4, the belly plus the bound)
+SCOOP_TRIM_R = [60.0, 75.0] + [90.0 + 2.0 * i for i in range(26)] + [160.0]    # the trim face's points along each radius: 2 mm apart
+                                 # where the cut reaches (a facet's slope round the axis is measured at its outer radius)
+SCOOP_TRIM = {}                  # scoop_trim()'s table, made once
 SCOOP_X_OUT = 150.0              # the scoops' convex pieces reach this far out in X (the belly's outside is at 125.4)
 SPANNER_GRID = 0.5               # the spanner's swept region is sampled on this grid
 SPANNER_REAR_MESH_MIN = 20.0     # ruling D: the rear feet's room to the head's mesh alone, at least (the spec's 5 mm is with the cables)
-SEAT_STEP = 0.25                 # the flat seat round each slot is walked out in these steps
+SEAT_STEP = 0.25                 # the flat seat round each stud's hole is walked out in these steps
 
 
 def bubble_offset(name, d):
@@ -1854,16 +1731,42 @@ def plate_outline(y0):
     return [(-x, y0), (x, y0)] + arc(x - r, y1 - r, 0.0) + arc(-x + r, y1 - r, 90.0)
 
 
+def q_ahead(name, back_off=layout.PLATE_TRIM_IN):
+    """the space in front of Q's front moved back_off into the nose (square to the front), as a closed solid: one outline a degree,
+    from the axis out to r 300 and forward to Y -400; beyond the widest point it is bounded by the plane back_off behind it"""
+    ths = [radians(k) for k in range(360)]
+    cols = []
+    for th in ths:
+        f = qp.profile(th, 200, BACK_N)[0]                                # (r, y), the seam -> the widest point
+        t = np.gradient(f, axis=0)
+        t /= np.hypot(t[:, 0], t[:, 1])[:, None]
+        g = f + back_off * np.c_[-t[:, 1], t[:, 0]]                       # into the nose: +Y on the flat, -r at the widest point
+        yw, rw = float(f[-1, 1]), float(f[-1, 0])
+        cols.append([(-400.0, 0.0, 'a'), (-400.0, 300.0, 'a'), (yw + back_off, 300.0, 'a'), (yw + back_off, rw - back_off, 'a')] +
+                    [(float(y), float(r), 'a') for r, y in g[::-1]] + [(float(g[0, 1]), 0.0, 'a')])
+    ob = column_mesh(name, cols, ths, Z4, -1.0)
+    drop_loose(ob)
+    return ob
+
+
 def base_plate(head):
-    """unite the base plate and the fill behind the floor's end with the head (both outside the bubble's air), and measure them"""
+    """unite the base plate and the fill behind the floor's end with the round head, before the cut (both outside the bubble's air):
+    the plate from PLATE_BELOW under the floor's plane, which the cut takes, to its top, trimmed to Q's front (layout.PLATE_TRIM_IN
+    inside it) and to the corner cuts (spec §3 and §4; layout.PLATE_CORNER_IN). check_plate measures them after the cut"""
     p = layout.plate()
     z0, z1 = layout.FLOOR_Z, layout.FLOOR_Z + p['t']
     ring = plate_outline(p['y0'] + PLATE_FRONT_IN)
-    plate = sweep_mesh('base_plate', [[(x, y, z) for (x, y) in ring] for z in (z0, z1)])
+    plate = sweep_mesh('base_plate', [[(x, y, z) for (x, y) in ring] for z in (z0 - PLATE_BELOW, z1)])
     boolean(plate, box_mesh('plate_fill', (-FILL_X, FILL_Y0, z1 - 1.0), (FILL_X, layout.Y_SEAM, Z4)), 'UNION')
     boolean(plate, bubble_offset('plate_air', INSIDE_OUTER), 'DIFFERENCE')
+    boolean(plate, q_ahead('plate_q_trim'), 'DIFFERENCE')
+    for side in (-1, 1):
+        n, d = layout.corner_cut(side, layout.BOX_W)
+        planes = [(tuple(-float(c) for c in n), -(d + layout.FACE_GAP - layout.PLATE_CORNER_IN)), ((1.0, 0.0, 0.0), 300.0),
+                  ((-1.0, 0.0, 0.0), 300.0), ((0.0, 1.0, 0.0), 300.0), ((0.0, -1.0, 0.0), 300.0), ((0.0, 0.0, 1.0), z1 + 5.0),
+                  ((0.0, 0.0, -1.0), -(z0 - PLATE_BELOW - 5.0))]
+        boolean(plate, halfspace_solid('plate_corner%d' % (side + 1), planes), 'DIFFERENCE')
     boolean(head, plate, 'UNION')
-    return check_plate(head)
 
 
 def check_plate(head):
@@ -1875,7 +1778,7 @@ def check_plate(head):
     up, down = Vector((0.0, 0.0, 1.0)), Vector((0.0, 0.0, -1.0))
     z0 = layout.FLOOR_Z
     t = []
-    for x in (-110.0, 110.0):                     # beside the feet, clear of the slots, the pads and the scoops
+    for x in (-110.0, 110.0):                     # beside the feet, clear of the holes, the pads and the scoops
         h1 = bvh.ray_cast(Vector((x, 30.0, z0 - 1.0)), up, 50.0)
         h2 = bvh.ray_cast(h1[0] + up * 1e-3, up, 50.0)
         t.append(h2[3] + 1e-3)
@@ -1928,10 +1831,105 @@ def scoop_piece(name, sx, xf, yf, off, z_lo):
     return halfspace_solid(name, planes)
 
 
+def tip_angle(x, z):
+    """degrees from the nearest petal tip (0 to 45) at the point (x, z) round the axis: Q repeats every 90 degrees, tips at 0"""
+    a = math.degrees(math.atan2(x, -(z - Z4)))
+    return abs((a + 45.0) % 90.0 - 45.0)
+
+
+def scoop_reach_y(theta, xf, yf):
+    """the forward-most Y a scoop's cut reaches at theta degrees from straight down on its side (its region beyond face, ends and
+    roof, above the plate's top, out to SCOOP_BOUND_OVER_BUBBLE past the bubble's outside; along each radius the outermost point
+    passes the planes first), or None"""
+    th, top = radians(theta), layout.FLOOR_Z + layout.PLATE_T
+    ys = np.arange(yf - 150.0, yf + 150.0, 0.05)
+    ro = np.interp(ys, SCOOP_TRIM['ys'], SCOOP_TRIM['ro']) + SCOOP_BOUND_OVER_BUBBLE
+    r = np.minimum(ro, (Z4 - top) / cos(th)) if cos(th) > 1e-9 else ro
+    x, z = r * sin(th), Z4 - r * cos(th)
+    ok = x >= np.max([c + ay * ys + b * z for (ay, b, c) in layout.scoop_facets(SCOOP_TRIM['xf'], yf, 0.0)], axis=0)
+    return float(ys[ok].min()) if ok.any() else None
+
+
+def scoop_trim(step=0.1):
+    """Y(d), d the angle from the nearest tip (0 to 45 degrees, every step): the scoops' cuts keep behind it (made once, in SCOOP_TRIM).
+    First, where Q's back last stands more than 0.05 mm off the bubble (as q_back_points counts it), y_sep(d); then the envelope of
+    circles SCOOP_Q_CLEAR round those points, on the bubble's outside unrolled; then, from where a scoop first reaches ahead of
+    that envelope (the anchor, half a degree before) towards the tip, raised to climb at least SCOOP_TRIM_SLOPE a degree"""
+    if SCOOP_TRIM:
+        return SCOOP_TRIM
+    ys = np.arange(-130.0, layout.Y_SEAM + 2.0, 0.02)
+    ro = np.array([head_outer_r(float(y)) for y in ys])
+    d = np.arange(0.0, 45.0 + 1e-9, step)
+    sep, rsep = [], []
+    for a in d:
+        back = qp.profile(radians(a), FRONT_N, 200)[1]               # n_back as q_back_points
+        off = back[:, 0] - np.interp(back[:, 1], ys, ro)
+        i = int(np.flatnonzero(off > 0.05).max())
+        sep.append(float(back[i, 1])); rsep.append(float(back[i, 0]))
+    sep, rsep = np.array(sep), np.array(rsep)
+    dm = np.r_[-d[:0:-1], d, 90.0 - d[-2::-1]]                         # mirrored about the tip and the gap
+    sm, rm = np.r_[sep[:0:-1], sep, sep[-2::-1]], np.r_[rsep[:0:-1], rsep, rsep[-2::-1]]
+    env = np.empty_like(d)
+    for i, a in enumerate(d):
+        w = rm * np.radians(np.abs(dm - a))
+        k = w < SCOOP_Q_CLEAR
+        env[i] = np.max(sm[k] + np.sqrt(SCOOP_Q_CLEAR ** 2 - w[k] ** 2))
+    SCOOP_TRIM.update(ys=ys, ro=ro, d=d, sep=sep, env=env, xf=layout.scoop_face_x())
+    yf = min(y for _, y in layout.STUDS)
+    reach = [(t, scoop_reach_y(t, SCOOP_TRIM['xf'], yf)) for t in np.arange(30.0, 90.0 + 1e-9, 0.25)]
+    first = [t for t, y in reach if y is not None and y <= float(np.interp(tip_angle(sin(radians(t)), Z4 - cos(radians(t))), d, env))]
+    if not first:
+        raise RuntimeError('scoop trim: the scoops reach nowhere near Q\'s nose (expected them to, on Q)')
+    d_a = min(45.0, 90.0 - min(first) + 0.5)                          # the anchor, as an angle from the tip
+    g = np.where(d <= d_a, env + SCOOP_TRIM_SLOPE * d, -np.inf)
+    run = np.maximum.accumulate(g[::-1])[::-1]                         # the largest of env(d') + slope d' over d <= d' <= d_a
+    Y = np.where(d <= d_a, run - SCOOP_TRIM_SLOPE * d, env)
+    Y = np.maximum.accumulate(Y[::-1])[::-1]                           # falling from the tip to the gap, raised where not (scoop_trim_x)
+    SCOOP_TRIM.update(Y=Y, anchor_deg=round(90.0 - d_a, 2), raised_max_mm=round(float((Y - env).max()), 2))
+    return SCOOP_TRIM
+
+
+def scoop_trim_y(x, z):
+    """Y(d) at the point (x, z) round the axis: ahead of it the scoops do not cut"""
+    t = scoop_trim()
+    return float(np.interp(tip_angle(x, z), t['d'], t['Y']))
+
+
+def scoop_trim_x(y, z):
+    """the |x| range (lo, hi) along the level line at (y, z) where a scoop may cut (behind Y(d)); empty when lo >= hi. Y falls from
+    the tip to the gap, so the line is open between the angles d* and 90 - d* from straight down"""
+    t = scoop_trim()
+    if y <= t['Y'][-1]:
+        return 0.0, 0.0
+    ds = float(np.interp(y, t['Y'][::-1], t['d'][::-1]))
+    return (Z4 - z) * tan(radians(ds)), ((Z4 - z) * tan(radians(90.0 - ds)) if ds > 1e-9 else float('inf'))
+
+
+def scoop_trim_solid(name):
+    """everything ahead of Y(d), from r 60 to 160, a quarter of a degree a column: subtracted from each scoop's cut"""
+    t = scoop_trim()
+    ths = [radians(0.25 * k) for k in range(1440)]
+    cols = []
+    for th in ths:
+        yq = float(np.interp(tip_angle(sin(th), Z4 - cos(th)), t['d'], t['Y']))
+        cols.append([(-300.0, SCOOP_TRIM_R[0], 'a')] + [(yq, r, 'a') for r in SCOOP_TRIM_R] + [(-300.0, SCOOP_TRIM_R[-1], 'a')])
+    return column_mesh(name, cols, ths, Z4, -1.0)
+
+
+def scoop_cut(name, sx, xf, yf):
+    """one scoop's cut: the region beyond its face, ends and roof, above the plate's top, out to SCOOP_BOUND_OVER_BUBBLE past the
+    bubble's outside, less what lies ahead of Y(d) (scoop_trim). Used by scoops() and by q_back_clearance()"""
+    cut = scoop_piece(name, sx, xf, yf, 0.0, layout.FLOOR_Z + layout.PLATE_T)
+    boolean(cut, bubble_offset(name + '_bound', -SCOOP_BOUND_OVER_BUBBLE), 'INTERSECT')
+    boolean(cut, scoop_trim_solid(name + '_q'), 'DIFFERENCE')
+    return cut
+
+
 def scoops(head):
     """dent the bubble at each front foot (design §2): first unite, inside the bubble, the band WALL deep behind the scoop's faces
     (from just above the box top, and INSIDE_OUTER inside the bubble's outside), then cut the region beyond the faces away, above
-    the plate's top and out to SCOOP_BOUND_OVER_BUBBLE past the bubble's outside. Measured afterwards (check_scoops)"""
+    the plate's top and out to SCOOP_BOUND_OVER_BUBBLE past the bubble's outside, behind Q's nose (scoop_cut). Measured afterwards
+    (check_scoops)"""
     xf = layout.scoop_face_x()
     y_front = min(y for _, y in layout.STUDS)
     fronts = [(x, y) for (x, y) in layout.STUDS if y == y_front]
@@ -1943,8 +1941,7 @@ def scoops(head):
     air_l = (volume(head) - v0) / 1e6
     before, taken = part_bvh(head), []
     for k, (x, y) in enumerate(fronts):
-        cut = scoop_piece('scoop%d' % k, copysign(1.0, x), xf, y, 0.0, layout.FLOOR_Z + layout.PLATE_T)
-        boolean(cut, bubble_offset('scoop_bound%d' % k, -SCOOP_BOUND_OVER_BUBBLE), 'INTERSECT')
+        cut = scoop_cut('scoop%d' % k, copysign(1.0, x), xf, y)
         v1 = volume(head)
         boolean(head, cut, 'DIFFERENCE')
         taken.append((v1 - volume(head)) / 1000.0)
@@ -1974,14 +1971,15 @@ def check_scoops(head, before, fronts, air_l, taken):
     take from the bubble, the wall between face and inner wall, the inner wall's steepest overhang in print (-Y up: an outward normal
     towards +Y faces the bed; Task 4, no more than 45 degrees inside the bubble), and the inner wall's least distance to the cage (its
     hub, ribs, bars, hoops, hooks and wool fins; Task 4 ruling 2: 3 mm); with the plastic each cut took (taken, cm3), and how much of
-    it lay outside the bubble (the foot of the petals' blend round, T4-q4b): along level lines in X through the head before the cut,
-    every 0.5 mm in Y and Z, from the bubble's outside out to the bound (ahead of Y_FIX: behind it the head's outside is the
-    bubble's). Raises where a limit is missed"""
+    it lay outside the bubble (T4-q4b): along level lines in X through the head before the cut, every 0.5 mm in Y and Z, from the
+    bubble's outside out to the bound, within 60 mm of the stud along Y (further away the scoop's 45-degree ends lie beyond the
+    bound), behind Q's nose (scoop_trim_x); and the trim face where each cut stops behind Q's nose: its faces (on Y(d)) and their
+    steepest overhang in print. Raises where a limit is missed"""
     xf, top = layout.scoop_face_x(), layout.FLOOR_Z + layout.PLATE_T
     me = head.data
     vs = [v.co.copy() for v in me.vertices]
-    face, wall = set(), set()
-    face_k, wall_k = [0] * len(fronts), [0] * len(fronts)        # the same, counted per front foot
+    face, wall, trim = set(), set(), set()
+    face_k, wall_k, trim_k = [0] * len(fronts), [0] * len(fronts), [0] * len(fronts)    # the same, counted per front foot
     for p in me.polygons:
         cs = [vs[i] for i in p.vertices]
         for k, (x, y) in enumerate(fronts):
@@ -1992,6 +1990,10 @@ def check_scoops(head, before, fronts, air_l, taken):
                 face.add(p.index); face_k[k] += 1
             elif all(c.z > layout.FLOOR_Z + 0.99 and abs(sx * c.x - layout.scoop_x(xf, y, c.y, c.z, WALL)) < 0.01 for c in cs):
                 wall.add(p.index); wall_k[k] += 1
+            elif all(c.z > top - 0.01 and abs(y - c.y) < 150.0 and sx * c.x >= layout.scoop_x(xf, y, c.y, c.z) - 0.01 and
+                     abs(c.y - scoop_trim_y(c.x, c.z)) < 0.02 for c in cs):
+                trim.add(p.index); trim_k[k] += 1
+    trim_over = max((math.degrees(math.asin(max(0.0, min(1.0, me.polygons[i].normal.y)))) for i in trim), default=None)
     # each scoop is there as far as its cut reached (ruling T7-q2: the guard was 10 faces of each, a count tuned at box width 260 that
     # refused W 300's small scoop): a cut that took plastic left faces on its scoop's planes ...
     gone = ['foot (%g, %g): its cut took %.2f cm3 and left no face on its planes' % (f[0], f[1], t)
@@ -2042,14 +2044,15 @@ def check_scoops(head, before, fronts, air_l, taken):
     outside = []
     for (x, y) in fronts:
         sx, v = copysign(1.0, x), 0.0
-        for yy in np.arange(y - 60.0 + 0.25, Y_FIX, 0.5):
+        for yy in np.arange(y - 60.0 + 0.25, y + 60.0, 0.5):
             ro = bubble.outer_r(yy)
             for zz in np.arange(top + 0.25, Z4, 0.5):
                 dz = zz - Z4
                 if abs(dz) >= ro:
                     continue
-                x0 = max(sqrt(ro * ro - dz * dz), layout.scoop_x(xf, y, yy, zz))
-                x1 = sqrt((ro + SCOOP_BOUND_OVER_BUBBLE) ** 2 - dz * dz)
+                lo, hi = scoop_trim_x(yy, zz)
+                x0 = max(sqrt(ro * ro - dz * dz), layout.scoop_x(xf, y, yy, zz), lo)
+                x1 = min(sqrt((ro + SCOOP_BOUND_OVER_BUBBLE) ** 2 - dz * dz), hi)
                 if x1 > x0:
                     v += solid_in_x(before, sx, yy, zz, x0, x1) * 0.25
         outside.append(v / 1000.0)
@@ -2059,12 +2062,17 @@ def check_scoops(head, before, fronts, air_l, taken):
                deepest_mm=round(deep, 2), deepest_at=deep_at, air_l=round(air_l, 4),
                wall_min_mm=None if t_min is None else round(t_min, 3), inner_overhang_max_deg=None if over is None else round(over, 3),
                to_cage_mm=None if cage is None else round(cage, 2), to_cage_at=cage_at, cage_pieces=len(pieces),
-               taken_cm3=[round(t, 2) for t in taken], outside_bubble_cm3=[round(v, 3) for v in outside])
+               taken_cm3=[round(t, 2) for t in taken], outside_bubble_cm3=[round(v, 3) for v in outside],
+               q_trim=dict(clear_mm=SCOOP_Q_CLEAR, slope_mm_per_deg=SCOOP_TRIM_SLOPE, anchor_deg=SCOOP_TRIM['anchor_deg'],
+                           raised_max_mm=SCOOP_TRIM['raised_max_mm'], faces_each=trim_k,
+                           overhang_max_deg=None if trim_over is None else round(trim_over, 3)))
     problems = []
     if cage is not None and cage < 3.0:
         problems.append('the inner wall comes %.2f mm from the cage (%s; 3 wanted)' % (cage, cage_at))
     if over is not None and over > 45.5:
         problems.append('the inner wall overhangs %.2f degrees in print (45 at most)' % over)
+    if trim_over is not None and trim_over > 45.5:
+        problems.append('the face behind Q\'s nose overhangs %.2f degrees in print (45 at most)' % trim_over)
     if t_min is not None and t_min < WALL - 0.25:
         problems.append('the wall behind the face is %.2f mm (%.2f wanted)' % (t_min, WALL - 0.25))
     if problems:
@@ -2072,32 +2080,33 @@ def check_scoops(head, before, fronts, air_l, taken):
     return rep
 
 
-def stadium_mesh(name, x, y, w, l, z0, z1, n=16):
-    """a slot w wide (along X) and l long (along Y) round (x, y), from z0 to z1: two half circles joined by straight sides"""
-    r, h = w / 2, (l - w) / 2
-    ring = ([(x + r * cos(pi * i / n), y + h + r * sin(pi * i / n)) for i in range(n + 1)] +
-            [(x + r * cos(pi + pi * i / n), y - h + r * sin(pi + pi * i / n)) for i in range(n + 1)])
-    return sweep_mesh(name, [[(a, b, z) for (a, b) in ring] for z in (z0, z1)])
-
-
-def in_slot(x, y, sx, sy, margin=0.0):
-    """whether (x, y) lies in the stud's slot round (sx, sy), grown by margin"""
-    r, h = layout.SLOT_W / 2 + margin, (layout.SLOT_L - layout.SLOT_W) / 2
-    return hypot(x - sx, max(0.0, abs(y - sy) - h)) <= r
+def hole_mesh(name, sx, sy, z0, z1, n=16):
+    """the hole of the stud at (sx, sy) (layout.STUD_HOLES), from z0 to z1: a round hole, or a slot (two half circles joined by straight
+    sides, its long side along X or Y); a vertex at each end of both axes, where feet() measures it"""
+    a, b = layout.hole_size(layout.stud_key(sx, sy))
+    r, h = min(a, b) / 2, abs(a - b) / 2
+    if not h:
+        return cylinder(name, sx, sy, r, z0, z1, 2 * n)
+    ux, uy = (1.0, 0.0) if a > b else (0.0, 1.0)
+    ring = []
+    for sg in (1.0, -1.0):                                                 # one half circle round each end, turning counter-clockwise
+        t0 = atan2(sg * uy, sg * ux) - pi / 2
+        ring += [(sx + sg * h * ux + r * cos(t0 + pi * i / n), sy + sg * h * uy + r * sin(t0 + pi * i / n)) for i in range(n + 1)]
+    return sweep_mesh(name, [[(x, y, z) for (x, y) in ring] for z in (z0, z1)])
 
 
 def feet(head):
-    """cut each stud's slot (layout.SLOT_W x SLOT_L, its long side along Y) through the plate, and measure each foot on the head: the
-    slot, the flat seat round it (out to where a ray down from 0.5 mm above the plate's top no longer meets the plate's top at once,
+    """cut each stud's hole (layout.STUD_HOLES: a round hole front left, a slot across front right, slots along Y at the rear) through
+    the plate, and measure each foot on the head: the hole (its size along X and along Y), the flat seat round it (out to where a ray down from 0.5 mm above the plate's top no longer meets the plate's top at once,
     or the nut stack's height above it is not clear), whether a level ray from the nut's top outward, towards the box's side, meets no
     plastic (in_the_open, ruling T4-q1), and whether a ray straight up from it meets none (seen_from_above: the rear nuts). Returns
-    the feet and the slots' cutters (for feature_gaps; the caller removes them). Raises where a foot misses a limit"""
+    the feet and the holes' cutters (for feature_gaps; the caller removes them). Raises where a foot misses a limit"""
     z0, z1 = layout.FLOOR_Z, layout.FLOOR_Z + layout.PLATE_T
     y_front = min(y for _, y in layout.STUDS)
     names = ['%s_%s' % ('front' if y == y_front else 'rear', 'left' if x < 0 else 'right') for (x, y) in layout.STUDS]
     cutters = []
     for (x, y), nm in zip(layout.STUDS, names):
-        c = stadium_mesh('slot_' + nm, x, y, layout.SLOT_W, layout.SLOT_L, z0 - 1.0, z1 + 1.0)
+        c = hole_mesh('hole_' + layout.stud_key(x, y), x, y, z0 - 1.0, z1 + 1.0)
         boolean(head, c, 'DIFFERENCE', keep_tool=True)
         cutters.append(c)
     bvh = part_bvh(head)
@@ -2107,7 +2116,8 @@ def feet(head):
     out, problems = [], []
     for (x, y), nm in zip(layout.STUDS, names):
         zm = Vector((x, y, z0 + layout.PLATE_T / 2))
-        slot = dict(w=round(sum(bvh.ray_cast(zm, Vector((s, 0.0, 0.0)), 50.0)[3] for s in (-1.0, 1.0)), 2),
+        kind = layout.STUD_HOLES[layout.stud_key(x, y)][0]
+        hole = dict(kind=kind, w=round(sum(bvh.ray_cast(zm, Vector((s, 0.0, 0.0)), 50.0)[3] for s in (-1.0, 1.0)), 2),
                     l=round(sum(bvh.ray_cast(zm, Vector((0.0, s, 0.0)), 50.0)[3] for s in (-1.0, 1.0)), 2))
         flat = 99.0
         for k in range(72):
@@ -2115,18 +2125,19 @@ def feet(head):
             rho = SEAT_STEP
             while rho < 40.0:
                 q = Vector((x + rho * cos(a), y + rho * sin(a), z1 + 0.5))
-                if not in_slot(q.x, q.y, x, y, 0.3):
+                if not layout.in_stud_hole(q.x, q.y, x, y, 0.3):
                     h, hu = bvh.ray_cast(q, down, 1.0), bvh.ray_cast(q, up, stack)
                     if h[0] is None or abs(h[3] - 0.5) > 0.02 or h[1].z < 0.99 or hu[0] is not None:
                         break
                 rho += SEAT_STEP
             flat = min(flat, rho - SEAT_STEP)
         top = Vector((x, y, nut_top))
-        f = dict(name=nm, x=x, y=y, slot=slot, seat_flat_d_mm=round(2 * flat, 2), nut_top_z=round(nut_top - Z4, 3),
+        f = dict(name=nm, x=x, y=y, hole=hole, seat_flat_d_mm=round(2 * flat, 2), nut_top_z=round(nut_top - Z4, 3),
                  in_the_open=bvh.ray_cast(top, Vector((copysign(1.0, x), 0.0, 0.0)), 1000.0)[0] is None,
                  seen_from_above=bvh.ray_cast(top, up, 1000.0)[0] is None)
         out.append(f)
-        if abs(slot['w'] - layout.SLOT_W) > 0.02 or abs(slot['l'] - layout.SLOT_L) > 0.02 or f['seat_flat_d_mm'] < 22.0 or not f['in_the_open']:
+        hw, hl = layout.hole_size(layout.stud_key(x, y))
+        if abs(hole['w'] - hw) > 0.02 or abs(hole['l'] - hl) > 0.02 or f['seat_flat_d_mm'] < 22.0 or not f['in_the_open']:
             problems.append(str(f))
     if problems:
         raise RuntimeError('feet: ' + '; '.join(problems))
@@ -2183,7 +2194,7 @@ def check_spanner(head, obstacles):
     """the spanner's room round each nut (review focus 4; ruling D, T4-q5), measured in each of the three band planes
     (layout.spanner_band) on the head's section there: the least distance from the spanner's swept region to the head's mesh (a
     sample inside the plastic counts 0) and to the obstacles ((a, b, r): segments with a radius, Task 5's cable routes), and how far
-    the plate's top lies under the lowest plane, beside the slot. One entry per stud, in layout.STUDS order. Raises under the
+    the plate's top lies under the lowest plane, beside the hole. One entry per stud, in layout.STUDS order. Raises under the
     spanner's margin (spec §2: 5 mm), with the plate's top less than 2 mm under the band, or where a rear foot's room to the mesh
     alone is under SPANNER_REAR_MESH_MIN (ruling D)"""
     band = layout.spanner_band()
@@ -2213,7 +2224,7 @@ def check_spanner(head, obstacles):
                 if d[i] < g_obs:                  # and where: the spanner's point nearest the obstacle (final review 2026-12-22, M3)
                     g_obs, at_obs = float(d[i]), [round(float(Q[i, 0]), 1), round(float(Q[i, 1]), 1), round(z - Z4, 1)]
         below = min(bvh.ray_cast(Vector((p[0], p[1], band[0])), Vector((0.0, 0.0, -1.0)), 50.0)[3]
-                    for p in P[np.hypot(P[:, 0] - xn, P[:, 1] - yn) <= S['head_r']][::7] if not in_slot(p[0], p[1], xn, yn, 0.5))
+                    for p in P[np.hypot(P[:, 0] - xn, P[:, 1] - yn) <= S['head_r']][::7] if not layout.in_stud_hole(p[0], p[1], xn, yn, 0.5))
         gap, rear = min(g_mesh, g_obs), yn > min(y for _, y in layout.STUDS)
         e = dict(spanner_gap_mesh_mm=round(g_mesh, 2), spanner_gap_mm=round(gap, 2), spanner_gap_at=at,
                  spanner_gap_cable_mm=round(g_obs, 2), spanner_gap_cable_at=at_obs,
@@ -2617,7 +2628,7 @@ def cable_routes():
 def check_cable_routes(parts, guide):
     """each route in the open (Task 5 ruling 3), every leg of it (cable_paths): beyond its mouth, CABLE_ROUTE_CLEAR from the parts
     (the head: plate, scoops, feet and bubble, with the tail), its own pipe's faces aside (it leaves through the mouth's face: it
-    must point away from the boss), and clear of every stud's slot through the plate; every leg but the last (the drop into its
+    must point away from the boss), and clear of every stud's hole through the plate; every leg but the last (the drop into its
     channel) as far from the cable guide. Fills route_clear_mm (the parts) and route_clear_guide_mm, the route's points and its
     bends (at the mouth, against the pipe's axis; at each point after it, the last the turn down into the channel) into the
     report's pipe_list; raises where a limit is missed"""
@@ -2645,8 +2656,8 @@ def check_cable_routes(parts, guide):
                     gclear = min(gclear, gtree.find_nearest(p)[3] - rr)
                 if layout.FLOOR_Z - rr <= p.z <= layout.FLOOR_Z + layout.PLATE_T + rr:
                     for sx, sy in layout.STUDS:
-                        if in_slot(p.x, p.y, sx, sy, rr):
-                            problems.append('route %g: crosses the slot at (%g, %g)' % (f['az'], sx, sy))
+                        if layout.in_stud_hole(p.x, p.y, sx, sy, rr):
+                            problems.append('route %g: crosses the stud hole at (%g, %g)' % (f['az'], sx, sy))
         bends = [round(math.degrees(math.acos(max(-1.0, min(1.0, dirs[i].dot(dirs[i + 1]))))), 1) for i in range(len(dirs) - 1)]
         e.update(route_clear_mm=round(clear, 2), route_clear_at=at, route_clear_guide_mm=round(gclear, 2), route_entry_bend_deg=bends[-1],
                  route_to_xy=[float(P[-1][0]), float(P[-1][1])],
@@ -2793,7 +2804,6 @@ def bubble_shape(head):
     belly = bubble.belly()[1]
     return dict(outer_tip_y=round(t['outer_tip_y'], 2), inner_end_y=round(t['inner_end_y'], 2), belly_outer_d=round(2 * belly, 2),
                 seam_opening_d=round(2 * bubble.inner_r(layout.Y_SEAM), 2), seam_outer_d=round(2 * bubble.outer_r(layout.Y_SEAM), 2),
-                rib_foot_yr=[round(c, 2) for c in RIB_FOOT],
                 socket=dict(y0=round(min(ends), 3), y1=round(max(ends), 3), r=round(sum(bore) / len(bore), 3)),
                 scale=bubble.S, keep_r=bubble.KEEP_R, cage=dict(base_y=round(Y_CAGE_BASE, 3), apex_y=round(Y_APEX, 3),
                                                                  rib_rear_y=round(SOCKET_Y0 - RIB_REAR_CLEAR, 3),
@@ -3220,22 +3230,30 @@ def check_seam(head, tail):
 
 # ============================== the bubble's air and the head's balance (plan Task 8, design §14) ==============================
 # The hardware: the gel pads, and the four studs with their inserts, washers and nuts. Plan Task 8 counted them as one lump, 0.15 kg with
-# 6 pads, at Y 0; the head revision has 8 pads (layout.PADS) and the studs at Y 0 and 90 (layout.STUDS), so each kind now sits at its
-# parts' own centre (Task 6, coordinator's fix). A pad is TL v2's oval silicone, layout's PAD_L x PAD_W x PAD_T (1.26 cm3) at about
-# 1.1 g/cm3: 1.38 g. The stud sets keep the plan's lump less its six pads (35.4 g each); the design gives their sizes, not their masses.
-PAD_KG = pi / 4 * layout.PAD_L * layout.PAD_W * layout.PAD_T * 1.1e-6
-HARDWARE_KG = 0.15 + (len(layout.PADS) - 6) * PAD_KG                       # 0.1528 kg: the plan's lump with 8 pads
-STUD_SET_KG = (HARDWARE_KG - len(layout.PADS) * PAD_KG) / len(layout.STUDS)
+# 6 pads, at Y 0; the studs stand at Y 0 and 90 (layout.STUDS) and the pads where layout.PADS has them, so each kind sits at its parts'
+# own centre (Task 6, coordinator's fix). A pad is silicone gel 2 mm thick (PAD_T) at about 1.1 g/cm3, its mass its outline's area
+# times that: a 32 x 26 oval 1.44 g, the bean 4.20 g (Q head, plan Task 6: seven pads, 12.8 g). The stud sets keep the plan's lump less
+# its six TL v2 pads (32 x 25 ovals, 1.38 g each): 35.4 g each; the design gives their sizes, not their masses.
+GEL_KG_MM3 = 1.1e-6
+STUD_SET_KG = (0.15 - 6 * pi / 4 * 32.0 * 25.0 * layout.PAD_T * GEL_KG_MM3) / 4
+
+
+def pads_kg():
+    """the seven pads' mass: their outlines' area times PAD_T of gel"""
+    return layout.pads_area_centre()[0] * layout.PAD_T * GEL_KG_MM3
+
+
+HARDWARE_KG = len(layout.STUDS) * STUD_SET_KG + pads_kg()     # follows layout.PADS (0.1545 kg with the seven)
 
 
 def hardware_items():
-    """the pads and the stud sets as two mass items, each at its parts' centre (x, y, z): a pad on the floor face (top pads, at
-    layout.FLOOR_Z) or on the front contact face (layout.FRONT_Y); a stud set on the floor face, between the box top and the plate's top,
-    where its nut stack sits over the insert and the stud in the box"""
-    pads = [(p.x, p.u, layout.FLOOR_Z) if p.face == 'top' else (p.x, layout.FRONT_Y, p.u) for p in layout.PADS]
+    """the pads and the stud sets as two mass items, each at its parts' centre (x, y, z): the pads at their outlines' area centre on
+    the floor face (layout.FLOOR_Z); a stud set on the floor face, between the box top and the plate's top, where its nut stack sits
+    over the insert and the stud in the box"""
+    _, cx, cy = layout.pads_area_centre()
     studs = [(x, y, layout.FLOOR_Z) for (x, y) in layout.STUDS]
     centre = lambda pts: [sum(q[i] for q in pts) / len(pts) for i in range(3)]
-    return [('%d gel pads' % len(pads), len(pads) * PAD_KG, *centre(pads)),
+    return [('%d gel pads' % len(layout.PADS), pads_kg(), cx, cy, layout.FLOOR_Z),
             ('%d studs with their inserts, washers and nuts' % len(studs), len(studs) * STUD_SET_KG, *centre(studs))]
 
 
@@ -3357,7 +3375,9 @@ def _shell_volume(faces):
 # one way only; a dot of neutral silicone on each key keeps it. It prints on its back: the slots over the keys have 45-degree roofs.
 KEY_AZ = (0.0, 100.0, 230.0)     # deg from "towards body", as HOLE_AZ
 KEY_W, KEY_DEPTH = 6.0, 3.0      # across, and in from the seam wall
-KEY_TOP_BELOW_SURFACE = 1.5      # the slots' roofs stay this far under the ring's surface
+# Q head: the ring is flat and only qp.z_ring() (3.065) thick, too thin for a blind slot with a roof over a key that still stands 1 mm
+# taller than the screw heads (1.5): the slots run through the ring and the keys rise to KEY_BELOW_FACE under its face
+KEY_BELOW_FACE = 0.1             # so the key's top and the head's flat face (it runs on from the seam) do not meet in one plane
 KEY_LEAD = 0.5                   # 45-degree lead-in on each key's top corners
 RING_PLAY = 0.2                  # on the seam radius and round each key
 RING_MARK_AZ, RING_MARK_W, RING_MARK_D = 15.0, 1.0, 0.5    # a groove on the ring's rim and one in the seam wall, beside key 0
@@ -3366,13 +3386,9 @@ RING_REPORT = {}
 
 
 def ring_slot_dims():
-    """slot over each key, in the ring's back: inner radius, half width, eave and peak heights above the driver's front plane;
-    and the key's top"""
-    r_in = es.R_SEAM - KEY_DEPTH - RING_PLAY
-    half = KEY_W / 2 + RING_PLAY
-    peak = es.height(r_in) - KEY_TOP_BELOW_SURFACE       # the surface rises outwards: lowest over the slot's inner end
-    eave = peak - half                                   # 45-degree roof from both sides
-    return dict(r_in=r_in, half=half, eave=eave, peak=peak, key_top=eave - RING_PLAY)
+    """slot over each key, through the ring from its back to its face: inner radius, half width; and the key's top above the driver's
+    front plane, KEY_BELOW_FACE under the flat ring's face"""
+    return dict(r_in=es.R_SEAM - KEY_DEPTH - RING_PLAY, half=KEY_W / 2 + RING_PLAY, key_top=qp.z_ring() - KEY_BELOW_FACE)
 
 
 def az_frame(az, r=0.0):
@@ -3405,15 +3421,14 @@ def ring_bvh(ring, rot=0.0, lift=0.0):
 
 
 def build_ring(head):
-    """CH_Ring, revolved: lip at es.R_S from the flange up to the curve, the ES curve out to the seam less the play, the outer
-    wall down to the driver's front plane, the back face on the flange and the ledge. Then 8 pockets over the screw heads,
-    3 slots over the head's keys, the keys on the head's seam wall, and a mark on both. Returns the ring."""
+    """CH_Ring, revolved: lip at es.R_S from the flange up to the flat face (Q head: at qp.ring_y), the face out to the seam less the
+    play, the outer wall down to the driver's front plane, the back face on the flange and the ledge. Then 6 pockets over the screw
+    heads, 3 slots over the head's keys, the keys on the head's seam wall, and a mark on both. Returns the ring."""
     ro, cb = es.R_SEAM - RING_PLAY, es.BACK_CHAMFER
-    if es.height(es.R_S) < cb + 0.5:
-        raise RuntimeError('ring: the lip is only %.2f mm tall, too little for its %.1f mm chamfer' % (es.height(es.R_S), cb))
-    rs = np.linspace(ro, es.R_S, int(round((ro - es.R_S) / 0.25)) + 1)
-    prof = [(RECESS_FRONT - cb, es.R_S, 'x'), (RECESS_FRONT, es.R_S + cb, 'x'), (RECESS_FRONT, ro - cb, 'x'), (RECESS_FRONT - cb, ro, 'x')] + \
-           [(float(es.surface_y(r)), float(r), 'f') for r in rs]           # back edges chamfered: the first layers spread
+    if qp.z_ring() < cb + 0.5:
+        raise RuntimeError('ring: the lip is only %.2f mm tall, too little for its %.1f mm chamfer' % (qp.z_ring(), cb))
+    prof = [(RECESS_FRONT - cb, es.R_S, 'x'), (RECESS_FRONT, es.R_S + cb, 'x'), (RECESS_FRONT, ro - cb, 'x'), (RECESS_FRONT - cb, ro, 'x'),
+            (qp.ring_y(), ro, 'f'), (qp.ring_y(), es.R_S, 'f')]              # back edges chamfered: the first layers spread
     ring = revolve_mesh('CH_Ring', prof, Z4, -1.0, thetas=[2 * pi * k / RING_N for k in range(RING_N)])
     if volume(ring) <= 0.0:
         raise RuntimeError('ring: the revolved outline is inside out')
@@ -3429,7 +3444,7 @@ def build_ring(head):
     for k, az in enumerate(KEY_AZ):
         c, er, ec = az_frame(az, (d['r_in'] + r_out) / 2)
         h = d['half']
-        slot = [(-h - cb - 1.0, -1.0), (h + cb + 1.0, -1.0), (h, cb), (h, d['eave']), (0.0, d['peak']), (-h, d['eave']), (-h, cb)]
+        slot = [(-h - cb - 1.0, -1.0), (h + cb + 1.0, -1.0), (h, cb), (h, d['key_top'] + 1.0), (-h, d['key_top'] + 1.0), (-h, cb)]
         boolean(ring, plate_mesh('ringslot%d' % k, slot, c, ec, up, er, r_out - d['r_in']), 'DIFFERENCE')
         c0, er, ec = az_frame(az, d['r_in'])     # the slot's inner end gets the same 45-degree mouth
         boolean(ring, plate_mesh('ringslotend%d' % k, [(-cb - 1.0, -1.0), (1.0, -1.0), (1.0, cb), (0.0, cb)], c0, er, up, ec, 2 * (h + cb)), 'DIFFERENCE')
@@ -3441,7 +3456,8 @@ def build_ring(head):
     for ob, r0, r1 in ((ring, ro - 2.3, ro - 0.5), (head, es.R_SEAM + 0.5, es.R_SEAM + 2.5)):
         RING_REPORT['marks'].append(dict(part=ob.name, az=RING_MARK_AZ, w=RING_MARK_W, depth=RING_MARK_D, r=[round(r0, 2), round(r1, 2)]))
         c, er, ec = az_frame(RING_MARK_AZ)
-        mark = [(r0, es.height(r0) - RING_MARK_D), (r1, es.height(r1) - RING_MARK_D), (r1, es.height(r1) + 3.0), (r0, es.height(r0) + 3.0)]
+        zr = qp.z_ring()
+        mark = [(r0, zr - RING_MARK_D), (r1, zr - RING_MARK_D), (r1, zr + 3.0), (r0, zr + 3.0)]
         boolean(ob, plate_mesh('ringmark', mark, c, er, up, -ec, RING_MARK_W), 'DIFFERENCE')
     ring.color = (0.75, 0.75, 0.8, 1.0)
     return ring
@@ -3491,14 +3507,20 @@ def check_ring_back(ring):
 
 def check_ring(head, ring):
     """the ring against the head and the driver: seam step, plastic over the screw pockets, one way in, keys engaged before the
-    pockets reach the screws, the seam with the ring 0.2 mm over or under size, the surround, the magnets' web, its mass"""
+    pockets reach the screws, the seam with the ring 0.2 mm over or under size, the surround, its mass"""
     if ring is None:
         raise RuntimeError('ring missing')
     d = ring_slot_dims()
     rb, hb = part_bvh(ring), part_bvh(head)
-    # seam step, every degree: the ring's surface at its edge against the head's just outside the gap
-    step = 0.0
+
+    def in_slot(k, r):                            # the slots run through the ring (Q head): no ring there, the head's key shows
+        return any(abs((k - az + 180.0) % 360.0 - 180.0) * pi / 180.0 * r < d['half'] + 0.3 for az in KEY_AZ)
+    # seam step, every degree but in the slots: the ring's surface at its edge against the head's just outside the gap
+    step, skipped = 0.0, []
     for k in range(360):
+        if in_slot(k, es.R_SEAM - RING_PLAY - 0.05):
+            skipped.append(k)
+            continue
         p_r, er, _ = az_frame(k, es.R_SEAM - RING_PLAY - 0.05)
         p_h = Vector((p_r.x, p_r.y, p_r.z)) + er * (RING_PLAY + 0.1)
         a, b = rb.ray_cast(p_r - Vector((0.0, 60.0, 0.0)), Vector((0.0, 1.0, 0.0)), 80.0), hb.ray_cast(p_h - Vector((0.0, 60.0, 0.0)), Vector((0.0, 1.0, 0.0)), 80.0)
@@ -3557,6 +3579,8 @@ def check_ring(head, ring):
     small = scaled(-0.1)
     tight = 0.0
     for k in range(360):
+        if in_slot(k, es.R_SEAM - RING_PLAY - 0.15):
+            continue
         p_r, er, _ = az_frame(k, es.R_SEAM - RING_PLAY - 0.15)
         a, b = small.ray_cast(p_r - Vector((0.0, 60.0, 0.0)), Vector((0.0, 1.0, 0.0)), 80.0), hb.ray_cast(p_r + er * (RING_PLAY + 0.25) - Vector((0.0, 60.0, 0.0)), Vector((0.0, 1.0, 0.0)), 80.0)
         tight = max(tight, abs(a[0].y + 0.05 - b[0].y))
@@ -3573,11 +3597,8 @@ def check_ring(head, ring):
     inner = min(hypot(v.co.x, v.co.z - Z4) for v in ring.data.vertices)
     if inner < es.R_S - 0.01:
         raise RuntimeError('ring: reaches r %.2f, inside the frame edge %.1f' % (inner, es.R_S))
-    web = min(p['web_to_ring_mm'] for p in GUARD_REPORT['pockets'])
-    if web < MAG_SEAM_WEB:
-        raise RuntimeError('ring: %.2f mm between the seam wall and a magnet pocket' % web)
     back = check_ring_back(ring)
-    return dict(seam_step_mm=round(step, 3), magnet_web_mm=web, pocket_cover_mm=round(cover, 3), fits_at_deg=fits, tried_at_deg=list(tried),
+    return dict(seam_step_mm=round(step, 3), seam_step_skipped_in_slots_deg=skipped, pocket_cover_mm=round(cover, 3), fits_at_deg=fits, tried_at_deg=list(tried),
                 key_engage_before_pockets_mm=round(engage, 2), key_top_mm=round(min(tops), 2), slot=dict((k, round(v, 2)) for k, v in d.items()),
                 fit_at_plus_minus_0_2=plus_minus, seam_step_at_minus_0_2_mm=round(tight, 3), inner_r=round(inner, 2), guard_clear_mm=round(gclear, 2),
                 back=back, mass_g=round(volume(ring) * PETG * 1000.0, 1))
@@ -3595,11 +3616,12 @@ def hull_object(name, pts):
 
 
 def build_guard(head):
-    """the driver protector, in place on the waveguide. Printed with its front face on the bed (print-up = +y), so
+    """the driver protector, in place on Q's front. Printed with its front face on the bed (print-up = +y), so
     every face that looks towards the front must rise at 45 degrees or steeper and nothing may start in the air; checked.
-    Raises if it touches the head, comes nearer the driver than GUARD_CLEAR, or a foot has no lip in front of its disc
-    or no way in from behind.
-    Returns the guard and its report; makes the plugs that close the feet (guard_plugs)."""
+    Raises if it touches the head, comes nearer the driver than GUARD_CLEAR, or a foot has no lip in front of its magnet, no room for
+    the magnet behind the lip or no way in from behind.
+    Returns the guard, its report and its seats (frame, foot face, magnet face, arm end); makes the plugs that close the feet
+    (guard_plugs)."""
     H, W = GUARD_ARM_H, GUARD_ARM_W
     yf = RECESS_FRONT - GUARD_CLEAR - H           # front face: the bed
     sec = [(-W / 2, 0.0), (W / 2, 0.0), (W / 2, H - 2.5), (W / 2 - 1.2, H), (-W / 2 + 1.2, H), (-W / 2, H - 2.5)]   # (round the axis, depth)
@@ -3609,8 +3631,8 @@ def build_guard(head):
     rf, rp, feet, steep, seats = GUARD_FOOT_D / 2, MAG_POCKET_D / 2, [], 90.0, []
     for i, az in enumerate(GUARD_AZ):
         fr = guard_frame(az); P, n, t, ec, er = fr
-        rim = seat_extremes(fr, rf)[1] + GUARD_FACE_GAP   # the foot's face, resting on the highest points of the waveguide under it
-        face, back = rim + GUARD_LIP_T, rim + GUARD_FOOT_T   # the piece's face, behind the lip; the foot's back
+        rim = seat_extremes(fr, rf)[1] + GUARD_FACE_GAP   # the foot's face, resting on the highest points of Q's front under it
+        face, back = rim + GUARD_LIP_T, rim + GUARD_FOOT_T   # the magnet's face, behind the lip; the foot's back
         puck = [P + n * o + t * (rf * cos(2 * pi * k / 40)) + ec * (rf * sin(2 * pi * k / 40)) for o in (rim, back) for k in range(40)]
         low = min(puck, key=lambda c: c.y)        # the foot's corner nearest the bed
         r_end = hypot(low.x, low.z - Z4) - 0.8 * (low.y - yf)
@@ -3626,22 +3648,23 @@ def build_guard(head):
         under = min(math.degrees(math.acos(min(1.0, -g.y))) for g in
                     (n * cos(a) - (t * cos(2 * pi * k / 360) + ec * sin(2 * pi * k / 360)) * sin(a) for k in range(360)) if g.y < -1e-4)
         if under < 44.5:
-            raise RuntimeError('guard foot %d: the lip under its disc hangs at %.1f degrees from level in print' % (i, under))
+            raise RuntimeError('guard foot %d: the lip under its magnet hangs at %.1f degrees from level in print' % (i, under))
         steep = min(steep, under)
         boolean(guard, foot, 'UNION')
         arm = sweep_mesh('guardarm%d' % i, [[tuple(ax + er * r + ec * c + Vector((0.0, yf + d, 0.0))) for (c, d) in sec] for r in (1.0, r_end)])
         boolean(guard, arm, 'UNION')
-        seats.append((fr, rim, face))
-        feet.append(dict(azimuth_deg=az, foot_face_above_tangent_plane_mm=round(rim, 2), arm_end_r=round(r_end, 1)))
+        seats.append((fr, rim, face, r_end))
+        feet.append(dict(azimuth_deg=az, seat_r=round(hypot(P.x, P.z - Z4), 4), foot_face_above_tangent_plane_mm=round(rim, 2),
+                         arm_end_r=round(r_end, 1)))
     if steep < 44.5:
         raise RuntimeError('guard: a foot hangs at %.1f degrees from level in print' % steep)
     whole = bpy.data.objects.new('guard_whole', guard.data.copy()); bpy.context.scene.collection.objects.link(whole)
-    plugs = guard_plugs(whole, seats[0])          # the four seats are alike (90 degrees apart on a waveguide with four petals)
+    plugs = guard_plugs(whole, seats[0])          # the four seats are alike (on Q's four gaps, 90 degrees apart; Q repeats every 90)
     bpy.data.objects.remove(whole)
     ts = math.tan(math.radians(GUARD_SEAT_SLOPE))
-    for i, (fr, rim, face) in enumerate(seats):   # the lip's opening, the cone under it, then the pocket right through the foot
+    for i, (fr, rim, face, _) in enumerate(seats):   # the lip's opening, the cone under it, then the pocket right through the foot
         P, n, t, ec, er = fr
-        top = face - (MAG_D - GUARD_LIP_D) / 2 * ts   # the cone meets the disc's edge exactly at its face
+        top = face - (MAG_D - GUARD_LIP_D) / 2 * ts   # the cone meets the magnet's edge exactly at its face
         prof = [(rim - 3.0, GUARD_LIP_D / 2), (top, GUARD_LIP_D / 2), (top + (rp - GUARD_LIP_D / 2) * ts, rp), (face + 60.0, rp)]
         boolean(guard, sweep_mesh('guardpocket%d' % i, [[tuple(P + n * so + t * (r * cos(2 * pi * k / 96)) + ec * (r * sin(2 * pi * k / 96)))
                                                         for k in range(96)] for so, r in prof]), 'DIFFERENCE')
@@ -3656,18 +3679,23 @@ def build_guard(head):
     if lows:
         raise RuntimeError('guard: %d points start in the air in print, the first %.1f mm above the bed' % (len(lows), min(c.y for c in lows) - yf))
     gt = part_bvh(guard)
-    for i, (fr, rim, face) in enumerate(seats):
+    for i, (fr, rim, face, _) in enumerate(seats):
         P, n, t, ec, er = fr
         if gt.ray_cast(P + n * (face + 1.0), n, 100.0)[0] is not None:
             raise RuntimeError('guard foot %d: its pocket does not open behind' % i)
-        for k in range(8):                        # the lip must stand in front of the disc's edge all round, where the disc's face is
+        for k in range(8):                        # the lip must stand in front of the magnet's edge all round, where its face is
             edge = P + n * (face + 1.0) + (t * cos(k * pi / 4) + ec * sin(k * pi / 4)) * (MAG_D / 2 - 0.02)
             h = gt.ray_cast(edge, -n, 3.0)
             if h[0] is None or abs(h[3] - 1.0 - 0.02 * ts) > 0.05:
-                raise RuntimeError('guard foot %d: no lip in front of the piece\'s edge at %d degrees' % (i, k * 45))
+                raise RuntimeError('guard foot %d: no lip in front of the magnet\'s edge at %d degrees' % (i, k * 45))
             inner = P + n * (face + 1.0) + (t * cos(k * pi / 4) + ec * sin(k * pi / 4)) * (MAG_D / 2 - GUARD_LIP_MIN_OVER)
             if gt.ray_cast(inner, -n, 3.0)[0] is None:
-                raise RuntimeError('guard foot %d: the lip overlaps the disc by less than %.1f mm at %d degrees' % (i, GUARD_LIP_MIN_OVER, k * 45))
+                raise RuntimeError('guard foot %d: the lip overlaps the magnet by less than %.1f mm at %d degrees' % (i, GUARD_LIP_MIN_OVER, k * 45))
+            for so in (0.05, GUARD_MAG_T / 2, GUARD_MAG_T - 0.05):   # and behind the lip the magnet's whole body is air: room for it
+                p_ = P + n * (face + so) + (t * cos(k * pi / 4) + ec * sin(k * pi / 4)) * (MAG_D / 2 - 0.05)
+                if is_inside(gt, p_):
+                    raise RuntimeError('guard foot %d: no room for the %g mm magnet behind the lip (%.2f behind its face, %d degrees)'
+                                       % (i, GUARD_MAG_T, so, k * 45))
     hb, gb = part_bvh(head), part_bvh(guard)
     if hb.overlap(gb):
         raise RuntimeError('guard: it cuts into the head')
@@ -3683,23 +3711,26 @@ def build_guard(head):
     bb = bbox(guard)
     vol = volume(guard) / 1000.0
     guard.color = (0.95, 0.5, 0.1, 1.0); guard.hide_render = True
+    P0, n0 = seats[0][0][0], seats[0][0][1]       # the head magnet's face against its roof, to the foot magnet's face, at their middles
+    gap = layout.magnet_seat(GUARD_AZ[0])['roof_y'] - (P0 + n0 * seats[0][2]).y
     return guard, dict(feet=feet, front_face_y=round(yf, 2), front_face_behind_head_front_mm=round(yf - bbox(head)[2], 1),
                        arms_in_front_of_flange_mm=round(RECESS_FRONT - (yf + H), 1), nearest_to_head_mm=round(near, 2),
                        flattest_face_in_print_deg=round(steep, 1), plastic_cm3=round(vol, 1), grams=round(vol * PETG * 1e6),
                        size_xz_mm=[round(bb[1] - bb[0], 1), round(bb[5] - bb[4], 1)], height_in_print_mm=round(bb[3] - bb[2], 1),
-                       lip=dict(disc_face_behind_foot_face_mm=GUARD_LIP_T, opening_d_mm=GUARD_LIP_D, over_disc_edge_mm=round((MAG_D - GUARD_LIP_D) / 2, 2),
-                                underside_cone_deg=GUARD_SEAT_SLOPE),
-                       pocket=dict(d_mm=MAG_POCKET_D, through=True), plugs=plugs,
-                       magnet_to_piece_gap_mm=round(MAG_SKIN - seat_extremes(seats[0][0], MAG_POCKET_D / 2)[0] + seats[0][2], 2))
+                       foot_t_mm=GUARD_FOOT_T, magnet_mm=[MAG_D, GUARD_MAG_T],
+                       lip=dict(magnet_face_behind_foot_face_mm=GUARD_LIP_T, opening_d_mm=GUARD_LIP_D,
+                                over_magnet_edge_mm=round((MAG_D - GUARD_LIP_D) / 2, 2), underside_cone_deg=GUARD_SEAT_SLOPE),
+                       pocket=dict(d_mm=MAG_POCKET_D, through=True), plugs=plugs, magnet_gap_mm=round(gap, 2)), seats
 
 
 def guard_plugs(whole, seat):
-    """what the pocket takes out of a foot behind its disc, as plugs that close the foot again, flush with its
+    """what the pocket takes out of a foot behind its magnet, as plugs that close the foot again, flush with its
     outside: four in a row, turned to stand on their flat end in print (print-up = +y, like the guard); hidden;
-    exported by analysis/export_stl.py. A plug carries only the disc's weight: a snug fit or a dab of silicone holds it."""
-    fr, rim, face = seat; P, n, t, ec, er = fr
+    exported by analysis/export_stl.py. A plug carries only the magnet's weight (the lip takes its pull): a snug fit or a dab of
+    silicone holds it."""
+    fr, rim, face, _ = seat; P, n, t, ec, er = fr
     R = n.rotation_difference(Vector((0.0, 1.0, 0.0))).to_matrix()
-    s0 = face + GUARD_DISC_T + GUARD_PLUG_PLAY
+    s0 = face + GUARD_MAG_T + GUARD_PLUG_PLAY
     src = bpy.data.objects.new('plugsrc', whole.data.copy()); bpy.context.scene.collection.objects.link(src)
     boolean(src, tilted_cylinder('plugcyl', P, n, t, ec, GUARD_PLUG_D / 2, s0, face + 60.0), 'INTERSECT')
     if nonmanifold(src) or volume(src) < 100.0:
@@ -3718,52 +3749,155 @@ def guard_plugs(whole, seat):
         raise RuntimeError('guard plugs: %d open edges' % nonmanifold(ob))
     ob.hide_render = True; ob.hide_viewport = True
     out = dict(count=len(GUARD_AZ), d_mm=GUARD_PLUG_D, length_mm=round(max(c.y for c in one), 1), cm3_each=round(volume(src) / 1000.0, 2),
-               behind_disc_mm=[MAG_D, GUARD_DISC_T])
+               behind_magnet_mm=[MAG_D, GUARD_MAG_T])
     bpy.data.objects.remove(src)
     return out
 
 
-def guard_extras(head):
-    """a piece of the head round the first seat, with its pocket, to try magnets and discs on before the head is
-    printed. Hidden; exported by analysis/export_stl.py."""
-    P, n, t, ec, er = guard_frame(GUARD_AZ[0])
-    test = bpy.data.objects.new('CH_MagnetTest', head.data.copy()); bpy.context.scene.collection.objects.link(test)
-    box = sweep_mesh('magtestbox', [[tuple(Vector((0.0, y, Z4)) + ec * c + er * r) for (c, r) in ((-20.0, 92.0), (20.0, 92.0), (20.0, 142.0), (-20.0, 142.0))]
-                                    for y in (P.y - 26.0, P.y + 33.0)])
-    boolean(test, box, 'INTERSECT')
-    if nonmanifold(test) or volume(test) < 20000.0:
-        raise RuntimeError('magnet test piece: not a closed solid (%s open edges, %.1f cm3)' % (nonmanifold(test), volume(test) / 1000.0))
+MAG_TEST_GAP = 8.0               # the magnet test piece's three parts lie this far apart along X on the bed
+
+
+def guard_extras(head, guard, seats):
+    """CH_MagnetTest (spec section 5): a piece of the head round the first seat with its printed-in pocket, cut from the head (so the
+    same roof and skin), beside it one of the protector's feet with its pad and the end of its arm, cut from the protector, and one
+    of the plugs (CH_GuardPlugs), laid apart along X on one bed. The head's piece prints as the head does, nose up (-Y up) on its
+    back face; the foot and the plug are turned over (180 degrees about X) so that they stand on the same plane as they print in their
+    own files (the foot on the protector's front face, the plug on its flat end). Printed with the pause, the magnets in, it tries the
+    pause, the magnets' fit and their pull before the head. Hidden; exported by analysis/export_stl.py. Returns the guard report's test
+    piece entries; its pocket and its pause go to the magnets block (MAGNET_REPORT['test_piece'])"""
+    fr, rim, face, r_end = seats[0]
+    P, n, t, ec, er = fr
+
+    def cut(src, name, rad, half, ys):              # src's mesh within a box round the seat: rad along er, half across, ys along Y
+        ob = bpy.data.objects.new(name, src.data.copy()); bpy.context.scene.collection.objects.link(ob)
+        box = sweep_mesh(name + '_box', [[tuple(Vector((0.0, y, Z4)) + ec * c + er * r)
+                                          for (c, r) in ((-half, rad[0]), (half, rad[0]), (half, rad[1]), (-half, rad[1]))] for y in ys])
+        boolean(ob, box, 'INTERSECT')
+        return ob
+    # the head's piece: the seat's foot (r 81.5 to 106.5) and beyond, 0.5 mm clear of the ring's seam wall, from 26 mm in front of
+    # the seat to 33 mm behind it (its bed)
+    hp = cut(head, 'magtest_head', (GUARD_R - 12.0, GUARD_R + 36.0), 20.0, (P.y - 26.0, P.y + 33.0))
+    yf = bbox(guard)[2]                             # the protector's front face, on its bed
+    fp = cut(guard, 'magtest_foot', (r_end - GUARD_PAD[1] - 2.0, GUARD_R + GUARD_FOOT_D / 2 + 5.0), GUARD_FOOT_D / 2 + 2.0, (yf - 1.0, P.y + 5.0))
+    pl = bpy.data.objects.new('magtest_plug', bpy.data.objects['CH_GuardPlugs'].data.copy()); bpy.context.scene.collection.objects.link(pl)
+    bm = bmesh.new(); bm.from_mesh(pl.data)         # the first of the four plugs in a row (guard_plugs: 30 mm apart, centred on x 0)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.x > -30.0], context='VERTS')
+    bm.to_mesh(pl.data); bm.free()
+    for ob, least in ((hp, 20000.0), (fp, 1000.0), (pl, 100.0)):    # mm3: well below each part's volume
+        if nonmanifold(ob) or volume(ob) < least:
+            raise RuntimeError('magnet test piece: %s is not a closed solid (%s open edges, %.1f cm3)' % (ob.name, nonmanifold(ob), volume(ob) / 1000.0))
+    bed = bbox(hp)[3]                               # the head's piece stands on Y bed, -Y up
+    zc = 0.5 * (bbox(hp)[4] + bbox(hp)[5])
+    x_next = bbox(hp)[1] + MAG_TEST_GAP
+    parts = dict(head_piece=dict(cm3=round(volume(hp) / 1000.0, 1)))
+    for ob, low_y in ((fp, yf), (pl, 0.0)):         # each turned about X: its bed (the guard's front face; the plug's flat end) to Y bed
+        b = bbox(ob)
+        dx, zm = x_next - b[0], 0.5 * (b[4] + b[5])
+        for v in ob.data.vertices:
+            v.co = Vector((v.co.x + dx, bed + low_y - v.co.y, 2.0 * zm - v.co.z + (zc - zm)))
+        x_next = bbox(ob)[1] + MAG_TEST_GAP
+        parts[ob.name[len('magtest_'):]] = dict(cm3=round(volume(ob) / 1000.0, 2), x=[round(bbox(ob)[0], 1), round(bbox(ob)[1], 1)])
+    bm = bmesh.new()
+    for ob in (hp, fp, pl):
+        bm.from_mesh(ob.data)
+        me = ob.data; bpy.data.objects.remove(ob); bpy.data.meshes.remove(me)
+    test = new_object('CH_MagnetTest', bm)
+    if nonmanifold(test):
+        raise RuntimeError('magnet test piece: %d open edges' % nonmanifold(test))
+    tops = [max(v.co.y for v in test.data.vertices if lo <= v.co.x <= hi) for lo, hi in
+            ((bbox(test)[0], parts['foot']['x'][0] - 1.0), (parts['foot']['x'][0] - 0.1, parts['foot']['x'][1] + 0.1),
+             (parts['plug']['x'][0] - 0.1, parts['plug']['x'][1] + 0.1))]
+    if max(abs(y - bed) for y in tops) > 1e-3:
+        raise RuntimeError('magnet test piece: its parts do not stand on one bed (Y %s, the head piece %.3f)' % ([round(y, 3) for y in tops], bed))
+    seat = magnet_seats()[0]
+    pocket = magnet_pockets_on_mesh(test, [seat])[0]
+    if not pocket['closed']:
+        raise RuntimeError('magnet test piece: its pocket is not closed (%s)' % json.dumps(pocket))
+    MAGNET_REPORT['test_piece'] = dict(pocket, pause_y=round(seat['roof_y'], 4), pause_above_bed_mm=round(bed - seat['roof_y'], 3),
+                                       bed_y=round(bed, 3))
     test.hide_render = True; test.hide_viewport = True
-    return dict(test_piece_cm3=round(volume(test) / 1000.0, 1), test_piece_bbox=[round(c, 1) for c in bbox(test)])
+    return dict(test_piece_cm3=round(volume(test) / 1000.0, 1), test_piece_bbox=[round(c, 1) for c in bbox(test)], test_piece_parts=parts)
 
 
 # ============================== test pieces (plan Task 10) ==============================
-# Two pieces of the finished head, printed as the head prints (nose up), to try before the 4 kg head: the foot piece holds a front
-# foot (head revision, Task 4): its slot, its pad's land under the plate and the scoop; the corner piece one front pad land, the
-# inside front corner and the front contact face that prints on supports. Boxes from the plan, in model coordinates.
+# A piece of the finished head, printed as the head prints (nose up), to try before the 4 kg head: the foot piece holds a front foot
+# (head revision, Task 4): its hole, its pad's land under the plate and the scoop. A box from the plan, in model coordinates. The
+# pad piece (Q head, spec section 4; in place of the corner piece, which went with the front contact face): the floor round the bean's
+# pocket and round the right corner oval's, to try the real pads in their pockets (pad_test_piece).
 # The seam's test piece (head revision, Task 3; ruling T3-c5): the head's ring from the socket's front face to the seam and the tail's
 # from the spigot's front end to 3 mm behind the seam, where the stripe begins, both cut from the finished parts. It tries the O-ring,
 # the lead-in, the countersinks, the inserts and the bosses before the big prints.
 TEST_PIECES = (('CH_FootTest', (60.0, -50.0, layout.FLOOR_Z - 2.0), (135.0, 20.0, Z4 - 40.0)),
-               ('CH_CornerTest', (40.0, -140.0, Z4 - 150.0), (100.0, -110.0, layout.FLOOR_Z + 8.0)),
-               ('CH_SeamTest', dict(head_y=(SOCKET_Y0, layout.Y_SEAM), tail_y=(SOCKET_Y0, layout.Y_SEAM + 3.0), gap=10.0)))
+               ('CH_PadTest', dict(kind='pads', pads=('bean', 'corner_r'), margin=4.0, z=(layout.FLOOR_Z - 2.0, layout.FLOOR_Z + 5.0), gap=10.0)),
+               ('CH_SeamTest', dict(kind='seam', head_y=(SOCKET_Y0, layout.Y_SEAM), tail_y=(SOCKET_Y0, layout.Y_SEAM + 3.0), gap=10.0)))
+
+
+def pad_test_piece(name, head, spec):
+    """the floor round each named pad's pocket, cut from the finished head: a box round its land (spec['margin'] beyond it in X and Y,
+    spec['z'] in Z: the land, the pocket and 5 mm of the plate or the nose over it). Each chunk's pocket is measured on it as on the head
+    (pocket_measure); then the chunks after the first are set beside it along X (spec['gap'] apart) and moved along Y so that all end on
+    one plane, the first chunk's rear face: they print as the head prints, -Y up, on that plane"""
+    chunks, rep = [], []
+    for pname in spec['pads']:
+        pad = [p for p in layout.PADS if p.name == pname][0]
+        land = layout.pad_outline(pad, layout.PAD_CLEAR + layout.LAND_MARGIN)
+        lo = (float(land[:, 0].min()) - spec['margin'], float(land[:, 1].min()) - spec['margin'], spec['z'][0])
+        hi = (float(land[:, 0].max()) + spec['margin'], float(land[:, 1].max()) + spec['margin'], spec['z'][1])
+        ch = bpy.data.objects.new(name + '_' + pname, head.data.copy()); bpy.context.scene.collection.objects.link(ch)
+        boolean(ch, box_mesh('tp_box', lo, hi), 'INTERSECT')
+        clean(ch)
+        if nonmanifold(ch) or volume(ch) < 5000.0:
+            raise RuntimeError('%s: the %s chunk is not a closed solid (%s open edges, %.1f cm3)' % (name, pname, nonmanifold(ch), volume(ch) / 1000.0))
+        depth, chords = pocket_measure(part_bvh(ch), pad)
+        chunks.append(ch)
+        rep.append(dict(pad=pname, box=[[round(c, 2) for c in lo], [round(c, 2) for c in hi]], cm3=round(volume(ch) / 1000.0, 1),
+                        pocket_depth_mm=None if depth is None else round(depth, 3), pocket_mm=chords))
+    bed = bbox(chunks[0])[3]
+    x_end = bbox(chunks[0])[1]
+    for ch, r in zip(chunks[1:], rep[1:]):
+        bb = bbox(ch)
+        dx, dy = x_end + spec['gap'] - bb[0], bed - bb[3]
+        for v in ch.data.vertices:
+            v.co = Vector((v.co.x + dx, v.co.y + dy, v.co.z))
+        x_end = bb[1] + dx
+        r['moved'] = [round(dx, 3), round(dy, 3)]
+    bm = bmesh.new()
+    for ch in chunks:
+        bm.from_mesh(ch.data)
+        me = ch.data; bpy.data.objects.remove(ch); bpy.data.meshes.remove(me)
+    piece = new_object(name, bm)
+    bb = bbox(piece)
+    if nonmanifold(piece) or abs(bb[3] - bed) > 1e-3:
+        raise RuntimeError('%s: %d open edges; it ends at Y %.3f, not on its bed at %.3f' % (name, nonmanifold(piece), bb[3], bed))
+    for r in rep:
+        if r['pocket_depth_mm'] is None or abs(r['pocket_depth_mm'] - layout.PAD_POCKET) > 0.05:
+            raise RuntimeError('%s: the %s pocket is %s mm deep' % (name, r['pad'], r['pocket_depth_mm']))
+    return piece, dict(chunks=rep, bed_y=round(bed, 3), nonmanifold=nonmanifold(piece))
 
 
 def seam_test_piece(name, head, tail, spec):
     """the two rings, laid apart on one bed: the head's (a tube from SOCKET_R - 3 outwards: behind the socket's front face nothing of
     the head lies further in since the ribs' legs went, 2026-12-23) prints as the head does, on the seam plane with -Y up; the tail's
     is turned over (180 degrees about X) so that its
-    spigot's end stands on the same plane, and set beside it along X"""
+    spigot's end stands on the same plane, and set beside it along X. The head's tube reaches 2 mm past Q's backs too, which run on
+    behind the socket's front face at the tips (to Y 103): a tube 2 mm past the bubble alone met them at Y 82.06, beside its front
+    face. Each ring is cleaned as the parts are (clean): on Q a vertex of the back lies 0.009 mm off the plane Y 82, so the cut left
+    three points within 0.005 mm in a line on both the cap and the back, and triangulating both cut the same corner off twice
+    (three open edges; first Q builds, 2026-12-25)"""
     rings, span = [], []
     for part, (y0, y1) in ((head, spec['head_y']), (tail, spec['tail_y'])):
         ring = bpy.data.objects.new(name + '_' + part.name, part.data.copy()); bpy.context.scene.collection.objects.link(ring)
         r_out = max(bubble.outer_r(y0), bubble.outer_r(y1)) + 2.0
+        if part is head:
+            backs = [qp.profile(radians(a), FRONT_N, BACK_N)[1] for a in range(0, 46)]   # Q repeats every 90 degrees, mirrored at 45
+            r_out = max([r_out] + [float(b[b[:, 1] >= y0 - 1.0, 0].max()) + 2.0 for b in backs if (b[:, 1] >= y0 - 1.0).any()])
         if part is head:                          # a tube; the head ends on the seam plane, so the tube may run on past it
             tool = revolve_mesh(name + '_cut', [(y0, SOCKET_R - 3.0, 'a'), (y1 + 1.0, SOCKET_R - 3.0, 'a'), (y1 + 1.0, r_out, 'a'),
                                                 (y0, r_out, 'a')], Z4)
         else:                                     # a box; nothing of the tail lies ahead of the spigot's end
             tool = box_mesh(name + '_cut', (-r_out, y0 - 1.0, Z4 - r_out), (r_out, y1, Z4 + r_out))
         boolean(ring, tool, 'INTERSECT')
+        clean(ring)
         if nonmanifold(ring) or volume(ring) < 5000.0:
             raise RuntimeError('%s: the %s ring is not a closed solid (%s open edges, %.1f cm3)' % (name, part.name, nonmanifold(ring), volume(ring) / 1000.0))
         rings.append(ring)
@@ -3894,11 +4028,14 @@ def test_pieces(head, tail):
         piece.hide_render = True; piece.hide_viewport = True
         out[name] = dict(box=[list(lo), list(hi)], cm3=round(volume(piece) / 1000.0, 1), bbox=[round(c, 1) for c in bbox(piece)])
     for name, spec in [t for t in TEST_PIECES if len(t) == 2]:
-        piece, rep = seam_test_piece(name, head, tail, spec)
+        if spec['kind'] == 'pads':
+            piece, rep = pad_test_piece(name, head, spec)
+            how = 'the chunks side by side on their rear faces, -Y up, as the head prints'
+        else:
+            piece, rep = seam_test_piece(name, head, tail, spec)
+            how = 'the head\'s ring on its seam face, the tail\'s (turned over) on its spigot\'s end, -Y up, as the head prints'
         piece.hide_render = True; piece.hide_viewport = True
-        out[name] = dict(rep, cm3=round(volume(piece) / 1000.0, 1), bbox=[round(c, 1) for c in bbox(piece)],
-                         print='the head\'s ring on its seam face, the tail\'s (turned over) on its spigot\'s end, -Y up, as the '
-                               'head prints')
+        out[name] = dict(rep, cm3=round(volume(piece) / 1000.0, 1), bbox=[round(c, 3) for c in bbox(piece)], print=how)
     return out
 
 
@@ -3910,12 +4047,13 @@ def test_pieces(head, tail):
 # what you do not want, or set CH_ORNAMENT (empty: none).
 ORNAMENT = tuple(k for k in os.environ.get('CH_ORNAMENT', 'stripe').split(',') if k)
 OUT = os.environ.get('CH_OUT', 'closed_head')     # output prefix: <OUT>.blend and <OUT>_report.json (other box widths: plan Task 9)
-# from just behind the waveguide's edge, where its back begins, to the seam (pre-flight ruling C, 2026-12-22: the stripe continues
-# across it on the tail). The start follows the edge above the driver (2026-12-17). 14.3 mm behind it along Y on 2026-12-17: the
-# stripe was shorter than on 2026-12-14 (then 12.6, Y -127.5), and at 12.6 its 20 keys stood 4.02 mm apart, more than ornament.STEP;
-# the grooves' lean on the 45-degree cone then folded a line's floor. At 14.3 they stood 3.99 apart. Ending at the seam (2026-12-22),
-# at 14.3 its 15 keys stood 4.09 apart and the cone stopped the build the same way; at 18.8 they stand 3.99 apart again.
-STRIPE_HEAD_Y = (float(front_y(RIM_LO, pi)) + 18.8, layout.Y_SEAM)
+# from just behind the front's widest point above the driver, on Q's back, to the seam (pre-flight ruling C, 2026-12-22: the stripe
+# continues across it on the tail). The start is the widest point at the top tip plus an offset along Y. The keys must stand no
+# more than ornament.STEP apart (ornament.stripe_fit: wider, the grooves' lean on a 45-degree back folded a line's floor, 2026-12-17);
+# on the flower 18.8 mm behind its edge gave 3.99. On Q the build searches from 18.8 up in 0.1 mm steps for the first offset whose
+# keys pass (stripe_head_from; ruling R16, 2026-12-25) and reports it.
+STRIPE_HEAD_FROM = float(qp.front_y(qp.widest_r(pi), pi))     # Y -27.45: Q's widest point at the top tip
+STRIPE_HEAD_OFFSET = 18.8
 STRIPE_TAIL_FROM = layout.Y_SEAM + 3.0            # as the old tail's began 3 mm behind its flange's back: from the seam itself the tool
                                                   # hung over the seam face's edge (1.5 mm of wall left, a floor 0.01 mm deep)
 ORNAMENT_REPORT = {}
@@ -4018,6 +4156,9 @@ def letter_outline(ch, h, w):
     return [[[(x, y - h / 2) for (x, y) in ring]]]
 
 
+LETTER_EDGES = {}                # each letter's outline on the bubble (points 0.5 mm apart), for q_front_report
+
+
 def cable_letters(head):
     """W and T cut into the bubble beside its two pipes (layout.CABLE_LETTER_AZ, at CABLE_LETTER_Y), CABLE_LETTER_DEPTH deep all
     over (ornament.cutter follows the surface), checked as the stripe is (engrave_cut) and kept CABLE_FEATURE_GAP from the seam screws
@@ -4050,6 +4191,7 @@ def cable_letters(head):
         # the outline's points ornament's usual 2 mm apart (on a radius of about 90 mm a 2 mm chord sags 0.006 mm)
         bm, area, floor = ornament.cutter(polys, place, d, CABLE_LETTER_DRAFT, lambda p, lean=lean: lean)
         edge = [place(p, 0.0) for p in ornament.divided([Vector(q) for q in polys[0][0]], 0.5)]
+        LETTER_EDGES[ch] = [c.copy() for c in edge]
         info = engrave_cut(head, 'letter_' + ch, (bm, dict(area_mm2=area, depth_mm=d), floor))
         pipe = next(f for f in CABLE_PIPES if f['V'].x * az > 0.0)
         to_boss = _seg_gap(edge, Vector(pipe['pt'](-CABLE_BOSS_IN, 0.0, 0.0)[:]), Vector(pipe['pt'](pipe['t_out'], 0.0, 0.0)[:]),
@@ -4065,28 +4207,49 @@ def cable_letters(head):
     return out
 
 
+def stripe_head_rays(y0):
+    """rays straight down onto the head's top, every 0.5 mm from Y y0 to the seam"""
+    return [((0.01, y, Z4 + 700.0), (0.0, 0.0, -1.0)) for y in np.arange(y0, layout.Y_SEAM, 0.5)]
+
+
+def stripe_head_from(bvh):
+    """the head's stripe: the first offset behind Q's widest point at the top (STRIPE_HEAD_OFFSET and up, 0.1 mm steps) at which
+    its keys stand no more than ornament.STEP apart; (offset, keys, their step)"""
+    for k in range(100):
+        off = round(STRIPE_HEAD_OFFSET + 0.1 * k, 1)
+        keys, u = ornament.stripe_fit(ornament.spine(bvh, stripe_head_rays(STRIPE_HEAD_FROM + off))[0][-1])
+        if u <= ornament.STEP:
+            return off, keys, u
+    raise RuntimeError('ornament: no start within 10 mm of %.1f behind Q\'s widest point spaces the keys %.1f mm apart or less'
+                       % (STRIPE_HEAD_OFFSET, ornament.STEP))
+
+
 def engrave(head, tail):
-    """cut the stripe into the head and the tail and check it: depth, wall left behind it, distance to the waveguide's front
-    edge (TL v2 also cut its body, and a ring and a name into the body's base); then the cable letters, ornament or not"""
+    """cut the stripe into the head and the tail and check it: depth, wall left behind it, distance to the front's widest point
+    above the driver (TL v2 also cut its body, and a ring and a name into the body's base); then the cable letters, ornament or not"""
     def cut(part, label, made):
         ORNAMENT_REPORT[label] = engrave_cut(part, label, made)
 
     if 'stripe' in ORNAMENT:
         bvh = part_bvh(head)
-        tops = [bvh.ray_cast(Vector((0.01, y, Z4 + 700.0)), Vector((0.0, 0.0, -1.0)))[0] for y in np.arange(YM, -100.0, 0.25)]
-        crest = max((p for p in tops if p is not None), key=lambda p: p.z)          # the waveguide's edge straight above the driver
-        cut(head, 'stripe_head', ornament.stripe(bvh, [((0.01, y, Z4 + 700.0), (0.0, 0.0, -1.0)) for y in np.arange(*STRIPE_HEAD_Y, 0.5)], -1))      # the head prints with -Y up
-        y, z = ORNAMENT_REPORT['stripe_head']['from_yz']
+        crest = Vector((0.0, STRIPE_HEAD_FROM, Z4 + qp.widest_r(pi)))                 # Q's widest point straight above the driver
+        off, keys, u = stripe_head_from(bvh)
+        cut(head, 'stripe_head', ornament.stripe(bvh, stripe_head_rays(STRIPE_HEAD_FROM + off), -1))      # the head prints with -Y up
+        st = ORNAMENT_REPORT['stripe_head']
+        if st['keys'] != keys or abs(st['step_mm'] - u) > 1e-3:
+            raise RuntimeError('ornament: the stripe was fitted with %d keys %.3f apart and cut with %d %.3f apart' % (keys, u, st['keys'], st['step_mm']))
+        st['offset_behind_widest_mm'] = off
+        y, z = st['from_yz']
         gap = hypot(y - crest.y, z - crest.z)
-        ORNAMENT_REPORT['stripe_head']['behind_front_edge_mm'] = round(gap, 1)
+        st['behind_front_edge_mm'] = round(gap, 1)
         if gap < 8.0 or y < crest.y:
-            raise RuntimeError('ornament: the stripe comes within %.1f mm of the waveguide' % gap)
+            raise RuntimeError('ornament: the stripe comes within %.1f mm of the front\'s widest point' % gap)
         tb = part_bvh(tail)                       # the tail prints with +Y up; its stripe runs from the seam to 15 mm short of the tip
         tip = max(v.co.y for v in tail.data.vertices)
         cut(tail, 'stripe_tail', ornament.stripe(tb, [((0.01, y, Z4 + 700.0), (0.0, 0.0, -1.0))
                                                       for y in np.arange(STRIPE_TAIL_FROM, tip - 15.0, 0.5)], 1))
     CABLE_REPORT['letters'] = cable_letters(head)
-    # The head prints without supports. Its outside overhangs by itself behind the waveguide (45 degrees) and on the lower bulb (30),
+    # The head prints without supports. Its outside overhangs by itself behind Q's petals (45 degrees) and on the lower bulb (30),
     # so the upper edges of the keys stay ledges there, 1 mm deep at most: reported, not refused.
     ORNAMENT_REPORT['ceilings_mm2'] = {}
     for part, down in ((head, 1.0), (tail, -1.0)):     # a ceiling faces the bed: +Y for the head (it prints -Y up), -Y for the tail
@@ -4163,7 +4326,7 @@ def clean(ob):
     loose = [v for v in bm.verts if not v.link_edges]
     if loose:
         bmesh.ops.delete(bm, geom=loose, context='VERTS')
-    turned = shells.orient_shells(bm)                    # a buried hollow (the lowest magnet pocket) faces its air
+    turned = shells.orient_shells(bm)                    # a buried hollow (a magnet's printed-in pocket) faces its air
     if turned:
         print('clean', ob.name, 'hollows turned to face inward', turned)
     ok = all(e.is_manifold for e in bm.edges) and len(bm.faces) > 0 and not self_crossings(bm)
@@ -4180,16 +4343,18 @@ def clean(ob):
 
 
 # ============================== drilling guide (plan Task 9; design section 12) ==============================
-# A printed frame that lies on the box top and puts the four stud holes where the head's slots expect them, and a 3 mm pilot hole
+# A printed frame that lies on the box top and puts the four stud holes where the head's holes expect them, and a 3 mm pilot hole
 # at the box top's cable hole (layout.CABLE_HOLE, 12 mm, drilled from the pilot once the guide is off; one per cable from the head
 # revision's Task 4 until 2026-12-23). It registers on
-# the baffle face with a lip that hangs down in front (its back face on BAFFLE_Y, the plane the front pads press on) and on
+# the baffle face with a lip that hangs down in front (its back face on BAFFLE_Y, the box front) and on
 # both side faces with two more lips, so it centres itself on any box width. Rings of 22 round 8.8 mm bores (an 8.5 mm pilot
 # drill plus 0.3 for printing; the builder changes it to the insert's data sheet), 20 mm tall: a drill collar set on the
 # ring's top stops each hole at 15 mm. 8 mm ribs join the rings to each other and to the lips. Prints upside down (-Z up),
-# the frame's top on the bed, without supports.
+# the frame's top on the bed, without supports. Q head (spec section 4, plan Task 6): the box's upper front corners are cut, 80 mm
+# along each edge (layout.corner_cut), so the front lip stays between the cuts and the side lips behind them, GUIDE_CUT_CLEAR clear
+# of each; the front lip hangs on two ribs straight ahead from the frame's front rib, inside its ends, over the box top.
 GUIDE_T, GUIDE_BORE_D, GUIDE_RING_OD, GUIDE_RIB_W = 20.0, 8.8, 22.0, 8.0
-GUIDE_LIP_T, GUIDE_LIP_DROP, GUIDE_SIDE_LEN, GUIDE_FRONT_INSET = 4.0, 15.0, 120.0, 10.0
+GUIDE_LIP_T, GUIDE_LIP_DROP, GUIDE_SIDE_LEN, GUIDE_CUT_CLEAR = 4.0, 15.0, 120.0, 2.0
 GUIDE_SIDE_CLEAR = 0.4      # each side lip off its box face: MDF width tolerance and PETG shrinkage (final review 2026-12-19)
 GUIDE_PILOT_D, GUIDE_PILOT_RING_OD = 3.0, 10.0     # the cable hole's pilot bore and its ring, on a rib from the rear rib's middle
 
@@ -4208,17 +4373,20 @@ def build_guide():
     W2, yb = layout.BOX_W / 2, layout.BAFFLE_Y
     st = sorted(layout.STUDS, key=lambda s_: (s_[1], s_[0]))              # by Y, not by the list's order: front left, front right, rear left, rear right
     fl, fr, rl, rr = st
+    xf = W2 - layout.CORNER_CUT - GUIDE_CUT_CLEAR                          # the front lip's half length: between the cuts
+    ys = yb + layout.CORNER_CUT + GUIDE_CUT_CLEAR                          # the side lips' front ends: behind the cuts
     parts = [cylinder('g_ring', x, y, GUIDE_RING_OD / 2, z0, z1, n=64) for (x, y) in st]
     for a, b in ((fl, fr), (rl, rr), (fl, rl), (fr, rr)):                  # the frame
         parts.append(rib_mesh('g_rib', a, b, GUIDE_RIB_W, z0, z1))
-    for (x, y) in (fl, fr):                                                 # to the front lip and the side lips
-        parts.append(rib_mesh('g_rib', (x, y), (x, yb - GUIDE_LIP_T / 2), GUIDE_RIB_W, z0, z1))
+    for sgn in (-1.0, 1.0):                                                 # to the front lip, from the front rib, inside its ends
+        x = sgn * (xf - GUIDE_RIB_W / 2)
+        parts.append(rib_mesh('g_rib', (x, fl[1]), (x, yb - GUIDE_LIP_T / 2), GUIDE_RIB_W, z0, z1))
+    for (x, y) in (fl, fr):                                                 # to the side lips
         parts.append(rib_mesh('g_rib', (x, y), (copysign(W2 + GUIDE_SIDE_CLEAR + GUIDE_LIP_T / 2, x), y), GUIDE_RIB_W, z0, z1))
-    parts.append(box_mesh('g_lip_front', (-(W2 - GUIDE_FRONT_INSET), yb - GUIDE_LIP_T, z0 - GUIDE_LIP_DROP),
-                          (W2 - GUIDE_FRONT_INSET, yb, z1)))
+    parts.append(box_mesh('g_lip_front', (-xf, yb - GUIDE_LIP_T, z0 - GUIDE_LIP_DROP), (xf, yb, z1)))
     for sgn in (-1.0, 1.0):
         xa, xb = sorted((sgn * (W2 + GUIDE_SIDE_CLEAR), sgn * (W2 + GUIDE_SIDE_CLEAR + GUIDE_LIP_T)))
-        parts.append(box_mesh('g_lip_side', (xa, yb, z0 - GUIDE_LIP_DROP), (xb, yb + GUIDE_SIDE_LEN, z1)))
+        parts.append(box_mesh('g_lip_side', (xa, ys, z0 - GUIDE_LIP_DROP), (xb, ys + GUIDE_SIDE_LEN, z1)))
     hx, hy = layout.CABLE_HOLE                                            # the cable hole's pilot ring, on a rib from the rear rib's middle
     parts.append(cylinder('g_pilot_ring', hx, hy, GUIDE_PILOT_RING_OD / 2, z0, z1, n=64))
     parts.append(rib_mesh('g_rib', ((rl[0] + rr[0]) / 2, (rl[1] + rr[1]) / 2), (hx, hy), GUIDE_RIB_W, z0, z1))
@@ -4233,7 +4401,8 @@ def build_guide():
 
 
 def check_guide(guide):
-    """measured on the mesh: each bore's axis on its stud or cable hole, the bores' size and length, the lip faces on their planes"""
+    """measured on the mesh: each bore's axis on its stud or cable hole, the bores' size and length, the lip faces on their planes, and
+    their reach: the front lip's ends in X and the side lips' in Y (clear of the corner cuts, Q head)"""
     z0 = layout.BOX_TOP_Z
     vs = [v.co for v in guide.data.vertices]
     bores, err = [], 0.0
@@ -4257,6 +4426,8 @@ def check_guide(guide):
              for s in (-1, 1)}
     if not front or not sides[-1] or not sides[1]:
         raise RuntimeError('guide: a lip face is missing (front %d, sides %d / %d vertices)' % (len(front), len(sides[-1]), len(sides[1])))
+    front_x = [me.vertices[i].co.x for p in face((0, 1, 0)) if below(p) and p.center.y < yb + 1.0 for i in p.vertices]
+    side_y = [me.vertices[i].co.y for s in (-1, 1) for p in face((-s, 0, 0)) if below(p) and s * p.center.x > W2 - 1.0 for i in p.vertices]
     lip_y = sum(front) / len(front)
     side_x = [sum(sides[s]) / len(sides[s]) for s in (-1, 1)]
     plane_err = max([abs(v - yb) for v in front] + [abs(v - s * (W2 + GUIDE_SIDE_CLEAR)) for s in (-1, 1) for v in sides[s]])
@@ -4264,10 +4435,12 @@ def check_guide(guide):
     rep = dict(bores_xy=[b['xy'] for b in bores], bore_d_mm=bores[0]['d'], bore_length_mm=bores[0]['length'],
                pilot_d_mm=pilot['d'], pilot_length_mm=pilot['length'], pilot_ring_od_mm=GUIDE_PILOT_RING_OD,
                bore_axis_err_mm=round(err, 4), lip_face_y=round(lip_y, 4), side_faces_x=[round(x, 4) for x in side_x],
-               lip_plane_err_mm=round(plane_err, 4), side_clear_mm=GUIDE_SIDE_CLEAR, lip_drop_mm=GUIDE_LIP_DROP, ring_od_mm=GUIDE_RING_OD, rib_w_mm=GUIDE_RIB_W,
+               lip_plane_err_mm=round(plane_err, 4), front_lip_x_mm=[round(min(front_x), 3), round(max(front_x), 3)],
+               side_lip_y_mm=[round(min(side_y), 3), round(max(side_y), 3)], cut_clear_mm=GUIDE_CUT_CLEAR, side_clear_mm=GUIDE_SIDE_CLEAR, lip_drop_mm=GUIDE_LIP_DROP, ring_od_mm=GUIDE_RING_OD, rib_w_mm=GUIDE_RIB_W,
                depth_stop='a drill collar on the ring top: %.0f mm into the MDF at most' % (GUIDE_LIP_DROP),
                print='upside down: the frame top on the bed (-Z up), no supports')
-    if err > 0.01 or plane_err > 0.01 or nonmanifold(guide):
+    xf, ys = W2 - layout.CORNER_CUT - GUIDE_CUT_CLEAR, yb + layout.CORNER_CUT + GUIDE_CUT_CLEAR
+    if err > 0.01 or plane_err > 0.01 or nonmanifold(guide) or max(map(abs, front_x)) > xf + 0.01 or min(side_y) < ys - 0.01:
         raise RuntimeError('guide: %s' % rep)
     return rep
 
@@ -4444,10 +4617,87 @@ def check_cable_guide(guide, letters, tail):
     return rep
 
 
+# ============================== Q's front, its back and what lies near it (Q head 2026-12-24; spec checks 1 and 2) ==============================
+Q_BACK_CLEAR = 2.0               # Q's back keeps at least this much from the features on the bubble (brief, test_q_back_meets_cleanly)
+
+
+def q_back_points(step_deg=0.5, n_back=200):
+    """Q's back as built, as points (n, 3): every step_deg round the axis, its profile (q_profile.profile, n_back points from the widest
+    point to its end on the bubble) where it stands more than 0.05 mm off the bubble's outside, less what the cut to the box took"""
+    pts = []
+    for k in range(int(round(360.0 / step_deg))):
+        th = radians(k * step_deg)
+        back = qp.profile(th, FRONT_N, n_back)[1]
+        off = np.array([r - head_outer_r(float(y)) for r, y in back])
+        b = back[off > 0.05]
+        pts.append(np.c_[b[:, 0] * sin(th), b[:, 1], Z4 - b[:, 0] * cos(th)])
+    P = np.vstack(pts)
+    return P[~in_cut_tool(P)]
+
+
+def _seg_dist(P, a, b):
+    """distances from the points P (n, 3) to the segment a-b"""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    t = np.clip((P - a) @ (b - a) / ((b - a) @ (b - a)), 0.0, 1.0)
+    return np.linalg.norm(P - (a + t[:, None] * (b - a)), axis=1)
+
+
+def q_back_clearance(head):
+    """least distance (mm) from Q's back (q_back_points) to each feature on the bubble near it: the cable pipes' bosses (each a capsule
+    round its axis, from CABLE_BOSS_IN inside to its outer end, as thick as the boss's corner), the W and T letters (their outlines),
+    the scoops (each cut as made, scoop_cut: beyond its faces, above the plate, out to SCOOP_BOUND_OVER_BUBBLE past the bubble's
+    outside, behind Q's nose; a point inside one counts as 0) and the two low seam screws (their capsules, seam_screw_segments). The stripe is left out: it is
+    meant to lie on Q's back (ruling R16). Raises under Q_BACK_CLEAR"""
+    P = q_back_points()
+    hw, hl = CABLE_BORE_W / 2 + layout.CABLE_PIPE_WALL, CABLE_BORE_L / 2 + layout.CABLE_PIPE_WALL
+    out = dict(cable_pipes=min(float(_seg_dist(P, f['pt'](-CABLE_BOSS_IN, 0.0, 0.0)[:], f['pt'](f['t_out'], 0.0, 0.0)[:]).min()) - hypot(hw, hl)
+                               for f in CABLE_PIPES))
+    for ch, edge in sorted(LETTER_EDGES.items()):
+        E = np.array([c[:] for c in edge])
+        out['letter_' + ch] = float(min(np.linalg.norm(P - e, axis=1).min() for e in E))
+    low = min(abs(a) for a in layout.SEAM_SCREW_AZ)
+    out['low_seam_screws'] = min(float(_seg_dist(P, a[:], b[:]).min()) - r for nm, a, b, r in seam_screw_segments()
+                                 if abs(abs(float(nm.split('_')[-1])) - low) < 1e-6)
+    xf, y_front = layout.scoop_face_x(), min(y for _, y in layout.STUDS)
+    sc = 99.0
+    for k, (x, y) in enumerate([(x, y) for (x, y) in layout.STUDS if y == y_front]):
+        cut = scoop_cut('scoop_probe%d' % k, copysign(1.0, x), xf, y)
+        bvh, (x0, x1, y0, y1, z0, z1) = part_bvh(cut), bbox(cut)
+        for p in P:
+            v = Vector(p)
+            dist = bvh.find_nearest(v)[3]
+            # inside by ray parity, within the cutter's box only (the nearest face's normal misjudged points far off an edge: the
+            # first Q build counted a point above the axis, 60 mm from the cut, as inside)
+            if x0 - 0.1 <= v.x <= x1 + 0.1 and y0 - 0.1 <= v.y <= y1 + 0.1 and z0 - 0.1 <= v.z <= z1 + 0.1 and is_inside(bvh, v):
+                dist = 0.0
+            sc = min(sc, dist)
+        me = cut.data; bpy.data.objects.remove(cut); bpy.data.meshes.remove(me)
+    out['scoops'] = sc
+    out = {k: round(v, 2) for k, v in out.items()}
+    bad = {k: v for k, v in out.items() if v < Q_BACK_CLEAR}
+    if bad:
+        raise RuntimeError('Q\'s back comes within %.1f mm of %s' % (Q_BACK_CLEAR, bad))
+    return out, len(P)
+
+
+def q_front_report(head):
+    """the report's q_front block, as the build knows it (the audit adds the front against q_profile on the mesh, max_dev_mm, and the
+    wall where the back meets the bubble, min_wall_at_meet_mm): the driver's front and the box front's Y, where Q's backs meet the
+    bubble (q_profile.meet_y, its unrounded crease, every 0.5 degree), and Q's back against the features near it"""
+    meets = [qp.meet_y(radians(0.5 * k)) for k in range(91)]           # a tip to a gap; Q repeats every 90 degrees, mirrored at 45
+    clear, n = q_back_clearance(head)
+    return dict(driver_front_y=round(es.DRIVER_FRONT_Y, 4), baffle_y=round(layout.BAFFLE_Y, 4), ring_y=round(qp.ring_y(), 4),
+                meet_y_min=round(min(meets), 2), meet_y_max=round(max(meets), 2), features_clear_mm=clear, back_points=n,
+                widest_r=[round(qp.widest_r(radians(45.0)), 2), round(qp.widest_r(0.0), 2)])
+
+
 def main():
     width = layout.box_width_problems(layout.BOX_W)       # first, before any modelling (final review 2026-12-19)
     if width:
         raise RuntimeError('box width: ' + '; '.join(width))
+    off = layout.pad_floor_problems(layout.BOX_W)         # and the pads' lands on the floor (Q head, plan Task 6): the corner ovals follow
+    if off:                                               # the box's corners, the floor's front edge Q's nose
+        raise RuntimeError('box width %.1f: the pads do not fit the floor: %s' % (layout.BOX_W, '; '.join(off)))
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     sc.unit_settings.system = 'METRIC'; sc.unit_settings.scale_length = 0.001; sc.unit_settings.length_unit = 'MILLIMETERS'
@@ -4457,19 +4707,19 @@ def main():
     if '--cable-only' in (sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []):
         print('CABLE_OK', json.dumps(CABLE_REPORT))          # review focus 2: the pipes for another cord, without the rest
         return
-    GUARD_REPORT.update(pockets=magnet_pockets(head))
-    cut = cut_to_box(head)
-    plate = base_plate(head)                      # the head revision's Task 4: the plate, the scoops, the feet and their pads
+    base_plate(head)                              # the head revision's Task 4: the plate (before the cut since the Q head), the scoops,
+    cut = cut_to_box(head)                        # the feet and their pads
+    plate = check_plate(head)
     scoop = scoops(head)
-    foot_list, slots = feet(head)
+    foot_list, holes = feet(head)
+    cut['cut'].update(check_cut(head))
     pads, cut['cut']['verts_inside_block_outside_lands'] = pad_lands(head, layout.PADS)
-    gaps, pairs = feature_gaps(slots)
+    gaps, pairs = feature_gaps(holes)
     for f in foot_list:
-        f['pad_to_slot_mm'] = round(pairs[('foot_' + f['name'], 'slot_' + f['name'])], 2)
-    for c in slots:
+        k = layout.stud_key(f['x'], f['y'])
+        f['pad_to_hole_mm'] = round(pairs[('stud_' + k, 'hole_' + k)], 2)
+    for c in holes:
         me = c.data; bpy.data.objects.remove(c); bpy.data.meshes.remove(me)
-    magnet_way_in(head)                           # the lowest magnet's way in, past its film, with the plate on
-    GUARD_REPORT['magnet_mark'] = magnet_mark(head, pads)                # its film's opening marked (2026-12-23)
     print('PLATE', json.dumps(plate)); print('SCOOPS', json.dumps(scoop)); print('FEET', json.dumps(foot_list))
     tail = build_tail()
     add_wool_gates(tail, 'tail')                  # its three fins (owner 2026-12-23)
@@ -4479,19 +4729,23 @@ def main():
     print('TAIL', json.dumps(tail_rep)); print('BUBBLE_SHAPE', json.dumps(shape)); print('RIBS', json.dumps(RIB_REPORT))
     print('CUT', json.dumps(cut)); print('PADS', json.dumps(pads))
     engrave(head, tail)
+    MAGNET_REPORT.update(printed_magnet_pockets(head))   # the protector's magnets, printed in (plan Task 5)
+    print('MAGNETS', json.dumps(MAGNET_REPORT))
     if os.environ.get('CH_PRECLEAN'):             # diagnosis only: the head as the booleans left it
         bpy.ops.wm.save_as_mainfile(filepath=os.environ['CH_PRECLEAN'], copy=True)
     clean(head); clean(tail)
     air = bubble_volume(head, tail)
     print('BUBBLE', json.dumps(air))
-    guard, ginfo = build_guard(head)
+    guard, ginfo, gseats = build_guard(head)
     clean(guard)
-    GUARD_REPORT.update(guard=ginfo, **guard_extras(head))
+    GUARD_REPORT.update(guard=ginfo, **guard_extras(head, guard, gseats))
     print('GUARD', json.dumps(GUARD_REPORT))
     ring = build_ring(head)
     clean(ring); clean(head)
     RING_REPORT.update(check_ring(head, ring))
     CABLE_REPORT.update(check_cable(head))        # the pipes again, on the finished head
+    MAGNET_REPORT.update(check_magnets(head))     # the magnets' pockets on the finished head (spec check 11)
+    print('MAGNETS', json.dumps(MAGNET_REPORT))
     cable_guide, guide_letters = build_cable_guide()   # before the routes: they pass over it and drop into its channels
     print('CABLE_ROUTES', json.dumps(check_cable_routes((head, tail), cable_guide)))
     for f, sp in zip(foot_list, check_spanner(head, cable_routes())):   # on the finished head, the cables' routes as obstacles
@@ -4512,20 +4766,22 @@ def main():
     CABLE_GUIDE_REPORT = check_cable_guide(cable_guide, guide_letters, tail)
     print('CABLE_GUIDE', json.dumps(CABLE_GUIDE_REPORT))
     print('HEADINFO', json.dumps(head_info))
+    q_front = q_front_report(head)
+    print('Q_FRONT', json.dumps(q_front))
     print('RIBHOLES', json.dumps([(r['rib'], r['part'], r['where'], len(r['holes']), r['removed_cm3']) for r in RIB_HOLES]))
     report = dict(
         blender=bpy.app.version_string,
         source=dict(repo='printed-transmission-line-speaker', commit='7afe734'),
         params=dict(Z4=Z4, BOX_W=layout.BOX_W, Y_SEAT=Y_SEAT, Y_SEAM=layout.Y_SEAM, SOCKET_Y0=SOCKET_Y0, SOCKET_R=SOCKET_R, WALL=WALL,
-                    RIM_LO=RIM_LO, RIM_HI=RIM_HI, RIM_BEND_W=RIM_BEND_W, RIM_BEND_R=RIM_BEND_R),
-        head_info=head_info, cut=cut['cut'], floor=cut['floor'], plate=plate, feet=foot_list, scoops=scoop, pads=pads, cable=CABLE_REPORT,
+                    Y_FIX=Y_FIX),
+        head_info=head_info, q_front=q_front, cut=cut['cut'], floor=cut['floor'], plate=plate, feet=foot_list, scoops=scoop, pads=pads, cable=CABLE_REPORT,
         feature_gaps_min_mm=gaps,
         bubble_shape=shape, tail=tail_rep, bubble=air, seam=SEAM_REPORT,
         wool=dict(summary=wool, gates=WOOL_REPORT, t_mm=WOOL_T, eye_mm=[2 * WOOL_EYE[0], 2 * WOOL_EYE[1]]),
         rib_holes=dict(rim_mm=RIB_HOLE_RIM, web_mm=RIB_HOLE_WEB, aspect=RIB_HOLE_ASPECT, ribs=RIB_HOLES,
                        count=sum(len(r['holes']) for r in RIB_HOLES),
                        removed_cm3=round(sum(r['removed_cm3'] for r in RIB_HOLES), 1)),
-        guard=GUARD_REPORT, ring=RING_REPORT, cage_hooks=HOOK_REPORT, cage_ribs=RIB_REPORT, rib_support=SUP_REPORT, cage_bars_on_floor=BAR_REPORT, ornament=ORNAMENT_REPORT, guide=GUIDE, cable_guide=CABLE_GUIDE_REPORT, test_pieces=TEST_PIECES_REPORT,
+        guard=GUARD_REPORT, magnets=MAGNET_REPORT, ring=RING_REPORT, cage_hooks=HOOK_REPORT, cage_ribs=RIB_REPORT, rib_support=SUP_REPORT, cage_bars_on_floor=BAR_REPORT, ornament=ORNAMENT_REPORT, guide=GUIDE, cable_guide=CABLE_GUIDE_REPORT, test_pieces=TEST_PIECES_REPORT,
         booleans=dict(total=len(BOOL_LOG), fallbacks=[b for b in BOOL_LOG if b[3] != 'MANIFOLD' or b[4] != 'ok']),
         parts={})
     for ob in (head, guard, ring, tail, guide, cable_guide):
@@ -4534,29 +4790,39 @@ def main():
         print(ob.name, json.dumps(report['parts'][ob.name]))
     # ---- mass and centre of gravity
     items = []
-    vw, yw = back_fill_props()
+    vw, cw = back_fill_props()
     for ob in (head, ring, tail):
         v, cg = mass_props(ob)
         v, cx_, cy_, cz_ = abs(v), cg[0], cg[1], cg[2]
-        if ob is head:                            # the space behind the flare is infill, not solid plastic (it lies on the axis: x 0)
+        if ob is head:                            # Q's nose is infill, not solid plastic: take the share that is air off, at its centre
             less = (1.0 - BACK_FILL) * vw
-            cx_, cy_, cz_, v = v * cx_ / (v - less), (v * cy_ - less * yw) / (v - less), (v * cz_ - less * Z4) / (v - less), v - less
+            cx_, cy_, cz_, v = (v * cx_ - less * cw[0]) / (v - less), (v * cy_ - less * cw[1]) / (v - less), (v * cz_ - less * cw[2]) / (v - less), v - less
         items.append(dict(name=ob.name, kg=v * PETG, x=cx_, y=cy_, z=cz_))
     items.append(dict(name='driver', kg=DRIVER_KG, x=0.0, y=Y_SEAT + DRIVER_CG_BEHIND_SEAT, z=Z4))
     for nm, kg, yy in EXTRAS:
         items.append(dict(name=nm, kg=kg, x=0.0, y=yy, z=Z4))
     for nm, kg, xx, yy, zz in hardware_items():
         items.append(dict(name=nm, kg=kg, x=xx, y=yy, z=zz))
+    ms = magnet_seats()                           # the head's four magnets, printed in, each in the middle of its pocket
+    items.append(dict(name='%d magnets %g x %g in the head' % (len(ms), MAG_D, MAG_T), kg=len(ms) * pi / 4 * MAG_D ** 2 * MAG_T * NDFEB,
+                      x=sum(s['x'] for s in ms) / len(ms), y=sum(s['roof_y'] + s['back_y'] for s in ms) / (2 * len(ms)),
+                      z=sum(s['z'] for s in ms) / len(ms)))
     mt = sum(i['kg'] for i in items)
     cgx = sum(i['kg'] * i['x'] for i in items) / mt
     cgy = sum(i['kg'] * i['y'] for i in items) / mt; cgz = sum(i['kg'] * i['z'] for i in items) / mt
-    tops = [p.u for p in layout.PADS if p.face == 'top']
-    report['mass'] = dict(items=items, total_kg=mt, cg_x=cgx, cg_y=cgy, cg_z=cgz, top_pads_y=[min(tops), max(tops)],
-                          assumptions='PETG 1.27 g/cm3 solid, except the space behind the flare, counted at %d %% (sparse infill); '
-                                      'driver %.1f kg with its centre of gravity %.0f mm behind the seat face'
+    pa, pcx, pcy = layout.pads_area_centre()          # spec check 10: the pads' area centre against the centre of gravity, and the
+    pads_rep = dict(area_mm2=round(pa, 1), centre=[round(pcx, 3), round(pcy, 3)],     # centre of gravity inside their support
+                    to_cg_mm=round(hypot(pcx - cgx, pcy - cgy), 2), support=layout.support((cgx, cgy)))
+    report['mass'] = dict(items=items, total_kg=mt, cg_x=cgx, cg_y=cgy, cg_z=cgz, hardware_kg=HARDWARE_KG, pads=pads_rep,
+                          assumptions='PETG 1.27 g/cm3 solid, except Q\'s nose, counted at %d %% (sparse infill); '
+                                      'driver %.1f kg with its centre of gravity %g mm behind the seat face'
                                       % (round(100 * BACK_FILL), DRIVER_KG, DRIVER_CG_BEHIND_SEAT))
     print('MASS', json.dumps([dict(n=i['name'], kg=round(i['kg'], 2), y=round(i['y'], 1)) for i in items]))
     print('CG total %.2f kg  y=%.1f z=%.1f' % (mt, cgy, cgz))
+    print('PADS CG', json.dumps(dict((k, v) for k, v in pads_rep.items() if k != 'support')), 'support min', pads_rep['support']['cg_min_mm'])
+    if pads_rep['to_cg_mm'] > layout.CG_PAD_MAX or not pads_rep['support']['inside']:
+        raise RuntimeError('pads: their area centre %.1f mm from the centre of gravity (%.0f at most), the centre of gravity %s their support'
+                           % (pads_rep['to_cg_mm'], layout.CG_PAD_MAX, 'inside' if pads_rep['support']['inside'] else 'outside'))
     print('BOOLEANS', len(BOOL_LOG), 'fallbacks', report['booleans']['fallbacks'])
     json.dump(report, open(os.path.join(HERE, OUT + '_report.json'), 'w'), indent=1)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, OUT + '.blend'))

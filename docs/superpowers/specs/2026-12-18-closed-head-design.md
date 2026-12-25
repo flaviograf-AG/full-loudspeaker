@@ -1,5 +1,10 @@
 # Closed flower head on a plain woofer box: design
 
+> **Note of 2026-12-24.** The coax is the SICA 5.5 C 1.5 CP. The 6.5 C 1.5 CP is not an option (owner, 2026-12-24):
+> its datasheet, traced curves and comparison, TL v2's head model computed with its cone (`analysis/head_gain.json`)
+> and the first flush study (`docs/flush-calculations.md`) have left the repository. Where this dated record mentions
+> them, it describes how the design got here; git history keeps the files.
+
 2026-12-18. Status: approved and built (plan `docs/superpowers/plans/2026-12-18-closed-head.md`), revised 2026-12-19
 for the SICA 5.5. **Changes the owner asked for on 2026-12-19:** the bolt slots and their feet go outside the bubble,
 where they show; the rear cap follows the bubble's shape to its close; the bubble shrinks roughly in proportion, since

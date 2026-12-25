@@ -12,10 +12,7 @@
   "SOCKET_Y0": 82.0,
   "SOCKET_R": 70.55882749326145,
   "WALL": 6.0,
-  "RIM_LO": 160.0,
-  "RIM_HI": 240.0,
-  "RIM_BEND_W": 45.0,
-  "RIM_BEND_R": 50.0
+  "Y_FIX": 106.0
  },
  "head_info": {
   "seat": {
@@ -31,49 +28,40 @@
    "hole_depth": 14.0,
    "recess_r": 74.5,
    "recess_depth": 6.0,
-   "open_r": 57.0,
+   "open_r": 56.5,
    "round_r": 20.0,
-   "bulb_from_y": -74.12,
+   "bulb_from_y": -73.62,
    "wedge_cm3": 0.0
   },
-  "hole_wall_mm": 2.3223304703363126,
+  "hole_wall_mm": 2.6758838609295865,
   "seat_groove": {
-   "r_in": 60.25,
-   "r_out": 62.75,
+   "r_in": 60.0,
+   "r_out": 62.5,
    "depth": 1.0,
-   "wall_to_inserts_mm": 3.25,
-   "wall_to_opening_mm": 3.25,
-   "volume_mm3": 966,
-   "bead_mm3": 683
+   "wall_to_inserts_mm": 3.5,
+   "wall_to_opening_mm": 3.5,
+   "volume_mm3": 962,
+   "bead_mm3": 680
   },
   "es": {
-   "L": 178.5,
-   "D": 44.5698557020085,
-   "z_s": 3.0650215079824896,
-   "seam_r": 81.5
+   "seam_r": 81.5,
+   "ring_z": 3.065,
+   "ring_y": -117.5195
   },
-  "behind_flare": {
-   "cone_deg": 45.0,
-   "rim_r": [
-    160.0,
-    240.0
+  "q_nose": {
+   "back_deg": 45.0,
+   "outline_r": [
+    135.0,
+    180.0
    ],
-   "rim_bend": [
-    45.0,
-    50.0
+   "arc_end_deg": 110.0,
+   "infill_cm3": 2647.0,
+   "infill_centre_xyz": [
+    0.0,
+    -46.4,
+    516.4
    ],
-   "rib_foot_yr": [
-    -12.0,
-    123.80000000000001
-   ],
-   "space_cm3": 5661.5,
-   "space_centroid_y": -102.7,
-   "counted_as_plastic": 0.25,
-   "wall_min": {
-    "min_mm": 4.07,
-    "at_deg": 45.0,
-    "at_r": 240.0
-   }
+   "counted_as_plastic": 0.25
   },
   "ribs": 5,
   "bars": 10,
@@ -85,31 +73,63 @@
    28.5
   ]
  },
+ "q_front": {
+  "driver_front_y": -114.4544,
+  "baffle_y": -116.5195,
+  "ring_y": -117.5195,
+  "meet_y_min": -35.69,
+  "meet_y_max": 89.17,
+  "features_clear_mm": {
+   "cable_pipes": 35.42,
+   "letter_T": 20.29,
+   "letter_W": 19.43,
+   "low_seam_screws": 20.97,
+   "scoops": 2.21
+  },
+  "back_points": 96397,
+  "widest_r": [
+   134.82,
+   179.91
+  ],
+  "max_dev_mm": 0.009,
+  "max_dev_at_deg_r_y": [
+   205.0,
+   125.1,
+   -106.96
+  ],
+  "dev_rays": 1189,
+  "dev_skipped": {
+   "mark": 1,
+   "cut": 250
+  },
+  "dev_misses": 0,
+  "dev_miss_at_deg_r": [],
+  "min_wall_at_meet_mm": 5.56,
+  "min_wall_at_deg_r_y": [
+   185.0,
+   93.1,
+   82.2
+  ],
+  "wall_rays": 328,
+  "wall_rays_into_other_air": 152
+ },
  "cut": {
   "block": {
    "x0": -133.0,
    "x1": 133.0,
-   "y0": -116.75738259351999,
+   "y0": -118.01946639158179,
    "z1": 384.1013113193157
   },
-  "relief": {
-   "size_mm": 3.0,
-   "angle_deg": 45.0
-  },
-  "magnet_film": {
-   "t_mm": 0.5,
-   "cm3": 0.184
-  },
-  "cut_face_verts": 1611,
-  "min_cut_face_to_waveguide_mm": 5.03,
-  "min_at": [
-   -0.3,
-   -116.8,
-   317.7
+  "corner_cut_mm": 80.0,
+  "grown_mm": 1.5,
+  "inside_box_mm3": 0.0,
+  "verts_inside_box": 0,
+  "corner_cut_dev_mm": 0.0,
+  "corner_face_mm2": [
+   440.9,
+   440.9
   ],
   "insert_hole_to_floor_mm": 30.74,
-  "relief_area_mm2": 1128.5,
-  "verts_inside_block": 0,
   "verts_inside_block_outside_lands": 0
  },
  "floor": {
@@ -124,7 +144,7 @@
   "gap_at": null,
   "x_mm": 118.0,
   "y": [
-   -115.257,
+   -116.519,
    110.0
   ],
   "corner_r_mm": 12.0,
@@ -139,15 +159,16 @@
    "name": "front_left",
    "x": -100.0,
    "y": 0.0,
-   "slot": {
-    "w": 8.0,
-    "l": 16.0
+   "hole": {
+    "kind": "round",
+    "w": 6.4,
+    "l": 6.4
    },
-   "seat_flat_d_mm": 30.5,
+   "seat_flat_d_mm": 33.5,
    "nut_top_z": -75.9,
    "in_the_open": true,
    "seen_from_above": false,
-   "pad_to_slot_mm": 5.75,
+   "pad_to_hole_mm": 10.55,
    "spanner_gap_mesh_mm": 5.0,
    "spanner_gap_mm": 5.0,
    "spanner_gap_at": [
@@ -174,15 +195,16 @@
    "name": "front_right",
    "x": 100.0,
    "y": 0.0,
-   "slot": {
-    "w": 8.0,
-    "l": 16.0
+   "hole": {
+    "kind": "slot_x",
+    "w": 12.0,
+    "l": 6.4
    },
-   "seat_flat_d_mm": 30.5,
+   "seat_flat_d_mm": 34.0,
    "nut_top_z": -75.9,
    "in_the_open": true,
    "seen_from_above": false,
-   "pad_to_slot_mm": 5.75,
+   "pad_to_hole_mm": 10.55,
    "spanner_gap_mesh_mm": 5.0,
    "spanner_gap_mm": 5.0,
    "spanner_gap_at": [
@@ -209,7 +231,8 @@
    "name": "rear_left",
    "x": -100.0,
    "y": 90.0,
-   "slot": {
+   "hole": {
+    "kind": "slot_y",
     "w": 8.0,
     "l": 16.0
    },
@@ -217,7 +240,7 @@
    "nut_top_z": -75.9,
    "in_the_open": true,
    "seen_from_above": true,
-   "pad_to_slot_mm": 5.75,
+   "pad_to_hole_mm": 5.75,
    "spanner_gap_mesh_mm": 27.49,
    "spanner_gap_mm": 10.69,
    "spanner_gap_at": [
@@ -244,7 +267,8 @@
    "name": "rear_right",
    "x": 100.0,
    "y": 90.0,
-   "slot": {
+   "hole": {
+    "kind": "slot_y",
     "w": 8.0,
     "l": 16.0
    },
@@ -252,7 +276,7 @@
    "nut_top_z": -75.9,
    "in_the_open": true,
    "seen_from_above": true,
-   "pad_to_slot_mm": 5.75,
+   "pad_to_hole_mm": 5.75,
    "spanner_gap_mesh_mm": 27.49,
    "spanner_gap_mm": 10.69,
    "spanner_gap_at": [
@@ -293,23 +317,23 @@
   ],
   "wall_mm": 6.0,
   "bound_mm": 2.0,
-  "faces": 20,
+  "faces": 22,
   "wall_faces": 28,
   "faces_each": [
-   10,
-   10
+   11,
+   11
   ],
   "wall_faces_each": [
    14,
    14
   ],
   "deepest_each_mm": [
-   20.04,
+   20.03,
    20.04
   ],
   "deepest_mm": 20.04,
   "deepest_at": [
-   -83.0,
+   83.0,
    0.5,
    -71.4
   ],
@@ -327,213 +351,194 @@
   },
   "cage_pieces": 34,
   "taken_cm3": [
-   24.43,
-   24.43
+   17.89,
+   17.88
   ],
   "outside_bubble_cm3": [
-   0.236,
-   0.235
-  ]
+   0.0,
+   0.0
+  ],
+  "q_trim": {
+   "clear_mm": 2.2,
+   "slope_mm_per_deg": 2.3,
+   "anchor_deg": 50.25,
+   "raised_max_mm": 8.2,
+   "faces_each": [
+    429,
+    430
+   ],
+   "overhang_max_deg": 43.415
+  }
  },
  "pads": [
   {
-   "name": "top_front_left",
-   "face": "top",
-   "along": "x",
+   "name": "bean",
+   "kind": "bean",
+   "x": 0.0,
+   "y": -112.2695,
+   "angle_deg": 0.0,
    "centre": [
-    -70.0,
-    -95.257,
-    383.101
+    -0.0,
+    -101.492,
+    383.1013113193157
    ],
+   "area_mm2": 1907.5,
    "land_plane": 383.1013113193157,
    "pocket_depth_mm": 1.0,
+   "pocket_mm": {
+    "length": 95.5,
+    "end_left": 24.5,
+    "end_right": 24.5,
+    "waist": 17.5
+   },
    "land_on_face": true,
-   "pocket_mm": [
-    32.5,
-    25.5
-   ],
-   "land_mm": [
-    38.5,
-    31.5
-   ],
    "land_x_mm": [
-    -89.25,
-    -50.75
+    -50.75,
+    50.75
    ]
   },
   {
-   "name": "top_front_right",
-   "face": "top",
-   "along": "x",
+   "name": "corner_l",
+   "kind": "oval",
+   "x": -80.052,
+   "y": -63.4865,
+   "angle_deg": 135.0,
    "centre": [
-    70.0,
-    -95.257,
-    383.101
+    -80.052,
+    -63.486,
+    383.1013113193157
    ],
+   "area_mm2": 653.0,
    "land_plane": 383.1013113193157,
    "pocket_depth_mm": 1.0,
+   "pocket_mm": {
+    "length": 32.5,
+    "width": 26.5
+   },
    "land_on_face": true,
-   "pocket_mm": [
-    32.5,
-    25.5
-   ],
-   "land_mm": [
-    38.5,
-    31.5
-   ],
    "land_x_mm": [
-    50.75,
-    89.25
+    -97.87,
+    -62.23
    ]
   },
   {
-   "name": "front_left",
-   "face": "front",
-   "along": "x",
+   "name": "corner_r",
+   "kind": "oval",
+   "x": 80.052,
+   "y": -63.4865,
+   "angle_deg": 45.0,
    "centre": [
-    -70.0,
-    -115.757,
-    342.601
+    80.052,
+    -63.486,
+    383.1013113193157
    ],
-   "land_plane": -115.75738259351999,
+   "area_mm2": 653.0,
+   "land_plane": 383.1013113193157,
    "pocket_depth_mm": 1.0,
+   "pocket_mm": {
+    "length": 32.5,
+    "width": 26.5
+   },
    "land_on_face": true,
-   "pocket_mm": [
-    32.5,
-    25.5
-   ],
-   "land_mm": [
-    38.5,
-    31.5
-   ],
    "land_x_mm": [
-    -89.25,
-    -50.75
+    62.23,
+    97.87
    ]
   },
   {
-   "name": "front_right",
-   "face": "front",
-   "along": "x",
-   "centre": [
-    70.0,
-    -115.757,
-    342.601
-   ],
-   "land_plane": -115.75738259351999,
-   "pocket_depth_mm": 1.0,
-   "land_on_face": true,
-   "pocket_mm": [
-    32.5,
-    25.5
-   ],
-   "land_mm": [
-    38.5,
-    31.5
-   ],
-   "land_x_mm": [
-    50.75,
-    89.25
-   ]
-  },
-  {
-   "name": "foot_front_left",
-   "face": "top",
-   "along": "y",
+   "name": "stud_fl",
+   "kind": "oval",
+   "x": -100.0,
+   "y": -30.0,
+   "angle_deg": 90.0,
    "centre": [
     -100.0,
     -30.0,
-    383.101
+    383.1013113193157
    ],
+   "area_mm2": 653.0,
    "land_plane": 383.1013113193157,
    "pocket_depth_mm": 1.0,
+   "pocket_mm": {
+    "length": 32.5,
+    "width": 26.5
+   },
    "land_on_face": true,
-   "pocket_mm": [
-    32.5,
-    25.5
-   ],
-   "land_mm": [
-    38.5,
-    31.5
-   ],
    "land_x_mm": [
-    -115.75,
-    -84.25
+    -116.25,
+    -83.75
    ]
   },
   {
-   "name": "foot_front_right",
-   "face": "top",
-   "along": "y",
+   "name": "stud_fr",
+   "kind": "oval",
+   "x": 100.0,
+   "y": -30.0,
+   "angle_deg": 90.0,
    "centre": [
     100.0,
     -30.0,
-    383.101
+    383.1013113193157
    ],
+   "area_mm2": 653.0,
    "land_plane": 383.1013113193157,
    "pocket_depth_mm": 1.0,
+   "pocket_mm": {
+    "length": 32.5,
+    "width": 26.5
+   },
    "land_on_face": true,
-   "pocket_mm": [
-    32.5,
-    25.5
-   ],
-   "land_mm": [
-    38.5,
-    31.5
-   ],
    "land_x_mm": [
-    84.25,
-    115.75
+    83.75,
+    116.25
    ]
   },
   {
-   "name": "foot_rear_left",
-   "face": "top",
-   "along": "y",
+   "name": "stud_rl",
+   "kind": "oval",
+   "x": -100.0,
+   "y": 60.0,
+   "angle_deg": 90.0,
    "centre": [
     -100.0,
     60.0,
-    383.101
+    383.1013113193157
    ],
+   "area_mm2": 653.0,
    "land_plane": 383.1013113193157,
    "pocket_depth_mm": 1.0,
+   "pocket_mm": {
+    "length": 32.5,
+    "width": 26.5
+   },
    "land_on_face": true,
-   "pocket_mm": [
-    32.5,
-    25.5
-   ],
-   "land_mm": [
-    38.5,
-    31.5
-   ],
    "land_x_mm": [
-    -115.75,
-    -84.25
+    -116.25,
+    -83.75
    ]
   },
   {
-   "name": "foot_rear_right",
-   "face": "top",
-   "along": "y",
+   "name": "stud_rr",
+   "kind": "oval",
+   "x": 100.0,
+   "y": 60.0,
+   "angle_deg": 90.0,
    "centre": [
     100.0,
     60.0,
-    383.101
+    383.1013113193157
    ],
+   "area_mm2": 653.0,
    "land_plane": 383.1013113193157,
    "pocket_depth_mm": 1.0,
+   "pocket_mm": {
+    "length": 32.5,
+    "width": 26.5
+   },
    "land_on_face": true,
-   "pocket_mm": [
-    32.5,
-    25.5
-   ],
-   "land_mm": [
-    38.5,
-    31.5
-   ],
    "land_x_mm": [
-    84.25,
-    115.75
+    83.75,
+    116.25
    ]
   }
  ],
@@ -555,7 +560,7 @@
   "feature_gap_mm": 19.42,
   "nearest_feature": "wool_neck4",
   "inner_end_in_air": true,
-  "inner_end_y_max": 76.462,
+  "inner_end_y_max": 76.463,
   "boss_y_max": 95.45,
   "overhang_max_deg": 45.001,
   "bore_l_mm": 8.7,
@@ -613,15 +618,15 @@
     "pipe_len_max_mm": 22.67,
     "plastic_round_min_mm": 2.5,
     "plastic_round_at_tuv": [
-     9.45,
+     12.93,
      2.35,
-     -1.5
+     0.5
     ],
     "to_socket_mm": 2.808,
     "feature_gap_mm": 19.42,
     "nearest_feature": "wool_neck4",
     "inner_end_in_air": true,
-    "inner_end_y_max": 76.462,
+    "inner_end_y_max": 76.463,
     "boss_y_max": 95.45,
     "overhang_max_deg": 45.001,
     "free_past_inner_end_mm": 77.3,
@@ -716,7 +721,7 @@
     "pipe_len_max_mm": 22.67,
     "plastic_round_min_mm": 2.5,
     "plastic_round_at_tuv": [
-     9.45,
+     13.45,
      -2.35,
      -1.5
     ],
@@ -724,7 +729,7 @@
     "feature_gap_mm": 19.42,
     "nearest_feature": "wool_neck1",
     "inner_end_in_air": true,
-    "inner_end_y_max": 76.462,
+    "inner_end_y_max": 76.463,
     "boss_y_max": 95.45,
     "overhang_max_deg": 45.001,
     "free_past_inner_end_mm": 77.3,
@@ -829,7 +834,7 @@
      -0.338
     ],
     "width_mm": 12.66,
-    "to_seam_screw_mm": 10.84,
+    "to_seam_screw_mm": 10.85,
     "to_cable_boss_mm": 6.59
    }
   }
@@ -841,10 +846,6 @@
   "belly_outer_d": 250.73,
   "seam_opening_d": 141.12,
   "seam_outer_d": 154.76,
-  "rib_foot_yr": [
-   -12.0,
-   123.8
-  ],
   "socket": {
    "y0": 82.0,
    "y1": 110.0,
@@ -878,9 +879,9 @@
   "height_mm": 148.85
  },
  "bubble": {
-  "head_gross_l": 5.548,
-  "head_solid_l": 5.591,
-  "head_l": 5.383,
+  "head_gross_l": 5.543,
+  "head_solid_l": 5.586,
+  "head_l": 5.377,
   "inside_head_not_air_l": 0.166,
   "shells": 1,
   "tail_gross_l": 1.023,
@@ -888,9 +889,9 @@
   "inside_tail_not_air_l": 0.0133,
   "tail_shells": 1,
   "driver_l": 0.4,
-  "net_l": 5.992,
-  "qtc": 0.4274,
-  "fc_hz": 85.49,
+  "net_l": 5.987,
+  "qtc": 0.4275,
+  "fc_hz": 85.5,
   "sica": {
    "vas_l": 5.4,
    "qts": 0.31,
@@ -900,735 +901,735 @@
   "inner_yr": [
    [
     -108.454,
-    57.0
+    56.5
    ],
    [
     -107.408,
-    57.027
+    56.527
    ],
    [
     -106.364,
-    57.11
+    56.61
    ],
    [
     -105.326,
-    57.246
+    56.746
    ],
    [
     -104.296,
-    57.437
+    56.937
    ],
    [
     -103.278,
-    57.681
+    57.181
    ],
    [
     -102.274,
-    57.979
+    57.479
    ],
    [
     -101.287,
-    58.328
+    57.828
    ],
    [
     -100.32,
-    58.729
+    58.229
    ],
    [
     -99.375,
-    59.18
+    58.68
    ],
    [
     -98.454,
-    59.679
+    59.179
    ],
    [
     -97.562,
-    60.227
+    59.727
    ],
    [
     -96.699,
-    60.82
+    60.32
    ],
    [
     -95.868,
-    61.457
+    60.957
    ],
    [
     -95.072,
-    62.137
+    61.637
    ],
    [
     -94.312,
-    62.858
+    62.358
    ],
    [
-    -92.691,
-    64.479
+    -92.566,
+    64.104
    ],
    [
-    -91.07,
-    66.101
+    -90.82,
+    65.851
    ],
    [
-    -89.448,
-    67.722
+    -89.073,
+    67.597
    ],
    [
-    -87.827,
+    -87.327,
     69.343
    ],
    [
-    -86.375,
+    -85.875,
     70.669
    ],
    [
-    -84.849,
+    -84.349,
     71.818
    ],
    [
-    -83.248,
+    -82.748,
     72.79
    ],
    [
-    -81.572,
+    -81.072,
     73.586
    ],
    [
-    -79.821,
+    -79.321,
     74.205
    ],
    [
-    -77.996,
+    -77.496,
     74.646
    ],
    [
-    -76.095,
+    -75.595,
     74.912
    ],
    [
-    -74.12,
+    -73.62,
     75.0
    ],
    [
-    -73.12,
+    -72.62,
     75.0
    ],
    [
-    -72.12,
+    -71.62,
     75.0
    ],
    [
-    -71.12,
+    -70.62,
     75.0
    ],
    [
-    -70.12,
+    -69.62,
     75.0
    ],
    [
-    -69.12,
+    -68.62,
     75.0
    ],
    [
-    -68.12,
-    75.0
+    -67.62,
+    75.27
    ],
    [
-    -67.12,
-    75.615
+    -66.62,
+    75.965
    ],
    [
-    -66.12,
-    76.321
+    -65.62,
+    76.685
    ],
    [
-    -65.12,
-    77.055
+    -64.62,
+    77.431
    ],
    [
-    -64.12,
-    77.814
+    -63.62,
+    78.203
    ],
    [
-    -63.12,
-    78.597
+    -62.62,
+    78.996
    ],
    [
-    -62.12,
-    79.401
+    -61.62,
+    79.809
    ],
    [
-    -61.12,
-    80.223
+    -60.62,
+    80.64
    ],
    [
-    -60.12,
-    81.061
+    -59.62,
+    81.485
    ],
    [
-    -59.12,
-    81.913
+    -58.62,
+    82.343
    ],
    [
-    -58.12,
-    82.776
+    -57.62,
+    83.211
    ],
    [
-    -57.12,
-    83.647
+    -56.62,
+    84.086
    ],
    [
-    -56.12,
-    84.526
+    -55.62,
+    84.966
    ],
    [
-    -55.12,
-    85.408
+    -54.62,
+    85.849
    ],
    [
-    -54.12,
-    86.291
+    -53.62,
+    86.732
    ],
    [
-    -53.12,
-    87.173
+    -52.62,
+    87.613
    ],
    [
-    -52.12,
-    88.055
+    -51.62,
+    88.502
    ],
    [
-    -51.12,
-    88.953
+    -50.62,
+    89.41
    ],
    [
-    -50.12,
-    89.87
+    -49.62,
+    90.334
    ],
    [
-    -49.12,
-    90.801
+    -48.62,
+    91.271
    ],
    [
-    -48.12,
-    91.743
+    -47.62,
+    92.217
    ],
    [
-    -47.12,
-    92.693
+    -46.62,
+    93.169
    ],
    [
-    -46.12,
-    93.646
+    -45.62,
+    94.122
    ],
    [
-    -45.12,
-    94.599
+    -44.62,
+    95.074
    ],
    [
-    -44.12,
-    95.548
+    -43.62,
+    96.02
    ],
    [
-    -43.12,
-    96.491
+    -42.62,
+    96.958
    ],
    [
-    -42.12,
-    97.422
+    -41.62,
+    97.883
    ],
    [
-    -41.12,
-    98.34
+    -40.62,
+    98.792
    ],
    [
-    -40.12,
-    99.239
+    -39.62,
+    99.681
    ],
    [
-    -39.12,
-    100.117
+    -38.62,
+    100.547
    ],
    [
-    -38.12,
-    100.974
+    -37.62,
+    101.402
    ],
    [
-    -37.12,
-    101.83
+    -36.62,
+    102.257
    ],
    [
-    -36.12,
-    102.683
+    -35.62,
+    103.108
    ],
    [
-    -35.12,
-    103.532
+    -34.62,
+    103.954
    ],
    [
-    -34.12,
-    104.373
+    -33.62,
+    104.791
    ],
    [
-    -33.12,
-    105.205
+    -32.62,
+    105.617
    ],
    [
-    -32.12,
-    106.025
+    -31.62,
+    106.429
    ],
    [
-    -31.12,
-    106.83
+    -30.62,
+    107.226
    ],
    [
-    -30.12,
-    107.617
+    -29.62,
+    108.003
    ],
    [
-    -29.12,
-    108.384
+    -28.62,
+    108.759
    ],
    [
-    -28.12,
-    109.128
+    -27.62,
+    109.491
    ],
    [
-    -27.12,
-    109.847
+    -26.62,
+    110.196
    ],
    [
-    -26.12,
-    110.538
+    -25.62,
+    110.872
    ],
    [
-    -25.12,
-    111.198
+    -24.62,
+    111.516
    ],
    [
-    -24.12,
-    111.828
+    -23.62,
+    112.136
    ],
    [
-    -23.12,
-    112.44
+    -22.62,
+    112.738
    ],
    [
-    -22.12,
-    113.032
+    -21.62,
+    113.321
    ],
    [
-    -21.12,
-    113.605
+    -20.62,
+    113.883
    ],
    [
-    -20.12,
-    114.156
+    -19.62,
+    114.423
    ],
    [
-    -19.12,
-    114.685
+    -18.62,
+    114.941
    ],
    [
-    -18.12,
-    115.19
+    -17.62,
+    115.434
    ],
    [
-    -17.12,
-    115.671
+    -16.62,
+    115.902
    ],
    [
-    -16.12,
-    116.126
+    -15.62,
+    116.344
    ],
    [
-    -15.12,
-    116.554
+    -14.62,
+    116.758
    ],
    [
-    -14.12,
-    116.954
+    -13.62,
+    117.143
    ],
    [
-    -13.12,
-    117.324
+    -12.62,
+    117.498
    ],
    [
-    -12.12,
-    117.664
+    -11.62,
+    117.822
    ],
    [
-    -11.12,
-    117.972
+    -10.62,
+    118.114
    ],
    [
-    -10.12,
-    118.247
+    -9.62,
+    118.37
    ],
    [
-    -9.12,
-    118.485
+    -8.62,
+    118.591
    ],
    [
-    -8.12,
-    118.689
+    -7.62,
+    118.779
    ],
    [
-    -7.12,
-    118.861
+    -6.62,
+    118.936
    ],
    [
-    -6.12,
-    119.004
+    -5.62,
+    119.065
    ],
    [
-    -5.12,
-    119.119
+    -4.62,
+    119.167
    ],
    [
-    -4.12,
-    119.209
+    -3.62,
+    119.246
    ],
    [
-    -3.12,
-    119.277
+    -2.62,
+    119.303
    ],
    [
-    -2.12,
-    119.324
+    -1.62,
+    119.341
    ],
    [
-    -1.12,
-    119.353
+    -0.62,
+    119.361
    ],
    [
-    -0.12,
-    119.366
+    0.38,
+    119.367
    ],
    [
-    0.88,
-    119.365
+    1.38,
+    119.36
    ],
    [
-    1.88,
-    119.352
+    2.38,
+    119.343
    ],
    [
-    2.88,
-    119.331
+    3.38,
+    119.317
    ],
    [
-    3.88,
-    119.297
+    4.38,
+    119.273
    ],
    [
-    4.88,
-    119.243
+    5.38,
+    119.208
    ],
    [
-    5.88,
-    119.168
+    6.38,
+    119.123
    ],
    [
-    6.88,
-    119.074
+    7.38,
+    119.02
    ],
    [
-    7.88,
-    118.962
+    8.38,
+    118.899
    ],
    [
-    8.88,
-    118.832
+    9.38,
+    118.762
    ],
    [
-    9.88,
-    118.687
+    10.38,
+    118.609
    ],
    [
-    10.88,
-    118.528
+    11.38,
+    118.443
    ],
    [
-    11.88,
-    118.354
+    12.38,
+    118.263
    ],
    [
-    12.88,
-    118.168
+    13.38,
+    118.071
    ],
    [
-    13.88,
-    117.971
+    14.38,
+    117.868
    ],
    [
-    14.88,
-    117.763
+    15.38,
+    117.656
    ],
    [
-    15.88,
-    117.547
+    16.38,
+    117.435
    ],
    [
-    16.88,
-    117.322
+    17.38,
+    117.206
    ],
    [
-    17.88,
-    117.087
+    18.38,
+    116.964
    ],
    [
-    18.88,
-    116.838
+    19.38,
+    116.708
    ],
    [
-    19.88,
-    116.575
+    20.38,
+    116.439
    ],
    [
-    20.88,
-    116.299
+    21.38,
+    116.157
    ],
    [
-    21.88,
-    116.011
+    22.38,
+    115.863
    ],
    [
-    22.88,
-    115.712
+    23.38,
+    115.558
    ],
    [
-    23.88,
-    115.401
+    24.38,
+    115.242
    ],
    [
-    24.88,
-    115.08
+    25.38,
+    114.915
    ],
    [
-    25.88,
-    114.749
+    26.38,
+    114.58
    ],
    [
-    26.88,
-    114.408
+    27.38,
+    114.235
    ],
    [
-    27.88,
-    114.059
+    28.38,
+    113.882
    ],
    [
-    28.88,
-    113.702
+    29.38,
+    113.521
    ],
    [
-    29.88,
-    113.338
+    30.38,
+    113.153
    ],
    [
-    30.88,
-    112.967
+    31.38,
+    112.779
    ],
    [
-    31.88,
-    112.587
+    32.38,
+    112.394
    ],
    [
-    32.88,
-    112.198
+    33.38,
+    111.999
    ],
    [
-    33.88,
-    111.798
+    34.38,
+    111.595
    ],
    [
-    34.88,
-    111.389
+    35.38,
+    111.18
    ],
    [
-    35.88,
-    110.97
+    36.38,
+    110.757
    ],
    [
-    36.88,
-    110.542
+    37.38,
+    110.325
    ],
    [
-    37.88,
-    110.106
+    38.38,
+    109.885
    ],
    [
-    38.88,
-    109.661
+    39.38,
+    109.436
    ],
    [
-    39.88,
-    109.208
+    40.38,
+    108.979
    ],
    [
-    40.88,
-    108.748
+    41.38,
+    108.515
    ],
    [
-    41.88,
-    108.28
+    42.38,
+    108.044
    ],
    [
-    42.88,
-    107.805
+    43.38,
+    107.565
    ],
    [
-    43.88,
-    107.324
+    44.38,
+    107.081
    ],
    [
-    44.88,
-    106.836
+    45.38,
+    106.588
    ],
    [
-    45.88,
-    106.338
+    46.38,
+    106.085
    ],
    [
-    46.88,
-    105.829
+    47.38,
+    105.571
    ],
    [
-    47.88,
-    105.31
+    48.38,
+    105.047
    ],
    [
-    48.88,
-    104.782
+    49.38,
+    104.514
    ],
    [
-    49.88,
-    104.245
+    50.38,
+    103.974
    ],
    [
-    50.88,
-    103.701
+    51.38,
+    103.427
    ],
    [
-    51.88,
-    103.152
+    52.38,
+    102.875
    ],
    [
-    52.88,
-    102.597
+    53.38,
+    102.319
    ],
    [
-    53.88,
-    102.039
+    54.38,
+    101.759
    ],
    [
-    54.88,
-    101.478
+    55.38,
+    101.197
    ],
    [
-    55.88,
-    100.915
+    56.38,
+    100.633
    ],
    [
-    56.88,
-    100.352
+    57.38,
+    100.07
    ],
    [
-    57.88,
-    99.789
+    58.38,
+    99.508
    ],
    [
-    58.88,
-    99.227
+    59.38,
+    98.946
    ],
    [
-    59.88,
-    98.663
+    60.38,
+    98.38
    ],
    [
-    60.88,
-    98.095
+    61.38,
+    97.809
    ],
    [
-    61.88,
-    97.522
+    62.38,
+    97.235
    ],
    [
-    62.88,
-    96.946
+    63.38,
+    96.657
    ],
    [
-    63.88,
-    96.367
+    64.38,
+    96.077
    ],
    [
-    64.88,
-    95.786
+    65.38,
+    95.495
    ],
    [
-    65.88,
-    95.203
+    66.38,
+    94.912
    ],
    [
-    66.88,
-    94.62
+    67.38,
+    94.327
    ],
    [
-    67.88,
-    94.035
+    68.38,
+    93.743
    ],
    [
-    68.88,
-    93.451
+    69.38,
+    93.159
    ],
    [
-    69.88,
-    92.868
+    70.38,
+    92.577
    ],
    [
-    70.88,
-    92.286
+    71.38,
+    91.995
    ],
    [
-    71.88,
-    91.706
+    72.38,
+    91.417
    ],
    [
-    72.88,
-    91.128
+    73.38,
+    90.838
    ],
    [
-    73.88,
-    90.548
+    74.38,
+    90.257
    ],
    [
-    74.88,
-    89.965
+    75.38,
+    89.673
    ],
    [
-    75.88,
-    89.38
+    76.38,
+    89.087
    ],
    [
-    76.88,
-    88.794
+    77.38,
+    88.501
    ],
    [
-    77.88,
-    88.208
+    78.38,
+    87.915
    ],
    [
-    78.88,
-    87.622
+    79.38,
+    87.33
    ],
    [
-    79.88,
-    87.038
+    80.38,
+    86.747
    ],
    [
-    80.88,
-    86.457
+    81.38,
+    86.168
    ],
    [
     82.0,
@@ -1692,7 +1693,7 @@
   "screw_list": [
    {
     "az_deg": -150.0,
-    "flush_mm": 0.159,
+    "flush_mm": 0.16,
     "flush_min_mm": 0.046,
     "csk_rim_vertices": 70,
     "through_both": true,
@@ -1715,7 +1716,7 @@
     "key_open": true,
     "key_to_cable_mm": 132.05,
     "key_handle_room_mm": 75.03,
-    "az_on_mesh_deg": -150.0
+    "az_on_mesh_deg": -150.01
    },
    {
     "az_deg": -117.5,
@@ -1742,13 +1743,13 @@
     "key_open": true,
     "key_to_cable_mm": 93.07,
     "key_handle_room_mm": 75.04,
-    "az_on_mesh_deg": -117.47
+    "az_on_mesh_deg": -117.46
    },
    {
     "az_deg": -72.0,
     "flush_mm": 0.159,
     "flush_min_mm": 0.046,
-    "csk_rim_vertices": 72,
+    "csk_rim_vertices": 81,
     "through_both": true,
     "hole_depth_mm": 14.0,
     "insert_hole_blind": true,
@@ -1769,13 +1770,13 @@
     "key_open": true,
     "key_to_cable_mm": 30.79,
     "key_handle_room_mm": 50.18,
-    "az_on_mesh_deg": -71.98
+    "az_on_mesh_deg": -72.2
    },
    {
     "az_deg": 72.0,
     "flush_mm": 0.159,
     "flush_min_mm": 0.046,
-    "csk_rim_vertices": 72,
+    "csk_rim_vertices": 81,
     "through_both": true,
     "hole_depth_mm": 14.0,
     "insert_hole_blind": true,
@@ -1796,7 +1797,7 @@
     "key_open": true,
     "key_to_cable_mm": 30.79,
     "key_handle_room_mm": 50.18,
-    "az_on_mesh_deg": 71.98
+    "az_on_mesh_deg": 72.2
    },
    {
     "az_deg": 117.5,
@@ -1823,7 +1824,7 @@
     "key_open": true,
     "key_to_cable_mm": 93.07,
     "key_handle_room_mm": 75.04,
-    "az_on_mesh_deg": 117.47
+    "az_on_mesh_deg": 117.46
    },
    {
     "az_deg": 150.0,
@@ -1850,11 +1851,11 @@
     "key_open": true,
     "key_to_cable_mm": 132.05,
     "key_handle_room_mm": 75.03,
-    "az_on_mesh_deg": 150.0
+    "az_on_mesh_deg": 150.01
    }
   ],
   "tail_seam_ring_overhang_mm": 7.023,
-  "largest_gap_deg": 143.96,
+  "largest_gap_deg": 144.4,
   "largest_gap_max_deg": 150.0,
   "key": {
    "width_mm": 4.0,
@@ -2189,7 +2190,7 @@
       "eye_world": [
        50.38,
        71.75,
-       546.95
+       546.94
       ],
       "eye_dir": [
        0.809,
@@ -2199,7 +2200,7 @@
       "root_world": [
        52.41,
        73.68,
-       549.74
+       549.73
       ]
      },
      {
@@ -2217,7 +2218,7 @@
       "eye_world": [
        -50.38,
        71.75,
-       546.95
+       546.94
       ],
       "eye_dir": [
        0.809,
@@ -2227,7 +2228,7 @@
       "root_world": [
        -52.41,
        73.68,
-       549.74
+       549.73
       ]
      },
      {
@@ -2888,191 +2889,54 @@
   "removed_cm3": 48.6
  },
  "guard": {
-  "pockets": [
-   {
-    "azimuth_deg": 20.0,
-    "seat_xyz": [
-     36.6,
-     -134.79,
-     578.15
-    ],
-    "normal_off_axis_deg": 18.6,
-    "skin_mm": [
-     2.0,
-     2.24
-    ],
-    "pocket_end_behind_tangent_plane_mm": 2.08,
-    "pocket_length_mm": [
-     59.7,
-     78.1
-    ],
-    "channel_mm": 69.2,
-    "plastic_beside_it_mm": 7.9,
-    "web_to_ring_mm": 25.27,
-    "magnet_centre_r_y": [
-     108.6,
-     -130.0
-    ],
-    "magnet_rim_outside_recess_mm": 22.8,
-    "clear_behind_opening_mm": 330.8,
-    "skin_centre_measured_mm": 2.08
-   },
-   {
-    "azimuth_deg": 110.0,
-    "seat_xyz": [
-     100.55,
-     -134.79,
-     441.01
-    ],
-    "normal_off_axis_deg": 18.6,
-    "skin_mm": [
-     2.0,
-     2.24
-    ],
-    "pocket_end_behind_tangent_plane_mm": 2.08,
-    "pocket_length_mm": [
-     59.7,
-     78.1
-    ],
-    "channel_mm": 69.2,
-    "plastic_beside_it_mm": 7.9,
-    "web_to_ring_mm": 25.27,
-    "magnet_centre_r_y": [
-     108.6,
-     -130.0
-    ],
-    "magnet_rim_outside_recess_mm": 22.8,
-    "clear_behind_opening_mm": 330.8,
-    "skin_centre_measured_mm": 2.08
-   },
-   {
-    "azimuth_deg": 200.0,
-    "seat_xyz": [
-     -36.6,
-     -134.79,
-     377.05
-    ],
-    "normal_off_axis_deg": 18.6,
-    "skin_mm": [
-     2.0,
-     2.24
-    ],
-    "pocket_end_behind_tangent_plane_mm": 2.08,
-    "pocket_length_mm": [
-     59.7,
-     78.1
-    ],
-    "channel_mm": 69.2,
-    "plastic_beside_it_mm": 7.9,
-    "web_to_ring_mm": 25.27,
-    "magnet_centre_r_y": [
-     108.6,
-     -130.0
-    ],
-    "magnet_rim_outside_recess_mm": 22.8,
-    "clear_behind_opening_mm": 330.8,
-    "skin_centre_measured_mm": 2.08,
-    "clear_behind_opening_after_cut_mm": 383.5,
-    "channel_after_cut_mm": 17.0,
-    "clear_past_film_with_plate_mm": 400.0
-   },
-   {
-    "azimuth_deg": 290.0,
-    "seat_xyz": [
-     -100.55,
-     -134.79,
-     514.2
-    ],
-    "normal_off_axis_deg": 18.6,
-    "skin_mm": [
-     2.0,
-     2.24
-    ],
-    "pocket_end_behind_tangent_plane_mm": 2.08,
-    "pocket_length_mm": [
-     59.7,
-     78.1
-    ],
-    "channel_mm": 69.2,
-    "plastic_beside_it_mm": 7.9,
-    "web_to_ring_mm": 25.27,
-    "magnet_centre_r_y": [
-     108.6,
-     -130.0
-    ],
-    "magnet_rim_outside_recess_mm": 22.8,
-    "clear_behind_opening_mm": 330.8,
-    "skin_centre_measured_mm": 2.08
-   }
-  ],
-  "magnet_mark": {
-   "centre_xyz": [
-    -38.668,
-    -116.757,
-    371.363
-   ],
-   "r_in_mm": 12.629,
-   "r_out_mm": 13.829,
-   "width_mm": 1.2,
-   "depth_mm": 0.6,
-   "gap_to_opening_mm": [
-    1.5,
-    2.079
-   ],
-   "opening_long_half_axis_mm": 11.129,
-   "face_top_z": 383.101,
-   "face_top_found": true,
-   "opening_top_to_edge_mm": 0.68,
-   "floor_rays": [
-    60,
-    60
-   ],
-   "face_beside_rays": [
-    29,
-    29
-   ],
-   "plastic_behind_mm": 7.04,
-   "to_pad_land_mm": 11.11
-  },
   "guard": {
    "feet": [
     {
-     "azimuth_deg": 20.0,
-     "foot_face_above_tangent_plane_mm": 0.48,
-     "arm_end_r": 114.8
+     "azimuth_deg": 45.0,
+     "seat_r": 94.0,
+     "foot_face_above_tangent_plane_mm": 0.25,
+     "arm_end_r": 65.7
     },
     {
-     "azimuth_deg": 110.0,
-     "foot_face_above_tangent_plane_mm": 0.48,
-     "arm_end_r": 114.8
+     "azimuth_deg": 135.0,
+     "seat_r": 94.0,
+     "foot_face_above_tangent_plane_mm": 0.25,
+     "arm_end_r": 65.7
     },
     {
-     "azimuth_deg": 200.0,
-     "foot_face_above_tangent_plane_mm": 0.48,
-     "arm_end_r": 114.8
+     "azimuth_deg": 225.0,
+     "seat_r": 94.0,
+     "foot_face_above_tangent_plane_mm": 0.25,
+     "arm_end_r": 65.7
     },
     {
-     "azimuth_deg": 290.0,
-     "foot_face_above_tangent_plane_mm": 0.48,
-     "arm_end_r": 114.8
+     "azimuth_deg": 315.0,
+     "seat_r": 94.0,
+     "foot_face_above_tangent_plane_mm": 0.25,
+     "arm_end_r": 65.7
     }
    ],
    "front_face_y": -148.45,
-   "front_face_behind_head_front_mm": 9.3,
+   "front_face_behind_head_front_mm": -30.9,
    "arms_in_front_of_flange_mm": 22.0,
-   "nearest_to_head_mm": 0.25,
-   "flattest_face_in_print_deg": 46.4,
-   "plastic_cm3": 26.0,
-   "grams": 33,
+   "nearest_to_head_mm": 0.29,
+   "flattest_face_in_print_deg": 59.9,
+   "plastic_cm3": 71.0,
+   "grams": 90,
    "size_xz_mm": [
-    224.6,
-    224.6
+    161.9,
+    161.9
    ],
-   "height_in_print_mm": 17.2,
+   "height_in_print_mm": 32.0,
+   "foot_t_mm": 9.0,
+   "magnet_mm": [
+    20.0,
+    3.0
+   ],
    "lip": {
-    "disc_face_behind_foot_face_mm": 2.5,
+    "magnet_face_behind_foot_face_mm": 2.5,
     "opening_d_mm": 19.0,
-    "over_disc_edge_mm": 0.5,
+    "over_magnet_edge_mm": 0.5,
     "underside_cone_deg": 65.0
    },
    "pocket": {
@@ -3082,24 +2946,229 @@
    "plugs": {
     "count": 4,
     "d_mm": 20.3,
-    "length_mm": 12.7,
-    "cm3_each": 3.01,
-    "behind_disc_mm": [
+    "length_mm": 26.3,
+    "cm3_each": 8.19,
+    "behind_magnet_mm": [
      20.0,
-     2.0
+     3.0
     ]
    },
-   "magnet_to_piece_gap_mm": 5.07
+   "magnet_gap_mm": 6.88
   },
-  "test_piece_cm3": 61.5,
+  "test_piece_cm3": 74.2,
   "test_piece_bbox": [
-   12.7,
-   67.4,
-   -145.8,
-   -101.8,
-   557.2,
-   617.9
-  ]
+   43.8,
+   191.7,
+   -117.5,
+   -84.3,
+   521.4,
+   583.7
+  ],
+  "test_piece_parts": {
+   "head_piece": {
+    "cm3": 50.4
+   },
+   "foot": {
+    "cm3": 15.54,
+    "x": [
+     114.1,
+     163.4
+    ]
+   },
+   "plug": {
+    "cm3": 8.19,
+    "x": [
+     171.4,
+     191.7
+    ]
+   }
+  }
+ },
+ "magnets": {
+  "pocket_mm": [
+   20.5,
+   6.3
+  ],
+  "roof_mm": 2.0,
+  "magnet_mm": [
+   20.0,
+   6.0
+  ],
+  "r": 94.0,
+  "pause_y": -113.2029,
+  "pause_above_bed_mm": 223.203,
+  "pockets": [
+   {
+    "azimuth_deg": 45.0,
+    "centre_xz": [
+     66.468,
+     544.0693
+    ],
+    "roof_y": -113.2029,
+    "back_y": -106.9029,
+    "front_y_over_it": [
+     -117.5195,
+     -115.2029
+    ],
+    "shells": 1,
+    "closed": true,
+    "shell_closed": true,
+    "faces_inward": true,
+    "hollow_cm3": 2.0779,
+    "pocket_cm3": 2.0779,
+    "shares_nothing": true,
+    "inside_the_part": true,
+    "wall_min_mm": 1.89,
+    "wall_min_at": [
+     73.72,
+     -113.2,
+     551.32
+    ],
+    "seam_web_mm": 2.25,
+    "floor_clear_mm": 149.718,
+    "skin_mm": [
+     2.003,
+     4.317
+    ],
+    "skin_rays": 490
+   },
+   {
+    "azimuth_deg": 135.0,
+    "centre_xz": [
+     66.468,
+     411.1333
+    ],
+    "roof_y": -113.2029,
+    "back_y": -106.9029,
+    "front_y_over_it": [
+     -117.5195,
+     -115.2029
+    ],
+    "shells": 1,
+    "closed": true,
+    "shell_closed": true,
+    "faces_inward": true,
+    "hollow_cm3": 2.0779,
+    "pocket_cm3": 2.0779,
+    "shares_nothing": true,
+    "inside_the_part": true,
+    "wall_min_mm": 1.89,
+    "wall_min_at": [
+     73.72,
+     -113.2,
+     403.89
+    ],
+    "seam_web_mm": 2.25,
+    "floor_clear_mm": 16.782,
+    "skin_mm": [
+     2.003,
+     4.317
+    ],
+    "skin_rays": 490
+   },
+   {
+    "azimuth_deg": 225.0,
+    "centre_xz": [
+     -66.468,
+     411.1333
+    ],
+    "roof_y": -113.2029,
+    "back_y": -106.9029,
+    "front_y_over_it": [
+     -117.5195,
+     -115.2029
+    ],
+    "shells": 1,
+    "closed": true,
+    "shell_closed": true,
+    "faces_inward": true,
+    "hollow_cm3": 2.0779,
+    "pocket_cm3": 2.0779,
+    "shares_nothing": true,
+    "inside_the_part": true,
+    "wall_min_mm": 1.89,
+    "wall_min_at": [
+     -73.72,
+     -113.2,
+     403.89
+    ],
+    "seam_web_mm": 2.25,
+    "floor_clear_mm": 16.782,
+    "skin_mm": [
+     2.003,
+     4.317
+    ],
+    "skin_rays": 490
+   },
+   {
+    "azimuth_deg": 315.0,
+    "centre_xz": [
+     -66.468,
+     544.0693
+    ],
+    "roof_y": -113.2029,
+    "back_y": -106.9029,
+    "front_y_over_it": [
+     -117.5195,
+     -115.2029
+    ],
+    "shells": 1,
+    "closed": true,
+    "shell_closed": true,
+    "faces_inward": true,
+    "hollow_cm3": 2.0779,
+    "pocket_cm3": 2.0779,
+    "shares_nothing": true,
+    "inside_the_part": true,
+    "wall_min_mm": 1.89,
+    "wall_min_at": [
+     -73.72,
+     -113.2,
+     551.32
+    ],
+    "seam_web_mm": 2.25,
+    "floor_clear_mm": 149.718,
+    "skin_mm": [
+     2.003,
+     4.317
+    ],
+    "skin_rays": 490
+   }
+  ],
+  "test_piece": {
+   "azimuth_deg": 45.0,
+   "shells": 1,
+   "closed": true,
+   "shell_closed": true,
+   "faces_inward": true,
+   "hollow_cm3": 2.0779,
+   "pocket_cm3": 2.0779,
+   "shares_nothing": true,
+   "inside_the_part": true,
+   "wall_min_mm": 1.75,
+   "wall_min_at": [
+    59.22,
+    -106.9,
+    536.82
+   ],
+   "seam_web_mm": 2.25,
+   "floor_clear_mm": 149.718,
+   "skin_mm": [
+    2.003,
+    4.317
+   ],
+   "skin_rays": 490,
+   "pause_y": -113.2029,
+   "pause_above_bed_mm": 28.862,
+   "bed_y": -84.341
+  },
+  "closed": true,
+  "skin_min_mm": 2.003,
+  "skin_max_mm": 4.317,
+  "roofs_spread_mm": 0.0,
+  "seam_web_mm": 2.25,
+  "floor_clear_mm": 16.782,
+  "wall_min_mm": 1.89
  },
  "ring": {
   "marks": [
@@ -3124,9 +3193,25 @@
     ]
    }
   ],
-  "seam_step_mm": 0.115,
-  "magnet_web_mm": 25.27,
-  "pocket_cover_mm": 2.465,
+  "seam_step_mm": 0.0,
+  "seam_step_skipped_in_slots_deg": [
+   0,
+   1,
+   2,
+   98,
+   99,
+   100,
+   101,
+   102,
+   228,
+   229,
+   230,
+   231,
+   232,
+   358,
+   359
+  ],
+  "pocket_cover_mm": 1.265,
   "fits_at_deg": [
    0.0
   ],
@@ -3142,19 +3227,17 @@
    270.0,
    300.0
   ],
-  "key_engage_before_pockets_mm": 3.51,
-  "key_top_mm": 5.01,
+  "key_engage_before_pockets_mm": 1.47,
+  "key_top_mm": 2.97,
   "slot": {
    "r_in": 78.3,
    "half": 3.2,
-   "eave": 5.21,
-   "peak": 8.41,
-   "key_top": 5.01
+   "key_top": 2.97
   },
   "fit_at_plus_minus_0_2": true,
-  "seam_step_at_minus_0_2_mm": 0.135,
+  "seam_step_at_minus_0_2_mm": 0.0,
   "inner_r": 61.5,
-  "guard_clear_mm": 14.85,
+  "guard_clear_mm": 1.21,
   "back": {
    "chamfer_mm": 0.4,
    "chamfer_found_mm": {
@@ -3166,7 +3249,7 @@
    },
    "pocket_to_lip_wall_mm": 2.641
   },
-  "mass_g": 81.2
+  "mass_g": 33.5
  },
  "cage_hooks": {
   "count": 10,
@@ -3301,7 +3384,7 @@
   "print_object": {
    "name": "CH_HeadPrint",
    "nonmanifold": 0,
-   "plastic_cm3": 7568.16
+   "plastic_cm3": 5190.21
   }
  },
  "cage_bars_on_floor": [
@@ -3326,28 +3409,29 @@
  ],
  "ornament": {
   "stripe_head": {
-   "keys": 15,
-   "length_mm": 249.5,
+   "keys": 9,
+   "length_mm": 153.5,
    "width_mm": 17.9,
-   "step_mm": 3.993,
+   "step_mm": 3.989,
    "from_yz": [
-    -103.0,
-    626.9
+    -5.9,
+    654.9
    ],
    "to_yz": [
-    109.4,
-    555.3
+    109.2,
+    555.4
    ],
-   "area_mm2": 2408.3,
+   "area_mm2": 1486.8,
    "depth_mm": 1.0,
-   "removed_cm3": 1.64,
-   "wall_left_mm": 4.99,
+   "removed_cm3": 1.0,
+   "wall_left_mm": 5.15,
    "floor_below_surface_mm": [
-    0.99,
+    0.85,
     1.0
    ],
-   "volume_share": 0.682,
-   "behind_front_edge_mm": 21.4
+   "volume_share": 0.672,
+   "offset_behind_widest_mm": 21.5,
+   "behind_front_edge_mm": 21.7
   },
   "stripe_tail": {
    "keys": 7,
@@ -3373,7 +3457,7 @@
    "volume_share": 0.725
   },
   "ceilings_mm2": {
-   "CH_Head": 302.3,
+   "CH_Head": 292.0,
    "CH_Tail": 0
   }
  },
@@ -3381,11 +3465,11 @@
   "bores_xy": [
    [
     -100.0,
-    -0.0
+    0.0
    ],
    [
     100.0,
-    -0.0
+    0.0
    ],
    [
     -100.0,
@@ -3406,12 +3490,21 @@
   "pilot_length_mm": 20.0,
   "pilot_ring_od_mm": 10.0,
   "bore_axis_err_mm": 0.0002,
-  "lip_face_y": -115.2574,
+  "lip_face_y": -116.5195,
   "side_faces_x": [
    -130.4,
    130.4
   ],
   "lip_plane_err_mm": 0.0,
+  "front_lip_x_mm": [
+   -48.0,
+   48.0
+  ],
+  "side_lip_y_mm": [
+   -34.519,
+   85.481
+  ],
+  "cut_clear_mm": 2.0,
   "side_clear_mm": 0.4,
   "lip_drop_mm": 15.0,
   "ring_od_mm": 22.0,
@@ -3501,8 +3594,8 @@
   "room_to_tail_mm": 37.5,
   "lip_behind_plate_mm": 27.0,
   "inside_lip_to_walls_mm": {
-   "back": 32.7,
-   "front": 230.3,
+   "back": 31.5,
+   "front": 231.5,
    "left": 83.0,
    "right": 83.0
   },
@@ -3523,38 +3616,79 @@
      437.6013113193157
     ]
    ],
-   "cm3": 77.2,
+   "cm3": 108.5,
    "bbox": [
     60.0,
-    125.5,
+    135.0,
     -50.0,
     20.0,
     383.1,
     437.6
    ]
   },
-  "CH_CornerTest": {
-   "box": [
-    [
-     40.0,
-     -140.0,
-     327.6013113193157
-    ],
-    [
-     100.0,
-     -110.0,
-     392.1013113193157
-    ]
+  "CH_PadTest": {
+   "chunks": [
+    {
+     "pad": "bean",
+     "box": [
+      [
+       -54.75,
+       -119.52,
+       382.1
+      ],
+      [
+       54.75,
+       -81.02,
+       389.1
+      ]
+     ],
+     "cm3": 20.4,
+     "pocket_depth_mm": 1.0,
+     "pocket_mm": {
+      "length": 95.5,
+      "end_left": 24.5,
+      "end_right": 24.5,
+      "waist": 17.5
+     }
+    },
+    {
+     "pad": "corner_r",
+     "box": [
+      [
+       58.23,
+       -85.31,
+       382.1
+      ],
+      [
+       101.87,
+       -41.67,
+       389.1
+      ]
+     ],
+     "cm3": 9.8,
+     "pocket_depth_mm": 1.0,
+     "pocket_mm": {
+      "length": 32.5,
+      "width": 26.5
+     },
+     "moved": [
+      6.518,
+      -39.353
+     ]
+    }
    ],
-   "cm3": 90.2,
+   "bed_y": -81.019,
+   "nonmanifold": 0,
+   "cm3": 30.2,
    "bbox": [
-    40.0,
-    100.0,
-    -140.0,
-    -110.0,
-    327.6,
-    392.1
-   ]
+    -54.75,
+    108.391,
+    -124.66,
+    -81.019,
+    382.101,
+    389.101
+   ],
+   "print": "the chunks side by side on their rear faces, -Y up, as the head prints"
   },
   "CH_SeamTest": {
    "head_ring": {
@@ -3562,7 +3696,7 @@
      82.0,
      110.0
     ],
-    "cm3": 231.7
+    "cm3": 240.5
    },
    "tail_ring": {
     "y": [
@@ -3571,66 +3705,66 @@
     ],
     "cm3": 89.8,
     "turned_about_x_at_y": 96.0,
-    "moved_x": 180.13
+    "moved_x": 183.22
    },
-   "cm3": 321.4,
+   "cm3": 330.3,
    "bbox": [
-    -92.7,
-    257.5,
+    -95.839,
+    260.602,
     79.0,
     110.0,
-    384.1,
-    570.3
+    384.101,
+    573.376
    ],
    "print": "the head's ring on its seam face, the tail's (turned over) on its spigot's end, -Y up, as the head prints"
   }
  },
  "booleans": {
-  "total": 258,
+  "total": 262,
   "fallbacks": []
  },
  "parts": {
   "CH_Head": {
    "nonmanifold": 0,
-   "plastic_cm3": 7551.223835290162,
+   "plastic_cm3": 5173.267350602179,
    "bbox": [
-    -190.60633850097656,
-    190.60633850097656,
-    -157.71414184570312,
+    -179.91099548339844,
+    179.91099548339844,
+    -117.51946258544922,
     110.0,
-    286.9945068359375,
-    668.2076416015625
+    375.578857421875,
+    657.5123291015625
    ],
-   "verts": 195148,
-   "faces": 255672
+   "verts": 133748,
+   "faces": 132944
   },
   "CH_Guard": {
    "nonmanifold": 0,
-   "plastic_cm3": 25.97957910947848,
+   "plastic_cm3": 71.01699975857146,
    "bbox": [
-    -112.31436157226562,
-    112.31436157226562,
-    -148.45443725585938,
-    -131.2720489501953,
-    365.2869567871094,
-    589.9157104492188
+    -80.95622253417969,
+    80.95622253417969,
+    -148.45445251464844,
+    -116.47923278808594,
+    396.6451110839844,
+    558.5575561523438
    ],
-   "verts": 2406,
-   "faces": 2192
+   "verts": 2153,
+   "faces": 1929
   },
   "CH_Ring": {
    "nonmanifold": 0,
-   "plastic_cm3": 63.97222076685066,
+   "plastic_cm3": 26.37623359731692,
    "bbox": [
     -81.30000305175781,
     81.30000305175781,
-    -125.5333023071289,
+    -117.51946258544922,
     -114.4544448852539,
-    396.3013000488281,
+    396.3666687011719,
     558.9013061523438
    ],
-   "verts": 31263,
-   "faces": 31177
+   "verts": 3162,
+   "faces": 3076
   },
   "CH_Tail": {
    "nonmanifold": 0,
@@ -3648,17 +3782,17 @@
   },
   "CH_DrillGuide": {
    "nonmanifold": 0,
-   "plastic_cm3": 223.57144154921525,
+   "plastic_cm3": 205.97314765272523,
    "bbox": [
     -134.39999389648438,
     134.39999389648438,
-    -119.25738525390625,
+    -120.51946258544922,
     170.0,
     367.601318359375,
     402.601318359375
    ],
-   "verts": 1555,
-   "faces": 1181
+   "verts": 1562,
+   "faces": 1207
   },
   "CH_CableGuide": {
    "nonmanifold": 0,
@@ -3679,17 +3813,17 @@
   "items": [
    {
     "name": "CH_Head",
-    "kg": 4.197527014144195,
-    "x": -0.21759967626681148,
-    "y": -63.96440806344825,
-    "z": 509.38944597325377
+    "kg": 4.048891794082877,
+    "x": -0.008386302508002545,
+    "y": -35.172982966504215,
+    "z": 487.20200967940843
    },
    {
     "name": "CH_Ring",
-    "kg": 0.08125833718889791,
-    "x": -0.03658737271045549,
-    "y": -118.51057243402622,
-    "z": 477.611845254791
+    "kg": 0.03349729282381949,
+    "x": -0.03520381770175221,
+    "y": -116.00604746788126,
+    "z": 477.638037927027
    },
    {
     "name": "CH_Tail",
@@ -3702,7 +3836,7 @@
     "name": "driver",
     "kg": 1.7,
     "x": 0.0,
-    "y": -68.4544448835993,
+    "y": -63.954444883599294,
     "z": 477.6013113193157
    },
    {
@@ -3741,64 +3875,287 @@
     "z": 477.6013113193157
    },
    {
-    "name": "8 gel pads",
-    "kg": 0.011058406140636072,
-    "x": 0.0,
-    "y": -45.503691296759996,
-    "z": 373.7263113193157
+    "name": "7 gel pads",
+    "kg": 0.012815911059936224,
+    "x": -7.285848734852667e-16,
+    "y": -40.7401225461859,
+    "z": 384.1013113193157
    },
    {
     "name": "4 studs with their inserts, washers and nuts",
-    "kg": 0.14170619539452292,
+    "kg": 0.14170619539452295,
     "x": 0.0,
     "y": 45.0,
     "z": 384.1013113193157
+   },
+   {
+    "name": "4 magnets 20 x 6 in the head",
+    "kg": 0.05654866776461628,
+    "x": 3.552713678800501e-15,
+    "y": -110.05290090999742,
+    "z": 477.6013113193157
    }
   ],
-  "total_kg": 6.693016920488723,
-  "cg_x": -0.13697004514542904,
-  "cg_y": -49.23837070497626,
-  "cg_z": 495.41242984791006,
-  "top_pads_y": [
-   -95.25738259351999,
-   60.0
-  ],
-  "assumptions": "PETG 1.27 g/cm3 solid, except the space behind the flare, counted at 25 % (sparse infill); driver 1.7 kg with its centre of gravity 40 mm behind the seat face"
+  "total_kg": 6.554926828746242,
+  "cg_x": -0.005419396160542744,
+  "cg_y": -29.950098546517314,
+  "cg_z": 481.3544472003932,
+  "hardware_kg": 0.15452210645445918,
+  "pads": {
+   "area_mm2": 5825.4,
+   "centre": [
+    -0.0,
+    -40.74
+   ],
+   "to_cg_mm": 10.79,
+   "support": {
+    "inside": true,
+    "cg_min_mm": 82.32,
+    "edges": [
+     {
+      "pads": [
+       "bean"
+      ],
+      "a": [
+       -35.5,
+       -112.27
+      ],
+      "b": [
+       42.69,
+       -109.88
+      ],
+      "cg_mm": 82.32
+     },
+     {
+      "pads": [
+       "bean",
+       "corner_r"
+      ],
+      "a": [
+       42.69,
+       -109.88
+      ],
+      "b": [
+       87.69,
+       -74.08
+      ],
+      "cg_mm": 89.13
+     },
+     {
+      "pads": [
+       "corner_r"
+      ],
+      "a": [
+       87.69,
+       -74.08
+      ],
+      "b": [
+       91.86,
+       -69.44
+      ],
+      "cg_mm": 90.46
+     },
+     {
+      "pads": [
+       "corner_r",
+       "stud_fr"
+      ],
+      "a": [
+       91.86,
+       -69.44
+      ],
+      "b": [
+       110.31,
+       -39.74
+      ],
+      "cg_mm": 98.87
+     },
+     {
+      "pads": [
+       "stud_fr"
+      ],
+      "a": [
+       110.31,
+       -39.74
+      ],
+      "b": [
+       113.0,
+       -30.0
+      ],
+      "cg_mm": 100.26
+     },
+     {
+      "pads": [
+       "stud_fr",
+       "stud_rr"
+      ],
+      "a": [
+       113.0,
+       -30.0
+      ],
+      "b": [
+       113.0,
+       60.0
+      ],
+      "cg_mm": 113.01
+     },
+     {
+      "pads": [
+       "stud_rr"
+      ],
+      "a": [
+       113.0,
+       60.0
+      ],
+      "b": [
+       100.0,
+       76.0
+      ],
+      "cg_mm": 109.89
+     },
+     {
+      "pads": [
+       "stud_rl",
+       "stud_rr"
+      ],
+      "a": [
+       100.0,
+       76.0
+      ],
+      "b": [
+       -100.0,
+       76.0
+      ],
+      "cg_mm": 105.95
+     },
+     {
+      "pads": [
+       "stud_rl"
+      ],
+      "a": [
+       -100.0,
+       76.0
+      ],
+      "b": [
+       -113.0,
+       60.0
+      ],
+      "cg_mm": 109.89
+     },
+     {
+      "pads": [
+       "stud_fl",
+       "stud_rl"
+      ],
+      "a": [
+       -113.0,
+       60.0
+      ],
+      "b": [
+       -113.0,
+       -30.0
+      ],
+      "cg_mm": 112.99
+     },
+     {
+      "pads": [
+       "stud_fl"
+      ],
+      "a": [
+       -113.0,
+       -30.0
+      ],
+      "b": [
+       -110.31,
+       -39.74
+      ],
+      "cg_mm": 100.25
+     },
+     {
+      "pads": [
+       "corner_l",
+       "stud_fl"
+      ],
+      "a": [
+       -110.31,
+       -39.74
+      ],
+      "b": [
+       -91.86,
+       -69.44
+      ],
+      "cg_mm": 98.86
+     },
+     {
+      "pads": [
+       "corner_l"
+      ],
+      "a": [
+       -91.86,
+       -69.44
+      ],
+      "b": [
+       -87.69,
+       -74.08
+      ],
+      "cg_mm": 90.45
+     },
+     {
+      "pads": [
+       "bean",
+       "corner_l"
+      ],
+      "a": [
+       -87.69,
+       -74.08
+      ],
+      "b": [
+       -42.69,
+       -109.88
+      ],
+      "cg_mm": 89.12
+     },
+     {
+      "pads": [
+       "bean"
+      ],
+      "a": [
+       -42.69,
+       -109.88
+      ],
+      "b": [
+       -35.5,
+       -112.27
+      ],
+      "cg_mm": 83.53
+     }
+    ]
+   }
+  },
+  "assumptions": "PETG 1.27 g/cm3 solid, except Q's nose, counted at 25 % (sparse infill); driver 1.7 kg with its centre of gravity 44.5 mm behind the seat face"
  },
  "audit": {
   "parts": {
    "head": {
     "object": "CH_Head",
     "nonmanifold": 0,
-    "plastic_cm3": 7551.2,
-    "extent_x": 381.2,
-    "extent_y": 267.7,
-    "extent_z": 381.2,
+    "plastic_cm3": 5173.3,
+    "extent_x": 359.8,
+    "extent_y": 227.5,
+    "extent_z": 281.9,
     "print": "Y vertical: footprint X x Z, height Y",
     "fits_bed": true,
     "bbox": [
-     -190.6,
-     190.6,
-     -157.7,
+     -179.9,
+     179.9,
+     -117.5,
      110.0,
-     287.0,
-     668.2
+     375.6,
+     657.5
     ]
    }
   },
   "problems": [],
-  "waveguide": {
-   "rays": 49504,
-   "start_r": 62.0,
-   "in_marks": 5,
-   "proud_over_0_05mm": 0,
-   "worst_mm": 0.0,
-   "worst_r": null,
-   "worst_azimuth_deg": null,
-   "behind_over_0_3mm": 0,
-   "deepest_behind_mm": 0.186,
-   "deepest_r": 219.0
-  },
   "bubble_rays": {
    "sections": 62,
    "rays": 4392,
@@ -3807,24 +4164,23 @@
    "more_than_one_interval": 0,
    "multi_at": [],
    "pockets_crossed_on_purpose": {
-    "open_air": 129,
-    "magnet": 6,
-    "ornament": 9,
+    "open_air": 131,
     "cable": 8,
-    "seam": 472
+    "seam": 472,
+    "ornament": 8
    },
    "parts_inside_passed": 10,
-   "wall_min_mm": 5.99,
+   "wall_min_mm": 5.93,
    "wall_min_at": [
-    30.9,
+    -108.2,
     0.0,
-    592.9
+    528.0
    ],
-   "under_stripe_min_mm": 4.99,
+   "under_stripe_min_mm": 5.65,
    "under_stripe_at": [
     0.0,
-    0.0,
-    602.0
+    130.0,
+    543.0
    ],
    "wall_start_max_mm": 9.176,
    "wall_start_limit_mm": 5.0,
@@ -3836,22 +4192,22 @@
    }
   },
   "woofer": {
-   "clear_mm": 5.35,
+   "clear_mm": 20.5,
    "at": [
-    -46.6,
-    -126.1,
-    303.7
+    0.0,
+    -115.5,
+    383.1
    ],
    "frame_r": 117.0,
-   "woofer_z": 190.6
+   "woofer_z": 245.6
   },
   "driver": {
-   "basket_mm": 13.64,
+   "basket_mm": 13.17,
    "basket_at": [
     -87.5,
     204.0
    ],
-   "motor_mm": 23.93,
+   "motor_mm": 23.9,
    "motor_at": [
     -75.7,
     190.0
