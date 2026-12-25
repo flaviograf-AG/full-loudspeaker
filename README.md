@@ -28,7 +28,7 @@ turn, scroll to zoom. It shows the outside in one colour.
 | Impedance | 4 Ω nominal, lowest 3.1 Ω at 27 Hz: use an amplifier rated into 2 Ω |
 | Loudest clean sine | 95 dB at 40 Hz and 101 dB at 80 Hz at 1 m in free field (about 6 dB more against a wall); above about 150 Hz a 200 W amplifier clips first |
 | Box | 260 wide x 360 deep x 771 tall, 19 mm MDF with a 22 mm front, its two upper front corners cut at 45°, two window braces, 50 L of net air; the woofer 232 mm under the coax |
-| Overall | about 1.09 m tall on aluminium spike cones, leaning back 2°; the tweeter 906 mm above the floor, aimed at seated ear height (the box's final height follows from the cones' measured height) |
+| Overall | about 1.09 m tall on four printed feet on gel pads, leaning back 2° (the front feet are 9 mm taller); the tweeter 906 mm above the floor, aimed at seated ear height |
 | Head | 360 mm wide, 6 L of air behind the coax, 6.6 kg with the coax; printed in PETG nose up without supports, 360 x 282 mm on the bed and 228 mm high, with one pause to set its four magnets in |
 
 ## How it works
@@ -70,7 +70,7 @@ parts against the fitted values (19). The reasoning behind every choice is in
   quint-store's prices of 2026-12-24. The list with shop references is `analysis/parts_bom.json`; section 2 of the
   build guide repeats it with the boards. Buy them after measuring (see Building it): the refit may change values.
 - **Wood and hardware:** half a 2440 x 1220 sheet of 19 mm MDF (one sheet makes the pair), a 260 x 733 piece of
-  22 mm MDF, glue, sealant, screws, T-nuts, inserts, spike feet, felt, binding posts. All are itemised in
+  22 mm MDF, glue, sealant, screws, T-nuts, inserts, M8 bolts and steel pins and gel pads for the printed feet, felt, binding posts. All are itemised in
   section 2 of [`docs/box-build.md`](docs/box-build.md).
 - **Printing:** PETG. The head needs a bed of at least 360 x 282 mm and 228 mm of height (a Kobra 3 Max class
   printer), and a pause in its print to drop in four magnets; every other part fits a common bed. The head alone is
@@ -82,17 +82,18 @@ parts against the fitted values (19). The reasoning behind every choice is in
 
 Measure first, then fit the crossover: the crossover parts are bought last.
 
-1. **Read the open points** below. Order the drivers, the MDF, the hardware and the feet, but not the crossover parts.
-2. **Measure one foot cone on its pad** and set the box's height from it, before cutting (build guide, section 12):
-   the tweeter stays at 906 mm.
+1. **Read the open points** below. Order the drivers, the MDF, the hardware and the gel pads, but not the crossover parts.
+2. **Squash-test one gel pad (a bean)** before printing the feet (build guide, section 12): press it under about 4 kg
+   overnight and measure it before and after. If it loses 0.5 mm or more, change the feet's numbers first. The box's
+   height is final: the tweeter stays at 906 mm.
 3. **Print the test pieces first:** for the head, the seam, the seat, a foot, the gel pads' pockets and the magnets
-   (`head/README.md`, "Before printing"); for the box, the grommet test.
+   (`head/README.md`, "Before printing"); for the box, the grommet test and one back foot.
 4. **Print the parts:** the head, its tail, ring and guard, the drilling and cable guides (`head/print/`), and the
    driver guards (`box/print/`). Not the crossover boards yet.
 5. **Build the box** with [`docs/box-build.md`](docs/box-build.md): cut list, every hole, the glue-up compartment by
-   compartment, sealing, lining, the drivers (10.2), the guards and head (11, `head/README.md`), and the feet's tilt
-   (12). Leave out the boards (10.1). The dimensioned sheets are in `box/drawings/box_drawings.pdf`, and the hole and
-   screw tables in `box/drawings/B00_tables.md`.
+   compartment, sealing, lining, the drivers (10.2), the feet and their tilt (10.3, before anything goes on the top),
+   then the guards and head (11, `head/README.md`). Leave out the boards (10.1). The dimensioned sheets are in
+   `box/drawings/box_drawings.pdf`, and the hole and screw tables in `box/drawings/B00_tables.md`.
 6. **Measure** each driver in the finished speaker ([`docs/measuring.md`](docs/measuring.md)) and send the files. The
    crossover is refitted to them, which fixes the final parts list and boards.
 7. **Buy the crossover parts, print the boards, wire and mount them** through the woofer's cut-out (build guide, 10.1).
@@ -136,8 +137,10 @@ skip where it is missing, and the box's two build tests also wait for the head's
 - **The crossover is a prediction.** It rests on the makers' measured files, SICA's polar plots and the simulation of
   the Q head on the box (refitted to them on 2026-12-25, with the woofer 232 mm under the coax and 1.55 mm behind it).
   The head's own dip near 1 kHz stays: the listening window is within 2.2 dB (0.77 dB rms). One thing the model cannot
-  know: the tweeter's timing against the mid (SICA's files carry no phase). If the tweeter is 40-65 µs later than
-  modelled, a dip of 6-16 dB opens near 4 kHz; the refit is more sensitive to this than the fit before it (3-7 dB).
+  know: the tweeter's timing against the mid (SICA's files carry no phase, SICA's own crossover holds no delay, and
+  SICA's measurement cannot tell). The driver's construction suggests the tweeter is early, perhaps 60-90 µs
+  (reasoned, not measured): 50-100 µs early opens a dip of 1.4-7.5 dB near 5 kHz; 40-65 µs late, which is less
+  likely, 6-16 dB near 4 kHz. The refit is more sensitive to this than the fit before it.
   So measure the built speaker, refit in this project's model, and only then buy the parts
   ([`docs/measuring.md`](docs/measuring.md)).
 - **The tweeter's power rating is unknown:** SICA publishes none. Music carries little power above 8 kHz, but long

@@ -36,14 +36,18 @@ u from the left edge (seen from the front); v from the front edge.
 
 | # | what | Ø | depth | u | v |
 |---|---|---|---|---|---|
-| 1 | foot: M8 E-nut 20 long, flush | 11 | 20 | 28 | 52 |
-| 2 | foot: M8 E-nut 20 long, flush | 11 | 20 | 232 | 52 |
-| 3 | foot: M8 E-nut 20 long, flush | 11 | 20 | 28 | 311 |
-| 4 | foot: M8 E-nut 20 long, flush | 11 | 20 | 232 | 311 |
-| 5 | foot: stud clearance past the E-nut, into the corner block | 9 | 32 | 28 | 52 |
-| 6 | foot: stud clearance past the E-nut, into the corner block | 9 | 32 | 232 | 52 |
-| 7 | foot: stud clearance past the E-nut, into the corner block | 9 | 32 | 28 | 311 |
-| 8 | foot: stud clearance past the E-nut, into the corner block | 9 | 32 | 232 | 311 |
+| 1 | foot: M8 E-nut 20 long, flush | 11 | 20 | 51 | 52 |
+| 2 | foot: M8 E-nut 20 long, flush | 11 | 20 | 209 | 52 |
+| 3 | foot: M8 E-nut 20 long, flush | 11 | 20 | 51 | 311 |
+| 4 | foot: M8 E-nut 20 long, flush | 11 | 20 | 209 | 311 |
+| 5 | foot: bore past the E-nut, into the corner block | 9 | 32 | 51 | 52 |
+| 6 | foot: bore past the E-nut, into the corner block | 9 | 32 | 209 | 52 |
+| 7 | foot: bore past the E-nut, into the corner block | 9 | 32 | 51 | 311 |
+| 8 | foot: bore past the E-nut, into the corner block | 9 | 32 | 209 | 311 |
+| 9 | foot: turn-stop pin, Ø6 x 16 steel dowel | 6.5 | 11 | 51 | 72 |
+| 10 | foot: turn-stop pin, Ø6 x 16 steel dowel | 6.5 | 11 | 209 | 72 |
+| 11 | foot: turn-stop pin, Ø6 x 16 steel dowel | 6.5 | 11 | 51 | 331 |
+| 12 | foot: turn-stop pin, Ø6 x 16 steel dowel | 6.5 | 11 | 209 | 331 |
 
 Screws through this panel (4.0 x 50 chipboard screw, countersunk, pilot Ø3 in the edge, Ø4.5 through this panel, countersunk): 12, at (u, v) (9.5, 62), (9.5, 181.5), (9.5, 301), (40, 11), (40, 350.5), (130, 11), (130, 350.5), (220, 11), (220, 350.5), (250.5, 62), (250.5, 181.5), (250.5, 301).
 

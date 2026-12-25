@@ -308,6 +308,48 @@ CABLE_LETTER_AZ = dict(W=-67.0, T=67.0)     # each letter on the bubble, by its 
 CABLE_LETTER_Y, CABLE_LETTER_H, CABLE_LETTER_STROKE, CABLE_LETTER_DEPTH = 84.0, 10.0, 1.6, 0.8
 GUIDE_LETTER_H, GUIDE_LETTER_STROKE, GUIDE_LETTER_DEPTH = 5.5, 1.0, 0.8
 
+# ---- the name (owner, 2026-12-25: '"GRAF" sideways in times new roman at the bubble base, both sides of the bubble'): cut into the
+# base plate's top beside the bubble, once on each side, on the studs' line between the front and the rear stud. Read by someone
+# standing at that side (Claude's call): the line runs to the reader's right, the letters' tops towards the bubble, so the left one
+# reads towards the front and the right one towards the back. The outlines: ornament_letters.json (TL v2's, Times New Roman made
+# 0.17 mm bolder, 51.4 x 13.3 mm; ornament_letters.py remakes them). Depth, draft and lean as TL v2 cut the same outlines (its
+# NAME_*, but for the lean): the plate's top stands upright in print (the head prints nose up), so the walls under edges facing up in
+# print lean. TL v2's 0.42 (40 degrees from flat) leant along the letters' height; here up in print runs along the line, and on the
+# left side 0.42 closed the floor of the G's thin lower stroke (ornament.cutter refused it, 2026-12-25). 0.36 passes both sides and
+# keeps the depth: 36 degrees from flat, above the 30 the slicer starts supporting at (ornament.py, by STEEP), over 0.36 mm.
+NAME_TEXT = 'GRAF'
+NAME_X, NAME_Y = 102.0, 43.0                 # the drawing's centre at (+-NAME_X, NAME_Y)
+NAME_DEPTH, NAME_DRAFT, NAME_LEAN = 0.5, 0.1, 0.36
+NAME_GAP = 3.0                               # least distance to the plate's edge and to a rubber washer's room
+NAME_SKY = 8.0                               # no plastic of the head nearer than this above any point of the outline
+RUBBER_WASHER_D = 20.0                       # the feet's rubber washers (README: M6, about Ø20 x 3)
+
+
+def name_point(side: int, u: float, v: float) -> tuple:
+    """(x, y) on the plate's top of the name's drawing point (u along the line, v up the letters), side -1 left, +1 right: read
+    from outside that side, the line to the reader's right, the tops towards the bubble (both proper rotations, no mirror)"""
+    if side < 0:
+        return -NAME_X + v, NAME_Y - u
+    return NAME_X - v, NAME_Y + u
+
+
+def name_up_in_print(side: int) -> tuple:
+    """the direction up in print (-Y: the head prints nose up) in the drawing's (u, v), on that side"""
+    return (1.0, 0.0) if side < 0 else (-1.0, 0.0)
+
+
+def washer_room_gap(x: float, y: float, w: float = BOX_W) -> float:
+    """distance from (x, y) to the nearest rubber washer's room: each washer can sit anywhere its stud can in the plate's hole
+    (round, or a slot: the stadium's centre line), RUBBER_WASHER_D across. Negative: under a washer"""
+    out = 1e9
+    for sx, sy in studs(w):
+        a, b = hole_size(stud_key(sx, sy))
+        h = abs(a - b) / 2
+        dx, dy = abs(x - sx), abs(y - sy)
+        dx, dy = (max(dx - h, 0.0), dy) if a > b else (dx, max(dy - h, 0.0))
+        out = min(out, math.hypot(dx, dy) - RUBBER_WASHER_D / 2)
+    return out
+
 
 def oring_gland(bore_d: float, cs: float, groove_d: float, groove_w: float, err: float = 0.0) -> dict:
     """an O-ring of cross-section cs in a groove (diameter groove_d, width groove_w) on the spigot, sealing against a bore of

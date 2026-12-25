@@ -439,25 +439,32 @@ class Hole(NamedTuple):
 
 POST_SPACING, POST_HOLE_D, POST_FROM_BOTTOM = 25.0, 4.5, 100.0   # owner: two 4.5 mm holes; spacing and height my calls
 POST_STUD, POST_INSIDE = 32.0, 32.0 - T                           # the posts' stud (owner's picture): 13 mm inside
-# Feet. The owner's choice of 2026-12-24: Preffair SP1500 aluminium spike cones on floor pads ("Speaker Spike Floor
-# Protectors", 4 to a set). Per foot: a cone with an M8 threaded hole on top, a pad, and a headless M8 screw that joins the
-# cone to the box's insert. The listing gives 1.65" L x 1.93" W x 1.65" H and "Maximum Height 42 millimeters", but its
-# text says the feet raise a speaker "by 2 centimeters", and it shows no drawing: cone_d, pad_d and h below are the
-# listing's figures, to be measured on one cone standing on its pad (the box height waits for that, see
-# height_for_tweeter()). "You can easily carry the weight of up to 30 kg" per set; the speaker is about 30 kg (estimate).
-# Inserts: zinc M8 E-nuts 20 long in Ø11 holes (Accu-Components and McMaster give 11 for M8 x 20), over the corner blocks
-# (two glued 19 mm MDF squares 60 x 60 in each inner corner, the owner's of 2026-12-23, kept on 2026-12-24); past the
-# E-nut a Ø9 bore 32 deep takes a screw up to 28 long fully in, drill point included. The 2 deg backward tilt (owner,
-# 2026-12-24): the back cones tight against the bottom on the supplied screw; the front cones out by span x tan 2 deg
-# (tilt_front_out()) on an M8 x 30 headless screw (ISO 4026), locked with an M8 nut and washer against the bottom.
-# Centres 28 mm from the side faces (owner, 2026-12-24: "move feet centers closer to edges", against sideways tipping):
-# the pad's edge 3.5 mm inside the box's outline. Front to back they stay on the corner blocks' centres.
-FEET = dict(model='Preffair SP1500', cone_d=42.0, pad_d=49.0, h=42.0, rated_kg_per_set=30.0, stud='M8',
-            screw_front_l=30.0, cone_thread_used=10.0, enut_l=20.0, enut_drill=11.0, stud_clear_d=9.0,
-            bore_depth=32.0, lock_nut=6.5, lock_washer=1.6)
-FOOT_FROM_SIDE = 28.0                 # foot centre to the box's side face (owner's choice, 2026-12-24)
-TILT_DEG = 2.0                        # owner, 2026-12-24: backward, the front feet out, the back feet fully in
-MIN_ENGAGE = 10.0                     # M8 thread left in the zinc E-nut, and used in the cone, under a front foot: 1.25 x d
+# Feet. The owner's choice of 2026-12-25 (replacing the Preffair SP1500 spike cones of 2026-12-24): "design 3d printed
+# loudspeaker feet that go screwed to the bottom with an M8 with metal thread insertions into the mdf. The feet bottom to be
+# designed to rest on two quarter moon gel pads"; "quarter moon = bean"; of the two shapes offered, "pedestal". Spec
+# docs/superpowers/specs/2026-12-25-printed-feet-design.md, 5.1-5.4; the Blender builder is box/build_feet.py. Per foot: two of
+# the head's bean gel pads (head/layout.py: BEAN_L, BEAN_W, BEAN_WAIST, PAD_T) in pockets (outline + PAD_CLEAR, `pocket` deep, so
+# a pad stands `pad_out` out), a pedestal of PETG with a round top `top_d` across against the box, and one ISO 4762 M8 bolt on a
+# DIN 9021 washer up through a Ø25 counterbore into the E-nut. The bolt is tightened by torque only (1.5 Nm, medium threadlocker:
+# printed plastic under a constant squeeze creeps), and a steel dowel pin (ISO 8734 Ø6 x 16, `pin_offset` behind the bolt, 8 deep
+# in the foot's top, 8 in the MDF) keeps the foot from turning: the tilt is built into its top face. The foot's height `h_back` is
+# along the bolt's axis; with a pad's `pad_out` the box stands stand_h() = 30.0 above the floor at the back feet, as the box's 771
+# had assumed. The front feet are taller by the tilt (tilt_front_out()). Inserts: zinc M8 E-nuts 20 long in Ø11 holes
+# (Accu-Components and McMaster give 11 for M8 x 20), over the corner blocks (two glued 19 mm MDF squares 60 x 60 in each inner
+# corner, the owner's of 2026-12-23, kept on 2026-12-24); past the E-nut a Ø9 bore 32 deep for the bolt's tip (a drill point is
+# 0.3 d deep). Centres 51 mm from the side faces (spec 5.4: 2 mm inboard of the blocks' centres), front to back on the corner
+# blocks' centres. core_d: the slicer's solid cylinder round the bolt (the counterbore plus 2 mm each side).
+FEET = dict(model='printed pedestal, PETG', pad='bean gel pad (head/layout.py)', pads_per_foot=2, pad_gap_ends=14.5,
+            pocket=1.0, h_back=29.0, top_d=60.0, wall=2.0,
+            cbore_d=25.0, cbore_depth=11.25, hole_d=8.5,
+            bolt='ISO 4762 M8', bolt_head_d=13.0, bolt_head_h=8.0, washer='DIN 9021 M8', washer_d=24.0, washer_t=2.0,
+            bolt_back_l=40.0, bolt_front_l=50.0, torque_nm=1.5, core_d=29.0,
+            pin='ISO 8734 6 x 16', pin_d=6.0, pin_l=16.0, pin_in_foot=8.0, pin_offset=20.0,
+            pin_hole_foot_d=6.1, pin_hole_mdf_d=6.5, pin_hole_mdf_depth=11.0,     # 9 until the final review: no room for the point
+            enut_l=20.0, enut_drill=11.0, bore_d=9.0, bore_depth=32.0)
+FEET['pad_out'] = L.PAD_T - FEET['pocket']   # a pad's stand-out, derived: the squash recipe (guide, section 12) edits pocket and h_back
+FOOT_FROM_SIDE = 51.0                 # foot centre to the box's side face (spec 5.4, 2026-12-25; the cones' was 28)
+TILT_DEG = 2.0                        # owner, 2026-12-24: backward; since 2026-12-25 built into the feet (the front ones taller)
 TWEETER_ABOVE_FLOOR = 906.0           # owner, 2026-12-24: "tweeter stays at 906mm"
 CORNER_BLOCK = dict(size=60.0, layers=2, t=19.0)                    # per inner corner of the floor, glued before assembly
 STUD_INSERT_D, STUD_INSERT_DEPTH = 8.5, 15.0                         # the head's M6 E-nuts (head/README: at most 15 deep)
@@ -482,30 +489,64 @@ def feet_span() -> float:
 
 
 def tilt_front_out() -> float:
-    """how much further the front feet stand out of their E-nuts than the back feet, for TILT_DEG backward"""
+    """how much taller a front foot is than a back foot, for TILT_DEG backward (the tilt is built into the feet)"""
     return feet_span() * math.tan(math.radians(TILT_DEG))
 
 
-def front_engaged() -> float:
-    """thread a front foot's screw keeps in its E-nut: its length, less what stands out and what goes into the cone"""
-    return min(FEET['screw_front_l'] - tilt_front_out() - FEET['cone_thread_used'], FEET['enut_l'])
+def foot_h(front: bool) -> float:
+    """a foot's height from its bottom face to its top face, along the bolt's axis"""
+    return FEET['h_back'] + (tilt_front_out() if front else 0.0)
 
 
-def tweeter_above_floor(h: float = None, foot_h: float = None) -> float:
+def stand_h() -> float:
+    """the box's underside above the floor at the back feet: the foot and the pads' stand-out"""
+    return FEET['h_back'] + FEET['pad_out']
+
+
+def bolt_past_foot(front: bool) -> float:
+    """what a foot's bolt has beyond the plastic: its length less the washer less the plastic above the counterbore's seat"""
+    bolt = FEET['bolt_front_l'] if front else FEET['bolt_back_l']
+    return bolt - FEET['washer_t'] - (foot_h(front) - FEET['cbore_depth'])
+
+
+def pin_xy() -> list:
+    """(x, y) of the four turn-stop pins at the box's underside, in feet_xy() order, pin_offset behind each foot's bolt"""
+    return [(x, y + FEET['pin_offset']) for x, y in feet_xy()]
+
+
+def foot_tip_x() -> float:
+    """the pads' outer end across the box: where the speaker tips sideways"""
+    return abs(feet_xy()[0][0]) + L.BEAN_L / 2
+
+
+def pocket_wall() -> float:
+    """plastic between the counterbore and a pocket at the waist: half of what is left of the gap between the beans' waists"""
+    return (FEET['pad_gap_ends'] + 2 * (L.BEAN_W - L.BEAN_WAIST) - 2 * L.PAD_CLEAR - FEET['cbore_d']) / 2
+
+
+def bolt_head_inside() -> float:
+    """the bolt head's rim to the bottom face at its nearest, the bottom face leaning TILT_DEG to the counterbore's seat"""
+    return (FEET['cbore_depth'] - FEET['washer_t'] - FEET['bolt_head_h']
+            - FEET['bolt_head_d'] / 2 * math.tan(math.radians(TILT_DEG)))
+
+
+def tweeter_above_floor(h: float = None, stand: float = None) -> float:
     """the tweeter's centre above the floor, tilted: the coax's axis (layout.Z4) at its flange front (es.DRIVER_FRONT_Y),
-    the box of height h on feet foot_h tall, leaning back TILT_DEG about the back feet's contact"""
+    the box of height h with its underside `stand` above the floor at the back feet (the foot and the pads' stand-out:
+    stand_h(), 30), leaning back TILT_DEG about the back feet's contact"""
     h = H if h is None else h
-    foot_h = FEET['h'] if foot_h is None else foot_h
+    stand = stand_h() if stand is None else stand
     y_back = max(y for _, y in feet_xy())
-    up = L.Z4 - ZT + h + foot_h                              # untilted, above the floor
+    up = L.Z4 - ZT + h + stand                               # untilted, above the floor
     ahead = y_back - L.es.DRIVER_FRONT_Y                     # in front of the back feet
     t = math.radians(TILT_DEG)
     return up * math.cos(t) + ahead * math.sin(t)
 
 
-def height_for_tweeter(target: float = TWEETER_ABOVE_FLOOR, foot_h: float = None) -> float:
-    """the box height that puts the tweeter's centre at target above the floor on feet foot_h tall"""
-    return H + (target - tweeter_above_floor(H, foot_h)) / math.cos(math.radians(TILT_DEG))
+def height_for_tweeter(target: float = TWEETER_ABOVE_FLOOR, stand: float = None) -> float:
+    """the box height that puts the tweeter's centre at target above the floor, the box's underside `stand` above the floor at
+    the back feet (stand_h() if not given)"""
+    return H + (target - tweeter_above_floor(H, stand)) / math.cos(math.radians(TILT_DEG))
 GUIDE_LIP_D = L.CABLE_GUIDE['lip_d']
 
 
@@ -548,10 +589,12 @@ def holes() -> list:
         for dz in (-1, 1):
             out.append(Hole('side_right', 'heat sink plate: 4 x 25 screw through a 10 mm spacer', 3.0, 12.0, hx,
                             Y0 + HEATSINK['from_front'] + dy * (HEATSINK['w'] / 2 - 10), ZT - HEATSINK['centre_below_top'] + dz * (HEATSINK['h'] / 2 - 10), 'inner'))
-    # bottom: the four feet - the stud's clearance through the bottom into the corner blocks, then the E-nut's bore
+    # bottom: the four feet - the E-nut's hole, the bore past it for the bolt's tip, the turn-stop pin's hole behind
     for x, y in feet_xy():
-        out.append(Hole('bottom', 'foot: stud clearance past the E-nut, into the corner block', FEET['stud_clear_d'], FEET['bore_depth'], x, y, ZB))
+        out.append(Hole('bottom', 'foot: bore past the E-nut, into the corner block', FEET['bore_d'], FEET['bore_depth'], x, y, ZB))
         out.append(Hole('bottom', 'foot: M8 E-nut 20 long, flush', FEET['enut_drill'], FEET['enut_l'], x, y, ZB))
+    for x, y in pin_xy():
+        out.append(Hole('bottom', 'foot: turn-stop pin, Ø6 x 16 steel dowel', FEET['pin_hole_mdf_d'], FEET['pin_hole_mdf_depth'], x, y, ZB))
     return out
 
 
@@ -789,33 +832,44 @@ def problems() -> list:
             out.append('board %s does not pass the Ø%.0f cut-out with its parts on' % (n, WOOFER_CUTOUT_D))
     if bbs['C']['z0'] - bbs['W']['z1'] < 8.0:
         out.append('the boards %.1f mm apart (8 wanted)' % (bbs['C']['z0'] - bbs['W']['z1']))
-    # feet: the pad inside the bottom's outline, over a corner block, the screw's end inside the blocks
+    # feet: the pads' outer ends inside the side faces, each foot's top inside the outline and its E-nut and pin over its corner
+    # block, the bolt's thread in the E-nut and its tip inside the bore, the pockets' wall, the bolt head off the floor
     c = CORNER_BLOCK['size'] / 2
-    for (x, y), (bx, by) in zip(feet_xy(), corner_blocks_xy()):
-        edge = min(W / 2 - abs(x), y - Y0, Y0 + D - y) - FEET['pad_d'] / 2
+    if W / 2 - foot_tip_x() < 2.0:
+        out.append('the feet\'s pads end %.1f mm from the side face (2 wanted)' % (W / 2 - foot_tip_x()))
+    for (x, y), (px, py), (bx, by) in zip(feet_xy(), pin_xy(), corner_blocks_xy()):
+        edge = min(W / 2 - abs(x), y - Y0, Y0 + D - y) - FEET['top_d'] / 2
         if edge < 2.0:
-            out.append('a foot\'s pad %.1f mm from the box edge (2 wanted)' % edge)
+            out.append('a foot\'s top face %.1f mm from the box edge (2 wanted)' % edge)
         if max(abs(x - bx), abs(y - by)) > c - FEET['enut_drill'] / 2 - 3.0:
             out.append('a foot\'s insert not over its corner block')
+        if max(abs(px - bx), abs(py - by)) > c - FEET['pin_hole_mdf_d'] / 2:
+            out.append('a foot\'s pin hole not inside its corner block')
     stack = T + CORNER_BLOCK['layers'] * CORNER_BLOCK['t']
     if FEET['bore_depth'] > stack - 5.0:
-        out.append('the feet\'s stud clearance reaches within 5 mm of the corner blocks\' top')
+        out.append('the feet\'s bore reaches within 5 mm of the corner blocks\' top')
     if FEET['bore_depth'] < FEET['enut_l'] + 2.0:
-        out.append('a back foot\'s screw cannot go fully in')
+        out.append('a foot\'s bore does not go 2 mm past the E-nut')
     if FEET['enut_l'] > stack - 10.0:
         out.append('the E-nut leaves under 10 mm of the bottom and blocks above it')
-    out_f = tilt_front_out()
-    if front_engaged() < MIN_ENGAGE or FEET['cone_thread_used'] < MIN_ENGAGE:
-        out.append('a front foot keeps %.1f mm of thread in the E-nut and %.1f in the cone (%.0f wanted)' % (
-            front_engaged(), FEET['cone_thread_used'], MIN_ENGAGE))
-    if FEET['bore_depth'] - 0.3 * FEET['stud_clear_d'] < 28.0 + 1.0:      # a 118 deg drill point is 0.3 d deep
-        out.append('the feet\'s bore, less its drill point, does not take a 28 mm stud fully in')
+    for front, name in ((False, 'back'), (True, 'front')):
+        past = bolt_past_foot(front)
+        if past < FEET['enut_l']:
+            out.append('a %s foot\'s bolt has %.2f mm of thread in the E-nut (%.0f wanted: all of it)' % (name, past, FEET['enut_l']))
+        if past > FEET['bore_depth'] - 0.3 * FEET['bore_d']:      # a 118 deg drill point is 0.3 d deep
+            out.append('a %s foot\'s bolt tip %.2f mm past the foot reaches the bore\'s drill point' % (name, past))
+    pin_out = FEET['pin_l'] - FEET['pin_in_foot']                    # the pin's length out of the foot's top, into the MDF
+    if FEET['pin_hole_mdf_depth'] - 0.3 * FEET['pin_hole_mdf_d'] < pin_out + 0.5:
+        out.append('a foot\'s pin hole is full width only %.2f deep, past its drill point, for the pin\'s %.1f out of the foot '
+                   '(0.5 more wanted)' % (FEET['pin_hole_mdf_depth'] - 0.3 * FEET['pin_hole_mdf_d'], pin_out))
+    if pocket_wall() < 1.5 - 1e-6:
+        out.append('a foot\'s counterbore %.2f mm from a pad\'s pocket (1.5 wanted)' % pocket_wall())
+    if bolt_head_inside() < 1.0:
+        out.append('a foot\'s bolt head %.2f mm inside the bottom face (1 wanted)' % bolt_head_inside())
     # the woofer's T-nut flanges (on the baffle's inner face) clear of the upper brace
     if lowest_woofer_tnut_flange_z() - braces()[0][1] < TNUT_BRACE_CLEAR - 1e-6:
         out.append('the woofer\'s lowest T-nut flanges %.2f mm above the upper brace (%.0f wanted)' % (
             lowest_woofer_tnut_flange_z() - braces()[0][1], TNUT_BRACE_CLEAR))
-    if out_f < FEET['lock_nut'] + FEET['lock_washer']:
-        out.append('no room for the front feet\'s lock nut and washer')
     if l0 - (ZB + stack) < 50.0:
         out.append('corner blocks within 50 mm of the lower brace')
     # binding posts: their studs and wires clear of the lower brace and the bottom
@@ -899,12 +953,14 @@ def report() -> dict:
                         parts_to_motor_mm=round(board_box(n)['y_front'] - (Y0 + WOOFER_BEHIND_FLANGE), 1)) for n in BOARDS},
         heatsink=HEATSINK,
         feet=dict(FEET, at_from_left_front=[(round(from_left(x), 1), round(from_front(y), 1)) for x, y in feet_xy()],
-                  span_front_back=feet_span(), tilt_deg=TILT_DEG, front_out_mm=round(tilt_front_out(), 2),
-                  front_engaged_mm=round(front_engaged(), 2), from_side_mm=FOOT_FROM_SIDE,
-                  tweeter_above_floor_mm=round(tweeter_above_floor(), 1),
+                  pins_at_from_left_front=[(round(from_left(x), 1), round(from_front(y), 1)) for x, y in pin_xy()],
+                  span_front_back=feet_span(), tilt_deg=TILT_DEG, front_taller_mm=round(tilt_front_out(), 3),
+                  back_h_mm=round(foot_h(False), 3), front_h_mm=round(foot_h(True), 3), stand_mm=round(stand_h(), 3),
+                  past_foot_mm=dict(back=round(bolt_past_foot(False), 3), front=round(bolt_past_foot(True), 3)),
+                  from_side_mm=FOOT_FROM_SIDE, tip_x_mm=round(foot_tip_x(), 2), pocket_wall_mm=round(pocket_wall(), 3),
+                  bolt_head_inside_mm=round(bolt_head_inside(), 3), tweeter_above_floor_mm=round(tweeter_above_floor(), 2),
                   box_height_for_906_mm=round(height_for_tweeter(), 1),
-                  note='cone_d, pad_d and h are the listing\'s; the owner measures one cone on its pad, then H is set '
-                       'so that the tweeter stays at 906 mm (height_for_tweeter)'),
+                  note='printed feet: box/build_feet.py, feet_report.json'),
         holes=[dict(h._asdict(), from_left=round(from_left(h.x), 2), from_front=round(from_front(h.y), 2),
                     from_bottom=round(from_bottom(h.z), 2)) for h in holes()],
         panel_modes_hz=[dict(panel=p, section=s, span_mm=[round(a, 1), round(b, 1)], t=t, f_hz=round(f)) for p, s, a, b, t, f in panel_spans()],

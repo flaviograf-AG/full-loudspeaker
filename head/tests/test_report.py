@@ -559,11 +559,12 @@ def test_measured_values_pinned(report):
     assert report['mass']['cg_y'] == pytest.approx(-29.95, abs=1.0)
     # the finished head without the ribs' support (16.96 cm3, about 0.021 kg, below the tolerances above): pinned tight, so the
     # support cannot leak into the weight or the parts' volumes unseen (review M2)
-    # with the seven pads' lands and pockets and the smaller stud holes: 5173.27 (5170.92 with the magnets' pockets, Q head 5179.23,
+    # with the name on the plate (2026-12-25, 0.18 cm3 cut): 5173.08; before it, with the seven pads' lands and pockets and the smaller
+    # stud holes: 5173.27 (5170.92 with the magnets' pockets, Q head 5179.23,
     # 7556.44 on the flower, 7551.22 with the Ø114 opening); in the mass its nose (q_nose) counts at 25 %, less the pockets' air
-    assert report['parts']['CH_Head']['plastic_cm3'] == pytest.approx(5173.27, abs=0.05)
+    assert report['parts']['CH_Head']['plastic_cm3'] == pytest.approx(5173.08, abs=0.05)
     items = {i['name']: i for i in report['mass']['items']}
-    assert items['CH_Head']['kg'] == pytest.approx(4.0489, abs=1e-3)      # 4.0459 before the pads, 4.0563 before the magnets' pockets
+    assert items['CH_Head']['kg'] == pytest.approx(4.0487, abs=1e-3)      # 4.0489 before the name, 4.0459 before the pads, 4.0563 before the magnets' pockets
     mg = items['4 magnets 20 x 6 in the head']                                                # NdFeB at 7.5 g/cm3, in the pockets' middles
     assert mg['kg'] == pytest.approx(4 * math.pi / 4 * 20.0 ** 2 * 6.0 * 7.5e-6, abs=1e-9) and mg['y'] == pytest.approx(-110.0529, abs=1e-3)
     assert (mg['x'], mg['z']) == pytest.approx((0.0, L.Z4), abs=1e-6)
@@ -586,6 +587,30 @@ def test_cable_letters(report):
     # calibrated on the 2026-12-23 build
     assert let['W']['to_cable_boss_mm'] == pytest.approx(6.59, abs=0.1) and let['T']['to_cable_boss_mm'] == pytest.approx(6.55, abs=0.1)
     assert let['W']['to_seam_screw_mm'] == pytest.approx(10.84, abs=0.1) and let['T']['to_seam_screw_mm'] == pytest.approx(12.81, abs=0.1)
+
+
+def test_plate_name(report):
+    """owner, 2026-12-25: "GRAF" in Times New Roman at the bubble's base, both sides. Cut into the plate's top (spec
+    2026-12-25-graf-name-design.md), as deep as drawn all over, with the plate behind it, clear of the plate's edge, the washers
+    and the head above it; read from each side without a mirror"""
+    n = report['name']
+    assert sorted(n) == ['left', 'right']
+    for side, l_ in n.items():
+        assert (l_['text'], l_['font'], l_['width_mm'], l_['height_mm']) == (L.NAME_TEXT, 'Times New Roman', 51.4, 13.29)
+        assert l_['depth_mm'] == L.NAME_DEPTH and l_['lean_mm'] == L.NAME_LEAN and l_['draft_mm'] == L.NAME_DRAFT
+        assert l_['floor_below_surface_mm'] == pytest.approx([0.5, 0.5], abs=0.05) and l_['wall_left_mm'] >= 4.5
+        assert 0.6 < l_['volume_share'] < 1.02
+        assert min(l_['to_plate_edge_mm'], l_['to_washer_room_mm']) >= L.NAME_GAP and l_['plastic_above_mm'] >= L.NAME_SKY
+    assert n['left']['centre_xy'] == [-L.NAME_X, L.NAME_Y] and n['right']['centre_xy'] == [L.NAME_X, L.NAME_Y]
+    assert (n['left']['reads_towards'], n['right']['reads_towards']) == ('front', 'back')
+    assert (n['left']['up_in_print'], n['right']['up_in_print']) == ([1.0, 0.0], [-1.0, 0.0])      # -Y, along each line
+    # calibrated on the 2026-12-25 build: 222.7 mm2 of letters, 0.09 cm3 cut on each side, 82.5 % of area x depth (the walls lean
+    # in), 7.5 mm of plate behind the floor, the head's plastic 15.9 (left) and 14.2 (right) above the outline
+    for side, above in (('left', 15.9), ('right', 14.2)):
+        l_ = n[side]
+        assert l_['area_mm2'] == pytest.approx(222.7, abs=0.2) and l_['removed_cm3'] == pytest.approx(0.09, abs=0.01)
+        assert l_['volume_share'] == pytest.approx(0.825, abs=0.01) and l_['wall_left_mm'] == pytest.approx(7.5, abs=0.05)
+        assert l_['plastic_above_mm'] == pytest.approx(above, abs=0.2)
 
 
 def test_cable_guide(report, printing):

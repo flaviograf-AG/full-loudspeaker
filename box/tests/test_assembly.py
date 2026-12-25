@@ -1,12 +1,16 @@
 """The whole speaker in 3D (build_box.py, Blender): nothing clashes, and the braces' and boards' meshes agree with box_layout's
 volume ledger; the STL for GitHub's 3D viewer stays under its 10 MB limit. Reads box/assembly_report.json and box/assembly.stl."""
 import json
+import math
 import os
 import struct
+import sys
 
 import pytest
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, HERE)
+import box_layout as B                                                # noqa: E402
 
 
 @pytest.fixture(scope='module')
@@ -68,3 +72,21 @@ def test_view_stl_fits_github(rep):
     assert size < 10_000_000
     assert n == rep['view_stl']['triangles'] and size == rep['view_stl']['bytes']
     assert 100_000 < n <= 150_000                                     # decimated to the build's VIEW_MAX_TRIS, not much below
+
+
+def test_feet_placed(rep):
+    """the four printed feet as placed under the box, measured on their meshes (build_box.py feet()): the pin 20 mm behind each
+    bolt, the tall ones at the front, and the foot's lowest point where the tilted bottom face's far edge is"""
+    with open(os.path.join(HERE, 'feet_report.json'), encoding='utf-8') as fh:
+        half_outline = json.load(fh)['back']['outline_mm'][1] / 2         # the bottom outline's half width along y (33.5)
+    feet = rep['feet']
+    assert len(feet) == 4
+    for f in feet:
+        assert f['pin_xy'][1] - f['axis_xy'][1] == pytest.approx(B.FEET['pin_offset'], abs=0.05)   # behind the bolt (Review Focus 4)
+        assert f['pin_xy'][0] == pytest.approx(f['axis_xy'][0], abs=0.05)
+        assert f['front'] == (f['axis_xy'][1] < B.Y0 + B.D / 2)
+        # ruling R2: the bottom face leans TILT_DEG to the top, so the body's lowest point is its far edge, half_outline x tan below
+        # the axis' height; the axis point itself lies in the counterbore, with no vertex
+        assert f['drop_mm'] == pytest.approx(B.foot_h(f['front']) + half_outline * math.tan(math.radians(B.TILT_DEG)), abs=0.05)
+    assert sorted(tuple(round(v, 1) for v in f['pin_xy']) for f in feet) == sorted(tuple(round(v, 1) for v in p) for p in B.pin_xy())
+    assert sorted(tuple(round(v, 1) for v in f['axis_xy']) for f in feet) == sorted(tuple(round(v, 1) for v in p) for p in B.feet_xy())

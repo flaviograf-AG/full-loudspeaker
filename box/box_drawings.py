@@ -516,23 +516,30 @@ def main():
                     extra=top_extra, legend_u='from the left edge (seen from the front)', legend_v='from the front edge', file='B02_top')
         def blocks(ax):
             c = B.CORNER_BLOCK['size']
+            bean = B.L.bean_outline()                                 # straight side on y = 0, x centred; 24 wide, hollow side up
+            half = B.FEET['pad_gap_ends'] / 2 + B.L.BEAN_W            # a foot's pads span 2 x BEAN_W + the gap: straight sides at +-31.25
             for (x, y), (bx, by) in zip(B.feet_xy(), B.corner_blocks_xy()):
                 u, v = view_uv('bottom', bx, by, B.ZB)
                 ax.add_patch(Rectangle((u - c / 2, v - c / 2), c, c, facecolor='none', edgecolor=HIDDEN, ls='--', lw=0.8))
-                u, v = view_uv('bottom', x, y, B.ZB)
-                ax.add_patch(Circle((u, v), B.FEET['pad_d'] / 2, facecolor='none', edgecolor=INK2, ls=':', lw=0.8))
+                # drawn in the box's own frame, looking along the bolt's axis (square to the bottom): the axis meets the foot's bottom
+                # face over the E-nut, so the pads centre on (x, y); spec 5.2's 1.0 / 1.3 mm forward drift is a floor-plan effect only
+                yc = y
+                for sy in (-1, 1):                                    # front bean, back bean: straight sides out, hollow sides facing
+                    pts = [view_uv('bottom', x + px, yc + sy * half - sy * py, B.ZB) for px, py in bean]
+                    ax.add_patch(Polygon(pts, closed=True, facecolor='none', edgecolor=INK2, ls=':', lw=0.8))
             ax.text(B.W / 2, B.D / 2, 'dashed: the corner blocks on the inner face\n(2 x %g mm MDF, %g x %g, glued)\ndotted: the '
-                    'feet\'s pads Ø%g' % (B.CORNER_BLOCK['t'], c, c, B.FEET['pad_d']), ha='center', va='center', fontsize=7.5, color=INK2)
+                    'two gel pads under each foot' % (B.CORNER_BLOCK['t'], c, c), ha='center', va='center', fontsize=7.5, color=INK2)
         sheet_panel(pdf, 'B03 Bottom', 'bottom', B.W, B.D,
-                    'Seen from below (the same holes seen from inside: mirror left to right). The four feet: %s aluminium cones '
-                    'on pads, each on a headless %s screw in a zinc %s E-nut %g long, flush; centres %g mm from the side faces. Glue the '
-                    'corner blocks on first, then drill: Ø%g x %g deep (through the bottom into the blocks), then Ø%g x %g for the '
-                    'E-nut (test one in an off-cut first). Tilt %g deg backward: the back cones tight against the bottom, the front '
-                    'cones %.1f mm further out on M8 x %g headless screws (%.1f mm of thread left in the E-nut), each locked with an '
-                    'M8 nut and washer against the bottom.' % (
-                        B.FEET['model'], B.FEET['stud'], B.FEET['stud'], B.FEET['enut_l'], B.FOOT_FROM_SIDE, B.FEET['stud_clear_d'],
-                        B.FEET['bore_depth'], B.FEET['enut_drill'], B.FEET['enut_l'], B.TILT_DEG, B.tilt_front_out(),
-                        B.FEET['screw_front_l'], B.front_engaged()),
+                    'Seen from below (the same holes seen from inside: mirror left to right). The four printed feet (box/build_feet.py), '
+                    'each on two gel pads and held by one bolt in a zinc M8 E-nut %g long, flush; centres %g mm from the side faces. '
+                    'Glue the corner blocks on first, then drill: Ø%g x %g deep (the bore past the E-nut, into the blocks), Ø%g x %g for '
+                    'the E-nut (test one in an off-cut first), and the Ø%g x %g pin holes %g behind each E-nut (steel dowel pins, '
+                    '%s, glued into the feet first). Bolts %s x %g (back feet) and x %g (front feet) on %s washers, '
+                    '%g Nm. The %g deg backward tilt is built into the feet: back %.2f mm, front %.2f mm.' % (
+                        B.FEET['enut_l'], B.FOOT_FROM_SIDE, B.FEET['bore_d'], B.FEET['bore_depth'], B.FEET['enut_drill'],
+                        B.FEET['enut_l'], B.FEET['pin_hole_mdf_d'], B.FEET['pin_hole_mdf_depth'], B.FEET['pin_offset'],
+                        B.FEET['pin'], B.FEET['bolt'], B.FEET['bolt_back_l'], B.FEET['bolt_front_l'], B.FEET['washer'], B.FEET['torque_nm'],
+                        B.TILT_DEG, B.foot_h(False), B.foot_h(True)),
                     extra=blocks, legend_u='from the left edge (seen from the front)', legend_v='from the front edge',
                     file='B03_bottom')
 

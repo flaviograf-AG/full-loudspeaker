@@ -4207,6 +4207,57 @@ def cable_letters(head):
     return out
 
 
+# ---- the name on the base plate (owner, 2026-12-25: '"GRAF" sideways in times new roman at the bubble base, both sides of the
+# bubble'): where and how in layout.NAME_*; the outlines from ornament_letters.json (TL v2's; ornament_letters.py remakes them).
+# Cut with ornament.cutter and checked as the stripe and the cable letters are (engrave_cut). Before the cut, on the outline's
+# points 0.5 mm apart: no plastic of the head within NAME_SKY above (so it shows); the cutter's own place() refuses a point where
+# the plate's top is not flat. After it: NAME_GAP inside the plate's long edge and off every rubber washer's room.
+NAME_REPORT = {}
+
+
+def plate_names(head):
+    """the name cut into the plate's top beside the bubble, left and right (layout.name_point). Returns the report"""
+    d = json.load(open(os.path.join(HERE, 'ornament_letters.json')))
+    if d['name'] != layout.NAME_TEXT:
+        raise RuntimeError('name: ornament_letters.json holds %r, layout.NAME_TEXT is %r' % (d['name'], layout.NAME_TEXT))
+    top, half = layout.FLOOR_Z + layout.PLATE_T, layout.plate()['x']
+    out = {}
+    for side, label in ((-1, 'left'), (1, 'right')):
+        bvh = part_bvh(head)
+
+        def place(q, h, side=side, bvh=bvh, label=label):
+            x, y = layout.name_point(side, q[0], q[1])
+            hit = bvh.ray_cast(Vector((x, y, top + 0.5)), Vector((0.0, 0.0, -1.0)), 1.0)
+            if hit[0] is None or abs(hit[0].z - top) > 0.02 or hit[1].z < 0.999:
+                raise RuntimeError('name %s: the plate\'s top is not flat under (%.2f, %.2f)' % (label, x, y))
+            return Vector((x, y, top + h))
+
+        edge = [layout.name_point(side, c.x, c.y) for poly in d['polygons'] for ring in poly
+                for c in ornament.divided([Vector(q) for q in ring], 0.5)]
+        sky = 1e9
+        for x, y in edge:
+            hit = bvh.ray_cast(Vector((x, y, top + 0.05)), Vector((0.0, 0.0, 1.0)), 200.0)
+            if hit[0] is not None:
+                sky = min(sky, hit[0].z - top)
+        up = Vector(layout.name_up_in_print(side)) * layout.NAME_LEAN
+        bm, area, floor = ornament.cutter(d['polygons'], place, layout.NAME_DEPTH, layout.NAME_DRAFT, lambda q, up=up: up, step=1.5)
+        info = engrave_cut(head, 'name_' + label, (bm, dict(area_mm2=area, depth_mm=layout.NAME_DEPTH), floor))
+        to_edge = min(half - abs(x) for x, _ in edge)
+        to_washer = min(layout.washer_room_gap(x, y) for x, y in edge)
+        ys = [y for _, y in edge]
+        info.update(text=d['name'], font=d['font'], width_mm=d['width_mm'], height_mm=d['height_mm'],
+                    centre_xy=list(layout.name_point(side, 0.0, 0.0)), y_range=[round(min(ys), 2), round(max(ys), 2)],
+                    reads_towards='front' if layout.name_point(side, 1.0, 0.0)[1] < layout.NAME_Y else 'back',
+                    up_in_print=list(layout.name_up_in_print(side)), lean_mm=layout.NAME_LEAN, draft_mm=layout.NAME_DRAFT,
+                    to_plate_edge_mm=round(to_edge, 2), to_washer_room_mm=round(to_washer, 2),
+                    plastic_above_mm=round(sky, 1) if sky < 1e8 else None)
+        if min(to_edge, to_washer) < layout.NAME_GAP or sky < layout.NAME_SKY:
+            raise RuntimeError('name %s: %.2f mm from the plate\'s edge, %.2f from a washer\'s room (%g wanted), plastic %.1f mm above (%g)'
+                               % (label, to_edge, to_washer, layout.NAME_GAP, sky, layout.NAME_SKY))
+        out[label] = info
+    return out
+
+
 def stripe_head_rays(y0):
     """rays straight down onto the head's top, every 0.5 mm from Y y0 to the seam"""
     return [((0.01, y, Z4 + 700.0), (0.0, 0.0, -1.0)) for y in np.arange(y0, layout.Y_SEAM, 0.5)]
@@ -4226,7 +4277,8 @@ def stripe_head_from(bvh):
 
 def engrave(head, tail):
     """cut the stripe into the head and the tail and check it: depth, wall left behind it, distance to the front's widest point
-    above the driver (TL v2 also cut its body, and a ring and a name into the body's base); then the cable letters, ornament or not"""
+    above the driver (TL v2 also cut its body, and a ring and a name into the body's base); then the cable letters and the name on
+    the plate, ornament or not"""
     def cut(part, label, made):
         ORNAMENT_REPORT[label] = engrave_cut(part, label, made)
 
@@ -4249,6 +4301,7 @@ def engrave(head, tail):
         cut(tail, 'stripe_tail', ornament.stripe(tb, [((0.01, y, Z4 + 700.0), (0.0, 0.0, -1.0))
                                                       for y in np.arange(STRIPE_TAIL_FROM, tip - 15.0, 0.5)], 1))
     CABLE_REPORT['letters'] = cable_letters(head)
+    NAME_REPORT.update(plate_names(head))         # the name, both sides (owner, 2026-12-25)
     # The head prints without supports. Its outside overhangs by itself behind Q's petals (45 degrees) and on the lower bulb (30),
     # so the upper edges of the keys stay ledges there, 1 mm deep at most: reported, not refused.
     ORNAMENT_REPORT['ceilings_mm2'] = {}
@@ -4781,7 +4834,7 @@ def main():
         rib_holes=dict(rim_mm=RIB_HOLE_RIM, web_mm=RIB_HOLE_WEB, aspect=RIB_HOLE_ASPECT, ribs=RIB_HOLES,
                        count=sum(len(r['holes']) for r in RIB_HOLES),
                        removed_cm3=round(sum(r['removed_cm3'] for r in RIB_HOLES), 1)),
-        guard=GUARD_REPORT, magnets=MAGNET_REPORT, ring=RING_REPORT, cage_hooks=HOOK_REPORT, cage_ribs=RIB_REPORT, rib_support=SUP_REPORT, cage_bars_on_floor=BAR_REPORT, ornament=ORNAMENT_REPORT, guide=GUIDE, cable_guide=CABLE_GUIDE_REPORT, test_pieces=TEST_PIECES_REPORT,
+        guard=GUARD_REPORT, magnets=MAGNET_REPORT, ring=RING_REPORT, cage_hooks=HOOK_REPORT, cage_ribs=RIB_REPORT, rib_support=SUP_REPORT, cage_bars_on_floor=BAR_REPORT, ornament=ORNAMENT_REPORT, name=NAME_REPORT, guide=GUIDE, cable_guide=CABLE_GUIDE_REPORT, test_pieces=TEST_PIECES_REPORT,
         booleans=dict(total=len(BOOL_LOG), fallbacks=[b for b in BOOL_LOG if b[3] != 'MANIFOLD' or b[4] != 'ok']),
         parts={})
     for ob in (head, guard, ring, tail, guide, cable_guide):

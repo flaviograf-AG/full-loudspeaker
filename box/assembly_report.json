@@ -1,4 +1,54 @@
 {
+ "feet": [
+  {
+   "front": true,
+   "drop_mm": 39.214,
+   "axis_xy": [
+    -79.0,
+    -64.519
+   ],
+   "pin_xy": [
+    -79.0,
+    -44.52
+   ]
+  },
+  {
+   "front": false,
+   "drop_mm": 30.17,
+   "axis_xy": [
+    -79.0,
+    194.481
+   ],
+   "pin_xy": [
+    -79.0,
+    214.48
+   ]
+  },
+  {
+   "front": true,
+   "drop_mm": 39.214,
+   "axis_xy": [
+    79.0,
+    -64.519
+   ],
+   "pin_xy": [
+    79.0,
+    -44.52
+   ]
+  },
+  {
+   "front": false,
+   "drop_mm": 30.17,
+   "axis_xy": [
+    79.0,
+    194.481
+   ],
+   "pin_xy": [
+    79.0,
+    214.48
+   ]
+  }
+ ],
  "clearances": [
   {
    "a": "Board_W",
@@ -1444,9 +1494,9 @@
  "note": "build_box.py: the whole speaker in the head's frame (mm). Clearances: 0 = touching or overlapping. Volumes: the braces and boards measured on their meshes against box_layout's ledger; the board parts as outline prisms (a coil's round body counts as its full prism, so more than the ledger's own sizes).",
  "problems": [],
  "view_stl": {
-  "triangles_before": 545114,
-  "triangles": 146998,
-  "bytes": 7349984,
+  "triangles_before": 560182,
+  "triangles": 147000,
+  "bytes": 7350084,
   "note": "assembly.stl for GitHub's 3D viewer (.stl only, up to 10 MB): the outside, decimated"
  }
 }

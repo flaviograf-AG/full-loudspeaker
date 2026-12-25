@@ -1,0 +1,104 @@
+{
+ "back": {
+  "h_axis_mm": 29.0,
+  "top_d": 60.0,
+  "outline_mm": [
+   99.5,
+   67.0
+  ],
+  "pocket_depth_mm": 1.0,
+  "pocket_wall_mm": 1.493,
+  "bolt_head_inside_mm": 1.023,
+  "seat_z": 17.75,
+  "tilt_deg": 2.0,
+  "bottom_z_front_edge": 30.048,
+  "bottom_z_back_edge": 27.952,
+  "bolt_l": 40.0,
+  "bolt_past_foot_mm": 20.25,
+  "pin": {
+   "offset": 20.0,
+   "hole_d": 6.1,
+   "depth": 8.0,
+   "tip": "cone 90 deg"
+  },
+  "parts": {
+   "nonmanifold": 0,
+   "flattest_face_deg": 45.1,
+   "starts_in_air": 0,
+   "starts_in_air_at": [],
+   "size_mm": [
+    99.5,
+    67.0,
+    30.2
+   ],
+   "cm3": 124.1,
+   "grams": 157.6,
+   "starts_in_air_raw": 2,
+   "starts_in_air_raw_at": [
+    [
+     -35.5,
+     -7.0,
+     28.24
+    ],
+    [
+     35.5,
+     -7.0,
+     28.24
+    ]
+   ],
+   "flattest_side_deg": 48.7
+  }
+ },
+ "front": {
+  "h_axis_mm": 38.044,
+  "top_d": 60.0,
+  "outline_mm": [
+   99.5,
+   67.0
+  ],
+  "pocket_depth_mm": 1.0,
+  "pocket_wall_mm": 1.493,
+  "bolt_head_inside_mm": 1.023,
+  "seat_z": 26.794,
+  "tilt_deg": 2.0,
+  "bottom_z_front_edge": 39.092,
+  "bottom_z_back_edge": 36.997,
+  "bolt_l": 50.0,
+  "bolt_past_foot_mm": 21.206,
+  "pin": {
+   "offset": 20.0,
+   "hole_d": 6.1,
+   "depth": 8.0,
+   "tip": "cone 90 deg"
+  },
+  "parts": {
+   "nonmanifold": 0,
+   "flattest_face_deg": 45.1,
+   "starts_in_air": 0,
+   "starts_in_air_at": [],
+   "size_mm": [
+    99.5,
+    67.0,
+    39.2
+   ],
+   "cm3": 165.6,
+   "grams": 210.3,
+   "starts_in_air_raw": 2,
+   "starts_in_air_raw_at": [
+    [
+     -35.5,
+     -7.0,
+     37.29
+    ],
+    [
+     35.5,
+     -7.0,
+     37.29
+    ]
+   ],
+   "flattest_side_deg": 56.4
+  }
+ },
+ "core_d": 29.0,
+ "torque_nm": 1.5
+}

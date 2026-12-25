@@ -42,7 +42,7 @@ refitted to the Q head on 2026-12-25, on the makers' measured driver files, with
 
 | File | What it is |
 |---|---|
-| `CH_Head.stl` | the Q front (the flat ring round the driver, rolled back to the four petals) with the four protector magnets' closed pockets (the magnets go in at a pause in the print), the driver seat, the bubble's front part with the wool holder (it also braces the bubble), the 8 mm base plate with the four feet (a round hole front left, a cross slot front right, slots at the rear) and the seven gel pads' pockets, the faces that follow the box's corner cuts, a scoop in the bubble's side over each front foot, the two cable bosses on the lower flanks with W (woofer, left) and T (tweeter, right) cut into the bubble beside them, and the socket the tail fits into. Printed nose up on its seam face, with no supports. The file also holds the ribs' snap-off support inside the socket (orange in `renders/39_rib_support_section.png` and `40_rib_support_from_behind.png`): take it out after printing (see Printing) |
+| `CH_Head.stl` | the Q front (the flat ring round the driver, rolled back to the four petals) with the four protector magnets' closed pockets (the magnets go in at a pause in the print), the driver seat, the bubble's front part with the wool holder (it also braces the bubble), the 8 mm base plate with the four feet (a round hole front left, a cross slot front right, slots at the rear), the seven gel pads' pockets and the name GRAF cut into its top beside the bubble on each side (Times New Roman, 0.5 mm deep, read from that side), the faces that follow the box's corner cuts, a scoop in the bubble's side over each front foot, the two cable bosses on the lower flanks with W (woofer, left) and T (tweeter, right) cut into the bubble beside them, and the socket the tail fits into. Printed nose up on its seam face, with no supports. The file also holds the ribs' snap-off support inside the socket (orange in `renders/39_rib_support_section.png` and `40_rib_support_from_behind.png`): take it out after printing (see Printing) |
 | `CH_Tail.stl` | the bubble's tail, carrying the taper to a rounded tip (the end of a Ø40 ball). Its spigot carries the O-ring and six bosses with threaded inserts for the seam screws: the seat's type, self-tapping, M4 inside and M6 outside, in Ø5 × 14 holes. Printed tip up on the spigot's front end; supports only under its seam face, outside the part |
 | `CH_Ring.stl` | the ring that covers the coax's six screws |
 | `CH_Guard.stl`, `CH_GuardPlugs.stl` | the coax's X protector, held by four magnets printed into the head; a magnet in each foot, and the plugs close the feet behind them |
@@ -136,7 +136,11 @@ guides, whose putty is not disturbed.
 - Feet: 4 M6 threaded inserts for wood (about 13 mm), M6 threaded rod (4 × about 34 mm), 4 rubber washers (M6, about
   Ø20 × 3), 4 steel washers (DIN 125), 4 M6 nuts (DIN 934); a 10 mm open-end spanner (DIN 3110).
 - 7 gel pads, 2 mm thick: one bean (about 95 long, 24 wide at its ends and 17 at its waist, one long side straight) and
-  six ovals 32 × 26. The pockets are the pads' outlines plus 0.25 mm; try them on `CH_PadTest`.
+  six ovals 32 × 26. The pockets are the pads' outlines plus 0.25 mm; try them on `CH_PadTest`. Both kinds come in one
+  AliExpress listing of clear silicone drum dampers (item 1005006132203784; its 16 PCS pack holds 4 beans and 12 ovals;
+  or item 1005007010249593, 6 beans and 18 ovals a pack). Measure one bean of the batch before printing: the pockets
+  allow only 0.25 mm all round;
+  the printed feet use more beans (docs/superpowers/specs/2026-12-25-printed-feet-design.md, section 9).
 - Seam: 6 countersunk screws ISO 10642 M4 × 20, 6 self-tapping threaded inserts of the seat's type, M4 inside and M6
   outside, 8 mm long (Ø5 hole, 14 deep; not heat-set inserts, which want a larger hole), each driven at least 1.8 mm
   below the centre of its hole's mouth (flush, its front side would stand 1.6 mm proud and stop the tail), and one

@@ -213,6 +213,34 @@ def test_timing_and_box():
     assert L.SICA['displacement_l'] == pytest.approx(0.40)
 
 
+def test_name_on_the_plate():
+    """owner, 2026-12-25: "GRAF" at the bubble base on both sides. The drawing (TL v2's outlines) on the plate's top, read from
+    outside each side without a mirror, inside the plate's edge and off every rubber washer's room by NAME_GAP"""
+    import json
+    d = json.load(open(os.path.join(HEAD, 'ornament_letters.json')))
+    assert (d['name'], d['font']) == (L.NAME_TEXT, 'Times New Roman') and (d['width_mm'], d['height_mm']) == (51.4, 13.29)
+    pts = [q for poly in d['polygons'] for ring in poly for q in ring]
+    p = L.plate()
+    for side in (-1, 1):
+        # no mirror: u to the reader's right and v away from the reader, the reader outside that side
+        ox, oy = L.name_point(side, 0.0, 0.0)
+        ux, uy = (a - b for a, b in zip(L.name_point(side, 1.0, 0.0), (ox, oy)))
+        vx, vy = (a - b for a, b in zip(L.name_point(side, 0.0, 1.0), (ox, oy)))
+        assert ux * vy - uy * vx == pytest.approx(1.0)
+        assert vx == pytest.approx(-side)                                   # the tops towards the bubble
+        assert uy == pytest.approx(-1.0 if side < 0 else 1.0)              # left reads to the front, right to the back
+        assert L.name_up_in_print(side) == pytest.approx((-uy, -vy))        # up in print is -Y, seen in the drawing
+        xy = [L.name_point(side, u, v) for u, v in pts]
+        assert min(p['x'] - abs(x) for x, _ in xy) >= L.NAME_GAP           # inside the plate's long edge
+        assert min(L.washer_room_gap(x, y) for x, y in xy) >= L.NAME_GAP
+    # calibrated (2026-12-25): 9.35 mm to the plate's edge on both sides; 7.34 (left) and 7.30 (right) to the nearest washer's room,
+    # the name running from Y 17.3 to 68.7 between the front washer (to Y 10) and a rear one at its slot's front end (from Y 76)
+    for side, gap in ((-1, 7.341), (1, 7.300)):
+        xy = [L.name_point(side, u, v) for u, v in pts]
+        assert min(p['x'] - abs(x) for x, _ in xy) == pytest.approx(9.353, abs=0.002)
+        assert min(L.washer_room_gap(x, y) for x, y in xy) == pytest.approx(gap, abs=0.002)
+
+
 def test_build_refuses_a_narrow_box_at_once(blender):
     """final review 2026-12-19: W < 250 used to fail only later, by accident, on a stud rule"""
     import subprocess

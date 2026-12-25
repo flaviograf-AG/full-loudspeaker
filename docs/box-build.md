@@ -3,14 +3,13 @@
 The box is a 19 mm MDF column, 260 wide, 360 deep and 771 tall, with a 22 mm front panel and two window braces inside.
 The woofer goes in the front, near the top, and the two upper front corners are cut off at 45 degrees. A passive
 radiator goes on each side, between the braces. The crossover sits
-on two printed boards on the inside of the back, and the printed head sits on top. The box stands on four aluminium
-spike cones and leans back 2° (the owner's choice), because the front feet stand 9.0 mm further out. The tweeter's
+on two printed boards on the inside of the back, and the printed head sits on top. The box stands on four printed feet
+on gel pads and leans back 2° (the owner's choice), because the front feet are 9.0 mm taller. The tweeter's
 centre, 95 mm above the box top, sits 906 mm above the floor, and its axis rises to about 1.01 m at 3 m, seated ear
 height. This guide gives every cut, hole, screw and glue step for one box; build the pair side by side.
 
-**The box's height is not final.** 771 mm puts the tweeter at 906 on feet 30 mm tall. The cones' height on their pads
-is still to be measured (the listing says 42 mm, its text 2 cm), and each millimetre of foot comes off the box: 758.7
-for 42 mm. Measure one cone before cutting the baffle, the back and the sides (section 12).
+**The box's height, 771 mm, is final.** The feet hold the box 30 mm above the floor at the back, which puts the tweeter at
+906 (section 12).
 
 Every number here comes from `box/box_layout.py` (the single source of the box's sizes) and `box/board_layout.py`
 (the crossover boards). The program writes the full hole and screw tables into
@@ -25,7 +24,7 @@ All sizes are in millimetres. "From the left edge" means seen from the front unl
 
 | | |
 |---|---|
-| Outer size | 260 wide x 360 deep x 771 tall (provisional: set by the feet's measured height, section 12); leaning back 2° |
+| Outer size | 260 wide x 360 deep x 771 tall; leaning back 2° |
 | Panels | 19 mm MDF; the front panel (baffle) 22 mm MDF |
 | How the panels meet | top and bottom cover everything; the baffle and back cover the sides' front and back edges; the sides stand between them |
 | Inside | 222 x 319 x 733 |
@@ -35,7 +34,7 @@ All sizes are in millimetres. "From the left edge" means seen from the front unl
 | Corner cuts | the two upper front corners sawn off at 45°, 80 along each of the three edges, each backed inside by a backing block: two glued 19 mm MDF squares 40 x 40 (section 7) |
 | Passive radiators | 2 x SB Acoustics SB20PFCR-00 with 35 g added on each, one per side, centres 433.5 below the top and 181.5 behind the front face, on 8 M4 T-nuts each |
 | Crossover | board W (woofer) and board C (coax) on the back's inner face above the upper brace; the 50 W resistor Rz on an aluminium plate on the right side |
-| Feet | 4 Preffair SP1500 aluminium cones on floor pads, centres 28 from the side faces, on headless M8 screws in zinc M8 E-nuts 20 long, over two glued 19 mm MDF squares in each inner corner of the floor; the front pair 9.0 mm further out for a 2° backward tilt (section 12) |
+| Feet | 4 printed feet, each on two gel pads and held by one M8 bolt into a zinc M8 E-nut 20 long, centres 51 from the side faces, over two glued 19 mm MDF squares in each inner corner of the floor; a steel pin in each stops it turning; the front pair 9.0 mm taller for a 2° backward tilt (section 12) |
 | Binding posts | 2 through Ø4.5 holes in the back, 100 above the bottom face, red (+) on the right seen from behind |
 
 ![The whole speaker](../box/renders/assembly_front_three_quarter.png)
@@ -76,7 +75,7 @@ radiators sets the tuning (section 13).
 | MDF 22 mm | one piece 260 x 733 | the baffle; one 1220 x 610 piece makes both baffles |
 | wood glue, PVA, D3 | about 250 ml | all glued joints, the corner and backing blocks |
 | sealant, acrylic or polyurethane | one cartridge | a bead along every inside joint, the posts, the T-nuts, the cable guide |
-| epoxy, 5-minute | small pack | under the T-nuts' flanges, on the E-nuts' threads |
+| epoxy, 5-minute | small pack | under the T-nuts' flanges, on the E-nuts' threads, the feet's pins |
 | wood filler, primer, paint | as needed | screw heads and edges |
 
 ### Screws and fittings
@@ -88,10 +87,14 @@ radiators sets the tuning (section 13).
 | socket-head screw M4 x 30 (DIN 912) | 8 | woofer: through its flange (8.5) and the foam tape into the baffle (22), the screw takes 4.5 mm of the T-nut's 8 mm barrel with the tape uncompressed and about 6 with it squeezed, at least the screw's own diameter either way |
 | socket-head screw M4 x 25 (DIN 912) | 16 | radiators: flange 6.5 + tape + side 19, the same 4.5-6 mm in the barrel |
 | closed-cell foam tape 3 x 10 | about 2.2 m | gasket under the woofer's and radiators' flanges |
-| Preffair SP1500 speaker spikes with floor pads, a set of 4 (each with a headless M8 screw) | 1 set | the feet (owner's choice); the seller rates a set "up to 30 kg", about the speaker's weight (estimate) |
-| headless screw M8 x 30, ISO 4026 | 2 | the front feet (the supplied screws look shorter) |
+| printed feet, 2 front and 2 back (`box/print/BX_FootFront.stl`, `BX_FootBack.stl`, below) | 4 | the feet (owner's choice, 2026-12-25) |
+| bean gel pads, 95 x 24 x 2 (the owner's; source in the design, `docs/superpowers/specs/2026-12-25-printed-feet-design.md`, section 9) | 8 | two under each foot; measure one bean of the batch first (section 12) |
+| socket-head screw M8 x 40 (ISO 4762) | 2 | the back feet |
+| socket-head screw M8 x 50 (ISO 4762) | 2 | the front feet |
+| washer M8, large (DIN 9021, Ø24 x 2) | 4 | under each bolt head, to spread the load on the plastic |
+| dowel pin Ø6 x 16, hardened steel (ISO 8734) | 4 | one in each foot, against turning |
+| threadlocker, medium strength | 1 small bottle | on the feet's bolts |
 | zinc alloy E-nut M8, 20 long | 4 | in the bottom, from outside |
-| nut M8 (6.5 thick) and washer M8 (1.6) | 2 each | lock the front feet against the bottom |
 | M6 threaded insert for wood (E-nut), 13-15 long | 4 | in the top, for the head's studs (head/README), in Ø8.5 x 15 holes |
 | binding posts, Ø4.5 stud | 1 pair | the owner's posts |
 | grommet M3 x 6.6 (OD 6, groove 1.6 at Ø3.8) | 8 | the boards' feet |
@@ -112,6 +115,7 @@ radiators sets the tuning (section 13).
 | `box/print/XB_GrommetTest.stl` | 1 | print first: tabs with 3.6 / 3.8 / 4.0 holes; snap a grommet into each and keep the size that holds without tearing (the boards use 3.8) |
 | `box/print/XB_BoardW.stl` | 1 | board W, 210 x 106, face down, no supports, 134 g |
 | `box/print/XB_BoardC.stl` | 1 | board C, 210 x 144, face down, no supports, 175 g |
+| `box/print/BX_FootFront.stl`, `BX_FootBack.stl` | 2 each | the feet (section 12): back 29.00 mm, front 38.04 mm tall |
 | `head/print/CH_CableGuide.stl` | 2 | one glued on each face of the top, around the cable hole |
 | `head/print/CH_DrillGuide.stl` | 1 | guides the drill for the head's studs |
 | `box/print/BX_WooferGuard.stl` (1), `BX_RadiatorGuard.stl` (2), `BX_Socket.stl` (11), `BX_WooferTemplate.stl`, `BX_RadiatorTemplate.stl` | as listed | the driver guards, their sockets and drilling templates (design: docs/superpowers/specs/2026-12-19-driver-guards-design.md) |
@@ -161,10 +165,11 @@ tweeter behind Rt would take as much heat, and SICA gives it no power rating of 
 - A table saw or track saw: square, repeatable cuts are what make the box airtight.
 - A router with a circle jig and a 6-8 mm spiral bit for the round cut-outs, and a straight bit with a guide bush or
   bearing for the brace windows.
-- A drill with a depth stop, bits Ø2, 3, 4.5, 5.6, 8.5, 9, 10, 11 and 12, and a countersink.
+- A drill with a depth stop, bits Ø2, 3, 4.5, 5.6, 6, 6.5, 8.5, 9, 10, 11 and 12, and a countersink.
 - A fine pull saw (a Japanese ryoba or dozuki) and a straight, flat board about 300 long with 120-grit paper glued on,
   for the corner cuts (section 7).
 - A digital angle gauge (or a phone's level) for the tilt.
+- A torque screwdriver that reaches 1.5 Nm, with a 6 mm hex bit, for the feet's bolts.
 - Clamps: at least six that open to 800 mm. A large square.
 - A soldering iron of 60 W or more (for the coils' 1.4 mm wire), solder, heat-shrink, a multimeter.
 - For the tuning check (section 13): a measurement interface with REW, a DATS, or a similar impedance meter.
@@ -281,12 +286,18 @@ The sides take no other screws: the baffle, back, top and bottom screw into thei
    in the corner that the walls will make, 1 mm in from the walls' lines so that no block can stop a wall seating:
    20 to 80 from a side edge, 23 to 83 from the front edge at the front, and 20 to 80 from the back edge at the back.
    The blocks go inside the box; only the feet are outside. Clamp for an hour.
-3. **Feet, drilled from outside once the glue has set**, at 28 and 232 from the left edge and at 52 and 311 from the
-   front edge: each over its block, 8 mm in from the block's edge along the wall:
-   - Ø9, 32 deep: through the bottom and 13 into the block, so that a screw up to 28 long goes fully in (the drill's
+3. **Feet, drilled from outside once the glue has set**, at 51 and 209 from the left edge and at 52 and 311 from the
+   front edge, each over its block (the feet stand wide, close to the sides):
+   - Ø9, 32 deep: through the bottom and 13 into the block, so that the bolt's tip goes in past the E-nut (the drill's
      point takes the last 2.7 mm). The bore ends 25 under the block's top.
    - Ø11, 20 deep: the E-nut's bore. The E-nut is 20 long against the bottom's 19, so its last millimetre sits in the
      block. Accu-Components and McMaster both give Ø11 for an M8 x 20 zinc insert; try one in the off-cut first.
+   - Ø6.5, 11 deep: the turn-stop pin's hole, 20 behind each E-nut (towards the back of the box), at 51 and 209 from the
+     left edge and at 72 and 331 from the front edge. The depth is to the drill's tip, so that the pin's 8 mm go in at
+     full width, clear of the drill's point. The hole stays in the bottom panel, over its block, with 8 mm of the panel's
+     19 left above it.
+   - Chamfer the edges of the Ø11 and Ø6.5 holes lightly with the countersink: raised MDF fibres round a hole would hold
+     the foot off the box.
    - Screw the E-nut in flush with a hex key, a little epoxy on its thread.
 
 ### 5.6 Braces (two), drawing B07
@@ -418,10 +429,10 @@ This follows Troels Gravesen's practice for vented boxes: felt on the walls, non
 kept free. For passive radiators the published advice is only anecdotal: line the walls, and keep material clear of
 the radiators. The air budget counts the lining as taking no air.
 
-## 10. Crossover, wiring and drivers
+## 10. Crossover, wiring, drivers and feet
 
 **Order.** The crossover is bought and the boards printed only after the finished speaker has been measured
-(`docs/measuring.md`). So fit the drivers first (10.2), then the guards and the head (11) and the feet (12), measure,
+(`docs/measuring.md`). So fit the drivers first (10.2), then the feet (10.3), then the guards and the head (11), measure,
 and come back to 10.1 once the refit has fixed the parts. The boards, with their parts on, pass through the woofer's
 cut-out.
 
@@ -511,6 +522,27 @@ the woofer cancel round 220 Hz.
    coax's cones kick in briefly (their capacitors pass only the moment of contact). That is the reversal above, not a
    fault.
 
+### 10.3 Feet
+
+Print the feet and try one first (section 12). Fit them now, before the guards and the head, with the box upside down
+on its top on a blanket: the top is the one face with nothing standing proud of it yet.
+
+1. Press the two pads into the pockets in the foot's bottom, hollow sides facing each other. The gel is tacky and the
+   pocket holds it sideways: no glue.
+2. Glue a steel pin 8 mm deep into the Ø6.1 hole in the foot's top face with epoxy (open the hole with the Ø6.0-6.2
+   drill first if the try-out's pin would not go in), and leave it to set. The other 8 mm go into the box's Ø6.5 hole
+   without glue. Every foot has its pin at the same place, 20 behind the bolt, so no foot can go on turned round.
+3. Put a drop of medium-strength threadlocker on the bolt's thread. Use **M8 x 40** at the back and **M8 x 50** at the
+   front, each on its DIN 9021 washer, put through the foot's counterbore from the pads' side.
+4. Set the foot on the box's bottom, which now faces up, top face down and its pin in the pin hole, and screw the bolt
+   into the E-nut by hand. Tighten with the torque screwdriver to **1.5 Nm**, never by feel: the zinc E-nut pulls out of
+   the MDF if it is pulled hard, and printed plastic under a tight bolt slowly gives way. A bolt on the threadlocker holds
+   at that torque.
+5. Turn the speaker the right way up and stand it on its feet. Check the angle with the gauge held upright on the
+   baffle's front face, below the woofer: it should read 2.0° from vertical, leaning back. If it does not, the floor is
+   not flat, a pad is not seated, or a foot is on the wrong side of the box (back feet at the back). There is nothing to
+   adjust.
+
 ## 11. Guards and head
 
 1. **Guard sockets.** Drill through `BX_WooferTemplate` (on the woofer's frame) and `BX_RadiatorTemplate` (on each
@@ -530,36 +562,58 @@ the woofer cancel round 220 Hz.
 
 ## 12. Feet and tilt
 
-The box stands on four Preffair SP1500 aluminium cones, each with its point in a floor pad, and leans back 2°, so that
-the coax aims slightly up towards a seated listener's ears. Over the 259 mm between the front and back feet (centre to
-centre), 2° takes 259 x tan 2° = 9.0 mm. The feet's centres sit 28 mm from the side faces, as close to the edges as
-the pads allow (Ø49 by the listing), so that the speaker is harder to tip sideways.
+The box stands on four printed feet, each on two gel pads, and leans back 2°, so that the coax aims slightly up towards
+a seated listener's ears. Over the 259 mm between the front and back feet (centre to centre), 2° takes
+259 x tan 2° = 9.0 mm, so the front feet are 9.0 mm taller than the back feet, and the tilt is built into them. Each
+foot's top face is 2° off its bottom face, rising towards the front, so it lies flat on the tilted box while the pads lie
+flat on the floor. The height of a foot is measured from its bottom face to its top face along the bolt: back feet
+29.00 mm, front feet 38.04 mm. A pad stands 1 mm out of its pocket, so the box's underside is 30 mm above the floor at
+the back, which is what 771 mm and the tweeter's 906 mm assume.
 
-**First, measure one cone standing on its pad**, from the floor to the cone's flat top, and the depth of the cone's
-threaded hole. The listing gives 42 mm, but its text says the feet raise a speaker "by 2 centimeters", and it shows
-no drawing. The box's height follows from that measurement, so that the tweeter stays at 906 mm: 771 on 30 mm feet,
-758.7 on 42 mm; each millimetre of foot is a millimetre off the box. Put the measured height into `FEET['h']` in
-`box/box_layout.py`, set `H` to what `height_for_tweeter()` returns, round to the half millimetre, and run
-`box_layout.py` and `box_drawings.py` again before cutting the baffle, the back and the sides. A box 12 mm lower holds
-0.85 L less air, which moves the tuning by about 0.2 Hz.
+A foot is a round top 60 across, against the bottom, that flares down to the pads' face, whose outline is 99.5 x 67
+(the pads' pockets grown 2 mm). The pads are the project's bean gel pads, their hollow sides facing, and they are the
+only thing that touches the floor. The feet's centres sit 51 mm from the side faces; the pads reach to 3.5 mm inside
+the side faces, so the speaker tips sideways at about 12.8°, or with about 33 N pushed sideways at the head's top.
 
-1. **Back feet:** screw the supplied headless screw halfway into the cone, then screw the cone onto its E-nut until
-   the cone's flat top sits tight on the bottom.
-2. **Front feet:** they stand 9.0 mm off the bottom on an M8 x 30 headless screw (ISO 4026): 10 mm in the cone,
-   9.0 mm showing, 11 mm in the E-nut. The cone's hole has to be at least 10 deep. Screw the screw 10 mm into the cone,
-   run an M8 nut and a washer onto it, down against the cone, and screw the whole into the E-nut until 9.0 mm shows
-   between the bottom and the cone's top.
-3. Run the nut and washer up to the bottom and tighten them gently: they lock the screw and fill 8.1 of the 9.0 mm.
-   Pulled hard, the nut would draw the zinc E-nut out of the MDF.
-4. Stand the speaker with each cone's point in its pad. Check the angle with the gauge held upright on the baffle's
-   front face, below the woofer: it should read 2.0° from vertical, leaning back. Half a turn of both front cones on
-   their screws changes it by 0.14°.
+**First, measure one bean of the batch you will use.** Pads from another seller may not match 95 x 24 x 2, and the
+pockets allow 0.25 mm all round. The pads' sizes are set in `head/layout.py` (`BEAN_L`, `BEAN_W`, `BEAN_WAIST` and
+`PAD_T`), and both the head's pocket and the feet's pockets read them: if your beans differ, set them there and rebuild
+the feet (and the head) before printing.
 
-**Load.** The seller rates a set of four "up to 30 kg", and the speaker comes to about 30 kg (an estimate: MDF
-16 kg, the head 6.6 kg, the drivers and crossover about 7 kg). That leaves no margin on the seller's own figure,
-which comes with no test; a solid aluminium cone carrying 7.5 kg is far from its strength.
+Then press one bean under about 4 kg (a full 4 litre bottle of water on a flat board) overnight. Measure its thickness
+with a caliper before and after. If it has lost 0.5 mm or more, the pads still carry the box, but with too little margin
+against the gel's creep and the four-times load (below). Then give them more: in `box/box_layout.py` set
+`FEET['pocket']` to 0.5 and `FEET['h_back']` to 28.5. The pockets are then 0.5 deep and the pads stand 1.5 mm out; the
+feet become 28.50 mm (back) and 37.54 mm (front) tall, so the box stays 30 mm up at the back. The holes, bolts and pins
+stay. Run `box_layout.py` and `box_drawings.py` again, and rebuild the feet from `box/` with Blender 5.3:
 
-With the box height set as above, the tweeter's centre is 906 mm above the floor and the woofer's 674. The tweeter's axis reaches 976 mm at
+```bash
+"/c/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b ../head/closed_head.blend --python-exit-code 3 --python build_feet.py
+```
+
+It writes `box/print/BX_FootBack.stl` and `BX_FootFront.stl` again and checks them; with `--python-exit-code 3` a failed
+check ends it with an error, so the old files are never taken for new ones. Print those. Update the feet's numbers in
+this guide, their masses (`box/feet_report.json`) and the box's tests with it.
+
+**Printing.** PETG, top face down on the bed, no supports. The body flares out as it rises, never more than 45° from
+upright; the pockets and the counterbore open upwards, so the washer's seat prints flat on solid layers; the pin hole's
+roof is a 90° cone. In the slicer, put a modifier cylinder Ø29 on the bolt hole, through the foot's full height, with
+100 % infill, so the whole washer bears on solid plastic; 30 % infill elsewhere. Printed solid, a back foot is 158 g of
+PETG and a front foot 210 g (`box/feet_report.json`); with the 30 % infill they weigh less (the slicer gives the weight at
+your settings). Print one back foot first and try it: the two pads must press fully into their pockets and stand 1.0 mm
+proud of the foot's face, and the bolt's head, on its washer in the counterbore, must sit below the pads' face (by
+design 1.0 mm inside the foot's face: a straight edge laid across the pads must not touch it), and a steel pin must go
+8 mm into the Ø6.1 hole in its top face. A printed hole may come out small: if the pin will not go in, open the hole with
+a Ø6.0-6.2 drill (the epoxy fills the gap).
+
+**Fitting.** The feet go on before the guards and the head, with the box upside down on its top: section 10.3.
+
+**Load.** The speaker weighs about 28 kg (an estimate: MDF 15 kg, the head 6.6 kg, the drivers and crossover about
+7 kg). Each front foot carries about 74 N and each back foot about 63 N. The feet are sized for four times that, about
+300 N a foot, for an uneven floor or a knock while the speaker is moved; the plastic carries that at about 0.1 MPa,
+far under what PETG takes. What limits a foot is the bolt: hence the large washer, the torque and the threadlocker.
+
+On these feet the tweeter's centre is 906 mm above the floor and the woofer's 674. The tweeter's axis reaches 976 mm at
 2 m, 1011 at 3 m and 1029 at 3.5 m.
 
 ## 13. Tuning check

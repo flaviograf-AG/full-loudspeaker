@@ -175,25 +175,47 @@ def test_binding_posts():
     assert all(B.from_bottom(h.z) == pytest.approx(100.0) for h in posts)
 
 
-def test_feet_on_the_corner_blocks():
-    """owner: two 19 mm squares 60 x 60 per inner corner; (2026-12-24) M8 x 20 E-nuts and a 2 deg backward tilt, the back
-    feet fully in, the front feet out by the actual span x tan 2 deg; Preffair SP1500 cones, centres 28 mm from the side
-    faces (pad Ø49 by the listing: 3.5 mm inside the outline), front to back on the blocks' centres"""
+def test_printed_feet_on_the_corner_blocks():
+    """owner, 2026-12-25: printed pedestal feet on two bean gel pads each, M8 bolts into the E-nuts, a steel pin against turning
+    (spec docs/superpowers/specs/2026-12-25-printed-feet-design.md, 5.3-5.4)"""
     assert sorted((round(B.from_left(x), 1), round(B.from_front(y), 1)) for x, y in B.feet_xy()) == \
-        [(28.0, 52.0), (28.0, 311.0), (232.0, 52.0), (232.0, 311.0)]
+        [(51.0, 52.0), (51.0, 311.0), (209.0, 52.0), (209.0, 311.0)]
+    assert sorted((round(B.from_left(x), 1), round(B.from_front(y), 1)) for x, y in B.pin_xy()) == \
+        [(51.0, 72.0), (51.0, 331.0), (209.0, 72.0), (209.0, 331.0)]
+    # the corner blocks over them, each in an inner corner of the floor (where B03 dashes them and build_box.py puts them), and
+    # their air in the ledger (restored from the cones' test: final review, ruling R4)
     assert sorted((round(B.from_left(x), 1), round(B.from_front(y), 1)) for x, y in B.corner_blocks_xy()) == \
         [(49.0, 52.0), (49.0, 311.0), (211.0, 52.0), (211.0, 311.0)]
-    assert B.FEET['model'] == 'Preffair SP1500' and B.FEET['stud'] == 'M8' and B.FEET['screw_front_l'] == 30.0
-    feet = [h for h in B.holes() if h.panel == 'bottom']
-    assert sorted((h.d, h.depth) for h in feet) == [(9.0, 32.0)] * 4 + [(11.0, 20.0)] * 4
-    stack = B.T + B.CORNER_BLOCK['layers'] * B.CORNER_BLOCK['t']
-    assert stack - B.FEET['bore_depth'] == pytest.approx(25.0)      # the stud's bore ends 25 mm under the blocks' top
-    assert B.FEET['bore_depth'] - 0.3 * B.FEET['stud_clear_d'] >= 28.0 + 1.0   # a 28 mm stud fully in, past the drill point
-    assert B.feet_span() == pytest.approx(259.0)
-    assert B.tilt_front_out() == pytest.approx(9.04, abs=0.01)       # 259 x tan 2 deg (the owner's 300 would need 10.5)
-    assert B.front_engaged() == pytest.approx(10.96, abs=0.01)     # 30 - 9.04 out - 10 in the cone
     led = {i: v for i, v, _ in B.displacement_ledger()}
     assert led['corner blocks under the feet'] == pytest.approx(4 * 2 * 19 * 60 * 60 * 1e-6)
+    bottom = [h for h in B.holes() if h.panel == 'bottom']
+    assert sorted((h.d, h.depth) for h in bottom) == [(6.5, 11.0)] * 4 + [(9.0, 32.0)] * 4 + [(11.0, 20.0)] * 4
+    assert B.feet_span() == pytest.approx(259.0)
+    assert B.tilt_front_out() == pytest.approx(9.044, abs=0.001)
+    assert (B.foot_h(False), B.foot_h(True)) == pytest.approx((29.0, 38.044), abs=0.001)
+    assert B.FEET['pad_out'] == pytest.approx(B.L.PAD_T - B.FEET['pocket'])
+    assert B.stand_h() == pytest.approx(30.0)
+    assert (B.bolt_past_foot(False), B.bolt_past_foot(True)) == pytest.approx((20.25, 21.206), abs=0.001)
+    for front in (False, True):                                       # the E-nut's full 20, the tip inside the bore, past its point
+        assert B.FEET['enut_l'] <= B.bolt_past_foot(front) <= B.FEET['bore_depth'] - 0.3 * B.FEET['bore_d']
+    assert B.pocket_wall() == pytest.approx(1.5, abs=1e-6)
+    assert B.bolt_head_inside() == pytest.approx(1.023, abs=0.001) and B.bolt_head_inside() >= 1.0
+    assert B.foot_tip_x() == pytest.approx(126.5)                      # where the pads put the tipping edge (the foot's x 79 + half a bean's length 47.5)
+    assert not [p for p in B.problems() if 'foot' in p or 'feet' in p or 'pin' in p]
+
+
+def test_pin_hole_takes_the_drill_point(monkeypatch):
+    """final review 2026-12-25 (ruling R7): the guide gives a hole's depth to the drill's tip, and a drill's point takes 0.3 d. The pin
+    stands pin_l - pin_in_foot (8) out of the foot; its hole must be full width 0.5 mm past that, or the pin's chamfered end jams in
+    the point and holds the foot off the box. 11 deep: full width to 9.05, and 8 mm of the 19 mm bottom panel left above it. The 9 it
+    was: full width only to 7.05, and problems() says so"""
+    F = B.FEET
+    assert F['pin_hole_mdf_depth'] - 0.3 * F['pin_hole_mdf_d'] >= F['pin_l'] - F['pin_in_foot'] + 0.5
+    assert F['pin_hole_mdf_depth'] - 0.3 * F['pin_hole_mdf_d'] == pytest.approx(9.05)
+    assert B.T - F['pin_hole_mdf_depth'] == pytest.approx(8.0)
+    assert not [p for p in B.problems() if 'pin' in p]
+    monkeypatch.setitem(F, 'pin_hole_mdf_depth', 9.0)
+    assert [p for p in B.problems() if 'pin' in p]
 
 
 def test_board_feet():
@@ -252,10 +274,22 @@ def test_guide_quotes_the_program():
         'spacers %s tall standing on the lower brace (top face %s' % (g(B.from_bottom(u0) - B.from_bottom(l1)), g(B.from_bottom(u1))),
         'centre 159.5 from the side\'s own front edge and %s from its bottom edge' % g(B.from_bottom(B.radiator_z()) - B.T),
         'Ø%g holes for the woofer\'s T-nuts' % B.TNUT['hole_d'],
-        'Ø%g, %g deep: through the bottom' % (B.FEET['stud_clear_d'], B.FEET['bore_depth']),
+        'Ø%g, %g deep: through the bottom' % (B.FEET['bore_d'], B.FEET['bore_depth']),
         'Ø%g, %g deep: the E-nut\'s bore' % (B.FEET['enut_drill'], B.FEET['enut_l']),
-        'until %.1f mm shows between the bottom and the cone' % B.tilt_front_out(),
-        '%.1f mm showing, %g mm in the E-nut' % (B.tilt_front_out(), round(B.front_engaged())),
+        'Ø%g, %g deep: the turn-stop pin\'s hole' % (B.FEET['pin_hole_mdf_d'], B.FEET['pin_hole_mdf_depth']),
+        # the pin hole 11 deep, not 9: the drill's point (final review, ruling R7)
+        'so that the pin\'s %g mm go in at full width' % (B.FEET['pin_l'] - B.FEET['pin_in_foot']),
+        'with %g mm of the panel\'s %g left above it' % (B.T - B.FEET['pin_hole_mdf_depth'], B.T),
+        'Chamfer the edges of the Ø%g and Ø%g holes' % (B.FEET['enut_drill'], B.FEET['pin_hole_mdf_d']),
+        # the foot's outline and the try-out's pin (final review, C5 and C8)
+        'whose outline is %g x %g (the pads\' pockets grown %g mm)' % (
+            B.L.BEAN_L + 2 * (B.L.PAD_CLEAR + B.FEET['wall']),
+            2 * (B.FEET['pad_gap_ends'] / 2 + B.L.BEAN_W + B.L.PAD_CLEAR + B.FEET['wall']), B.FEET['wall']),
+        'a steel pin must go %g mm into the Ø%g hole' % (B.FEET['pin_in_foot'], B.FEET['pin_hole_foot_d']),
+        'at 51 and 209 from the left edge and at 52 and 311 from the front edge',
+        'back feet %.2f mm, front feet %.2f mm' % (B.foot_h(False), B.foot_h(True)),
+        'M8 x %g' % B.FEET['bolt_back_l'], 'M8 x %g' % B.FEET['bolt_front_l'],
+        '%g Nm' % B.FEET['torque_nm'],
         'is %g Hz' % round(min(f for *_, f in B.panel_spans())),
         # the woofer up and the corner cuts (Task 7, 2026-12-25)
         'centre %g below the top (232 under the coax\'s axis)' % B.below_top(B.WOOFER_Z),
@@ -293,18 +327,40 @@ def test_guide_quotes_the_program():
         boards = json.load(fh)
     for n in ('W', 'C'):
         want.append('%g g' % round(boards[n]['mass_g_petg']))
+    with open(os.path.join(HERE, '..', 'head', 'closed_head_report.json'), encoding='utf-8') as fh:
+        want.append('the head %.1f kg' % json.load(fh)['mass']['total_kg'])      # the feet's load (final review, C7)
     flat = ' '.join(guide.split())                                  # the guide wraps its lines
     missing = [w for w in want if ' '.join(w.split()) not in flat]
     assert not missing, missing
 
 
-def test_the_tweeter_height_waits_for_the_cones():
-    """owner, 2026-12-24: the tweeter stays at 906 mm. On the old 30 mm feet the box's 771 put it at 906.3 (906.24 once Q's
-    baffle stands 1.26 mm further forward, 2026-12-24); the cones' height is the listing's 42 mm until the owner measures one on
-    its pad: then 918.2, and the box would be 758.8 tall
-    (each mm of foot is a mm off the box)"""
-    assert B.tweeter_above_floor(771.0, 30.0) == pytest.approx(906.236, abs=0.005)
-    assert B.tweeter_above_floor() == pytest.approx(918.229, abs=0.005)
-    assert B.height_for_tweeter() == pytest.approx(758.764, abs=0.005)
+def test_the_tweeter_on_the_printed_feet():
+    """owner, 2026-12-24: the tweeter stays at 906 mm; the printed feet hold the box 30.0 up at the back, as 771 assumed"""
+    assert B.tweeter_above_floor() == pytest.approx(906.236, abs=0.005)
+    assert B.height_for_tweeter() == pytest.approx(770.764, abs=0.01)
+    assert abs(B.H - B.height_for_tweeter()) < 0.5                     # H stays the whole millimetre nearest
+    # height_for_tweeter inverts tweeter_above_floor, and each mm the box stands higher is a mm off its height (restored from the
+    # cones' test: final review, ruling R4)
     assert B.tweeter_above_floor(B.height_for_tweeter()) == pytest.approx(B.TWEETER_ABOVE_FLOOR, abs=1e-6)
-    assert B.height_for_tweeter(foot_h=20.0) - B.height_for_tweeter(foot_h=21.0) == pytest.approx(1.0, abs=1e-6)
+    assert B.height_for_tweeter(stand=20.0) - B.height_for_tweeter(stand=21.0) == pytest.approx(1.0, abs=1e-6)
+
+
+def test_pocket_half_a_millimetre(monkeypatch):
+    """spec 9: if a bean squashes 0.5 mm or more, the pockets go 0.5 deep and the feet 0.5 shorter. The guide's recipe edits pocket and
+    h_back only: box_layout derives pad_out from pocket on import, so here it is set as box_layout derives it. The holes, bolts and pins
+    stay. The guide quotes the recipe's values and the feet's heights and stand-out that follow (final review, C1 and C2)"""
+    pocket, h_back = B.FEET['pocket'] - 0.5, B.FEET['h_back'] - 0.5
+    monkeypatch.setitem(B.FEET, 'pocket', pocket)
+    monkeypatch.setitem(B.FEET, 'h_back', h_back)
+    monkeypatch.setitem(B.FEET, 'pad_out', B.L.PAD_T - B.FEET['pocket'])
+    guide = ' '.join(open(os.path.join(HERE, '..', 'docs', 'box-build.md'), encoding='utf-8').read().split())
+    want = ["set `FEET['pocket']` to %g and `FEET['h_back']` to %g" % (pocket, h_back),
+            'the pads stand %g mm out' % B.FEET['pad_out'],
+            'feet become %.2f mm (back) and %.2f mm (front) tall' % (B.foot_h(False), B.foot_h(True))]
+    assert not [w for w in want if w not in guide], want
+    assert B.stand_h() == pytest.approx(30.0)
+    assert B.tweeter_above_floor() == pytest.approx(906.236, abs=0.005)
+    assert B.bolt_head_inside() >= 1.0 and B.pocket_wall() >= 1.5 - 1e-6
+    for front in (False, True):
+        assert B.FEET['enut_l'] <= B.bolt_past_foot(front) <= B.FEET['bore_depth'] - 0.3 * B.FEET['bore_d']
+    assert not B.problems()

@@ -138,9 +138,9 @@
    },
    "45": {
     "cm2": {
-     "from_bed": 6.9,
-     "over_part": 0.4,
-     "bridges": 26.6,
+     "from_bed": 8.3,
+     "over_part": 0.5,
+     "bridges": 27.2,
      "on_support": 6.0,
      "pad_walls": 4.5,
      "magnet_roofs": 13.2
@@ -159,7 +159,7 @@
       "x": 0,
       "y": 80,
       "z": 480,
-      "cm2": 1.2,
+      "cm2": 2.6,
       "support_mm": 45
      },
      {
@@ -1698,7 +1698,7 @@
      },
      {
       "kind": "from_bed",
-      "x": 120,
+      "x": 80,
       "y": 0,
       "z": 400,
       "cm2": 0.1,
@@ -1706,7 +1706,7 @@
      },
      {
       "kind": "from_bed",
-      "x": 80,
+      "x": 120,
       "y": 0,
       "z": 400,
       "cm2": 0.1,
@@ -1719,6 +1719,22 @@
       "z": 400,
       "cm2": 0.1,
       "support_mm": 32
+     },
+     {
+      "kind": "over_part",
+      "x": 120,
+      "y": 0,
+      "z": 400,
+      "cm2": 0.0,
+      "support_mm": 2
+     },
+     {
+      "kind": "over_part",
+      "x": 80,
+      "y": 0,
+      "z": 400,
+      "cm2": 0.0,
+      "support_mm": 2
      }
     ],
     "bridge_max_mm": 23.9,

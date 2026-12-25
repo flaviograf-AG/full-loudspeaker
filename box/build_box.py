@@ -1,6 +1,6 @@
 """build_box.py - the whole speaker in 3D: the MDF box (box_layout.py), its braces, its upper front corner cuts and their backing
-blocks, the drivers (simplified), the guards, the two printed crossover boards with their parts (as blocks), the hot resistor's plate,
-the binding posts and the head as built.
+blocks, the drivers (simplified), the four printed feet on their gel pads (build_feet.py), the guards, the two printed crossover
+boards with their parts (as blocks), the hot resistor's plate, the binding posts and the head as built.
 
 Run headless from box/, on the head's own .blend (the head, tail, ring and protector come from it as they were built):
   "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b ../head/closed_head.blend --python build_box.py
@@ -31,6 +31,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, '..', 'head'))
 import box_layout as B                                                # noqa: E402
 import build_closed_head as bh                                        # noqa: E402
+import build_feet as bf                                               # noqa: E402
 import build_guards as bg                                             # noqa: E402
 import es_profile as es                                               # noqa: E402
 import layout as L                                                    # noqa: E402
@@ -207,32 +208,60 @@ def braces():
     return out
 
 
-PAD_T = 6.0         # drawn only: the listing gives the cone on its pad 42 tall, not how it splits
+BOLT_D = 8.0        # M8: the bolt's shank, drawn
+
+
+def placed(ob, x, y):
+    """a part built in build_feet.py's print frame (top face on z = 0, the bolt along +z towards the floor, +y towards the box's
+    back, x mirrored) moved to the foot whose bolt is at (x, y) under the box: a proper rotation (det +1)"""
+    ob.data.transform(Matrix(((-1, 0, 0, x), (0, 1, 0, y), (0, 0, -1, B.ZB), (0, 0, 0, 1))))
+    return ob
+
+
+def hole_centre(body, near, d):
+    """the centre in plan of a hole of diameter d through the placed foot's top face (at z = ZB) near the point `near`, fitted with a
+    circle (build_feet.circle_fit) through the vertices on its rim; raises if the rim is not there or is not d across: so the point
+    is measured on the foot, and a pin hole on the wrong side finds nothing near `near`"""
+    rim = [v.co for v in body.data.vertices
+           if abs(v.co.z - B.ZB) < 1e-3 and math.hypot(v.co.x - near[0], v.co.y - near[1]) < d / 2 + 0.5]
+    if len(rim) < 8:
+        raise RuntimeError('%s: no hole of d %.1f in its top face near (%.1f, %.1f)' % (body.name, d, near[0], near[1]))
+    cx, cy, r = bf.circle_fit(rim)
+    if abs(2 * r - d) > 0.1:
+        raise RuntimeError('%s: the hole near (%.1f, %.1f) is %.2f across, not %.1f' % (body.name, near[0], near[1], 2 * r, d))
+    return cx, cy
 
 
 def feet():
-    """the corner blocks glued on the floor (two 19 mm squares each), and the owner's Preffair cones on their pads"""
-    out = []
+    """the corner blocks glued on the floor (two 19 mm squares each), and the four printed feet (build_feet.py) on their two gel pads
+    each, bolted through the bottom panel into an E-nut and turned-stop by a pin; each foot is one object Foot_<i>, recorded in
+    REPORT['feet'] as measured on the placed meshes: the bolt's axis and the pin's centre (plan), and how far the foot body's
+    lowest point lies below the box's bottom face (pads, bolt and pin left out)"""
+    out, rec = [], []
+    F = B.FEET
     c, stack = B.CORNER_BLOCK['size'] / 2, B.CORNER_BLOCK['layers'] * B.CORNER_BLOCK['t']
     for i, ((x, y), (bx, by)) in enumerate(zip(B.feet_xy(), B.corner_blocks_xy())):
         blk = block('CornerBlock_%d' % i, (bx - c, by - c, B.ZB + B.T), (bx + c, by + c, B.ZB + B.T + stack))
-        bore = cylinder('bore', (x, y, 0.0), 'z', B.FEET['stud_clear_d'] / 2, B.ZB - 1.0, B.ZB + B.FEET['bore_depth'], 24)
+        bore = cylinder('bore', (x, y, 0.0), 'z', F['bore_d'] / 2, B.ZB - 1.0, B.ZB + F['bore_depth'], 24)
         bh.boolean(blk, bore, 'DIFFERENCE')
         out.append(link(blk, COL['brace'], 'box'))
-        # the 2 deg backward tilt: the back cones tight against the bottom, the front ones out by tilt_front_out() on an
-        # M8 x 30 headless screw, locked by a nut + washer against the bottom
         front = y < B.Y0 + B.D / 2
-        z0 = B.ZB - (B.tilt_front_out() if front else 0.0)              # the cone's top face
-        zf = z0 - B.FEET['h']                                            # the floor under this foot
-        r = B.FEET['cone_d'] / 2
-        cone = lathe('cone', [(0.0, zf + PAD_T - 3.0), (3.0, zf + PAD_T - 3.0), (r, z0 - 8.0), (r, z0), (0.0, z0)],
-                     'z', (x, y, 0.0), 48)
-        pad = tube('pad', (x, y, 0.0), 'z', B.FEET['pad_d'] / 2, 3.5, zf, zf + PAD_T)
-        bits = [cone, pad]
-        if front:
-            bits.append(cylinder('screw', (x, y, 0.0), 'z', 4.0, z0, B.ZB, 24))
-            bits.append(cylinder('lock', (x, y, 0.0), 'z', 7.5, B.ZB - B.FEET['lock_nut'] - B.FEET['lock_washer'], B.ZB, 6))
-        out.append(link(join(bits, 'Foot_%d' % i), COL['black'], 'feet'))
+        kind = 'front' if front else 'back'
+        body = placed(bf.build_foot(kind), x, y)
+        pads = placed(bf.build_pads(kind), x, y)
+        drop = B.ZB - min(v.co.z for v in body.data.vertices)
+        # the bolt: its head and washer in the counterbore (the washer on the seat, the head below it), the shank up through the
+        # foot and the bottom panel to bolt_past_foot above the box's bottom face; the pin Ø6 x 16, half in the foot, half in the panel
+        seat = B.ZB - (B.foot_h(front) - F['cbore_depth'])
+        head = cylinder('bolt_head', (x, y, 0.0), 'z', F['bolt_head_d'] / 2, seat - F['washer_t'] - F['bolt_head_h'], seat - F['washer_t'], 24)
+        washer = cylinder('washer', (x, y, 0.0), 'z', F['washer_d'] / 2, seat - F['washer_t'], seat, 48)
+        shank = cylinder('shank', (x, y, 0.0), 'z', BOLT_D / 2, seat - F['washer_t'], B.ZB + B.bolt_past_foot(front), 24)
+        py = y + F['pin_offset']
+        pin = cylinder('pin', (x, py, 0.0), 'z', F['pin_d'] / 2, B.ZB - F['pin_in_foot'], B.ZB + F['pin_l'] - F['pin_in_foot'], 24)
+        ax, pn = hole_centre(body, (x, y), F['hole_d']), hole_centre(body, (x, py), F['pin_hole_foot_d'])
+        rec.append(dict(front=front, drop_mm=round(drop, 3), axis_xy=[round(c, 3) for c in ax], pin_xy=[round(c, 3) for c in pn]))
+        out.append(link(join([body, pads, head, washer, shank, pin], 'Foot_%d' % i), COL['black'], 'feet'))
+    REPORT['feet'] = rec
     return out
 
 

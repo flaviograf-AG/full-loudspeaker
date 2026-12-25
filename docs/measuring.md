@@ -1,9 +1,10 @@
 # Measuring before the crossover is bought
 
 The crossover in this repository is fitted to the makers' published curves. Two things in it are guesses: what the
-printed head does to the coax's sound (simulated, and in the fit since 2026-12-25, but not measured), and how late the
-tweeter is against the mid (SICA's files carry no phase, and a tweeter 40-65 µs later than modelled opens a 6-16 dB dip
-near 4 kHz with the refit's parts). This page says how to measure the built
+printed head does to the coax's sound (simulated, and in the fit since 2026-12-25, but not measured), and the tweeter's
+timing against the mid (SICA's files carry no phase). With the refit's parts, a tweeter 50-100 µs earlier than modelled,
+which the driver's construction suggests, opens a 1.4-7.5 dB dip near 5 kHz; one 40-65 µs later, a 6-16 dB dip near
+4 kHz (`docs/sound-design.md`, section 6). This page says how to measure the built
 speaker, without its crossover, so that the crossover can be refitted to the real thing. Buy the crossover parts and
 print the boards only after that refit.
 
@@ -123,7 +124,7 @@ upward positive:
 3. The impedances as text (REW: File, Export, measurement as text), named `Z_mid.txt` and so on.
 4. A notes file: the date; the microphone, interface and amplifier; the volts read in section 3; the tweeter
    capacitor's printed value; the room's size and the speaker's distance to the nearest walls; the radiators' weights
-   as fitted; the cones' measured height and the box's built height; anything that went wrong.
+   as fitted; the box's built height and the angle it leans at on the baffle; anything that went wrong.
 
 Put them in one folder and give me its path, as with the SICA files. The gating, the near-field merge and the refit are
 done on this side, from the impulse responses.

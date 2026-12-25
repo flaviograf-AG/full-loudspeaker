@@ -3384,7 +3384,7 @@
   "print_object": {
    "name": "CH_HeadPrint",
    "nonmanifold": 0,
-   "plastic_cm3": 5190.21
+   "plastic_cm3": 5190.02
   }
  },
  "cage_bars_on_floor": [
@@ -3459,6 +3459,74 @@
   "ceilings_mm2": {
    "CH_Head": 292.0,
    "CH_Tail": 0
+  }
+ },
+ "name": {
+  "left": {
+   "area_mm2": 222.7,
+   "depth_mm": 0.5,
+   "removed_cm3": 0.09,
+   "wall_left_mm": 7.5,
+   "floor_below_surface_mm": [
+    0.5,
+    0.5
+   ],
+   "volume_share": 0.825,
+   "text": "GRAF",
+   "font": "Times New Roman",
+   "width_mm": 51.4,
+   "height_mm": 13.29,
+   "centre_xy": [
+    -102.0,
+    43.0
+   ],
+   "y_range": [
+    17.29,
+    68.7
+   ],
+   "reads_towards": "front",
+   "up_in_print": [
+    1.0,
+    0.0
+   ],
+   "lean_mm": 0.36,
+   "draft_mm": 0.1,
+   "to_plate_edge_mm": 9.35,
+   "to_washer_room_mm": 7.34,
+   "plastic_above_mm": 15.9
+  },
+  "right": {
+   "area_mm2": 222.7,
+   "depth_mm": 0.5,
+   "removed_cm3": 0.09,
+   "wall_left_mm": 7.5,
+   "floor_below_surface_mm": [
+    0.5,
+    0.5
+   ],
+   "volume_share": 0.825,
+   "text": "GRAF",
+   "font": "Times New Roman",
+   "width_mm": 51.4,
+   "height_mm": 13.29,
+   "centre_xy": [
+    102.0,
+    43.0
+   ],
+   "y_range": [
+    17.3,
+    68.71
+   ],
+   "reads_towards": "back",
+   "up_in_print": [
+    -1.0,
+    0.0
+   ],
+   "lean_mm": 0.36,
+   "draft_mm": 0.1,
+   "to_plate_edge_mm": 9.35,
+   "to_washer_room_mm": 7.3,
+   "plastic_above_mm": 14.2
   }
  },
  "guide": {
@@ -3720,13 +3788,13 @@
   }
  },
  "booleans": {
-  "total": 262,
+  "total": 266,
   "fallbacks": []
  },
  "parts": {
   "CH_Head": {
    "nonmanifold": 0,
-   "plastic_cm3": 5173.267350602179,
+   "plastic_cm3": 5173.083456338192,
    "bbox": [
     -179.91099548339844,
     179.91099548339844,
@@ -3735,8 +3803,8 @@
     375.578857421875,
     657.5123291015625
    ],
-   "verts": 133748,
-   "faces": 132944
+   "verts": 135583,
+   "faces": 134768
   },
   "CH_Guard": {
    "nonmanifold": 0,
@@ -3813,10 +3881,10 @@
   "items": [
    {
     "name": "CH_Head",
-    "kg": 4.048891794082877,
-    "x": -0.008386302508002545,
-    "y": -35.172982966504215,
-    "z": 487.20200967940843
+    "kg": 4.0486609973134495,
+    "x": -0.008412449462103401,
+    "y": -35.177451167839884,
+    "z": 487.20736408290367
    },
    {
     "name": "CH_Ring",
@@ -3896,10 +3964,10 @@
     "z": 477.6013113193157
    }
   ],
-  "total_kg": 6.554926828746242,
-  "cg_x": -0.005419396160542744,
-  "cg_y": -29.950098546517314,
-  "cg_z": 481.3544472003932,
+  "total_kg": 6.554696031976815,
+  "cg_x": -0.005435441969586124,
+  "cg_y": -29.952674532885293,
+  "cg_z": 481.357548574731,
   "hardware_kg": 0.15452210645445918,
   "pads": {
    "area_mm2": 5825.4,
@@ -4139,7 +4207,7 @@
    "head": {
     "object": "CH_Head",
     "nonmanifold": 0,
-    "plastic_cm3": 5173.3,
+    "plastic_cm3": 5173.1,
     "extent_x": 359.8,
     "extent_y": 227.5,
     "extent_z": 281.9,

@@ -166,7 +166,7 @@ the aluminium, on its sheet's level, section 6). The tuning and roll-off do not 
 
 | | |
 |---|---|
-| Outside | W 260 x D 360 x H 771 mm (19 mm MDF, 22 mm baffle); on four spike cones (Preffair SP1500), leaning back 2° (front feet 9 mm out); the height waits for the cones' measured height so that the tweeter's centre stays 906 above the floor; the tweeter's centre 95 above the top, 906 above the floor, its axis at about 1.01 m 3 m away |
+| Outside | W 260 x D 360 x H 771 mm (19 mm MDF, 22 mm baffle); on four printed feet on gel pads, leaning back 2° (front feet 9 mm taller), the box 30 mm up at the back, so that the tweeter's centre is 906 above the floor; the tweeter's centre 95 above the top, 906 above the floor, its axis at about 1.01 m 3 m away |
 | Inside | 222 x 319 x 733 mm = 51.91 L gross |
 | Taken from the air | braces 1.25 L, the two boards 0.25 L, the crossover parts 0.49 L, the corner blocks under the feet 0.55 L, the resistor's plate, cable guide, wires 0.15 L; the woofer and radiators give back 1.02 L, since the air in their cut-outs counts for the box and their bodies behind the panels take less: 50.24 L net (the itemised budget is in docs/box-build.md) |
 | Woofer | centre 192 mm below the box top (579 above the bottom face) |
@@ -389,14 +389,34 @@ starts at the cone's line, and the front rolls back from r 90 (below, "In the he
   minimum phase plus a straight delay, within 0.6 degrees rms from 100 Hz to 5 kHz (`analysis/tests/test_measured.py`).
 - **Coax offset:** the tweeter's timing against the mid is unknown: SICA's files carry no phase, and the model takes
   each driver as minimum phase with no delay between them (44 degrees apart at 3 kHz as fitted, 50 with the stocked
-  parts). It matters at the 3.1 kHz crossing. If the tweeter is in fact 40, 60 or 65 us later than modelled, a dip of
-  5.7, 12.8 or 16.0 dB opens near 4 kHz in the listening window; 70 us earlier, 3.2 dB at 5 kHz (scratch check of
-  2026-12-25 on the stocked parts). **The refit is more sensitive to this than the fit before it:** on the 2026-12-24
-  parts the same check gave 3.0, 5.8 and 6.8 dB. The refit's parts fit the head's simulated response more closely
-  (0.77 dB rms against 1.08 for the old parts in the same model) by sitting nearer a cancellation between the mid and
-  the tweeter. Nothing is bought before the measurement (`docs/measuring.md`), which sets the real timing; the refit
-  after it can trade some flatness for room here if the timing stays uncertain. Fitting SICA's crossover page suggests the tweeter sits about 76 us ahead, but that fit misses SICA's own
-  measurement by 3-8 dB, so it is not used. A measurement with a timing reference (`docs/measuring.md`) settles it.
+  parts). It matters at the 3.1 kHz crossing. With the stocked parts (scratch checks of 2026-12-25), the deepest dip it
+  opens in the listening window:
+
+  | Tweeter against the model | 100 us early | 76 us early | 50 us early | 40 us late | 60 us late | 65 us late |
+  |---|---|---|---|---|---|---|
+  | Deepest dip | 7.5 dB at 4.9 kHz | 4.1 dB at 5.0 kHz | 1.4 dB at 5.1 kHz | 5.7 dB at 4.0 kHz | 12.8 dB at 4.0 kHz | 16.0 dB at 4.0 kHz |
+
+  **The refit is more sensitive to this than the fit before it:** on the 2026-12-24 parts, 40, 60 and 65 us late gave
+  3.0, 5.8 and 6.8 dB. The refit's parts fit the head's simulated response more closely (0.77 dB rms against 1.08 for
+  the old parts in the same model) by sitting nearer a cancellation between the mid and the tweeter.
+  - **SICA's own crossover holds no delay.** Its network (data sheet page 3, ZC02810, crossing at 2.8 kHz) is a plain
+    two-way: the mid at 12 dB/oct (1.5 mH in series; 4.7 uF with 3.3 ohm across the driver), the tweeter at 18 dB/oct
+    (5.6 ohm and 1.5 uF in series, 0.36 mH across, 4.7 uF in series), both drawn with normal polarity, and no all-pass
+    or other delay section. Its unequal slopes may make up for an offset (different filter orders shift the two
+    drivers' phase differently near the crossing), but the sheet does not say so.
+  - **SICA's measurement does not settle it.** SICA's network on SICA's driver curves, against SICA's measured sum
+    (`analysis/xover.py`, `sica_check`, 600 Hz-12 kHz), with the tweeter wired as SICA draws it: rms error 1.91, 1.90,
+    2.08, 2.12, 1.87 and 1.76 dB with the tweeter 100, 76 and 50 us early, on time, 50 and 100 us late. The error hardly
+    changes. The best match of all, 76 us early (1.74 dB), needs the tweeter wired reversed, against SICA's schematic;
+    this note gave it without that condition until 2026-12-25. SICA's sheet also contradicts itself by 3-8 dB on the
+    tweeter (below), more than the timing changes.
+  - **The construction points to an early tweeter (reasoned, not measured).** The tweeter sits in the throat of the
+    mid's cone, and the mid's voice coil is 43 mm behind the flange front (`analysis/driver_depths.json`), so the
+    tweeter's coil is very likely ahead of the mid's, perhaps by 20-30 mm (60-90 us). SICA does not dimension how deep
+    the tweeter sits. On that reading the late cases in the table are the unlikely side.
+  - Nothing is bought before the measurement with a timing reference (`docs/measuring.md`), which sets the real timing.
+    If it leaves the timing uncertain, the refit after it makes the crossover safe on the early side first, trading
+    some flatness.
 - **The bubble and the timing:** the model reads both from the head's build files: 5.99 L of net air and, since the Q
   head, the woofer 1.55 mm behind the coax (`head/layout.py`; in the fit since the refit of 2026-12-25). Both rest on the 5.5's cone exit angle, estimated at 23 degrees until the real driver is measured
   (section 4a).
