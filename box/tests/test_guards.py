@@ -126,9 +126,50 @@ def test_templates_put_the_holes_on_the_anchors(rep, key, n):
 
 
 def test_stl_files():
-    for name in ('BX_WooferGuard', 'BX_RadiatorGuard', 'BX_Socket', 'BX_WooferTemplate', 'BX_RadiatorTemplate'):
+    for name in ('BX_WooferGuard', 'BX_RadiatorGuard', 'BX_Socket', 'BX_WooferTemplate', 'BX_RadiatorTemplate', 'BX_BraceTemplate'):
         p = os.path.join(HERE, 'print', name + '.stl')
         assert os.path.getsize(p) > 5_000, name
+
+
+def test_brace_template_matches_the_braces(rep):
+    """the braces' router guide (spec 8.3): a 10 mm plate with a 6 x 4 mm lip 0.5 clear of the 222 x 319 brace, the four windows
+    cut through it, a O3 mark at the wire hole and BACK cut into the bed face. u runs across from the brace's left edge, v from its
+    front edge (x + IW / 2, y - (Y0 + TB)); all of it measured on the mesh"""
+    t = rep['brace_template']
+    assert t['size_mm'] == pytest.approx([231.0, 328.0, 16.0], abs=0.05)
+    # plate, lip, pocket and corner radius are measured on the mesh (the up-facing faces' two levels, the pocket's outline on the plate,
+    # the arcs' middle vertices), not echoed from the build's constants
+    assert t['plate_t'] == pytest.approx(10.0, abs=0.01)
+    assert t['lip'] == pytest.approx(dict(depth=6.0, width=4.0, clear=0.5), abs=0.01)
+    assert t['pocket_clear_uv'] == pytest.approx([0.5, 0.5], abs=0.01)                    # the pocket is 223 x 320, round the 222 x 319 brace
+    assert t['pocket_uv'] == pytest.approx([-0.5, B.IW + 0.5, -0.5, B.ID + 0.5], abs=0.01)
+    assert t['size_mm'][0] == pytest.approx(B.IW + 2 * (0.5 + 4.0)) and t['size_mm'][1] == pytest.approx(B.ID + 2 * (0.5 + 4.0))
+    assert t['size_mm'][2] == pytest.approx(t['plate_t'] + t['lip']['depth'])
+    want = [[x0 + B.IW / 2, x1 + B.IW / 2, y0 - (B.Y0 + B.TB), y1 - (B.Y0 + B.TB)] for x0, x1, y0, y1 in B.brace_windows()]
+    assert len(t['openings']) == 4
+    for got, w in zip(t['openings'], want):
+        assert got == pytest.approx(w, abs=0.05)
+    assert t['opening_corner_r'] == pytest.approx(B.BRACE_CORNER_R, abs=0.05)
+    hx, hy = B.wire_hole_xy()
+    assert (hx + B.IW / 2, hy - (B.Y0 + B.TB)) == pytest.approx((111.0, 301.5))
+    assert t['mark']['d'] == pytest.approx(3.0, abs=0.05)
+    assert t['mark']['uv'] == pytest.approx([hx + B.IW / 2, hy - (B.Y0 + B.TB)], abs=0.05)
+    assert t['text'] == 'BACK'
+    assert t['text_depth_mm'] == pytest.approx(0.6, abs=0.02)
+    # beside the mark, clear of every opening and of the lip, and the same side of the plate as the mark (the back rail)
+    u0, u1, v0, v1 = t['text_box_uv']
+    assert u0 > t['mark']['uv'][0] and v0 < t['mark']['uv'][1] < v1
+    assert v1 < B.ID + 0.5 - 1.0 and u1 < B.IW - 1.0
+    for ou0, ou1, ov0, ov1 in t['openings']:
+        assert u1 < ou0 or u0 > ou1 or v1 < ov0 or v0 > ov1
+    assert 'top-bearing pattern bit' in t['bit'] and '12.7' in t['bit']
+    p = t['parts']
+    assert p['nonmanifold'] == 0 and p['starts_in_air'] == 0 and p['flattest_face_deg'] >= 44.5
+    assert p['size_mm'] == pytest.approx(t['size_mm'], abs=0.05)
+    assert max(p['size_mm'][:2]) <= 420.0 and p['size_mm'][2] <= 500.0                      # the 420 x 420 bed
+    # ruling R1: the letters' roofs, cut 0.6 into the bed face, are left out of the flattest face; each sits at the letters' depth
+    assert p['engraved_roofs'] > 0
+    assert p['engraved_roofs_z'] and all(z == pytest.approx(0.6, abs=0.02) for z in p['engraved_roofs_z'])
 
 
 def test_pictures_exist():

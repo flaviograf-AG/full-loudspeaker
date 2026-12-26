@@ -6,7 +6,7 @@ timing against the mid (SICA's files carry no phase). With the refit's parts, a 
 which the driver's construction suggests, opens a 1.4-7.5 dB dip near 5 kHz; one 40-65 µs later, a 6-16 dB dip near
 4 kHz (`docs/sound-design.md`, section 6). This page says how to measure the built
 speaker, without its crossover, so that the crossover can be refitted to the real thing. Buy the crossover parts and
-print the boards only after that refit.
+print the board only after that refit.
 
 What you send back: one folder of files (named below) and a short notes file. The refit is done in this project's own
 model, as before (no VituixCAD). It keeps the mid-to-tweeter crossing at 3 kHz or above and the bass network's load at
@@ -14,16 +14,26 @@ about 4 Ω (the owner's decisions of 2026-12-24).
 
 ## 1. What has to be built first
 
-Everything except the crossover boards: the box glued, sealed and lined; the radiators with their 35 g weights; the
-woofer; the head on the box with the coax in it; the coax's two cable pairs through the cable guides into the box; the
-feet on and the 2° tilt set (build guide, sections 4 to 12, leaving out 10.1). The boards go in later through the
-woofer's cut-out.
+Everything except the crossover board (build guide, the order at its start, steps 1 to 6): the box glued up round
+its dry right side, sealed and lined, its corners cut; the radiators with their 35 g weights; the woofer; the head on the box with the coax in it;
+the coax's two cords through the cable guides into the top compartment; the feet on and the 2° tilt set. The board
+goes in after the refit, through the open right side.
 
-Inside the box, join the binding posts to one driver at a time with lever connectors (WAGO 221 or similar), through the
-woofer's cut-out: the woofer's own leads, the coax pair marked W (the mid), or the pair marked T (the tweeter). Always
-the driver's + to the red post: the refit reads each driver's polarity from these files. Twist the leads of the drivers
-not being measured together, so that they do not sing along. Swapping means taking the woofer out (eight M4 screws into
-T-nuts), so measure in this order: mid, tweeter, woofer last, and the woofer then stays in.
+**The right side is not glued yet.** It is screwed on with the 16 of its screws that the feet and the head leave
+reachable, M4 machine screws turned by hand into threaded inserts set after the dry fit, and its four seams are
+taped on the outside (build guide, 10.4, which says why the top's and the bottom's three stay out). It goes on once
+and stays on for the whole session. Before measuring, check that it is tight (build guide, section 8, which also says
+what to do if it is not): an impedance sweep, the side taken off and screwed and taped on again, a second sweep; the
+two must agree within 0.5 Hz at both peaks (near 19 and 45 Hz) and within 5 % in their height. A loose or leaking side
+shifts the radiators' tuning, and the files would not show the speaker that will be glued.
+
+**The temporary pair.** A pair of wires, red and black, runs from the binding posts up through both braces' wire holes
+into the top compartment (build guide, 10.2). Join it to one driver at a time with lever connectors (WAGO 221 or
+similar), through the woofer's cut-out: the woofer's short leads, the coax pair marked W (the mid), or the pair marked
+T (the tweeter). Always the driver's + to the red wire, the red post: the refit reads each driver's polarity from these
+files. Twist the leads of the drivers not being measured together, so that they do not sing along. Swapping means
+taking the woofer out (eight M4 screws into T-nuts), so measure in this order: mid, tweeter, woofer last, and the
+woofer then stays in.
 
 ## 2. Equipment
 
@@ -88,7 +98,7 @@ it, without touching.
 
 Measure the impedance at a low level, as REW's help sets it up. `Z_woofer` doubles as the tuning check
 of the build guide's section 13: with no crossover connected, it shows the woofer-alone shape, two peaks near 19 and
-45 Hz with the dip between them at 29.4 Hz.
+45 Hz (26 to 30 Ω) with the dip between them at 29.6 Hz, the box's tuning.
 
 For the second speaker, measure `Z_woofer`, `Z_mid`, `Z_tweeter` and the three `FF_..._0` only, to show that the pair
 matches.
@@ -131,10 +141,22 @@ done on this side, from the impulse responses.
 
 ## 8. After the refit
 
-The refit gives the final parts list and the boards. Then: buy the parts (build guide, section 2), print and wire the
-boards (10.1), and measure once more at M0 and at the posts with the crossover in place. The refit's prediction for that
-measurement comes with it, so the two can be laid over each other. Keep test tones short: a long loud sine overloads the
-tweeter's 20 W series resistor near 10 kHz and heats the compensation resistor near 51 Hz (README, open points).
+The refit gives the final parts list and the board. Then (build guide, sections 10.1 to 10.6):
+
+1. Buy the parts (build guide, section 2), and print and wire the board.
+2. Take the right side off, put the board in through the open side on its six feet, with Rz's plate and the wiring.
+3. Screw the side on dry again, its seams taped, and check the finished speaker before anything is glued: the battery
+   check, the impedance at the posts (`Z_speaker`) and a sweep at M0 (`FF_speaker_0`) with the crossover in place, the
+   polarity, and a short listen. The refit's prediction for these comes with it, so the two can be laid over each
+   other. A wiring fault can still be reached now, and never after the glue.
+4. Only when they match, glue the side for good with slow epoxy, and check the box for leaks again.
+
+Keep test tones short, and never above the ceiling for test tones and sweeps: **15.5 V rms on the binding posts, a
+60 W sine into 4 ohm**, for any sweep or tone (the multimeter, AC volts, tells). The speaker's 120 W rating is for pink
+noise, whose power the crossover spreads over the three drivers; a steady sine puts all of it into one frequency. Up
+to 15.5 V every crossover part stays inside its rating, even under a steady sine; above it the tweeter's 20 W series
+resistor is overloaded first (100 W, 20 V, puts 28 W into it near 10 kHz), and the compensation resistor near 50 Hz
+heats most (README, open points). The sweeps above, at about 2 V, are far below it.
 
 ## Sources
 

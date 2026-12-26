@@ -2,26 +2,26 @@
  "outer_mm": {
   "width": 260.0,
   "depth": 360.0,
-  "height": 771.0
+  "height": 774.0
  },
  "inner_mm": {
   "width": 222.0,
   "depth": 319.0,
-  "height": 733.0
+  "height": 736.0
  },
  "head_coordinates": {
   "front_face_y": -116.51946639158179,
   "top_face_z": 382.6013113193157,
-  "bottom_face_z": -388.3986886806843
+  "bottom_face_z": -391.3986886806843
  },
- "gross_air_l": 51.91,
- "net_air_l": 50.152,
- "height_for_50l_mm": 768.9,
+ "gross_air_l": 52.122,
+ "net_air_l": 50.017,
+ "height_for_50l_mm": 773.8,
  "ledger": [
   {
-   "item": "two window braces",
-   "litres": 1.254,
-   "basis": "the drawing (rails 35 mm, window 152 x 249)"
+   "item": "two cross braces",
+   "litres": 1.615,
+   "basis": "the drawing (rails 35 mm, bars 25 mm, four windows 63.5 x 112, corners R6)"
   },
   {
    "item": "woofer",
@@ -34,9 +34,9 @@
    "basis": "drawing; their cut-outs' air counts for the box (cone level with the flange)"
   },
   {
-   "item": "crossover boards",
-   "litres": 0.248,
-   "basis": "board_layout.py: plates 210 x 106, 210 x 144, ribs, feet"
+   "item": "crossover board",
+   "litres": 0.241,
+   "basis": "board_layout.py: plate 210 x 250, rim, 6 feet (2 of them 50 long, on the floor)"
   },
   {
    "item": "crossover parts",
@@ -45,8 +45,8 @@
   },
   {
    "item": "hot resistor on its plate",
-   "litres": 0.093,
-   "basis": "plate 140 x 150 x 3 + resistor"
+   "litres": 0.087,
+   "basis": "plate 140 x 135 x 3 + resistor"
   },
   {
    "item": "inner cable guide",
@@ -76,7 +76,7 @@
  ],
  "woofer": {
   "centre_below_top": 137.0,
-  "centre_from_bottom": 634.0,
+  "centre_from_bottom": 637.0,
   "cutout_d": 205.0,
   "displacement": {
    "motor_l": 0.314,
@@ -89,7 +89,7 @@
  },
  "radiators": {
   "centre_below_top": 433.5,
-  "centre_from_bottom": 337.5,
+  "centre_from_bottom": 340.5,
   "centre_from_front": 181.5,
   "cutout_d": 190.0,
   "reach_in_mm": 49.4,
@@ -105,20 +105,60 @@
    "name": "upper",
    "top_below_top": 303.5,
    "bottom_below_top": 322.5,
-   "top_from_bottom": 467.5
+   "top_from_bottom": 470.5
   },
   {
    "name": "lower",
    "top_below_top": 544.5,
    "bottom_below_top": 563.5,
-   "top_from_bottom": 226.5
+   "top_from_bottom": 229.5
   }
  ],
  "brace_window": [
-  152.0,
-  249.0
+  63.5,
+  112.0
  ],
- "brace_open_pct": 53.4,
+ "brace_windows": [
+  [
+   -76.0,
+   -12.5,
+   -59.52,
+   52.48
+  ],
+  [
+   12.5,
+   76.0,
+   -59.52,
+   52.48
+  ],
+  [
+   -76.0,
+   -12.5,
+   77.48,
+   189.48
+  ],
+  [
+   12.5,
+   76.0,
+   77.48,
+   189.48
+  ]
+ ],
+ "brace_open_pct": 40.2,
+ "wire_hole": {
+  "d": 16.0,
+  "xy": [
+   0.0,
+   206.98
+  ],
+  "from_back_inner": 17.5,
+  "bundle_mm2": {
+   "two coax cords, flat 8 x 4": 64.0,
+   "the woofer pair, 1.5 mm2, insulated \u00d83.0": 14.1,
+   "the temporary post pair, 1.5 mm2, insulated \u00d83.0": 14.1
+  },
+  "fill_pct": 45.9
+ },
  "corner_cuts": {
   "leg_mm": 80.0,
   "depth_at_corner_mm": 46.19,
@@ -164,47 +204,115 @@
   },
   "air_l": 0.1216
  },
- "boards": {
-  "W": {
-   "title": "WOOFER",
-   "size": [
-    210.0,
-    106.0
-   ],
-   "top_below_inner_top": 170.5,
-   "bottom_from_bottom": 475.5,
-   "left_from_left_inner": 6.0,
-   "parts_to_motor_mm": 169.7
+ "board": {
+  "title": "CROSSOVER",
+  "size": [
+   210.0,
+   250.0
+  ],
+  "front_from_baffle": 36.0,
+  "box": {
+   "x0": -105.0,
+   "x1": 105.0,
+   "y0": -58.52,
+   "y1": 191.48,
+   "z_under": -317.8,
+   "z_face": -313.8,
+   "z_parts": -243.8
   },
-  "C": {
-   "title": "COAX",
-   "size": [
-    210.0,
-    144.0
-   ],
-   "top_below_inner_top": 15.0,
-   "bottom_from_bottom": 593.0,
-   "left_from_left_inner": 6.0,
-   "parts_to_motor_mm": 169.7
-  }
+  "left_from_left_inner": 6.0,
+  "back_from_back_inner": 33.0,
+  "under_above_floor": 54.6,
+  "parts_top_above_floor": 128.6,
+  "parts_under_lower_brace_mm": 62.9,
+  "feet": [
+   {
+    "from_left": 35.0,
+    "from_baffle": 46.0,
+    "on": "block",
+    "tube": 12.0
+   },
+   {
+    "from_left": 225.0,
+    "from_baffle": 46.0,
+    "on": "block",
+    "tube": 12.0
+   },
+   {
+    "from_left": 35.0,
+    "from_baffle": 276.0,
+    "on": "block",
+    "tube": 12.0
+   },
+   {
+    "from_left": 225.0,
+    "from_baffle": 276.0,
+    "on": "block",
+    "tube": 12.0
+   },
+   {
+    "from_left": 35.0,
+    "from_baffle": 161.0,
+    "on": "floor",
+    "tube": 50.0
+   },
+   {
+    "from_left": 225.0,
+    "from_baffle": 161.0,
+    "on": "floor",
+    "tube": 50.0
+   }
+  ]
  },
  "heatsink": {
   "w": 140.0,
-  "h": 150.0,
+  "h": 135.0,
   "t": 3.0,
   "standoff": 10.0,
-  "side": "right",
-  "from_front": 140.0,
-  "centre_below_top": 170.0
+  "wall": "baffle",
+  "z0_above_floor": 45.0,
+  "box": [
+   [
+    -70.0,
+    -84.52,
+    -327.4
+   ],
+   [
+    70.0,
+    -81.52,
+    -192.4
+   ]
+  ],
+  "rz_size": {
+   "l": 72.5,
+   "w": 29.7,
+   "h": 14.8
+  },
+  "rz_box": [
+   [
+    -36.25,
+    -81.52,
+    -274.75
+   ],
+   [
+    36.25,
+    -66.72,
+    -245.05
+   ]
+  ],
+  "rz_top_from_baffle": 27.8,
+  "board_past_rz_mm": 8.2
  },
  "feet": {
   "model": "printed pedestal, PETG",
   "pad": "bean gel pad (head/layout.py)",
   "pads_per_foot": 2,
-  "pad_gap_ends": 14.5,
+  "pad_gap_ends": 15.4,
+  "reach": 20.0,
   "pocket": 1.0,
-  "h_back": 29.0,
-  "top_d": 60.0,
+  "h_back": 25.17,
+  "top_side": 60.0,
+  "top_r": 6.0,
   "wall": 2.0,
   "cbore_d": 25.0,
   "cbore_depth": 11.25,
@@ -234,57 +342,230 @@
   "pad_out": 1.0,
   "at_from_left_front": [
    [
-    51.0,
-    52.0
+    32.0,
+    32.0
    ],
    [
-    51.0,
-    311.0
+    32.0,
+    328.0
    ],
    [
-    209.0,
-    52.0
+    228.0,
+    32.0
    ],
    [
-    209.0,
-    311.0
+    228.0,
+    328.0
    ]
   ],
   "pins_at_from_left_front": [
    [
-    51.0,
-    72.0
+    32.0,
+    52.0
    ],
    [
-    51.0,
-    331.0
+    32.0,
+    308.0
    ],
    [
-    209.0,
-    72.0
+    228.0,
+    52.0
    ],
    [
-    209.0,
-    331.0
+    228.0,
+    308.0
    ]
   ],
-  "span_front_back": 259.0,
+  "pin_offset_y": [
+   20.0,
+   -20.0,
+   20.0,
+   -20.0
+  ],
+  "span_front_back": 296.0,
   "tilt_deg": 2.0,
-  "front_taller_mm": 9.044,
-  "back_h_mm": 29.0,
-  "front_h_mm": 38.044,
-  "stand_mm": 30.0,
+  "front_taller_mm": 10.337,
+  "back_h_mm": 25.17,
+  "front_h_mm": 35.507,
+  "stand_mm": 26.17,
   "past_foot_mm": {
-   "back": 20.25,
-   "front": 21.206
+   "back": 24.08,
+   "front": 23.743
   },
-  "from_side_mm": 51.0,
-  "tip_x_mm": 126.5,
-  "pocket_wall_mm": 1.5,
+  "from_side_mm": 32.0,
+  "from_end_mm": 32.0,
+  "pad_offset_mm": 4.5,
+  "tip_x_mm": 150.0,
+  "pocket_wall_mm": 1.514,
+  "bottom_screw_keep_mm": {
+   "side": 71.0,
+   "end": 71.48
+  },
+  "bottom_row_head_mm": {
+   "side": 8.0,
+   "end": 8.96
+  },
+  "bottom_screws_clear_mm": 5.0,
   "bolt_head_inside_mm": 1.023,
-  "tweeter_above_floor_mm": 906.24,
-  "box_height_for_906_mm": 770.8,
+  "tweeter_above_floor_mm": 906.0,
+  "box_height_for_906_mm": 774.0,
   "note": "printed feet: box/build_feet.py, feet_report.json"
+ },
+ "inserts": {
+  "make": "ALL-NUT B063, 304 stainless, hex drive",
+  "sizes": {
+   "M3": {
+    "l": 8.0,
+    "hole_d": 4.7,
+    "chart": [
+     4.6,
+     4.8
+    ]
+   },
+   "M4": {
+    "l": 10.0,
+    "hole_d": 6.1,
+    "chart": [
+     6.0,
+     6.2
+    ]
+   }
+  },
+  "past": 2.0,
+  "depth": {
+   "M3": 10.0,
+   "M4": 12.0,
+   "right_side": 13.0
+  },
+  "count": {
+   "M3": {
+    "board_feet": 6,
+    "total": 6
+   },
+   "M4": {
+    "right_side": 22,
+    "plate": 4,
+    "tie_mounts": 12,
+    "total": 38
+   }
+  },
+  "board_screw": {
+   "size": "M3 x 14 pan head (ISO 7045, PH1)",
+   "l": 14.0,
+   "head_d": 6.0,
+   "drive": "PH1",
+   "washer": "M3 washer (ISO 7089, 0.5 thick, \u00d87)",
+   "washer_t": 0.5,
+   "washer_d": 7.0,
+   "reach_mm": 6.9
+  },
+  "plate_screw": {
+   "size": "M4 x 20 pan head (ISO 7045, PH2)",
+   "l": 20.0,
+   "drive": "PH2",
+   "reach_mm": 7.0
+  },
+  "tie_screw": {
+   "size": "M4 pan head (ISO 7045, PH2)",
+   "reach": [
+    7.0,
+    10.0
+   ]
+  },
+  "side_screw": {
+   "size": "M4 x 30 countersunk socket screw (ISO 10642)",
+   "l": 30.0,
+   "head_d": 8.96,
+   "key": 2.5
+  },
+  "right_side": [
+   {
+    "part": "side_right",
+    "edge": "top edge",
+    "through": "top",
+    "positions": [
+     88.5,
+     183.8,
+     279.0
+    ],
+    "tip": 11.0,
+    "reach": 10.0
+   },
+   {
+    "part": "side_right",
+    "edge": "bottom edge",
+    "through": "bottom",
+    "positions": [
+     49.5,
+     158.0,
+     266.5
+    ],
+    "tip": 11.0,
+    "reach": 10.0
+   },
+   {
+    "part": "side_right",
+    "edge": "front edge",
+    "through": "baffle",
+    "positions": [
+     40.0,
+     160.9,
+     281.8,
+     402.7,
+     523.6,
+     644.5
+    ],
+    "tip": 8.0,
+    "reach": 8.0
+   },
+   {
+    "part": "side_right",
+    "edge": "back edge",
+    "through": "back",
+    "positions": [
+     40.0,
+     171.2,
+     302.4,
+     433.6,
+     564.8,
+     696.0
+    ],
+    "tip": 11.0,
+    "reach": 10.0
+   },
+   {
+    "part": "brace_upper",
+    "edge": "right end",
+    "through": "side_right",
+    "positions": [
+     40.0,
+     279.0
+    ],
+    "tip": 11.0,
+    "reach": 10.0
+   },
+   {
+    "part": "brace_lower",
+    "edge": "right end",
+    "through": "side_right",
+    "positions": [
+     40.0,
+     279.0
+    ],
+    "tip": 11.0,
+    "reach": 10.0
+   }
+  ],
+  "nut_h": {
+   "M3": 2.4,
+   "M4": 3.2
+  },
+  "socket_max_mm": 3.8,
+  "note": "hole_d a start (Accu-Components' chart for comparable inserts), settled by a test insert in an off-cut"
+ },
+ "screws": {
+  "chipboard": 35,
+  "right_side": 22
  },
  "holes": [
   {
@@ -298,7 +579,7 @@
    "face": "outer",
    "from_left": 30.0,
    "from_front": 116.52,
-   "from_bottom": 771.0
+   "from_bottom": 774.0
   },
   {
    "panel": "top",
@@ -311,7 +592,7 @@
    "face": "outer",
    "from_left": 230.0,
    "from_front": 116.52,
-   "from_bottom": 771.0
+   "from_bottom": 774.0
   },
   {
    "panel": "top",
@@ -324,7 +605,7 @@
    "face": "outer",
    "from_left": 30.0,
    "from_front": 206.52,
-   "from_bottom": 771.0
+   "from_bottom": 774.0
   },
   {
    "panel": "top",
@@ -337,7 +618,7 @@
    "face": "outer",
    "from_left": 230.0,
    "from_front": 206.52,
-   "from_bottom": 771.0
+   "from_bottom": 774.0
   },
   {
    "panel": "top",
@@ -350,7 +631,7 @@
    "face": "outer",
    "from_left": 130.0,
    "from_front": 281.52,
-   "from_bottom": 771.0
+   "from_bottom": 774.0
   },
   {
    "panel": "baffle",
@@ -363,7 +644,7 @@
    "face": "outer",
    "from_left": 130.0,
    "from_front": 0.0,
-   "from_bottom": 634.0
+   "from_bottom": 637.0
   },
   {
    "panel": "baffle",
@@ -376,7 +657,7 @@
    "face": "outer",
    "from_left": 171.9,
    "from_front": 0.0,
-   "from_bottom": 735.16
+   "from_bottom": 738.16
   },
   {
    "panel": "baffle",
@@ -389,7 +670,7 @@
    "face": "outer",
    "from_left": 231.16,
    "from_front": 0.0,
-   "from_bottom": 675.9
+   "from_bottom": 678.9
   },
   {
    "panel": "baffle",
@@ -402,7 +683,7 @@
    "face": "outer",
    "from_left": 231.16,
    "from_front": 0.0,
-   "from_bottom": 592.1
+   "from_bottom": 595.1
   },
   {
    "panel": "baffle",
@@ -415,7 +696,7 @@
    "face": "outer",
    "from_left": 171.9,
    "from_front": 0.0,
-   "from_bottom": 532.84
+   "from_bottom": 535.84
   },
   {
    "panel": "baffle",
@@ -428,7 +709,7 @@
    "face": "outer",
    "from_left": 88.1,
    "from_front": 0.0,
-   "from_bottom": 532.84
+   "from_bottom": 535.84
   },
   {
    "panel": "baffle",
@@ -441,7 +722,7 @@
    "face": "outer",
    "from_left": 28.84,
    "from_front": 0.0,
-   "from_bottom": 592.1
+   "from_bottom": 595.1
   },
   {
    "panel": "baffle",
@@ -454,7 +735,7 @@
    "face": "outer",
    "from_left": 28.84,
    "from_front": 0.0,
-   "from_bottom": 675.9
+   "from_bottom": 678.9
   },
   {
    "panel": "baffle",
@@ -467,7 +748,7 @@
    "face": "outer",
    "from_left": 88.1,
    "from_front": 0.0,
-   "from_bottom": 735.16
+   "from_bottom": 738.16
   },
   {
    "panel": "baffle",
@@ -480,7 +761,7 @@
    "face": "outer",
    "from_left": 18.1,
    "from_front": 0.0,
-   "from_bottom": 688.58
+   "from_bottom": 691.58
   },
   {
    "panel": "baffle",
@@ -493,7 +774,7 @@
    "face": "outer",
    "from_left": 241.9,
    "from_front": 0.0,
-   "from_bottom": 688.58
+   "from_bottom": 691.58
   },
   {
    "panel": "baffle",
@@ -506,7 +787,7 @@
    "face": "outer",
    "from_left": 130.0,
    "from_front": 0.0,
-   "from_bottom": 509.5
+   "from_bottom": 512.5
   },
   {
    "panel": "side_left",
@@ -519,7 +800,7 @@
    "face": "outer",
    "from_left": 0.0,
    "from_front": 181.5,
-   "from_bottom": 337.5
+   "from_bottom": 340.5
   },
   {
    "panel": "side_left",
@@ -532,7 +813,7 @@
    "face": "outer",
    "from_left": 0.0,
    "from_front": 221.11,
-   "from_bottom": 433.12
+   "from_bottom": 436.12
   },
   {
    "panel": "side_left",
@@ -545,7 +826,7 @@
    "face": "outer",
    "from_left": 0.0,
    "from_front": 277.12,
-   "from_bottom": 377.11
+   "from_bottom": 380.11
   },
   {
    "panel": "side_left",
@@ -558,7 +839,7 @@
    "face": "outer",
    "from_left": 0.0,
    "from_front": 277.12,
-   "from_bottom": 297.89
+   "from_bottom": 300.89
   },
   {
    "panel": "side_left",
@@ -571,7 +852,7 @@
    "face": "outer",
    "from_left": 0.0,
    "from_front": 221.11,
-   "from_bottom": 241.88
+   "from_bottom": 244.88
   },
   {
    "panel": "side_left",
@@ -584,7 +865,7 @@
    "face": "outer",
    "from_left": 0.0,
    "from_front": 141.89,
-   "from_bottom": 241.88
+   "from_bottom": 244.88
   },
   {
    "panel": "side_left",
@@ -597,7 +878,7 @@
    "face": "outer",
    "from_left": 0.0,
    "from_front": 85.88,
-   "from_bottom": 297.89
+   "from_bottom": 300.89
   },
   {
    "panel": "side_left",
@@ -610,7 +891,7 @@
    "face": "outer",
    "from_left": 0.0,
    "from_front": 85.88,
-   "from_bottom": 377.11
+   "from_bottom": 380.11
   },
   {
    "panel": "side_left",
@@ -623,7 +904,7 @@
    "face": "outer",
    "from_left": 0.0,
    "from_front": 141.89,
-   "from_bottom": 433.12
+   "from_bottom": 436.12
   },
   {
    "panel": "side_left",
@@ -636,7 +917,7 @@
    "face": "outer",
    "from_left": 0.0,
    "from_front": 263.88,
-   "from_bottom": 419.88
+   "from_bottom": 422.88
   },
   {
    "panel": "side_left",
@@ -649,7 +930,7 @@
    "face": "outer",
    "from_left": 0.0,
    "from_front": 263.88,
-   "from_bottom": 255.12
+   "from_bottom": 258.12
   },
   {
    "panel": "side_left",
@@ -662,7 +943,7 @@
    "face": "outer",
    "from_left": 0.0,
    "from_front": 99.12,
-   "from_bottom": 255.12
+   "from_bottom": 258.12
   },
   {
    "panel": "side_left",
@@ -675,7 +956,7 @@
    "face": "outer",
    "from_left": 0.0,
    "from_front": 99.12,
-   "from_bottom": 419.88
+   "from_bottom": 422.88
   },
   {
    "panel": "side_right",
@@ -688,7 +969,7 @@
    "face": "outer",
    "from_left": 260.0,
    "from_front": 181.5,
-   "from_bottom": 337.5
+   "from_bottom": 340.5
   },
   {
    "panel": "side_right",
@@ -701,7 +982,7 @@
    "face": "outer",
    "from_left": 260.0,
    "from_front": 221.11,
-   "from_bottom": 433.12
+   "from_bottom": 436.12
   },
   {
    "panel": "side_right",
@@ -714,7 +995,7 @@
    "face": "outer",
    "from_left": 260.0,
    "from_front": 277.12,
-   "from_bottom": 377.11
+   "from_bottom": 380.11
   },
   {
    "panel": "side_right",
@@ -727,7 +1008,7 @@
    "face": "outer",
    "from_left": 260.0,
    "from_front": 277.12,
-   "from_bottom": 297.89
+   "from_bottom": 300.89
   },
   {
    "panel": "side_right",
@@ -740,7 +1021,7 @@
    "face": "outer",
    "from_left": 260.0,
    "from_front": 221.11,
-   "from_bottom": 241.88
+   "from_bottom": 244.88
   },
   {
    "panel": "side_right",
@@ -753,7 +1034,7 @@
    "face": "outer",
    "from_left": 260.0,
    "from_front": 141.89,
-   "from_bottom": 241.88
+   "from_bottom": 244.88
   },
   {
    "panel": "side_right",
@@ -766,7 +1047,7 @@
    "face": "outer",
    "from_left": 260.0,
    "from_front": 85.88,
-   "from_bottom": 297.89
+   "from_bottom": 300.89
   },
   {
    "panel": "side_right",
@@ -779,7 +1060,7 @@
    "face": "outer",
    "from_left": 260.0,
    "from_front": 85.88,
-   "from_bottom": 377.11
+   "from_bottom": 380.11
   },
   {
    "panel": "side_right",
@@ -792,7 +1073,7 @@
    "face": "outer",
    "from_left": 260.0,
    "from_front": 141.89,
-   "from_bottom": 433.12
+   "from_bottom": 436.12
   },
   {
    "panel": "side_right",
@@ -805,7 +1086,7 @@
    "face": "outer",
    "from_left": 260.0,
    "from_front": 263.88,
-   "from_bottom": 419.88
+   "from_bottom": 422.88
   },
   {
    "panel": "side_right",
@@ -818,7 +1099,7 @@
    "face": "outer",
    "from_left": 260.0,
    "from_front": 263.88,
-   "from_bottom": 255.12
+   "from_bottom": 258.12
   },
   {
    "panel": "side_right",
@@ -831,7 +1112,7 @@
    "face": "outer",
    "from_left": 260.0,
    "from_front": 99.12,
-   "from_bottom": 255.12
+   "from_bottom": 258.12
   },
   {
    "panel": "side_right",
@@ -844,7 +1125,7 @@
    "face": "outer",
    "from_left": 260.0,
    "from_front": 99.12,
-   "from_bottom": 419.88
+   "from_bottom": 422.88
   },
   {
    "panel": "back",
@@ -853,7 +1134,7 @@
    "depth": 0.0,
    "x": -12.5,
    "y": 243.48053360841823,
-   "z": -288.3986886806843,
+   "z": -291.3986886806843,
    "face": "outer",
    "from_left": 117.5,
    "from_front": 360.0,
@@ -866,179 +1147,153 @@
    "depth": 0.0,
    "x": 12.5,
    "y": 243.48053360841823,
-   "z": -288.3986886806843,
+   "z": -291.3986886806843,
    "face": "outer",
    "from_left": 142.5,
    "from_front": 360.0,
    "from_bottom": 100.0
   },
   {
-   "panel": "back",
-   "what": "board W foot: 3.0 x 20 screw through a grommet",
-   "d": 2.0,
-   "depth": 14.0,
+   "panel": "baffle",
+   "what": "heat sink plate: M4 x 10 insert, set at the refit through the plate (M4 x 20 through a 10 mm spacer)",
+   "d": 6.1,
+   "depth": 12.0,
+   "x": -60.0,
+   "y": -94.51946639158179,
+   "z": -317.3986886806843,
+   "face": "inner",
+   "from_left": 70.0,
+   "from_front": 22.0,
+   "from_bottom": 74.0
+  },
+  {
+   "panel": "baffle",
+   "what": "heat sink plate: M4 x 10 insert, set at the refit through the plate (M4 x 20 through a 10 mm spacer)",
+   "d": 6.1,
+   "depth": 12.0,
+   "x": -60.0,
+   "y": -94.51946639158179,
+   "z": -202.3986886806843,
+   "face": "inner",
+   "from_left": 70.0,
+   "from_front": 22.0,
+   "from_bottom": 189.0
+  },
+  {
+   "panel": "baffle",
+   "what": "heat sink plate: M4 x 10 insert, set at the refit through the plate (M4 x 20 through a 10 mm spacer)",
+   "d": 6.1,
+   "depth": 12.0,
+   "x": 60.0,
+   "y": -94.51946639158179,
+   "z": -317.3986886806843,
+   "face": "inner",
+   "from_left": 190.0,
+   "from_front": 22.0,
+   "from_bottom": 74.0
+  },
+  {
+   "panel": "baffle",
+   "what": "heat sink plate: M4 x 10 insert, set at the refit through the plate (M4 x 20 through a 10 mm spacer)",
+   "d": 6.1,
+   "depth": 12.0,
+   "x": 60.0,
+   "y": -94.51946639158179,
+   "z": -202.3986886806843,
+   "face": "inner",
+   "from_left": 190.0,
+   "from_front": 22.0,
+   "from_bottom": 189.0
+  },
+  {
+   "panel": "bottom",
+   "what": "board foot: M3 x 8 insert in the corner block (M3 x 14 through a grommet)",
+   "d": 4.7,
+   "depth": 10.0,
    "x": -95.0,
-   "y": 224.48053360841823,
-   "z": 97.1013113193157,
+   "y": -48.51946639158179,
+   "z": -334.3986886806843,
    "face": "inner",
    "from_left": 35.0,
-   "from_front": 341.0,
-   "from_bottom": 485.5
+   "from_front": 68.0,
+   "from_bottom": 57.0
   },
   {
-   "panel": "back",
-   "what": "board W foot: 3.0 x 20 screw through a grommet",
-   "d": 2.0,
-   "depth": 14.0,
+   "panel": "bottom",
+   "what": "board foot: M3 x 8 insert in the corner block (M3 x 14 through a grommet)",
+   "d": 4.7,
+   "depth": 10.0,
    "x": 95.0,
-   "y": 224.48053360841823,
-   "z": 97.1013113193157,
+   "y": -48.51946639158179,
+   "z": -334.3986886806843,
    "face": "inner",
    "from_left": 225.0,
-   "from_front": 341.0,
-   "from_bottom": 485.5
+   "from_front": 68.0,
+   "from_bottom": 57.0
   },
   {
-   "panel": "back",
-   "what": "board W foot: 3.0 x 20 screw through a grommet",
-   "d": 2.0,
-   "depth": 14.0,
+   "panel": "bottom",
+   "what": "board foot: M3 x 8 insert in the corner block (M3 x 14 through a grommet)",
+   "d": 4.7,
+   "depth": 10.0,
    "x": -95.0,
-   "y": 224.48053360841823,
-   "z": 183.1013113193157,
+   "y": 181.48053360841823,
+   "z": -334.3986886806843,
    "face": "inner",
    "from_left": 35.0,
-   "from_front": 341.0,
-   "from_bottom": 571.5
+   "from_front": 298.0,
+   "from_bottom": 57.0
   },
   {
-   "panel": "back",
-   "what": "board W foot: 3.0 x 20 screw through a grommet",
-   "d": 2.0,
-   "depth": 14.0,
+   "panel": "bottom",
+   "what": "board foot: M3 x 8 insert in the corner block (M3 x 14 through a grommet)",
+   "d": 4.7,
+   "depth": 10.0,
    "x": 95.0,
-   "y": 224.48053360841823,
-   "z": 183.1013113193157,
+   "y": 181.48053360841823,
+   "z": -334.3986886806843,
    "face": "inner",
    "from_left": 225.0,
-   "from_front": 341.0,
-   "from_bottom": 571.5
+   "from_front": 298.0,
+   "from_bottom": 57.0
   },
   {
-   "panel": "back",
-   "what": "board C foot: 3.0 x 20 screw through a grommet",
-   "d": 2.0,
-   "depth": 14.0,
+   "panel": "bottom",
+   "what": "board foot: M3 x 8 insert in the floor (M3 x 14 through a grommet)",
+   "d": 4.7,
+   "depth": 10.0,
    "x": -95.0,
-   "y": 224.48053360841823,
-   "z": 214.6013113193157,
+   "y": 66.48053360841823,
+   "z": -372.3986886806843,
    "face": "inner",
    "from_left": 35.0,
-   "from_front": 341.0,
-   "from_bottom": 603.0
+   "from_front": 183.0,
+   "from_bottom": 19.0
   },
   {
-   "panel": "back",
-   "what": "board C foot: 3.0 x 20 screw through a grommet",
-   "d": 2.0,
-   "depth": 14.0,
+   "panel": "bottom",
+   "what": "board foot: M3 x 8 insert in the floor (M3 x 14 through a grommet)",
+   "d": 4.7,
+   "depth": 10.0,
    "x": 95.0,
-   "y": 224.48053360841823,
-   "z": 214.6013113193157,
+   "y": 66.48053360841823,
+   "z": -372.3986886806843,
    "face": "inner",
    "from_left": 225.0,
-   "from_front": 341.0,
-   "from_bottom": 603.0
-  },
-  {
-   "panel": "back",
-   "what": "board C foot: 3.0 x 20 screw through a grommet",
-   "d": 2.0,
-   "depth": 14.0,
-   "x": -95.0,
-   "y": 224.48053360841823,
-   "z": 338.6013113193157,
-   "face": "inner",
-   "from_left": 35.0,
-   "from_front": 341.0,
-   "from_bottom": 727.0
-  },
-  {
-   "panel": "back",
-   "what": "board C foot: 3.0 x 20 screw through a grommet",
-   "d": 2.0,
-   "depth": 14.0,
-   "x": 95.0,
-   "y": 224.48053360841823,
-   "z": 338.6013113193157,
-   "face": "inner",
-   "from_left": 225.0,
-   "from_front": 341.0,
-   "from_bottom": 727.0
-  },
-  {
-   "panel": "side_right",
-   "what": "heat sink plate: 4 x 25 screw through a 10 mm spacer",
-   "d": 3.0,
-   "depth": 12.0,
-   "x": 111.0,
-   "y": -36.51946639158179,
-   "z": 147.6013113193157,
-   "face": "inner",
-   "from_left": 241.0,
-   "from_front": 80.0,
-   "from_bottom": 536.0
-  },
-  {
-   "panel": "side_right",
-   "what": "heat sink plate: 4 x 25 screw through a 10 mm spacer",
-   "d": 3.0,
-   "depth": 12.0,
-   "x": 111.0,
-   "y": -36.51946639158179,
-   "z": 277.6013113193157,
-   "face": "inner",
-   "from_left": 241.0,
-   "from_front": 80.0,
-   "from_bottom": 666.0
-  },
-  {
-   "panel": "side_right",
-   "what": "heat sink plate: 4 x 25 screw through a 10 mm spacer",
-   "d": 3.0,
-   "depth": 12.0,
-   "x": 111.0,
-   "y": 83.48053360841821,
-   "z": 147.6013113193157,
-   "face": "inner",
-   "from_left": 241.0,
-   "from_front": 200.0,
-   "from_bottom": 536.0
-  },
-  {
-   "panel": "side_right",
-   "what": "heat sink plate: 4 x 25 screw through a 10 mm spacer",
-   "d": 3.0,
-   "depth": 12.0,
-   "x": 111.0,
-   "y": 83.48053360841821,
-   "z": 277.6013113193157,
-   "face": "inner",
-   "from_left": 241.0,
-   "from_front": 200.0,
-   "from_bottom": 666.0
+   "from_front": 183.0,
+   "from_bottom": 19.0
   },
   {
    "panel": "bottom",
    "what": "foot: bore past the E-nut, into the corner block",
    "d": 9.0,
    "depth": 32.0,
-   "x": -79.0,
-   "y": -64.51946639158179,
-   "z": -388.3986886806843,
+   "x": -98.0,
+   "y": -84.51946639158179,
+   "z": -391.3986886806843,
    "face": "outer",
-   "from_left": 51.0,
-   "from_front": 52.0,
+   "from_left": 32.0,
+   "from_front": 32.0,
    "from_bottom": 0.0
   },
   {
@@ -1046,12 +1301,12 @@
    "what": "foot: M8 E-nut 20 long, flush",
    "d": 11.0,
    "depth": 20.0,
-   "x": -79.0,
-   "y": -64.51946639158179,
-   "z": -388.3986886806843,
+   "x": -98.0,
+   "y": -84.51946639158179,
+   "z": -391.3986886806843,
    "face": "outer",
-   "from_left": 51.0,
-   "from_front": 52.0,
+   "from_left": 32.0,
+   "from_front": 32.0,
    "from_bottom": 0.0
   },
   {
@@ -1059,12 +1314,12 @@
    "what": "foot: bore past the E-nut, into the corner block",
    "d": 9.0,
    "depth": 32.0,
-   "x": -79.0,
-   "y": 194.48053360841823,
-   "z": -388.3986886806843,
+   "x": -98.0,
+   "y": 211.48053360841823,
+   "z": -391.3986886806843,
    "face": "outer",
-   "from_left": 51.0,
-   "from_front": 311.0,
+   "from_left": 32.0,
+   "from_front": 328.0,
    "from_bottom": 0.0
   },
   {
@@ -1072,12 +1327,12 @@
    "what": "foot: M8 E-nut 20 long, flush",
    "d": 11.0,
    "depth": 20.0,
-   "x": -79.0,
-   "y": 194.48053360841823,
-   "z": -388.3986886806843,
+   "x": -98.0,
+   "y": 211.48053360841823,
+   "z": -391.3986886806843,
    "face": "outer",
-   "from_left": 51.0,
-   "from_front": 311.0,
+   "from_left": 32.0,
+   "from_front": 328.0,
    "from_bottom": 0.0
   },
   {
@@ -1085,12 +1340,12 @@
    "what": "foot: bore past the E-nut, into the corner block",
    "d": 9.0,
    "depth": 32.0,
-   "x": 79.0,
-   "y": -64.51946639158179,
-   "z": -388.3986886806843,
+   "x": 98.0,
+   "y": -84.51946639158179,
+   "z": -391.3986886806843,
    "face": "outer",
-   "from_left": 209.0,
-   "from_front": 52.0,
+   "from_left": 228.0,
+   "from_front": 32.0,
    "from_bottom": 0.0
   },
   {
@@ -1098,12 +1353,12 @@
    "what": "foot: M8 E-nut 20 long, flush",
    "d": 11.0,
    "depth": 20.0,
-   "x": 79.0,
-   "y": -64.51946639158179,
-   "z": -388.3986886806843,
+   "x": 98.0,
+   "y": -84.51946639158179,
+   "z": -391.3986886806843,
    "face": "outer",
-   "from_left": 209.0,
-   "from_front": 52.0,
+   "from_left": 228.0,
+   "from_front": 32.0,
    "from_bottom": 0.0
   },
   {
@@ -1111,12 +1366,12 @@
    "what": "foot: bore past the E-nut, into the corner block",
    "d": 9.0,
    "depth": 32.0,
-   "x": 79.0,
-   "y": 194.48053360841823,
-   "z": -388.3986886806843,
+   "x": 98.0,
+   "y": 211.48053360841823,
+   "z": -391.3986886806843,
    "face": "outer",
-   "from_left": 209.0,
-   "from_front": 311.0,
+   "from_left": 228.0,
+   "from_front": 328.0,
    "from_bottom": 0.0
   },
   {
@@ -1124,12 +1379,12 @@
    "what": "foot: M8 E-nut 20 long, flush",
    "d": 11.0,
    "depth": 20.0,
-   "x": 79.0,
-   "y": 194.48053360841823,
-   "z": -388.3986886806843,
+   "x": 98.0,
+   "y": 211.48053360841823,
+   "z": -391.3986886806843,
    "face": "outer",
-   "from_left": 209.0,
-   "from_front": 311.0,
+   "from_left": 228.0,
+   "from_front": 328.0,
    "from_bottom": 0.0
   },
   {
@@ -1137,12 +1392,12 @@
    "what": "foot: turn-stop pin, \u00d86 x 16 steel dowel",
    "d": 6.5,
    "depth": 11.0,
-   "x": -79.0,
-   "y": -44.51946639158179,
-   "z": -388.3986886806843,
+   "x": -98.0,
+   "y": -64.51946639158179,
+   "z": -391.3986886806843,
    "face": "outer",
-   "from_left": 51.0,
-   "from_front": 72.0,
+   "from_left": 32.0,
+   "from_front": 52.0,
    "from_bottom": 0.0
   },
   {
@@ -1150,12 +1405,12 @@
    "what": "foot: turn-stop pin, \u00d86 x 16 steel dowel",
    "d": 6.5,
    "depth": 11.0,
-   "x": -79.0,
-   "y": 214.48053360841823,
-   "z": -388.3986886806843,
+   "x": -98.0,
+   "y": 191.48053360841823,
+   "z": -391.3986886806843,
    "face": "outer",
-   "from_left": 51.0,
-   "from_front": 331.0,
+   "from_left": 32.0,
+   "from_front": 308.0,
    "from_bottom": 0.0
   },
   {
@@ -1163,12 +1418,12 @@
    "what": "foot: turn-stop pin, \u00d86 x 16 steel dowel",
    "d": 6.5,
    "depth": 11.0,
-   "x": 79.0,
-   "y": -44.51946639158179,
-   "z": -388.3986886806843,
+   "x": 98.0,
+   "y": -64.51946639158179,
+   "z": -391.3986886806843,
    "face": "outer",
-   "from_left": 209.0,
-   "from_front": 72.0,
+   "from_left": 228.0,
+   "from_front": 52.0,
    "from_bottom": 0.0
   },
   {
@@ -1176,12 +1431,12 @@
    "what": "foot: turn-stop pin, \u00d86 x 16 steel dowel",
    "d": 6.5,
    "depth": 11.0,
-   "x": 79.0,
-   "y": 214.48053360841823,
-   "z": -388.3986886806843,
+   "x": 98.0,
+   "y": 191.48053360841823,
+   "z": -391.3986886806843,
    "face": "outer",
-   "from_left": 209.0,
-   "from_front": 331.0,
+   "from_left": 228.0,
+   "from_front": 308.0,
    "from_bottom": 0.0
   }
  ],
@@ -1251,30 +1506,30 @@
    "section": "bottom section",
    "span_mm": [
     319.0,
-    188.5
+    191.5
    ],
    "t": 19.0,
-   "f_hz": 730
+   "f_hz": 713
   },
   {
    "panel": "back",
    "section": "bottom section",
    "span_mm": [
     222.0,
-    188.5
+    191.5
    ],
    "t": 19.0,
-   "f_hz": 931
+   "f_hz": 914
   },
   {
    "panel": "baffle",
    "section": "bottom section",
    "span_mm": [
     222.0,
-    188.5
+    191.5
    ],
    "t": 22.0,
-   "f_hz": 1078
+   "f_hz": 1059
   },
   {
    "panel": "top",
@@ -1318,7 +1573,7 @@
    "part": "baffle",
    "qty": 1,
    "a": 260.0,
-   "b": 733.0,
+   "b": 736.0,
    "t": 22.0,
    "notes": "width x height"
   },
@@ -1326,7 +1581,7 @@
    "part": "back",
    "qty": 1,
    "a": 260.0,
-   "b": 733.0,
+   "b": 736.0,
    "t": 19.0,
    "notes": "width x height"
   },
@@ -1334,7 +1589,7 @@
    "part": "side_left",
    "qty": 1,
    "a": 319.0,
-   "b": 733.0,
+   "b": 736.0,
    "t": 19.0,
    "notes": "depth x height"
   },
@@ -1342,7 +1597,7 @@
    "part": "side_right",
    "qty": 1,
    "a": 319.0,
-   "b": 733.0,
+   "b": 736.0,
    "t": 19.0,
    "notes": "depth x height"
   },
@@ -1352,7 +1607,7 @@
    "a": 222.0,
    "b": 319.0,
    "t": 19.0,
-   "notes": "width x depth; window 152 x 249, corners R6"
+   "notes": "width x depth; four windows 63.5 x 112, corners R6, between rails 35 and bars 25 on the centre lines; a \u00d816 hole through the back rail on the middle, 17.5 from the back edge"
   },
   {
    "part": "corner block",

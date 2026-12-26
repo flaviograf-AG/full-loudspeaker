@@ -2,8 +2,24 @@
 
 2026-12-18, revised 2026-12-19 for the new coax, 2026-12-23 with the makers' measured files and a fix to the
 woofer's filter, 2026-12-24: SICA's polar plots for the off-axis response, 14 stocked parts from one shop, the
-mid-tweeter crossing held at SICA's 3 kHz minimum; and 2026-12-25: the Q head's simulation (section 4a) and the
-crossover refitted with it. Predicted from published data, before anything is built.
+mid-tweeter crossing held at SICA's 3 kHz minimum; 2026-12-25: the Q head's simulation (section 4a) and the
+crossover refitted with it; and 2026-12-26: SICA's 120 W for the whole coax, shared by its mid and tweeter, the
+ceiling for test tones and sweeps (a 60 W sine into 4 ohm), and the speaker's power rating, the owner's 120 W of pink
+noise, checked against how the crossover shares the power out (section 4, Loudness and Power rating). Predicted from published data, before
+anything is built.
+
+> **The speaker is rated 120 W into 4 ohm** (the owner's decision, 2026-12-26: "decided: max rated watts: 120"):
+> pink noise from 20 Hz to 20 kHz with a 6 dB crest factor, the way SICA rates the coax. Shared out by the crossover
+> (the owner: "for the power rating you need to consider the distribution of wattage as per the power limits imposed
+> by crossover"; section 4, Power rating), the parts allow up to 210 W: the first limit is the radiators' mechanical
+> travel, SB's Xmech of ±11 mm, reached at 218 W; the woofer's own 60 W comes at 246 W. At 120 W every crossover part
+> is inside its rating, and the radiators inside their usable travel. **Test tones and sweeps stay under 15.5 V
+> rms at the amplifier, a 60 W sine into 4 ohm** (the owner's earlier choice that day: "I don't listen loud, so we
+> can indicate a power limit of our choosing"): a steady sine puts all its power into one frequency, and above 60 W
+> the tweeter's resistor is the nearest part to its rating (17.0 of its 20 W at 60 W, 19.9 W at 70 W, past it from
+> 70.5 W). In the deep bass travel comes first: the woofer passes its Xmax from about 45 W of noise reaching down to
+> 20 Hz (about 110 W from 30 Hz), distortion rather than heat; at 120 W it swings about 10.5 mm, 1.6 times its Xmax,
+> and SB publishes no mechanical limit for it. The owner's amplifier clips a 6 dB-crest signal at 212.5 W.
 
 > **Refitted to the Q head (2026-12-25).** The crossover, `analysis/sound_design.json` and its charts (13-19) now take
 > the woofer 232 mm under the coax and 1.55 mm behind it (287 and 2.8 with the flower head), and the Q head's and the
@@ -62,9 +78,15 @@ curves in the model. SICA's agree with the traced ones within 0.2 dB rms.
   near 1 kHz, which no crossover part can fill), and the bass follows the box's own roll-off from 30 Hz. The speaker
   plays 84.7 dB at 2.83 V; its load dips to 3.0 ohm at 27 Hz, so it needs an amplifier rated into 2 ohm (the owner's
   decision of 2026-12-24). (2026-12-24, the head not modelled: within 1.8 dB, 0.67 dB rms, 84.8 dB, 2.97 ohm.)
-- **Loudness:** below about 150 Hz travel and the woofer's rated power set the limit: 95 dB at 40 Hz, 101 dB at
-  80 Hz (1 m, sine, free field; against a wall about 6 dB more in the deep bass). Above that a 200 W amplifier clips
-  before the woofer or the mid reaches its limit (chart 17). The tweeter is not checked: SICA gives no rating for it.
+- **Power rating:** 120 W into 4 ohm (the owner's decision), pink noise from 20 Hz to 20 kHz with a 6 dB crest
+  factor, as SICA rates the coax. The crossover shares it out; the parts allow up to 210 W (the radiators' mechanical
+  limit comes first, at 218 W; the woofer's own 60 W at 246 W), so at 120 W every part is inside its rating, with a
+  margin of 1.75 (section 4, Power rating).
+- **Loudness:** the loudest sine. Below about 60 Hz travel sets the limit first: 95 dB at 40 Hz (1 m, sine, free
+  field; against a wall about 6 dB more in the deep bass). From about 60 Hz the ceiling for test tones and sweeps does
+  (a 60 W sine into 4 ohm, 15.5 V at the amplifier): 97-102 dB up to 20 kHz (chart 17; 99.4 dB at 80 Hz;
+  98.0-102.2 dB from 300 Hz to 16 kHz with the stocked parts, `test_the_rating_leaves_margin`). At that ceiling every
+  crossover part is inside its rating, with margin (`analysis/parts_bom.json`).
 - **Stocked parts (refit of 2026-12-25, prices of 2026-12-24):** the fitted values were rounded to parts quint-store
   stocks, one part per position, one at a time with the rest refitted; between parts that fit about equally well
   (within 2 % of the best fit's cost), the cheaper one wins (`analysis/parts_round.py`, chart 19). 14 parts, EUR 171.91
@@ -72,7 +94,7 @@ curves in the model. SICA's agree with the traced ones within 0.2 dB rms.
   refit). The response goes from 0.77 to 0.84 dB rms (largest step 2.15 dB against 2.19 as fitted); the level rises
   0.63 dB, still under the woofer's own; the load's lowest point rises from 3.00 to 3.07 ohm. With every part anywhere
   inside its tolerance (300 draws), the worst step is 2.4 dB. The parts list is `analysis/parts_bom.json`, and section 2 of `docs/box-build.md` repeats it with the
-  boards.
+  board.
 - **What stays open:** these values come from the makers' data and models. The owner's plan (2026-12-24) is to
   measure the built speaker first, refit in this project's own model and only then buy the crossover parts
   (`docs/measuring.md`).
@@ -166,18 +188,36 @@ the aluminium, on its sheet's level, section 6). The tuning and roll-off do not 
 
 | | |
 |---|---|
-| Outside | W 260 x D 360 x H 771 mm (19 mm MDF, 22 mm baffle); on four printed feet on gel pads, leaning back 2° (front feet 9 mm taller), the box 30 mm up at the back, so that the tweeter's centre is 906 above the floor; the tweeter's centre 95 above the top, 906 above the floor, its axis at about 1.01 m 3 m away |
-| Inside | 222 x 319 x 733 mm = 51.91 L gross |
-| Taken from the air | braces 1.25 L, the two boards 0.25 L, the crossover parts 0.49 L, the corner blocks under the feet 0.55 L, the resistor's plate, cable guide, wires 0.15 L; the woofer and radiators give back 1.02 L, since the air in their cut-outs counts for the box and their bodies behind the panels take less: 50.24 L net (the itemised budget is in docs/box-build.md) |
-| Woofer | centre 192 mm below the box top (579 above the bottom face) |
+| Outside | W 260 x D 360 x H 774 mm (19 mm MDF, 22 mm baffle); on four printed feet on gel pads that reach 20 mm past the sides, leaning back 2° (front feet 10.3 mm taller), the box 26.17 mm up at the back, so that the tweeter's centre, 95 above the top, is 906 above the floor; its axis at about 1.01 m 3 m away |
+| Inside | 222 x 319 x 736 mm = 52.12 L gross |
+| Taken from the air | the two cross braces 1.61 L, the crossover board 0.24 L, the crossover parts 0.46 L, the corner blocks under the feet 0.55 L, the corner cuts and their backing blocks 0.12 L, the resistor's plate, cable guide, wires 0.14 L; the woofer and radiators give back 1.02 L, since the air in their cut-outs counts for the box and their bodies behind the panels take less: 50.02 L net (the itemised budget is in docs/box-build.md) |
+| Woofer | centre 137 mm below the box top (637 above the bottom face), 232 mm under the coax's axis |
 | Radiators | one per side, between the two braces, centres 433.5 mm below the top and 181.5 behind the front face |
-| Braces | two window frames 19 mm, rails 35 mm, glued to all four walls, the upper one under the woofer's cut-out and T-nuts; lowest panel mode 426 Hz |
-| Crossover | two printed boards on the back's inner face above the upper brace; the 50 W resistor on an aluminium plate on the right side |
+| Braces | two, 19 mm, each with a cross: rails 35 mm and bars 25 mm on the centre lines round four windows, glued to all four walls, the upper one under the woofer's cut-out and T-nuts; lowest panel mode 426 Hz |
+| Crossover | one printed board lying face up on the floor of the bottom compartment, on the corner blocks; the 50 W resistor on an aluminium plate on the baffle's inner face beside it |
 | Terminals | two 4.5 mm holes, 100 mm above the bottom face, on the back |
 
 The drivers' displacements behind the panels come from the makers' drawings and SB's 3D model;
-`box/build_box.py` checks the braces, boards and corner blocks in the ledger against solids in the 3D model. The box grew from 750 to 760 mm when the corner blocks
-under the feet took 0.55 L, then to 771 when the walls went from 18 to 19 mm (owner, 2026-12-23).
+`box/build_box.py` checks the braces, the board and the corner blocks in the ledger against solids in the 3D model. The box grew from 750 to 760 mm when the
+corner blocks under the feet took 0.55 L, then to 771 when the walls went from 18 to 19 mm (owner, 2026-12-23), then to 774 when
+the crossover moved to the floor and the braces got their crosses (owner, 2026-12-26; spec
+`docs/superpowers/specs/2026-12-26-crossover-on-the-floor-design.md`): the crosses take 0.36 L, and at 771 the net air would
+have been 49.80 L, only 0.10 L from the edge of the ±0.3 L allowed.
+
+**The bass at 774 mm (checked 2026-12-26).** The bass model (`analysis/bass_pr.py`'s `simulate`, the drivers and the
+radiators' 35 g as `analysis/bass_options.py` sets them) at the new net air, 50.02 L, against the 50.0 L the bass was
+designed for: the woofer-alone impedance peaks come out at 18.887 and 45.439 Hz, with the dip between them at
+29.545 Hz, against 18.887, 45.446 and 29.550 Hz at 50.0 L. They move by 0.000, -0.007 and -0.005 Hz, far inside the
+0.5 Hz that would have called for a change. The radiators keep their 35 g, and the tuning check of the build guide
+(section 13) stands.
+
+**The head's BEM case was not re-run for it.** The boundary-element case of the head on the box
+(`analysis/head_bem.py`, `head_bem/head_bem.json`) holds the 771 mm box. Of the outside, only the box's bottom edge
+moved, 3 mm down: the woofer, the coax and the box's top are placed from the top and stay where they were, and the
+feet and the floor are not in the model. That edge is 0.64 m under the woofer's centre and 0.87 m under the coax's
+axis, where the mesh is coarsest (beyond 500 mm from the coax) because it hardly counts, and 3 mm is under a twentieth
+of a wavelength even at the case's highest frequency, 4.5 kHz. The crossover's move to the floor is inside the box and
+does not reach the outside sound field.
 
 ## 4. Crossover
 
@@ -231,32 +271,43 @@ overall level may sit up to 4 dB under the woofer's own level, never above it: t
   took it to 0.063 mH, a 3 ohm shunt at 8 kHz, for no gain (0.77 dB rms either way). With stocked parts that put 71 W
   of a 100 W sine into Rt (20 W) near 8 kHz instead of 28 W, and left the window less flat (largest step 2.33 dB
   against 2.15). From 0.10 mH the tweeter's network comes out as before the refit: 4.3 ohm, 2.7 uF, 0.12 mH, 18 uF.
-- **The compensation network:** its resistor heats by 1.1 W at 2.83 V; by up to 24 W with the loudest sine before any
-  part reaches its limit (at 69 Hz); and by 33 W with a sine at 45 Hz at the woofer's rated 60 W (15.5 V, past the
-  woofer's travel there). With the stocked parts and a 200 W amplifier, held to the drivers' limits, 33 W at 69 Hz.
-  Music heats it far less. So a 50 W resistor in an aluminium case, on a heat sink sized from its datasheet (such
-  resistors reach their rating only on one), clear of the printed board (PLA and PETG soften from 60-80 degrees C).
-  Its coil carries up to 3.2 A rms, at 69 Hz at the woofer's travel limit (next bullet). The 560 uF stocked part is
-  one non-polar electrolytic rated 100 V; it sees at most 27 V.
+- **The compensation network:** its resistor heats by 1.1 W at 2.83 V; by up to 22 W with the loudest sine within the
+  test-tone ceiling (at 60 Hz); and by 33 W with a sine at 45 Hz at the woofer's rated 60 W (15.5 V, past the woofer's
+  travel there). With the stocked parts, held to the test-tone ceiling (a 60 W sine into 4 ohm, 15.5 V) and the
+  drivers' limits, 28 W at 62 Hz (33 W at 69 Hz at the amplifier's full 41.2 V, above the ceiling); pink noise at the
+  speaker's 120 W rating, 9.2 W. Music heats it far less. So
+  a 50 W resistor in an aluminium case, on a heat sink sized from its datasheet (such resistors reach their rating only
+  on one), clear of the printed board (PLA and PETG soften from 60-80 degrees C).
+  Its coil carries up to 2.9 A rms, at 62 Hz at the test-tone ceiling (next bullet). The 560 uF stocked part is one
+  non-polar electrolytic rated 100 V; it sees at most 27 V, from a 100 W sine.
 - **The two 20 W resistors (Rm, Rt):** quint-store's largest. Music puts under 1 W into each (10 W of pink noise:
-  0.45 and 0.59 W). A 100 W sine puts 15.3 W into Rm near 560 Hz, inside its rating, and 28.4 W into Rt near 10 kHz,
-  over it. Only a long loud test tone does that, and the tweeter behind Rt, which SICA gives no rating, would take as
-  much. The build guide says not to run long loud sine sweeps.
+  0.45 and 0.59 W; pink noise at the speaker's 120 W rating, 5.4 and 7.1 W). The ceiling for test tones and sweeps
+  (a 60 W sine into 4 ohm, 15.5 V) keeps both inside their 20 W: a sine held to it and to the drivers' limits puts at
+  most 9.2 W into Rm (near 560 Hz) and 17.0 W into Rt (near 10 kHz; `resistors` in `analysis/parts_bom.json`). Above
+  the ceiling Rt is the first past its 20 W, from 70.5 W (19.9 W at 70 W): a
+  100 W sine puts 28.4 W into Rt near 10 kHz, while Rm, at 15.3 W, is still inside; the drivers' limits alone, at the
+  amplifier's full 41.2 V, would allow 63 W in Rm near 480 Hz and 70 W in Rt near 5.4 kHz, both over. So test tones
+  stay under 15.5 V (the build guide).
 - **The iron-core coils (checked 2026-12-24, again at the refit).** Jantzen gives no saturation figure for L1 (6.8 mH
   since the refit; 5.6 mH before) or Lz (15 mH), and
   no shop does. They are Jantzen H-core coils, 1.4 mm wire. MTG Designs measured the 1.0 mH 000-5117 of that series in
   series with 4 ohm up to 1200 W: 0.5 % distortion (the core's hysteresis, mostly the 3rd harmonic) at 12.3 A rms, and
   no saturation at 16.6 A rms. On one core the same flux comes at sqrt(1/L) of the current (MTG found 0.72-0.73 per
   doubling on steel-cored coils; theory 0.71), which gives 6.4 A rms for L1 and 4.3 A rms for Lz. The heaviest duty, a
-  sine held to the first driver limit and to a 200 W amplifier (`analysis/parts_round.py`, `iron_coils` in
-  `parts_bom.json`): L1 5.02 A rms at 137 Hz (3.97 A rms below 60 Hz), Lz 3.16 A rms at 69 Hz; margins 1.27 and 1.36
-  (L1 at 5.6 mH: 5.21 A against 7.0, 1.35).
+  sine held to the first driver limit and to the test-tone ceiling, 15.5 V (`analysis/parts_round.py`, `iron_coils` in
+  `parts_bom.json`): L1 4.15 A rms and Lz 2.91 A rms, both at 62 Hz; margins 1.53 and 1.47. Under pink noise at the
+  speaker's 120 W rating the peaks (taken as twice the rms; probably higher after the coil branches' filtering, so
+  these margins are probably optimistic) are 6.10 A in L1 and 3.35 A in Lz, against the same bounds as peaks, 9.00 and
+  6.06 A (Power rating, below). Above the ceiling, at the
+  amplifier's full 41.2 V: L1 5.38 A at 196 Hz, 1.18, and Lz 3.16 A at 69 Hz, 1.36 (with a 200 W amplifier: L1
+  5.02 A at 137 Hz, 1.27; L1 at 5.6 mH before the refit: 5.21 A against 7.0, 1.35).
   **Not one core, though:** Jantzen's list gives each coil's iron, and the measured 1.0 mH has 0.252 kg (as every value
   up to 4.7 mH but 2.7), while L1 and Lz sit on a larger core with 0.325 kg. A wider core of the same steel carries
   more current before it saturates, about 1.2 times by its section, so the bounds above should be on the safe side.
-  That is reasoned, not measured: nobody publishes a test of these two coils. Near full power the coils' own
-  distortion reaches the 0.5 % that MTG saw, on a sine at the woofer's limits; music stays far below. Assumed: the
-  core material unchanged since MTG's test.
+  That is reasoned, not measured: nobody publishes a test of these two coils. Within the test-tone ceiling both stay
+  under the 0.5 % distortion that MTG saw, scaled the same way (L1 4.15 A against 4.72 A, Lz 2.91 A against
+  3.18 A); at the amplifier's full 41.2 V, above the ceiling, L1 would pass it (5.38 A) and Lz come just under it
+  (3.16 A). Music stays far below. Assumed: the core material unchanged since MTG's test.
 - **Big parts:** one part per position, the largest the 560 uF electrolytic (22 x 44 mm). Iron core is fine for the
   woofer's coils. The coax coils are air core, 0.7-1.0 mm wire.
 - **Polarity:** the mid and the tweeter are both wired reversed. Then the woofer and the mid are 13 degrees apart at
@@ -267,7 +318,17 @@ overall level may sit up to 4 dB under the woofer's own level, never above it: t
   SICA's files don't carry (section 6).
 - **Load:** the impedance dips to 3.0 ohm at 27 Hz, just below the box's 29.6 Hz tuning (3.07 ohm with the stocked
   parts; chart 15). The owner's decision (2026-12-24): keep the 4 ohm woofer, use an amplifier rated into 2 ohm, and
-  in the refit after measuring hold the compensation network to about 4 ohm.
+  in the refit after measuring hold the compensation network to about 4 ohm. The owner's amplifier (named 2026-12-26),
+  an Audiophonics LPA-S400ET with two Purifi 1ET400A modules, is rated 227 W into 8 ohm, 425 W into 4 ohm and 450 W
+  into 2 ohm: 41.2 V rms, and 15 A rms at its 2 ohm rating, which holds that voltage down to 2.75 ohm. So its current
+  does not bind: at full voltage it would give 13.7 A into the speaker's lowest 3.0 ohm (13.4 A into the stocked
+  parts' 3.07), and within the test-tone ceiling the speaker draws at most 4.3 A (4.19 A with the stocked parts, at
+  62 Hz). **Test tones and sweeps stay under 15.5 V, a 60 W sine into 4 ohm:** the amplifier could give 41.2 V, so
+  its volume is what keeps a steady tone under the ceiling. At the LPA-S400ET's lowest gain setting (20 dB) a 2 V
+  source at full scale gives about 20 V as a steady tone (100 W into 4 ohm), so for test tones the volume's top end
+  sits about 2 dB over the ceiling: keep them below the top. Music, whose average is far below its peaks, stays well
+  under. A signal of 6 dB crest factor the amplifier clips at 29.15 V rms (212.5 W into 4 ohm), well over the
+  speaker's 120 W rating (Power rating, below).
 
 Since 2026-12-23 only the owner's woofer is fitted. The part values are in `analysis/sound_design.json`.
 
@@ -275,23 +336,104 @@ Since 2026-12-23 only the owner's woofer is fitted. The part values are in `anal
 listening window, free field: full space in the deep bass, where the box's front is small against the wavelength, so
 5.7 dB under the half-space figures of section 2 by the box's simulated step, 5.9 by the one-pole step used before
 the refit; a speaker against a wall gets most of that back): the woofer's and radiators' travel and the woofer's rated 60 W (IEC, on its rated 4 ohm), the
-mid's travel (SICA's Xmax, at 10 % distortion; uncertain by about 2 dB, section 6) and its rated 120 W (AES, on its
-lowest impedance, 6.45 ohm). SICA gives no rating for the tweeter, so it is not limited here: above the mid/tweeter
-crossover the curve is the mid's limit only (shaded in chart 17).
+mid's travel (SICA's Xmax, at 10 % distortion; uncertain by about 2 dB, section 6), the coax's rated power, and the
+ceiling for test tones and sweeps.
+
+- **The coax's 120 W is for the whole driver,** cone and tweeter together (the owner, 2026-12-26; SICA's sheet:
+  "Rated Power AES 120 W", 2 h of pink noise, 6 dB crest factor, in free air, the power on the rated Zmin; continuous
+  program 240 W). On the cone section's lowest impedance above resonance, 6.45 ohm, that is a test voltage of
+  27.8 V rms. **SICA states neither the test's band nor how the power splits between the two sections, so the split
+  here is the model's estimate:** pink noise from 20 Hz to 20 kHz, the tweeter behind SICA's minimum filter (a
+  2nd-order high-pass at 3.0 kHz, SICA's "12 dB/oct or higher order", taken as Butterworth), the cone behind the
+  matching low-pass. That gives the cone 72.5 % of the power, 23.7 V rms on its own terminals, and the tweeter 27.5 %,
+  14.6 V rms on its own (`sound_design.coax_volts`). Until 2026-12-26 the model read the 120 W as the cone's alone
+  (27.8 V: its limit is now 1.4 dB lower) and left the tweeter unlimited. The split rests on the assumed band
+  (section 6). Within the test-tone ceiling neither share is reached: they bind only above it (chart 17, dotted).
+  Under pink noise they are the last of the heat limits reached (Power rating, below).
+- **The ceiling for test tones and sweeps, a 60 W sine into 4 ohm** (15.5 V rms at the amplifier; the owner's choice
+  of 2026-12-26: "I don't listen loud, so we can indicate a power limit of our choosing"): the woofer's own rated
+  power; there every
+  crossover part is inside its rating with margin under a steady sine (`analysis/parts_bom.json`: Rz 27.9 of 50 W,
+  Rm 9.2 of 20, Rt 17.0 of 20; the iron coils' margins 1.53 and 1.47). At 70 W Rt would take 19.9 W, and it passes
+  20 W from 70.5 W (`test_the_rating_leaves_margin`). The owner's amplifier, the
+  Audiophonics LPA-S400ET, could give 41.2 V (425 W into 4 ohm); its current would hold that into loads down to
+  2.75 ohm (Load, above).
 
 ![loudness](../analysis/charts/17_max_level.png)
 
 | Hz | 25 | 30 | 40 | 50 | 63 | 80 | 100 | 150 |
 |---|---|---|---|---|---|---|---|---|
-| Loudest sine, dB at 1 m | 83.6 | 93.6 | 94.9 | 96.6 | 99.6 | 101.1 | 101.8 | 106.2 |
-| First limit | woofer travel | radiator travel | woofer travel | woofer travel | woofer travel | woofer power | woofer power | woofer power |
-| Amplifier, V rms | 6.9 | 12.4 | 9.9 | 11.9 | 16.5 | 18.8 | 21.2 | 32.8 |
+| Loudest sine, dB at 1 m | 83.6 | 93.6 | 94.9 | 96.6 | 99.0 | 99.4 | 99.0 | 99.7 |
+| First limit | woofer travel | radiator travel | woofer travel | woofer travel | test-tone ceiling | test-tone ceiling | test-tone ceiling | test-tone ceiling |
+| Amplifier, V rms | 6.9 | 12.4 | 9.9 | 11.9 | 15.5 | 15.5 | 15.5 | 15.5 |
 
-Below 63 Hz travel sets the limit (the radiators' near 30 Hz, the woofer's elsewhere); from 80 Hz the woofer's rated
-power does. From about 130 Hz a 200 W amplifier (28 V into 4 ohm) clips before the woofer or the mid reaches its
-limit (so at 150 Hz the table's 32.8 V is out of its reach). The tweeter is not checked: SICA publishes no rating for it, and the owner does not expect SICA to answer. Music carries far less power at the top than a sine. At 3 m the levels are 9.5 dB
-lower in free field. (Corrected 2026-12-23: the travel limits no longer include the woofer's level correction, which
-had put them 0.6 dB high.)
+From 61 Hz up the first limit is the test-tone ceiling everywhere, 15.5 V at the amplifier:
+
+| Hz | 220 | 300 | 500 | 1k | 2k | 3k | 4k |
+|---|---|---|---|---|---|---|---|
+| Loudest sine, dB at 1 m | 99.3 | 99.4 | 100.4 | 97.5 | 100.1 | 98.5 | 99.0 |
+
+| Hz | 5k | 6.3k | 8k | 10k | 12.5k | 16k | 20k |
+|---|---|---|---|---|---|---|---|
+| Loudest sine, dB at 1 m | 99.3 | 98.3 | 101.2 | 98.5 | 99.8 | 101.3 | 101.0 |
+
+Below about 60 Hz travel sets the limit (the radiators' near 30 Hz, the woofer's elsewhere); from 61 Hz the
+test-tone ceiling does: 97.3-101.8 dB up to 20 kHz, the lowest at 1.1 kHz in the head's dip (98.0-102.2 dB from
+300 Hz to 16 kHz with the stocked parts, which play 0.6 dB louder: `test_the_rating_leaves_margin`). Above the ceiling
+(chart 17, dotted; `at_amplifier_full` in `analysis/sound_design.json`) the drivers' limits and the amplifier's
+41.2 V would allow 106-110 dB from 0.2 to 5.8 kHz and 102-107 dB above, the coax's shares binding from 0.7 kHz; but
+there the 20 W resistors pass their rating. Music carries far less power at the top than a sine. At 3 m the levels
+are 9.5 dB lower in free field. (Corrected 2026-12-23: the travel limits no longer include the woofer's level
+correction, which had put them 0.6 dB high.)
+
+**Power rating: how the crossover shares the power** (`power_rating` in `analysis/parts_bom.json`, from
+`parts_round.power_rating`). **The speaker is rated 120 W into 4 ohm**, the owner's decision (2026-12-26: "decided:
+max rated watts: 120"). The signal is the one SICA rates the coax with, its "Rated Power AES" (the AES2 pink-noise
+method; SICA's sheet gives the 6 dB crest factor): pink noise, equal power per octave from 20 Hz to 20 kHz, with a
+6 dB crest factor (peaks twice the rms), at the amplifier; watts on the 4 ohm nominal. How the stocked crossover shares
+that power out sets the most the parts allow (the owner: "for the power rating you need to consider the distribution
+of wattage as per the power limits imposed by crossover"): each driver's voltage and each resistor's heat against its
+own rating, and the radiators' peak travel against their published mechanical limit (SB's Xmech, ±11 mm, from
+`datasheets/passive_radiators.json`; the full limit, not the 80 % the bass study counts as usable). The first one
+reached is the radiators' Xmech, at 218 W (29.5 V): the parts allow 210 W, 1.75 times the rating. At 120 W (21.9 V
+rms):
+
+| Part | Takes | Its rating |
+|---|---|---|
+| Radiators, peak travel | 8.17 mm | usable 8.8 mm (80 % of Xmech); Xmech 11 mm (mechanical) |
+| Woofer | 10.8 V (29.2 W on 4 ohm) | 60 W on 4 ohm (15.5 V) |
+| Coax mid | 9.16 V | its share of SICA's 120 W: 23.7 V |
+| Coax tweeter | 6.21 V | its share: 14.6 V |
+| The coax as a whole | 19 W on its 6.45 ohm Zmin | 120 W (AES) |
+| Rz (compensation) | 9.2 W | 50 W |
+| Rm (mid) | 5.4 W | 20 W |
+| Rt (tweeter) | 7.1 W | 20 W |
+| L1, peak current | 6.10 A | 9.00 A peak (no saturation, scaled; section 4, iron-core coils) |
+| Lz, peak current | 3.35 A | 6.06 A peak |
+
+At 120 W the radiators stay inside their usable travel too. Above it the limits come in this order (watts of pink
+noise into 4 ohm): the radiators' Xmech at 218 W, the woofer's 60 W at 246 W, Rt at 339 W, Rm at 442 W, Rz at 650 W,
+the tweeter's share at 662 W, the mid's at 803 W. L1's peaks reach its no-saturation bound at 262 W and Lz's at
+394 W; those bounds are reasoned (section 4), so the coils are reported beside the limits, not among them. **The
+woofer's mechanical limit is not published:** SB gives its linear coil travel, 13 mm peak to peak (its Xmax, 6.5 mm),
+and nothing beyond. At 120 W, with the noise reaching down to 20 Hz, the woofer swings 10.5 mm at its peaks, 1.6
+times its Xmax. Short of the mechanical limits, travel shows first as distortion, not heat: with the noise reaching
+down to 20 Hz the woofer passes its Xmax from 46 W (13.6 V) and the radiators their usable 8.8 mm from 139 W; with the
+noise from 30 Hz, from 112 W (21.1 V) and 762 W.
+
+Assumed, and what moves it:
+- SICA states no band for its test; 20 Hz to 20 kHz is taken, as for the coax's split. With the noise from 30 Hz the
+  radiators move far less, and the woofer's heat and the tweeter's resistor tie as the first limit, at 319.2 and
+  319.5 W (the band's edges interpolated).
+- Peaks are taken as twice the rms, the 6 dB crest factor at the amplifier. After the box's and the coil branches'
+  filtering the peaks are likely higher than that, so the travel figures and the coils' peak margins are probably
+  optimistic (reasoned, not measured).
+- The watts are stated on the 4 ohm nominal (V^2 / 4 ohm, as IEC 60268-5 states rated noise power on the rated
+  impedance). The real power drawn is about half, 59 W at the rating: the load sits above 4 ohm over most of the band
+  (chart 15).
+- The owner's amplifier gives 41.2 V rms as a sine, 58.3 V at its peaks; a 6 dB-crest signal reaches those peaks at
+  29.15 V rms, 212.5 W on this basis: well over the 120 W rating, and just under the parts' first limit (218 W).
+- Each resistor's rating is its catalogue watts (Rz's only on its heat sink, section 4).
 
 ## 4a. The coax: SICA 5.5 C 1.5 CP
 
@@ -433,6 +575,12 @@ starts at the cone's line, and the front rolls back from r 90 (below, "In the he
 - **The mid's travel:** from SICA's T/S values, while its level is SICA's measurement. The two differ by -2.3 to
   +2.4 dB from 150 Hz to 1 kHz (mostly SICA's test baffle below 300 Hz), with no single offset, so the mid's travel and
   its travel limit are uncertain by about 2 dB.
+- **The coax's power split:** SICA's 120 W (AES) is for the whole coax (the owner, 2026-12-26), and SICA states
+  neither the test's band nor the split between the mid and the tweeter. The model's split (section 4, Loudness)
+  takes pink noise from 20 Hz to 20 kHz through SICA's minimum 3 kHz filter, 2nd order. The band moves it: from
+  100 Hz up the tweeter would get 16.6 V rms (0.358 of the power) and the mid 22.3 V; up to 10 kHz only, the tweeter
+  12.3 V (0.194) and the mid 25.0 V. Nothing in SICA's sheet settles it. Neither share is reached within the 60 W
+  test-tone ceiling, nor under pink noise below 662 W, well above the speaker's 120 W rating.
 - **SB's measured unit was new:** its impedance file shows Fs 33.6 Hz and Qes 0.60 (the sheet's broken-in values:
   23 Hz and 0.35), and 0.35 ohm more resistance, most likely the test leads. The model keeps the sheet's T/S values
   and takes only the voice coil's behaviour from the file (`analysis/sb23cacs45_4/SOURCES.md`).
@@ -473,7 +621,7 @@ headroom at 30 Hz, at full power.
 - **Three faults in my first refit, found by an independent review (2026-12-23) and fixed:** the bass target carried
   the voice coil's loss (`test_bass_shape_leaves_out_the_voice_coil`); the cone's travel and the travel limits carried
   the level correction (sections 1, 2 and 4); and "no part reaches its limit" above 150 Hz overlooked the tweeter,
-  which is not modelled.
+  which was not modelled then. (Since 2026-12-26 it is limited: its share of SICA's 120 W, section 4.)
 - **SB's files** (2026-12-23): the measured unit was new, and its response ripples below 500 Hz where its impedance
   does not (section 6).
 
@@ -492,14 +640,14 @@ headroom at 30 Hz, at full power.
   tolerance spread, stresses and price. The catalogue is quint-store's crossover range (prices of 2026-12-24, VAT
   included), with sizes and coil resistances from the Jantzen lists linked from its pages.
 - `box/`: the MDF box (`box_layout.py`, drawings, `build_box.py` for the whole-speaker model) and the printed
-  crossover boards (`board_layout.py`, `build_board.py`).
+  crossover board (`board_layout.py`, `build_board.py`, `board_wiring.py`).
 - `analysis/head_bem.py` (+ `head_bem/head_bem.json`): the head and the box by the boundary-element method;
   `analysis/smoothness.py` (+ `head_bem/q_bar.json`, `head_bem/q_check.json`): the smoothness score and the check of the
   built head against the study's bar; `analysis/head_gain.py` (+ `head_gain.json`): the gains for the crossover model.
 - Charts: `analysis/charts/11_bass.png`, `12_travel.png`, `13_response.png`, `14_directivity.png`,
   `15_impedance.png`, `16_coax_mid.png`, `17_max_level.png`, `18_crossover.png`, `19_stocked_parts.png` (the refit
   of 2026-12-25, with the Q head), `20_head_gain.png` (the Q head, 2026-12-25).
-- Tests: `python -m pytest analysis/tests` (61 pass; 2 known SICA mismatches marked as expected to fail).
+- Tests: `python -m pytest analysis/tests` (71 pass; 2 known SICA mismatches marked as expected to fail).
 
 Prior art checked:
 - the owner's `loudspeaker-sim`: Small's radiator model, used as a cross-check;

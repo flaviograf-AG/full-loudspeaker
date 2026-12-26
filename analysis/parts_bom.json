@@ -841,57 +841,194 @@
    "v_max": 1.7
   },
   "_total": {
-   "p_pink10_w": 4.92,
+   "p_pink10_w": 4.93,
    "basis": "sine of 20 V rms at the amplifier; pink noise of 10 W into 4 ohm (20 Hz-20 kHz)"
   }
  },
  "iron_coils": {
   "L1": {
    "mh": 6.8,
-   "i_max_a": 5.02,
-   "i_max_peak_a": 7.1,
-   "at_hz": 137,
-   "amp_volts": 28.1,
-   "limit": "woofer power (60 W on 4 ohm)",
+   "i_max_a": 4.15,
+   "i_max_peak_a": 5.87,
+   "at_hz": 62,
+   "amp_volts": 15.5,
+   "limit": "test-tone ceiling (60 W into 4 ohm, sine: 15.5 V)",
    "i_max_below_60hz_a": 3.97,
    "i_no_saturation_a": 6.37,
    "i_thd05_a": 4.72,
-   "margin": 1.27
+   "margin": 1.53
   },
   "Lz": {
    "mh": 15.0,
-   "i_max_a": 3.16,
-   "i_max_peak_a": 4.47,
-   "at_hz": 69,
-   "amp_volts": 18.9,
-   "limit": "woofer travel (Xmax 6.5 mm)",
+   "i_max_a": 2.91,
+   "i_max_peak_a": 4.12,
+   "at_hz": 62,
+   "amp_volts": 15.5,
+   "limit": "test-tone ceiling (60 W into 4 ohm, sine: 15.5 V)",
    "i_max_below_60hz_a": 2.83,
    "i_no_saturation_a": 4.29,
    "i_thd05_a": 3.18,
-   "margin": 1.36
+   "margin": 1.47
   },
-  "_basis": "sine at each frequency, held to the first driver limit and to a 200 W amplifier; A rms unless peak. i_no_saturation_a and i_thd05_a: Jantzen P-core 1.0 mH 15 AWG (https://www.mtg-designs.com/tips-tricks-tests/inductor-testing) scaled by sqrt(1.0 mH / L): a lower bound if the larger core (0.325 kg of iron against 0.252) saturates no sooner (parts_round.IRON_TEST)"
+  "_basis": "sine at each frequency, held to the first driver limit and to the ceiling for test tones and sweeps, 60 W into 4 ohm as a sine (15.5 V rms at the amplifier; the owner's amplifier could give 41.2 V); A rms unless peak. i_no_saturation_a and i_thd05_a: Jantzen P-core 1.0 mH 15 AWG (https://www.mtg-designs.com/tips-tricks-tests/inductor-testing) scaled by sqrt(1.0 mH / L): a lower bound if the larger core (0.325 kg of iron against 0.252) saturates no sooner (parts_round.IRON_TEST)"
  },
  "resistors": {
   "Rz": {
-   "p_max_w": 32.9,
-   "at_hz": 69,
-   "limit": "woofer travel (Xmax 6.5 mm)",
+   "p_max_w": 27.9,
+   "at_hz": 62,
+   "limit": "test-tone ceiling (60 W into 4 ohm, sine: 15.5 V)",
    "rated_w": 50
   },
   "Rm": {
-   "p_max_w": 30.6,
+   "p_max_w": 9.2,
    "at_hz": 562,
-   "limit": "amplifier (200 W into 4 ohm)",
+   "limit": "test-tone ceiling (60 W into 4 ohm, sine: 15.5 V)",
    "rated_w": 20
   },
   "Rt": {
-   "p_max_w": 56.8,
+   "p_max_w": 17.0,
    "at_hz": 10434,
-   "limit": "amplifier (200 W into 4 ohm)",
+   "limit": "test-tone ceiling (60 W into 4 ohm, sine: 15.5 V)",
    "rated_w": 20
   },
-  "_basis": "sine at each frequency, held to the first driver limit and to a 200 W amplifier"
+  "_basis": "sine at each frequency, held to the first driver limit and to the ceiling for test tones and sweeps, 60 W into 4 ohm as a sine (15.5 V rms at the amplifier; the owner's amplifier could give 41.2 V)"
+ },
+ "power_rating": {
+  "definition": "pink noise, equal power per octave over 20 Hz-20 kHz, with a 6 dB crest factor (peaks twice the rms), at the amplifier, as SICA rates the coax (SICA's \"Rated Power AES\", Z002810.pdf page 1: pink noise, 6 dB crest factor, power on the rated Zmin; SICA states no band); watts as V^2 on the 4 ohm nominal (IEC 60268-5: rated noise power on the rated impedance). The stocked crossover shares it out; each driver's terminal voltage and each resistor's heat against its own rating, and the radiators' peak travel against their published mechanical limit; the first reached, rounded down to 10 W, is the most the parts allow. The rating is the owner's, under it (2026-12-26: \"decided: max rated watts: 120\")",
+  "rated_w_4ohm": 120,
+  "rated_volts": 21.91,
+  "rated_by": "the owner, 2026-12-26: \"decided: max rated watts: 120\"",
+  "parts_allow_w_4ohm": 210,
+  "margin": 1.75,
+  "inside": true,
+  "first_limit": "radiators",
+  "first_limit_w_4ohm": 217.7,
+  "limits": {
+   "radiators": {
+    "limit": "Xmech 11 mm one way (SB), peak travel",
+    "kind": "mechanical",
+    "volts": 29.5,
+    "w_4ohm": 218.0
+   },
+   "woofer": {
+    "limit": "60 W on 4 ohm: 15.5 V",
+    "kind": "heat",
+    "volts": 31.4,
+    "w_4ohm": 246.0
+   },
+   "Rt": {
+    "limit": "20 W",
+    "kind": "heat",
+    "volts": 36.8,
+    "w_4ohm": 339.0
+   },
+   "Rm": {
+    "limit": "20 W",
+    "kind": "heat",
+    "volts": 42.1,
+    "w_4ohm": 442.0
+   },
+   "Rz": {
+    "limit": "50 W",
+    "kind": "heat",
+    "volts": 51.0,
+    "w_4ohm": 650.0
+   },
+   "tweeter": {
+    "limit": "share of SICA's 120 W: 14.6 V",
+    "kind": "heat",
+    "volts": 51.5,
+    "w_4ohm": 662.0
+   },
+   "mid": {
+    "limit": "share of SICA's 120 W: 23.7 V",
+    "kind": "heat",
+    "volts": 56.7,
+    "w_4ohm": 803.0
+   }
+  },
+  "at_rating": {
+   "woofer": {
+    "volts": 10.81,
+    "w_4ohm": 29.2,
+    "limit_w": 60.0
+   },
+   "mid": {
+    "volts": 9.16,
+    "limit_volts": 23.7
+   },
+   "tweeter": {
+    "volts": 6.21,
+    "limit_volts": 14.6
+   },
+   "coax_w_on_zmin": 19.0,
+   "coax_zmin_ohm": 6.45,
+   "radiators": {
+    "peak_mm": 8.17,
+    "usable_mm": 8.8,
+    "xmech_mm": 11
+   },
+   "Rz": {
+    "w": 9.2,
+    "rated_w": 50
+   },
+   "Rm": {
+    "w": 5.4,
+    "rated_w": 20
+   },
+   "Rt": {
+    "w": 7.1,
+    "rated_w": 20
+   }
+  },
+  "coils_at_rating": {
+   "L1": {
+    "i_rms_a": 3.05,
+    "i_peak_a": 6.1,
+    "i_no_saturation_peak_a": 9.0,
+    "reached_at_w_4ohm": 262.0
+   },
+   "Lz": {
+    "i_rms_a": 1.67,
+    "i_peak_a": 3.35,
+    "i_no_saturation_peak_a": 6.06,
+    "reached_at_w_4ohm": 394.0
+   }
+  },
+  "real_power_w": 59.0,
+  "travel": {
+   "from_20hz": {
+    "woofer_xmax_volts": 13.6,
+    "woofer_xmax_w_4ohm": 46.0,
+    "radiator_usable_volts": 23.6,
+    "radiator_usable_w_4ohm": 139.0
+   },
+   "from_30hz": {
+    "woofer_xmax_volts": 21.1,
+    "woofer_xmax_w_4ohm": 112.0,
+    "radiator_usable_volts": 55.2,
+    "radiator_usable_w_4ohm": 762.0
+   },
+   "woofer_at_rating": {
+    "peak_mm": 10.5,
+    "xmax_mm": 6.5,
+    "xmech": "not published: SB gives the linear coil travel, 13 mm p-p (its Xmax), and no mechanical limit"
+   },
+   "note": "band-limited pink noise of the same rms, its peaks twice the rms: the amplifier voltage and watts at which the woofer reaches its Xmax and the radiators their usable travel (80 % of Xmech, the bass study's margin): distortion, not heat. The radiators' Xmech itself is a limit on what the parts allow (limits); the woofer's peak travel at the rating, noise from 20 Hz, is woofer_at_rating"
+  },
+  "from_30hz": {
+   "first_limit": "woofer",
+   "first_limit_w_4ohm": 319.2,
+   "second_limit": "Rt",
+   "second_limit_w_4ohm": 319.5,
+   "note": "the same limits with the noise from 30 Hz"
+  },
+  "peaks_note": "peaks taken as twice the rms, the 6 dB crest factor at the amplifier; after the box's and the coil branches' filtering the peaks are likely higher, so the travel figures and the coils' peak margins are probably optimistic (reasoned, not measured)",
+  "amplifier_clips": {
+   "volts": 29.15,
+   "w_4ohm": 212.5,
+   "note": "Audiophonics LPA-S400ET: 41.2 V rms sine, so 58.3 V peak; a 6 dB-crest signal reaches that peak at 29.15 V rms"
+  }
  },
  "parts_count": 14,
  "parts_volume_l": 0.488,

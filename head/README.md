@@ -2,13 +2,13 @@
 
 The mid/tweeter head of a **passive 3-way speaker with passive radiators** (the project's plan:
 `../passive_3_way_speaker_build_plan.md`). A SICA 5.5 C 1.5 CP coax sits in a sealed, printed bubble behind the **Q
-front**: a flat ring round the driver that rolls back on a circular arc to four rounded petals, 180 mm from the axis at
-the tips (left, up, right and down) and 135 mm in the gaps between them (on the diagonals, over the front studs). The
-head rests on the MDF box that holds the SB23 woofer, the two side-firing SB20PFCR-00 passive radiators and the
-crossover; its lower part is cut flush with the box, whose two upper front corners are cut at 45°. **Nothing here is a
-transmission line.** Only the scripts that build and check the head come from the earlier transmission-line project
-(TL v2, `printed-transmission-line-speaker` at commit `7afe734`); the flower front it also supplied was replaced by Q
-(2026-12-24).
+front**: a flat ring round the driver that rolls back on a circular arc to three rounded petals, 180 mm from the axis at
+the tips (left, up and right; the fourth, pointing down, is cut off flush with the box) and 135 mm in the gaps between
+them (on the diagonals, over the front studs). The head rests on the MDF box that holds the SB23 woofer, the two
+side-firing SB20PFCR-00 passive radiators and the crossover; its lower part is cut flush with the box, whose two upper
+front corners are cut at 45°. **Nothing here is a transmission line.** Only the scripts that build and check the head
+come from the earlier transmission-line project (TL v2, `printed-transmission-line-speaker` at commit `7afe734`); the
+flower front it also supplied was replaced by Q (2026-12-24).
 
 > **Built to the Q design (2026-12-24, amended 2026-12-25). Its simulation passed: side 1.03, up 1.03, down 1.41
 > against the bar's 1.10, 1.03 and 1.52 (see "Head simulation"). Before printing: the owner's measurements (cable, cone
@@ -42,7 +42,7 @@ refitted to the Q head on 2026-12-25, on the makers' measured driver files, with
 
 | File | What it is |
 |---|---|
-| `CH_Head.stl` | the Q front (the flat ring round the driver, rolled back to the four petals) with the four protector magnets' closed pockets (the magnets go in at a pause in the print), the driver seat, the bubble's front part with the wool holder (it also braces the bubble), the 8 mm base plate with the four feet (a round hole front left, a cross slot front right, slots at the rear), the seven gel pads' pockets and the name GRAF cut into its top beside the bubble on each side (Times New Roman, 0.5 mm deep, read from that side), the faces that follow the box's corner cuts, a scoop in the bubble's side over each front foot, the two cable bosses on the lower flanks with W (woofer, left) and T (tweeter, right) cut into the bubble beside them, and the socket the tail fits into. Printed nose up on its seam face, with no supports. The file also holds the ribs' snap-off support inside the socket (orange in `renders/39_rib_support_section.png` and `40_rib_support_from_behind.png`): take it out after printing (see Printing) |
+| `CH_Head.stl` | the Q front (the flat ring round the driver, rolled back to the three petals) with the four protector magnets' closed pockets (the magnets go in at a pause in the print), the driver seat, the bubble's front part with the wool holder (it also braces the bubble), the 8 mm base plate with the four feet (a round hole front left, a cross slot front right, slots at the rear), the seven gel pads' pockets and the name GRAF cut into its top beside the bubble on each side (Times New Roman, 0.5 mm deep, read from that side), the faces that follow the box's corner cuts, a scoop in the bubble's side over each front foot, the two cable bosses on the lower flanks with W (woofer, left) and T (tweeter, right) cut into the bubble beside them, and the socket the tail fits into. Printed nose up on its seam face, with no supports. The file also holds the ribs' snap-off support inside the socket (orange in `renders/39_rib_support_section.png` and `40_rib_support_from_behind.png`): take it out after printing (see Printing) |
 | `CH_Tail.stl` | the bubble's tail, carrying the taper to a rounded tip (the end of a Ø40 ball). Its spigot carries the O-ring and six bosses with threaded inserts for the seam screws: the seat's type, self-tapping, M4 inside and M6 outside, in Ø5 × 14 holes. Printed tip up on the spigot's front end; supports only under its seam face, outside the part |
 | `CH_Ring.stl` | the ring that covers the coax's six screws |
 | `CH_Guard.stl`, `CH_GuardPlugs.stl` | the coax's X protector, held by four magnets printed into the head; a magnet in each foot, and the plugs close the feet behind them |
@@ -87,8 +87,10 @@ refitted to the Q head on 2026-12-25, on the makers' measured driver files, with
    guide lies lip down, its letters read from behind the speaker; the inside one is the same part turned over, lip up
    against the panel's underside (fit it before the top panel is closed, or reach it through the woofer's hole). Thread
    the cords through both, glue or silicone both lips to the MDF (the cords centre each guide over the hole) and fill
-   each guide's pocket with butyl putty round the cords: that seals the box's air at the hole.
-   `renders/38_cable_guide_from_above.png` shows the top one.
+   each guide's pocket with butyl putty round the cords: that seals the box's air at the hole. Leave 0.85 m of each
+   cord inside the box, measured from the top's outer face: inside, the cords run down the back wall through both
+   braces' Ø16 wire holes to the crossover board on the floor of the bottom compartment (`docs/box-build.md`,
+   sections 10.1 and 11). `renders/38_cable_guide_from_above.png` shows the top one.
 2. **Pads, with the head still off the box.** (The head's four magnets went in during its print: see "The magnets: one
    pause in the head's print".) Put the seven gel pads in their 1 mm pockets in the head's floor: the bean across the
    front edge, straight side forward (it lies over the baffle); an oval at each front corner, turned along the corner

@@ -1,24 +1,27 @@
-"""board_layout.py - the two printed crossover boards: where each stocked part sits, its outline and its value recessed
-into the board, the cable-tie slots, the wire holes, the feet; and the checks (parts apart, coils apart or at right
-angles, feet reachable, the boards where box_layout.py puts them). Pure Python: build_board.py (Blender) makes the
-solids from box/board_layout.json, which this writes, with box/drawings/B09_boards.png.
+"""board_layout.py - the printed crossover board: where each stocked part sits, its outline and its value recessed into
+the board, the cable-tie slots, the wire holes, the feet; and the checks (parts apart, coils apart or at right angles
+and clear of Rz's plate, feet reachable, the board where box_layout.py puts it). Pure Python: build_board.py (Blender)
+makes the solid from box/board_layout.json, which this writes, with box/drawings/B09_boards.png.
 
 Owner (2026-12-23): "design a 3d printed crossover board with embossed component spec and shape indication and with feet
 connected to the enclosure board with antivibration screw-through pads" (M3 x 6.6 grommets); "not raised on the surface
 but embossed under the surface". The parts: analysis/parts_bom.json (stocked values, sizes from the shops' pages).
 
-Rulings (mine; docs/superpowers/plans/2026-12-23-box-and-crossover-board.md): two boards, not one: the woofer's network (board W) and the coax's
-(board C), each passes the woofer's Ø205 cut-out with its parts on (service), the woofer's heavy iron coils away from the
-coax's air coils. Both on the back panel's inner face above the upper brace, C above W, installed before the top goes
-on. Coils: any two closer than 100 mm (centres) have their axes at right angles and 15 mm between their bodies
-(Gravesen, coils.htm: no change at 10 cm; stacked coils +15 % / -10 %); 50 mm from the aluminium heat sink plate (same
-source: a cored coil beside aluminium lost 14.5 %). The 50 W resistor is not on a board: it is on that plate.
-The boards print face down (markings on the bed: crisp, no supports); feet and ribs rise from the back.
+One board since 2026-12-26 (docs/superpowers/specs/2026-12-26-crossover-on-the-floor-design.md, 5.2; until then two, the
+woofer's W and the coax's C, on the back panel above the upper brace): board X, face up on the floor of the bottom
+compartment, solder side down, on six feet (four on the corner blocks, two on the floor), put in through the right side
+while it is off. Coils (spec 5.2: placed by hand, turned before anything else; the outline, Rz's plate and the coupling
+rule are hard limits): any two closer than 100 mm (centres) have their axes at right angles and 15 mm between their
+bodies (Gravesen, coils.htm: no change at 10 cm; stacked coils +15 % / -10 %); 50 mm from the aluminium plate that Rz,
+the 50 W resistor, sits on (same source: a cored coil beside aluminium lost 14.5 %), in 3D: the plate stands on the
+baffle in front of the board's front edge. The iron coils next to feet; the input and the drivers' holes at the back
+edge (the posts, and the wires that come down at x 0), Rz's pair at the front edge.
+The board prints face down (markings on the bed: crisp, no supports); feet and rim rise from the back.
 Text: DejaVu Sans Bold (shipped with matplotlib; Bitstream Vera licence, which allows its use in made things), drawn
 by matplotlib's TextPath and turned into outlines with shapely.
 
-Coordinates on a board: u from its left edge as seen from the front of the box (from inside, looking at the back
-panel), v from its bottom edge, z off its face (towards the baffle).
+Coordinates on the board: u from its left edge (x0 in box coordinates, the left seen from the front) across, v from its
+front edge (y0, towards the baffle) towards the back, z up off its face (to_box).
 
 Prior art checked: printed crossover plates on Printables / MakerWorld (zip-tie posts, 3 mm screws) and diyAudio threads
 (zip ties, PETG near heat), from the parts research; the Hershey stroke fonts (would need a download); KiCad (a printed
@@ -47,8 +50,8 @@ BOM = json.load(open(os.path.join(HERE, '..', 'analysis', 'parts_bom.json'), enc
 FONT = FontProperties(family='DejaVu Sans', weight='bold')
 
 PLATE_T = 4.0                 # the board
-RIM_W, RIM_H = 3.0, 8.0       # a rim round the edge, under it (towards the MDF): it hangs on a wall, so its weight
-#                               bends it in its own plane, and the rim is enough (no middle rib, which would cross holes)
+RIM_W, RIM_H = 3.0, 8.0       # a rim round the edge, under it: it stiffens the board between its six feet (no middle
+#                               rib, which would cross holes; the two feet at mid-length keep it from sagging)
 MARK_DEPTH = 0.6              # outlines and text, cut into the face
 GROOVE_W, GROOVE_GAP = 1.0, 0.5   # an outline: a groove 1 mm wide, 0.5 mm outside the part
 TEXT_SIZE, TEXT_SMALL = 6.0, 5.0  # font size (cap height 4.4 / 3.6 mm, strokes 1.05 / 0.87 mm)
@@ -57,62 +60,57 @@ LEAD_D = 2.5                  # lead holes
 SLOT = (4.5, 2.0)             # cable-tie slots: ties up to 3.6 mm wide
 SLOT_OUT = 3.0                # a slot's centre this far outside the part
 WIRE_D = 4.5                  # holes for the wires that leave the board: the coax cords pass the cable guide at up to 4.18 mm
+LABEL_OFF = 7.0               # a wire hole's label, this far from it towards the board's middle
 COIL_FAR, COIL_GAP, ALU_GAP = 100.0, 15.0, 50.0
 FOOT_KEEP = 8.0               # no part within this of a foot's axis: the screwdriver goes straight down to it
 EDGE = 3.0                    # parts this far inside the board's edge
 
 # where each part sits. Coils by hand (their spacing and axes matter): board, axis ('n' normal to the board: a flat
-# coil; 'u' / 'v' along the board), centre (u, v). The other parts: ('auto', board, anchor (u, v)): placed largest first
-# at the free spot nearest the anchor, along u or v, its outline, slots, lead holes and text clear of everything placed.
+# coil, its axis up; 'u' across; 'v' front to back), centre (u, v). The other parts: ('auto', board, anchor (u, v)):
+# placed largest first at the free spot nearest the anchor, along u or v, its outline, slots, lead holes and text clear
+# of everything placed.
+# The coils (2026-12-26, spec 5.2): the woofer's iron ones flat down the left, each next to a foot (L1 48 from the back
+# left one, Lz 47 from the left one on the floor), 108 apart; the coax's air ones down the right, L2 flat at the front
+# (66 from Rz's plate, the nearest coil to it), L3 across, L4 front to back: the two pairs closer than COIL_FAR (L2-L3
+# 75, L3-L4 60) have their axes at right angles and 36 and 38 mm between their bodies. The tallest, the iron coils, 46.
 PLACE = {
-    'Lz':  ('W', 'u', (44.0, 52.0)),
-    'L1':  ('W', 'n', (166.0, 50.0)),
-    'C1':  ('auto', 'W', (95.0, 50.0)),
-    'Cz':  ('auto', 'W', (115.0, 40.0)),
-    'L2':  ('C', 'n', (45.0, 84.0)),
-    'L3':  ('C', 'u', (103.0, 90.0)),
-    'L4':  ('C', 'v', (165.0, 100.0)),
-    'C2':  ('auto', 'C', (45.0, 30.0)),
-    'Rm':  ('auto', 'C', (105.0, 35.0)),
-    'C3':  ('auto', 'C', (60.0, 15.0)),
-    'C5':  ('auto', 'C', (165.0, 62.0)),
-    'C4':  ('auto', 'C', (160.0, 35.0)),
-    'Rt':  ('auto', 'C', (165.0, 14.0)),
+    'Lz':  ('X', 'n', (43.0, 92.0)),
+    'L1':  ('X', 'n', (36.0, 200.0)),
+    'L2':  ('X', 'n', (165.0, 65.0)),
+    'L3':  ('X', 'u', (170.0, 140.0)),
+    'L4':  ('X', 'v', (165.0, 200.0)),
+    'C1':  ('auto', 'X', (80.0, 150.0)),
+    'Cz':  ('auto', 'X', (80.0, 45.0)),
+    'C2':  ('auto', 'X', (130.0, 100.0)),
+    'C3':  ('auto', 'X', (135.0, 160.0)),
+    'C4':  ('auto', 'X', (140.0, 190.0)),
+    'C5':  ('auto', 'X', (130.0, 215.0)),
+    'Rm':  ('auto', 'X', (105.0, 205.0)),
+    'Rt':  ('auto', 'X', (105.0, 185.0)),
 }
 AUTO_STEP = 2.0               # mm: the search grid
 AUTO_CLEAR = 1.0              # mm between whatever two parts take (outline groove, slots, holes, text)
-BOARDS = {n: dict(B.BOARDS[n], title_at=at) for n, at in (('W', (176.0, 98.0)), ('C', (105.0, 6.5)))}   # sizes: box_layout
-# wires that leave a board: (board, label, u, v); the label sits under the hole. Polarity (analysis/system.py, the fit):
-# woofer +1, mid and tweeter -1: the coax's two sections are wired reversed, their hot wires to the drivers' - terminals.
-# Board C's cord holes are labelled by the coax terminal each wire lands on (2026-12-25, for the wiring sheets): W the
-# cone (the head's cord pipe is marked W too), T the tweeter; the note says the reversal is meant.
-# The pairs' order along the edge (each pair side by side: one cord or two wires that run together), and which hole of a
-# pair: of all 48 arrangements, the one whose runs, routed with the clearances below (routes), break no rule, cross least,
-# then are shortest (scratch study of 2026-12-25, after the review: board W no crossing, 603 mm; board C 2 crossings,
-# 1259 mm, against 3 and 1219 mm for the shortest).
-WIRES = [
-    ('W', 'WOOF+', 30.0, 98.0), ('W', 'WOOF-', 57.0, 98.0), ('W', 'RZ', 86.0, 98.0), ('W', 'RZ', 114.0, 98.0),
-    ('W', 'IN-', 136.0, 98.0), ('W', 'IN+', 152.0, 98.0),
-    ('C', 'W+', 26.0, 136.0), ('C', 'W-', 44.0, 136.0), ('C', 'T+', 66.0, 136.0), ('C', 'T-', 82.0, 136.0),
-    ('C', 'IN-', 104.0, 136.0), ('C', 'IN+', 120.0, 136.0),
-]
-NOTES = {'C': ('REVERSED ON PURPOSE', (158.0, 136.0), 4.0)}      # text, centre, size
+BOARDS = {'X': dict(B.XBOARD, title_at=(52.0, 8.0))}                  # size and place: box_layout
 # The circuit (owner 2026-12-25: "how things should be connected ... and with which polarity in each part"): each solder
-# joint under a board and what meets there, a part's id (one of its two leads) or a wire hole's label. It is
-# analysis/system.py's networks_a ladder (tests/test_board.py checks it against that) with parts_bom.json's polarity
-# (1, -1, -1): the coax's hot sides (M3, T3) go to its - terminals, through the holes W- and T-.
+# joint under the board and what meets there, a part's id (one of its two leads) or a wire hole's label. It is
+# analysis/system.py's networks_a, its three ladders on one board (tests/test_board.py checks it against that): their
+# input nodes are one joint, 'in', and their grounds one, 'gnd'; parts_bom.json's polarity (1, -1, -1): the coax's hot
+# sides (M3, T3) go to its - terminals, through the holes W- and T-.
 JOINTS = {
-    'W': [('W-in', ('IN+', 'L1')), ('W-A', ('L1', 'C1', 'Lz', 'WOOF+')), ('W-B', ('Lz', 'Cz')), ('W-C', ('Cz', 'RZ')),
-          ('W-gnd', ('C1', 'RZ', 'WOOF-', 'IN-'))],
-    'C': [('C-in', ('IN+', 'Rm', 'Rt')), ('M1', ('Rm', 'C2')), ('M2', ('C2', 'L2', 'L3')), ('M3', ('L3', 'C3', 'W-')),
+    'X': [('in', ('IN+', 'L1', 'Rm', 'Rt')),
+          ('W-A', ('L1', 'C1', 'Lz', 'WOOF+')), ('W-B', ('Lz', 'Cz')), ('W-C', ('Cz', 'RZ')),
+          ('M1', ('Rm', 'C2')), ('M2', ('C2', 'L2', 'L3')), ('M3', ('L3', 'C3', 'W-')),
           ('T1', ('Rt', 'C4')), ('T2', ('C4', 'L4', 'C5')), ('T3', ('C5', 'T-')),
-          ('C-gnd', ('L2', 'C3', 'L4', 'IN-', 'W+', 'T+'))],
+          ('gnd', ('C1', 'RZ', 'WOOF-', 'IN-', 'L2', 'C3', 'L4', 'W+', 'T+'))],
 }
 RESISTOR_RAISE = 6.0          # mm: the 20 W resistors stand off the board on their leads (air under them), no tie
-UNDER_MAX = math.floor(B.BOARD_FEET_STANDOFF - 6.0)   # mm: nothing under a board deeper than this (6 mm clear of the back)
-POST_WIRE_M = dict(W=0.8, C=1.0)   # m of wire from each binding post to each board's IN holes, with slack (my call)
+UNDER_MAX = math.floor(B.BOARD_FEET_STANDOFF - 6.0)   # mm: nothing under the board deeper than this (6 mm clear of the
+#                                                       corner blocks' tops under its ends)
 # The joints' colours on the sheets and in the renders: red and black for the amplifier's + and - sides (the wiring
-# convention), the others the default categorical palette's slots 1-7 in fixed order (the dataviz skill's palette.md)
+# convention), the others the default categorical palette's slots 1-7 in fixed order (the dataviz skill's palette.md; its
+# slot 8 is red). One board has nine such joints: the eighth and ninth take again the slot whose joints lie furthest
+# from theirs (joint_colours); every joint's name is printed beside its runs (label_at; label_lead, where a leader runs
+# from it), so none is told by colour alone
 PLUS_COL, GND_COL = '#d62728', '#1a1a1a'
 NODE_COLS = ('#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2')
 
@@ -135,6 +133,53 @@ def _text_at_origin(s, size, angle):
     minx, miny, maxx, maxy = g.bounds
     g = affinity.translate(g, -(minx + maxx) / 2, -(miny + maxy) / 2)
     return affinity.rotate(g, angle, origin=(0, 0))
+
+
+# ------------------------------------------------------------------ the wire holes
+# wires that leave the board: (board, label, u, v); the label sits beside the hole, towards the board's middle. Polarity
+# (analysis/system.py, the fit): woofer +1, mid and tweeter -1: the coax's two sections are wired reversed, their hot
+# wires to the drivers' - terminals. The coax's cord holes are labelled by the coax terminal each wire lands on
+# (2026-12-25, for the wiring sheets): W the cone (the head's cord pipe is marked W too), T the tweeter; the note beside
+# them says the reversal is meant.
+# Where (spec 5.2): the input and the drivers' holes in a strip along the back edge, the six drivers' holes centred on the
+# middle (their wires come down the back wall at x 0) and the input's within 40 of it (the posts are at x -12.5, red +,
+# and +12.5); Rz's pair along the front edge, under its plate. The pairs' order along the back edge (each pair side by
+# side: one cord or two wires that run together), and which hole of a pair: of the 192 arrangements (the four pairs in
+# any order but with IN's in one of the two inner places, which keeps it within 40 of the middle; either hole of each
+# pair first), each laid out (back_holes, layout) and routed in full (routes), the one whose runs break no rule, cross
+# least, then are shortest (scratch study of 2026-12-26, the 2026-12-25 study's search on the one board: 124 break no
+# rule, 26 break one or two, 42 do not route; of the clean ones four cross twice, none less; this one 1547 mm of runs,
+# against 4 crossings and 1541 mm for the shortest clean one). IN- comes left of IN+: the post pair crosses over once in
+# the air (the red post is on the left).
+BACK_ORDER = ('WOOF+', 'WOOF-', 'IN-', 'IN+', 'T-', 'T+', 'W+', 'W-')
+BACK_V, FRONT_V = B.XBOARD['size'][1] - 8.0, 8.0      # the strips' holes: 8 in from the back edge and from the front edge
+HOLE_PITCH, LABEL_GAP = 18.0, 3.0   # neighbouring holes in a strip this far apart, or further where their labels need it
+
+
+def back_holes(order) -> list:
+    """the back strip's holes [(label, u)], left to right in `order`: each two neighbours HOLE_PITCH apart, or as far as
+    their labels need for LABEL_GAP between them (rounded up to 0.5 mm); the six drivers' holes centred on the middle"""
+    wide = [_text_at_origin(lab, TEXT_SMALL, 0.0).bounds for lab in order]
+    wide = [x1 - x0 for x0, _, x1, _ in wide]
+    us = [0.0]
+    for a, c in zip(wide, wide[1:]):
+        us.append(us[-1] + max(HOLE_PITCH, math.ceil(((a + c) / 2 + LABEL_GAP) * 2) / 2))
+    drv = [u for lab, u in zip(order, us) if not lab.startswith('IN')]
+    shift = B.XBOARD['size'][0] / 2 - (min(drv) + max(drv)) / 2
+    return [(lab, u + shift) for lab, u in zip(order, us)]
+
+
+def wires_and_notes(order):
+    """WIRES and NOTES for a back strip order: the back strip; Rz's pair on the middle of the front strip; the note under
+    the W and T holes' labels, centred on them"""
+    back = back_holes(order)
+    mid = B.XBOARD['size'][0] / 2
+    wires = [('X', lab, u, BACK_V) for lab, u in back] + [('X', 'RZ', mid - 11.0, FRONT_V), ('X', 'RZ', mid + 11.0, FRONT_V)]
+    wt = [u for lab, u in back if lab in ('W+', 'W-', 'T+', 'T-')]
+    return wires, {'X': ('REVERSED ON PURPOSE', ((min(wt) + max(wt)) / 2, BACK_V - 2 * LABEL_OFF), 4.0)}   # text, centre, size
+
+
+WIRES, NOTES = wires_and_notes(BACK_ORDER)
 
 
 # ------------------------------------------------------------------ parts
@@ -167,7 +212,7 @@ def geometry(it, place):
         l_, w_, h_ = s['l'], s['w'], s['h']
         fp = sbox(cu - l_ / 2, cv - w_ / 2, cu + l_ / 2, cv + w_ / 2) if axis == 'u' else sbox(cu - w_ / 2, cv - l_ / 2, cu + w_ / 2, cv + l_ / 2)
         top = h_ + RESISTOR_RAISE                  # it stands on its leads
-    box_axis = {'n': 'Y', 'u': 'X', 'v': 'Z'}[axis]
+    box_axis = {'n': 'Z', 'u': 'X', 'v': 'Y'}[axis]          # the board lies face up (to_box)
     return fp, top, box_axis
 
 
@@ -232,15 +277,19 @@ def label_poly(it, place, fp):
 
 
 def layout() -> dict:
+    """the board: its size, its feet (u, v) in box_layout's order with what each stands on (feet_on: 'block' or 'floor'),
+    its wire holes with their labels, its marks and its parts"""
     out = {}
+    bb = B.board_box()
     for b, info in BOARDS.items():
         w, h = info['size']
-        out[b] = dict(title=info['title'], w=w, h=h, t=PLATE_T, bottom_from_bottom=info['bottom_from_bottom'],
-                      feet=[(B.FOOT['inset'], B.FOOT['inset']), (w - B.FOOT['inset'], B.FOOT['inset']),
-                            (B.FOOT['inset'], h - B.FOOT['inset']), (w - B.FOOT['inset'], h - B.FOOT['inset'])],
-                      parts=[], wires=[], marks=[])
+        feet = B.board_feet()
+        out[b] = dict(title=info['title'], w=w, h=h, t=PLATE_T,
+                      feet=[(round(x - bb['x0'], 6), round(y - bb['y0'], 6)) for x, y, _ in feet],
+                      feet_on=[on for _, _, on in feet], parts=[], wires=[], marks=[])
     for b, lab, u, v in WIRES:
-        out[b]['wires'].append(dict(label=lab, u=u, v=v, text_poly=text_poly(lab, TEXT_SMALL, (u, v - 7.0))))
+        off = -LABEL_OFF if v > out[b]['h'] / 2 else LABEL_OFF
+        out[b]['wires'].append(dict(label=lab, u=u, v=v, text_poly=text_poly(lab, TEXT_SMALL, (u, v + off))))
     for b, (s_, (u, v), size) in NOTES.items():
         out[b]['marks'].append(dict(text=s_, poly=text_poly(s_, size, (u, v))))
     for b, d in out.items():
@@ -298,15 +347,25 @@ def auto_place(it, b, anchor, d, taken):
     raise RuntimeError('%s: no room on board %s' % (it['id'], b))
 
 
-# ------------------------------------------------------------------ placing on the back panel (head coordinates)
+# ------------------------------------------------------------------ placing on the floor (head coordinates)
 def to_box(b, u, v, z_off=0.0):
-    """a board point (u, v, z off its face) in head coordinates: the board's face is z_off = 0, the MDF behind it"""
-    d = BOARDS[b]
-    w, h = d['size']
-    x = -w / 2 + u
-    z = B.ZB + d['bottom_from_bottom'] + v
-    y = B.Y0 + B.D - B.T - B.BOARD_FEET_STANDOFF - PLATE_T - z_off
-    return x, y, z
+    """a board point (u, v, z_off up off its face) in head coordinates: the board lies face up where box_layout.board_box()
+    puts it, u along +X from its left edge, v along +Y from its front edge"""
+    bb = B.board_box()
+    return bb['x0'] + u, bb['y0'] + v, bb['z_face'] + z_off
+
+
+def post_wire_m() -> float:
+    """m of wire for the one pair from the binding posts to the IN+ and IN- holes (spec 5.2, "about 0.2 m"): from each
+    post's stud's inner end (red + at x -12.5, on the left seen from the front) straight to its hole, the longer of the
+    two + 0.1 m of slack, rounded up to 0.05 m"""
+    posts = sorted((h for h in B.holes() if h.what == 'binding post'), key=lambda h: h.x)
+    holes = {lab: to_box(b, u, v) for b, lab, u, v in WIRES if lab in ('IN+', 'IN-')}
+    far = max(math.dist((h.x, h.y - B.POST_STUD, h.z), holes[lab]) for h, lab in zip(posts, ('IN+', 'IN-')))
+    return round(math.ceil(round((far / 1000.0 + 0.1) / 0.05, 9)) * 0.05, 2)
+
+
+POST_WIRE_M = post_wire_m()
 
 
 def coil_box(b, p):
@@ -364,9 +423,9 @@ def problems(L=None) -> list:
         top = max(p['height'] for p in d['parts'])
         if top > B.BOARD['parts_h']:
             out.append('board %s: a part %.0f mm tall (%.0f allowed)' % (b, top, B.BOARD['parts_h']))
-    # coils: apart, or at right angles with a gap; away from the aluminium plate
+    # coils: apart, or at right angles with a gap; away from the aluminium plate (on the baffle, in front of the board)
     coils = [(b, p) for b, d in L.items() for p in d['parts'] if p['family'].endswith('coil')]
-    hs = heat_sink_box()
+    hs = B.heat_sink_box()
     for i in range(len(coils)):
         bi, pi = coils[i]
         ci = coil_box(bi, pi)
@@ -381,24 +440,7 @@ def problems(L=None) -> list:
             if dist < COIL_FAR and (pi['box_axis'] == pj['box_axis'] or box_gap(ci, cj) < COIL_GAP):
                 out.append('coils %s and %s: %.0f mm apart, axes %s/%s, gap %.0f' % (pi['id'], pj['id'], dist, pi['box_axis'],
                                                                                     pj['box_axis'], box_gap(ci, cj)))
-    # the boards in the top section: above the upper brace, under the top, clear of the inner cable guide
-    (_, u1, _), _ = B.braces()
-    for b, d in L.items():
-        z0 = B.ZB + d['bottom_from_bottom']
-        z1 = z0 + d['h']
-        if z0 - u1 < 5.0:
-            out.append('board %s: %.1f mm above the upper brace (5 wanted)' % (b, z0 - u1))
-        if (B.ZT - B.T) - z1 < 12.0:
-            out.append('board %s: %.1f mm under the top (12 wanted: the inner cable guide)' % (b, (B.ZT - B.T) - z1))
-        if d['w'] > B.IW - 10:
-            out.append('board %s too wide' % b)
-        # with its parts on, it passes the woofer's cut-out, fed in along its width
-        sect = math.hypot(d['h'], PLATE_T + RIM_H + max(p['height'] for p in d['parts']))
-        if sect > B.WOOFER_CUTOUT_D - 5:
-            out.append('board %s: %.0f mm across with its parts, the woofer\'s cut-out is %.0f' % (b, sect, B.WOOFER_CUTOUT_D))
-    zs = sorted((B.ZB + d['bottom_from_bottom'], B.ZB + d['bottom_from_bottom'] + d['h']) for d in L.values())
-    if zs[1][0] - zs[0][1] < 8.0:
-        out.append('the boards %.1f mm apart (8 wanted)' % (zs[1][0] - zs[0][1]))
+    # where the board sits in the box (clear of the sides, Rz and the posts, room under the lower brace): box_layout.problems()
     return out
 
 
@@ -441,10 +483,13 @@ def _mst(pts):
     return sorted((int(i), int(j)) for i, j in zip(m.row, m.col))
 
 
-def _assignments(d, b):
-    """every way to give each part's two leads to its two joints and each of two same-label holes to its joints, with
-    its straight-run trees, best first: (fewest conflicts, i.e. straight runs of different joints that cross, run over
-    another joint's hole or through a foot; then the shortest)"""
+def _assignments(d, b, n=ROUTE_TRIES):
+    """of every way to give each part's two leads to its two joints and each of two same-label holes to its joints, the
+    n best with their straight-run trees: (fewest conflicts, i.e. straight runs of different joints that cross, run over
+    another joint's hole or through a foot; then the shortest). A joint's points depend only on its own parts' leads and
+    holes, so each joint's tree, its runs through feet and its length are found once per choice of its points, and each
+    two joints' crossings and runs over the other's holes once per pair of choices; the board's count is their sum (the
+    same count as over all its runs at once: 13 parts on one board are 16 384 assignments)"""
     import itertools
     import numpy as np
     import shapely
@@ -455,37 +500,59 @@ def _assignments(d, b):
     parts = sorted(leads)
     groups = sorted(k for k, v in holes.items() if len(v) > 1)
     feet = shapely.points(np.array(d['feet'], dtype=float))
-    out = []
+    seen, slots = {}, []                           # per joint: (member, which of its leads or holes: 0 first, 1 second)
+    for _, members in JOINTS[b]:
+        js = []
+        for m in members:
+            js.append((m, seen.get(m, 0)))
+            seen[m] = seen.get(m, 0) + 1
+        slots.append(js)
+    one, two = {}, {}
+
+    def single(k, pts):                            # a joint's tree: its segments, lines, points, runs through feet, length
+        key = (k, pts)
+        if key not in one:
+            edges = _mst(list(pts))
+            segs = [(pts[i], pts[j]) for i, j in edges]
+            lines = shapely.linestrings(np.array(segs, dtype=float)) if segs else np.array([], dtype=object)
+            conf = int((shapely.distance(lines[:, None], feet[None, :]) < B.FOOT['tube_od'] / 2 + 1.0).sum()) if segs else 0
+            one[key] = (segs, lines, shapely.points(np.array(pts, dtype=float)), conf, float(shapely.length(lines).sum()))
+        return one[key]
+
+    def pair(ka, pa, kc, pc):                      # two joints: crossings and runs of one over the other's holes
+        key = (ka, pa, kc, pc)
+        if key not in two:
+            _, la, ga, _, _ = single(ka, pa)
+            _, lc, gc, _, _ = single(kc, pc)
+            near = lambda lines, pts: int((shapely.distance(lines[:, None], pts[None, :]) < LEAD_D / 2 + 1.0).sum()) \
+                if len(lines) else 0
+            cr = int(shapely.crosses(la[:, None], lc[None, :]).sum()) if len(la) and len(lc) else 0
+            two[key] = near(la, gc) + near(lc, ga) + cr
+        return two[key]
+
+    scored = []
     for bits in itertools.product((0, 1), repeat=len(parts)):
         flip = dict(zip(parts, bits))
         for perms in itertools.product(*[itertools.permutations(range(len(holes[g]))) for g in groups]):
             perm = dict(zip(groups, perms))
-            seen, joints = {}, []
-            for name, members in JOINTS[b]:
-                pts = []
-                for m in members:
-                    k = seen.get(m, 0)
-                    seen[m] = k + 1
-                    if m in leads:
-                        pts.append((m, tuple(leads[m][flip[m] if k == 0 else 1 - flip[m]])))
-                    else:
-                        pts.append(('%s hole' % m, holes[m][perm[m][k] if m in perm else k]))
-                edges = _mst([q for _, q in pts])
-                joints.append(dict(name=name, kind=joint_kind(members), members=list(members), points=pts,
-                                   segments=[(pts[i][1], pts[j][1]) for i, j in edges]))
-            segs = [(n, s) for n, j in enumerate(joints) for s in j['segments']]
-            owner = np.array([n for n, _ in segs])
-            lines = shapely.linestrings(np.array([s for _, s in segs], dtype=float))
-            allpts = [(n, q) for n, j in enumerate(joints) for _, q in j['points']]
-            pown = np.array([n for n, _ in allpts])
-            pgeo = shapely.points(np.array([q for _, q in allpts], dtype=float))
-            conf = int((shapely.distance(lines[:, None], feet[None, :]) < B.FOOT['tube_od'] / 2 + 1.0).sum())
-            near = shapely.distance(lines[:, None], pgeo[None, :]) < LEAD_D / 2 + 1.0
-            conf += int((near & (owner[:, None] != pown[None, :])).sum())
-            cr = shapely.crosses(lines[:, None], lines[None, :]) & (owner[:, None] < owner[None, :])
-            conf += int(cr.sum())
-            out.append(((conf, float(shapely.length(lines).sum())), joints))
-    out.sort(key=lambda t: t[0])
+            pts = [tuple(tuple(leads[m][flip[m] if k == 0 else 1 - flip[m]]) if m in leads else
+                         tuple(holes[m][perm[m][k] if m in perm else k]) for m, k in js) for js in slots]
+            conf, length = 0, 0.0
+            for a in range(len(pts)):
+                s = single(a, pts[a])
+                conf, length = conf + s[3], length + s[4]
+                for c in range(a + 1, len(pts)):
+                    conf += pair(a, pts[a], c, pts[c])
+            scored.append(((conf, length), pts))
+    scored.sort(key=lambda t: t[0])
+    out = []
+    for score, pts in scored[:n]:
+        joints = []
+        for k, ((name, members), js) in enumerate(zip(JOINTS[b], slots)):
+            what = [m if m in leads else '%s hole' % m for m, _ in js]
+            joints.append(dict(name=name, kind=joint_kind(members), members=list(members),
+                               points=list(zip(what, pts[k])), segments=single(k, pts[k])[0]))
+        out.append((score, joints))
     return out
 
 
@@ -500,7 +567,7 @@ def routes(L=None) -> dict:
     out = {}
     for b, d in L.items():
         best = None
-        for _, joints in _assignments(d, b)[:ROUTE_TRIES]:
+        for _, joints in _assignments(d, b):
             joints = copy.deepcopy(joints)
             try:
                 crossings = _maze(d, joints)
@@ -727,12 +794,19 @@ def _board_problems(b, d, r) -> list:
     return out
 
 
+NAME_OFF = ((0.0, 10.0), (0.0, -10.0), (12.0, 0.0), (-12.0, 0.0))    # a joint of short runs: its name this far off
+
+
 def label_spots(d, r) -> dict:
-    """where each joint's name goes on the solder side (the sheets and the renders): on a straight stretch of 9 mm or
-    more of its runs, as far as can be from every solder point, tap, crossing, wire hole's tag and name placed before it"""
+    """where each joint's name goes on the solder side (the sheets and the renders), {name: (spot, lead)}: on a straight
+    stretch of 9 mm or more of its runs, as far as can be from every solder point, tap, crossing, wire hole's tag and name
+    placed before it, lead None. A joint of short runs only (T1, two leads 3.6 mm apart) would have its name on its own
+    points: there it goes NAME_OFF from the middle of its first run, the offset furthest from all those, and lead is
+    that middle, where the consumers draw its leader to"""
     joints = r['joints']
     busy = [tuple(q) for j in joints for _, q in j['points']] + [tuple(q) for _, _, q in r['crossings']]
-    busy += [tuple(t) for j in joints for t in j['taps']] + [(w_['u'], w_['v'] - 5.0) for w_ in d['wires']]
+    busy += [tuple(t) for j in joints for t in j['taps']]
+    busy += [(w_['u'], w_['v'] + (-5.0 if w_['v'] > d['h'] / 2 else 5.0)) for w_ in d['wires']]   # tags towards the middle
     out = {}
     for j in joints:
         best = None
@@ -745,11 +819,14 @@ def label_spots(d, r) -> dict:
                     score = min(math.dist(q, z) for z in busy)
                     if best is None or score > best[0]:
                         best = (score, q)
-        if best is None:                           # short runs only: the middle of its first
+        lead = None
+        if best is None:                           # short runs only: beside the middle of its first, with a leader
             r0 = j['runs'][0]
-            best = (0.0, ((r0[0][0] + r0[-1][0]) / 2, (r0[0][1] + r0[-1][1]) / 2))
+            lead = ((r0[0][0] + r0[-1][0]) / 2, (r0[0][1] + r0[-1][1]) / 2)
+            spot = max(((lead[0] + du, lead[1] + dv) for du, dv in NAME_OFF), key=lambda q: min(math.dist(q, z) for z in busy))
+            best = (None, spot)
         busy.append(best[1])
-        out[j['name']] = best[1]
+        out[j['name']] = (best[1], lead)
     return out
 
 
@@ -762,14 +839,6 @@ def joint_problems(L, R) -> list:
     return [p for b, d in L.items() for p in _board_problems(b, d, R[b])]
 
 
-def heat_sink_box():
-    """the aluminium plate on the right side panel's inner face: (lo, hi), head coordinates"""
-    H = B.HEATSINK
-    x1 = B.IW / 2 - H['standoff']
-    yc, zc = B.Y0 + H['from_front'], B.ZT - H['centre_below_top']
-    return (x1 - H['t'], yc - H['w'] / 2, zc - H['h'] / 2), (x1, yc + H['w'] / 2, zc + H['h'] / 2)
-
-
 # ------------------------------------------------------------------ output
 def polys_json(g):
     """shapely (multi)polygon -> [[outer, hole, ...], ...] with points rounded to 0.01 mm"""
@@ -778,15 +847,38 @@ def polys_json(g):
     return [[r(p.exterior)] + [r(i) for i in p.interiors] for p in gs if not p.is_empty]
 
 
+def joint_colours(r) -> dict:
+    """each routed joint's colour: PLUS_COL, GND_COL, or a slot of NODE_COLS in the joints' order; past the last slot, the
+    slot whose joints so far lie furthest from this one (the least distance between their points, largest)"""
+    cols, nodes = {}, []
+    for j in r['joints']:
+        if j['kind'] != 'node':
+            cols[j['name']] = PLUS_COL if j['kind'] == 'plus' else GND_COL
+            continue
+        if len(nodes) < len(NODE_COLS):
+            slot = len(nodes)
+        else:
+            near = lambda s_: min(math.dist(p, q) for o, so in nodes if so == s_ for _, p in o['points'] for _, q in j['points'])
+            slot = max(range(len(NODE_COLS)), key=near)
+        nodes.append((j, slot))
+        cols[j['name']] = NODE_COLS[slot]
+    return cols
+
+
 def to_json(L, R=None) -> dict:
-    out = dict(note='The two crossover boards (board_layout.py). Board coordinates: u from the left edge seen from the front of '
-                    'the box, v from the bottom edge, mm; the face (towards the baffle) is printed on the bed.',
+    out = dict(note='The crossover board (board_layout.py), one since 2026-12-26: face up on the floor of the bottom '
+                    'compartment, solder side down. Board coordinates: u from its left edge (seen from the front of the box) '
+                    'across, v from its front edge (towards the baffle) towards the back, mm; z up off its face. box: where '
+                    'it sits, head coordinates (box_layout.board_box). feet in box_layout.board_feet()\'s order, feet_on what '
+                    'each stands on (a corner block or the floor). The face (the parts\' side, with the markings) is printed '
+                    'on the bed.',
                plate_t=PLATE_T, rim=dict(w=RIM_W, h=RIM_H), mark_depth=MARK_DEPTH, lead_d=LEAD_D, wire_d=WIRE_D,
                foot=dict(B.FOOT, standoff=B.BOARD_FEET_STANDOFF), grommet=B.GROMMET, resistor_raise=RESISTOR_RAISE,
                under_max=UNDER_MAX, post_wire_m=POST_WIRE_M, post_from_bottom=B.POST_FROM_BOTTOM, boards={})
     for b, d in L.items():
         out['boards'][b] = dict(
-            title=d['title'], w=d['w'], h=d['h'], bottom_from_bottom=d['bottom_from_bottom'], feet=d['feet'],
+            title=d['title'], w=d['w'], h=d['h'], box={k: round(v, 2) for k, v in B.board_box().items()},
+            feet=d['feet'], feet_on=d['feet_on'],
             parts=[dict(id=p['id'], part=p['part'], label=p['label'], text=p['text'], axis=p['axis'], centre=p['centre'],
                         height=p['height'], footprint=polys_json(p['footprint']), groove=polys_json(p['groove']),
                         text_poly=polys_json(p['text_poly']), slots=[polys_json(s) for s in p['slots']],
@@ -796,15 +888,11 @@ def to_json(L, R=None) -> dict:
     if R is not None:
         rnd = lambda q: [round(q[0], 2), round(q[1], 2)]
         for b, r in R.items():
-            cols, k = {}, 0
-            for j in r['joints']:
-                if j['kind'] == 'node':
-                    cols[j['name']], k = NODE_COLS[k], k + 1
-                else:
-                    cols[j['name']] = PLUS_COL if j['kind'] == 'plus' else GND_COL
+            cols = joint_colours(r)
             spots = label_spots(L[b], r)
             out['boards'][b]['joints'] = [dict(name=j['name'], kind=j['kind'], colour=cols[j['name']], members=j['members'],
-                                               label_at=rnd(spots[j['name']]),
+                                               label_at=rnd(spots[j['name']][0]),
+                                               label_lead=None if spots[j['name']][1] is None else rnd(spots[j['name']][1]),
                                                points=[dict(what=w_, u=round(q[0], 2), v=round(q[1], 2)) for w_, q in j['points']],
                                                runs=[[rnd(q) for q in run] for run in j['runs']],
                                                taps=[rnd(t) for t in j['taps']]) for j in r['joints']]
@@ -813,53 +901,107 @@ def to_json(L, R=None) -> dict:
     return out
 
 
+AXIS_TEXT = 2.4               # mm: the coils' axis notes on B09 (not printed on the board)
+
+
+def axis_labels(d) -> list:
+    """each coil's axis note for B09 ('axis: up', 'axis: across', 'axis: front to back') as outlines: inside the coil
+    under or over its name where it fits clear of its slots and leads, else beside it, clear of everything on the board
+    and of the notes placed before it; upright, else turned along the coil"""
+    holes = [Point(w_['u'], w_['v']).buffer(WIRE_D / 2 + 0.5).union(w_['text_poly']) for w_ in d['wires']]
+    busy = unary_union([p['whole'] for p in d['parts']] + holes + [m['poly'] for m in d['marks']] +
+                       [Point(f).buffer(B.FOOT['tube_od'] / 2) for f in d['feet']]).buffer(0.6)
+    board = sbox(1.0, 1.0, d['w'] - 1.0, d['h'] - 1.0)
+    out = []
+    for p in d['parts']:
+        if not p['family'].endswith('coil'):
+            continue
+        s = {'n': 'axis: up', 'u': 'axis: across', 'v': 'axis: front to back'}[p['axis']]
+        own = unary_union([p['text_poly']] + p['slots'] + [Point(q).buffer(LEAD_D / 2) for q in p['leads']]).buffer(0.8)
+        cu, cv = p['centre']
+        tx0, ty0, tx1, ty1 = p['text_poly'].bounds
+        wx0, wy0, wx1, wy1 = p['whole'].bounds
+        found = None
+        for ang in (0.0, 90.0):
+            bx0, by0, bx1, by1 = _text_at_origin(s, AXIS_TEXT, ang).bounds
+            tw, th = bx1 - bx0, by1 - by0
+            inside = [(cu, ty0 - 1.5 - th / 2), (cu, ty1 + 1.5 + th / 2)]
+            beside = [(cu, wy0 - 1.5 - th / 2), (cu, wy1 + 1.5 + th / 2), (wx1 + 1.5 + tw / 2, cv), (wx0 - 1.5 - tw / 2, cv)]
+            for c in inside:
+                tp = text_poly(s, AXIS_TEXT, c, ang)
+                if p['footprint'].buffer(-1.0).contains(tp) and not tp.intersects(own):
+                    found = tp
+                    break
+            for c in ([] if found else beside):
+                tp = text_poly(s, AXIS_TEXT, c, ang)
+                if board.contains(tp) and not tp.intersects(busy) and not any(tp.intersects(o) for o in out):
+                    found = tp
+                    break
+            if found:
+                break
+        if found is None:
+            raise ValueError('%s: no room on B09 for its axis note' % p['id'])
+        out.append(found)
+    return out
+
+
 def draw(L, path):
+    """B09: the board seen from above (its face, with the markings), the front at the bottom of the sheet; Rz's plate in
+    front of it and the line a coil's body stays behind"""
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
     from matplotlib.patches import Polygon as MPoly, Rectangle, Circle
-    fig, axs = plt.subplots(2, 1, figsize=(11.7, 16.5), gridspec_kw=dict(height_ratios=[L['C']['h'], L['W']['h']]))
-    for ax, b in zip(axs, ('C', 'W')):
-        d = L[b]
-        ax.set_aspect('equal')
-        ax.set_xlim(-12, d['w'] + 12)
-        ax.set_ylim(-14, d['h'] + 8)
-        ax.axis('off')
-        ax.add_patch(Rectangle((0, 0), d['w'], d['h'], facecolor='#eef2f6', edgecolor='#1a1a1a', lw=1.2))
-        ax.add_patch(Rectangle((RIM_W, RIM_W), d['w'] - 2 * RIM_W, d['h'] - 2 * RIM_W, facecolor='none', edgecolor='#9aa7b4',
-                               lw=0.6, ls='--'))
+    b, d, bb = 'X', L['X'], B.board_box()
+    (px0, _, _), (px1, py1, _) = B.heat_sink_box()
+    gap, u0, u1 = bb['y0'] - py1, px0 - bb['x0'], px1 - bb['x0']   # the board's front edge to Rz's plate; the plate across
+    fig, ax = plt.subplots(1, 1, figsize=(11.7, 14.2))
+    ax.set_aspect('equal')
+    ax.set_xlim(-12, d['w'] + 12)
+    ax.set_ylim(-gap - 16, d['h'] + 14)
+    ax.axis('off')
+    ax.add_patch(Rectangle((u0, -gap - B.HEATSINK['t']), u1 - u0, B.HEATSINK['t'], facecolor='#9aa7b4', edgecolor='none'))
+    ax.text((u0 + u1) / 2, -gap - B.HEATSINK['t'] - 2.0, 'FRONT: Rz\'s plate on the baffle, %g mm in front of the board'
+            % round(gap, 1), ha='center', va='top', fontsize=8)
+    ax.plot([u0, u1], [ALU_GAP - gap] * 2, color='#8a5a00', lw=0.8, ls=':', zorder=4)
+    ax.text(u1 + 1.0, ALU_GAP - gap, 'coils behind:\n%g from the plate' % ALU_GAP, ha='left', va='center', fontsize=6.5,
+            color='#8a5a00', zorder=4)
+    ax.text(d['w'] / 2, d['h'] + 3.0, 'BACK: the binding posts; the drivers\' wires come down here', ha='center',
+            va='bottom', fontsize=8)
+    ax.add_patch(Rectangle((0, 0), d['w'], d['h'], facecolor='#eef2f6', edgecolor='#1a1a1a', lw=1.2))
+    ax.add_patch(Rectangle((RIM_W, RIM_W), d['w'] - 2 * RIM_W, d['h'] - 2 * RIM_W, facecolor='none', edgecolor='#9aa7b4',
+                           lw=0.6, ls='--'))
 
-        def fill(g, fc, ec='none', lw=0.0, z=2):
-            for poly in ([g] if g.geom_type == 'Polygon' else list(g.geoms)):
-                ax.add_patch(MPoly(list(poly.exterior.coords), closed=True, facecolor=fc, edgecolor=ec, lw=lw, zorder=z))
-                for i in poly.interiors:
-                    ax.add_patch(MPoly(list(i.coords), closed=True, facecolor='#eef2f6' if fc != 'none' else 'none',
-                                       edgecolor=ec, lw=lw, zorder=z + 0.1))
-        for p in d['parts']:
-            col = '#f3d9b1' if p['family'].endswith('coil') else ('#cfe3f7' if p['family'] in ('bipolar', 'film') else '#e5d4f0')
-            fill(p['footprint'], col, z=1)
-            fill(p['groove'], '#1a1a1a', z=2)
-            fill(p['text_poly'], '#1a1a1a', z=3)
-            for s in p['slots']:
-                fill(s, '#c0392b', z=3)
-            for q in p['leads']:
-                ax.add_patch(Circle(q, LEAD_D / 2, facecolor='white', edgecolor='#1f5fa8', lw=0.8, zorder=3))
-            if p['family'].endswith('coil'):
-                arrow = {'n': 'axis: out of the board', 'u': 'axis: across', 'v': 'axis: up'}[p['axis']]
-                minx, miny, maxx, maxy = p['footprint'].bounds
-                ax.text(p['centre'][0], miny - 1.5 if p['axis'] != 'n' else maxy + 1.0, arrow, ha='center',
-                        va='top' if p['axis'] != 'n' else 'bottom', fontsize=6.5, color='#8a5a00', zorder=4)
-        for w_ in d['wires']:
-            ax.add_patch(Circle((w_['u'], w_['v']), WIRE_D / 2, facecolor='white', edgecolor='#1a1a1a', lw=0.9, zorder=3))
-            fill(w_['text_poly'], '#1a1a1a', z=3)
-        for m in d['marks']:
-            fill(m['poly'], '#1a1a1a', z=3)
-        for f in d['feet']:
-            ax.add_patch(Circle(f, B.FOOT['tube_od'] / 2, facecolor='none', edgecolor='#2e7d32', lw=1.0, ls='--', zorder=3))
-            ax.add_patch(Circle(f, 4.0, facecolor='white', edgecolor='#2e7d32', lw=1.0, zorder=3))
-        ax.set_title('Board %s (%s): %g x %g mm, its bottom edge %g mm above the box\'s bottom face. Seen from the front '
-                     '(the face with the markings). Red: cable-tie slots; blue: lead holes; green: feet.' %
-                     (b, d['title'].lower(), d['w'], d['h'], d['bottom_from_bottom']), fontsize=9, loc='left')
+    def fill(g, fc, ec='none', lw=0.0, z=2):
+        for poly in ([g] if g.geom_type == 'Polygon' else list(g.geoms)):
+            ax.add_patch(MPoly(list(poly.exterior.coords), closed=True, facecolor=fc, edgecolor=ec, lw=lw, zorder=z))
+            for i in poly.interiors:
+                ax.add_patch(MPoly(list(i.coords), closed=True, facecolor='#eef2f6' if fc != 'none' else 'none',
+                                   edgecolor=ec, lw=lw, zorder=z + 0.1))
+    for p in d['parts']:
+        col = '#f3d9b1' if p['family'].endswith('coil') else ('#cfe3f7' if p['family'] in ('bipolar', 'film') else '#e5d4f0')
+        fill(p['footprint'], col, z=1)
+        fill(p['groove'], '#1a1a1a', z=2)
+        fill(p['text_poly'], '#1a1a1a', z=3)
+        for s in p['slots']:
+            fill(s, '#c0392b', z=3)
+        for q in p['leads']:
+            ax.add_patch(Circle(q, LEAD_D / 2, facecolor='white', edgecolor='#1f5fa8', lw=0.8, zorder=3))
+    for tp in axis_labels(d):
+        fill(tp, '#8a5a00', z=4)
+    for w_ in d['wires']:
+        ax.add_patch(Circle((w_['u'], w_['v']), WIRE_D / 2, facecolor='white', edgecolor='#1a1a1a', lw=0.9, zorder=3))
+        fill(w_['text_poly'], '#1a1a1a', z=3)
+    for m in d['marks']:
+        fill(m['poly'], '#1a1a1a', z=3)
+    for f, on in zip(d['feet'], d['feet_on']):
+        ax.add_patch(Circle(f, B.FOOT['tube_od'] / 2, facecolor='none', edgecolor='#2e7d32', lw=1.0,
+                            ls='--' if on == 'block' else '-', zorder=3))
+        ax.add_patch(Circle(f, 4.0, facecolor='white', edgecolor='#2e7d32', lw=1.0, zorder=3))
+    ax.set_title('Board %s (%s): %g across x %g front to back, face up on the floor of the bottom compartment, its face '
+                 '%.1f mm above the inner floor.\nSeen from above (the face with the markings), the front at the bottom. '
+                 'Red: cable-tie slots; blue: lead holes; green: feet (dashed on a corner block, solid on the floor).' %
+                 (b, d['title'].lower(), d['w'], d['h'], bb['z_face'] - (B.ZB + B.T)), fontsize=9, loc='left')
     fig.tight_layout()
     fig.savefig(path, dpi=110)
     plt.close(fig)

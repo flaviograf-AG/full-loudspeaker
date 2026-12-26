@@ -160,6 +160,89 @@
    0.0001
   ]
  },
+ "brace_template": {
+  "size_mm": [
+   231.0,
+   328.0,
+   16.0
+  ],
+  "plate_t": 10.0,
+  "lip": {
+   "depth": 6.0,
+   "width": 4.0,
+   "clear": 0.5
+  },
+  "pocket_uv": [
+   -0.5,
+   222.5,
+   -0.5,
+   319.5
+  ],
+  "pocket_clear_uv": [
+   0.5,
+   0.5
+  ],
+  "openings": [
+   [
+    35.0,
+    98.5,
+    35.0,
+    147.0
+   ],
+   [
+    123.5,
+    187.0,
+    35.0,
+    147.0
+   ],
+   [
+    35.0,
+    98.5,
+    172.0,
+    284.0
+   ],
+   [
+    123.5,
+    187.0,
+    172.0,
+    284.0
+   ]
+  ],
+  "opening_corner_r": 6.0,
+  "mark": {
+   "d": 3.0,
+   "uv": [
+    111.0,
+    301.5
+   ]
+  },
+  "text": "BACK",
+  "text_depth_mm": 0.6,
+  "text_box_uv": [
+   121.0,
+   149.78,
+   297.5,
+   305.5
+  ],
+  "bit": "top-bearing pattern bit, 12.7 or 12 mm, cutting length >= 25",
+  "parts": {
+   "nonmanifold": 0,
+   "flattest_face_deg": 90.0,
+   "starts_in_air": 0,
+   "starts_in_air_at": [],
+   "size_mm": [
+    231.0,
+    328.0,
+    16.0
+   ],
+   "cm3": 500.8,
+   "grams": 636.0,
+   "engraved_roofs": 223,
+   "engraved_roofs_z": [
+    0.6
+   ]
+  }
+ },
  "bulb": {
   "bulb_d": 6.6,
   "throat_d": 5.4,

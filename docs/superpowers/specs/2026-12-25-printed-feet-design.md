@@ -3,6 +3,13 @@
 Status: approved by the owner 2026-12-25 ("yes"), after the builder check's revision the same day. Replaces the
 Preffair SP1500 spike cones (owner's choice of 2026-12-24) everywhere they appear.
 
+Amended 2026-12-26 by the crossover-on-the-floor design
+(`docs/superpowers/specs/2026-12-26-crossover-on-the-floor-design.md`, sections 5.5 and 8.2; owner: "four outrigger
+feet", "let's go for A"): the feet 32 mm in from every face, a square top, the beans 20 mm past the side faces, four
+parts (a left foot is the mirror image of a right one) with their corner's letters, new heights, and the back feet's pin
+in front of the bolt. The notes in sections 2, 5.2 to 5.6 give the new figures; where the older text differs, the notes
+win. The builder is `box/build_feet.py`; its report, `box/feet_report.json`, carries the figures as built.
+
 ## 1. Intent
 
 Owner, 2026-12-25: "design 3d printed loudspeaker feet that go screwed to the bottom with an M8 with metal thread
@@ -25,6 +32,12 @@ Goals:
 - The box as designed: 771 mm tall, 50.15 L of air (the owner's 50 L, `box_layout.problems()`: 50.0 +- 0.3). The box's
   height was worked out for feet 30 mm tall; the feet are made that tall, so nothing in the box or the sound changes,
   and the height is final (it had been waiting for a measurement of the cones).
+
+Amended 2026-12-26 (crossover-on-the-floor design, 5.5 and 8.2): four printed feet as four parts, `BX_FootFrontLeft`,
+`BX_FootFrontRight`, `BX_FootBackLeft` and `BX_FootBackRight`, a left foot the mirror image of a right one. The box is
+now 774 mm tall with 50.02 L of air (that design's section 5.4); the back feet are 25.17 mm tall (the box's underside
+26.17 above the floor with a pad's 1 mm out) and the front ones 35.51, which keep the tweeter at 906.0. Each foot's
+pads reach 20 mm past the box's side face, so the speaker tips sideways less easily than on the cones (5.6).
 
 Non-goals:
 - Tuning the gel's isolation (its stiffness is not known; section 9).
@@ -103,6 +116,14 @@ stays where the cones put it (5.6).
 The pads are pressed into the pockets. The gel is tacky; the pocket holds it sideways. (Claude's call: no glue, as
 under the head.)
 
+Amended 2026-12-26 (crossover-on-the-floor design, 8.2): the beans' ends stand 15.4 mm apart (the gap at their waists
+29.4), and the pair's waist lies 4.5 mm outboard of the bolt (towards the nearer side face), so the beans' outer ends
+are 20 mm past the side face (x +-150) and their inner ends 75 mm inside it (x +-55). The counterbore keeps 1.5 mm of
+plastic to each pocket at their new place (1.514 as built). The two beans make an oblong 95 x 63.4; the pockets are
+still the outline plus 0.25 mm, 1 mm deep, centred front to back on the point where the bolt's axis meets the bottom
+face. The beans still lie across the box, hollow sides facing; their round ends now reach past the box's sides, which
+moves the sideways tipping edge out (5.6).
+
 ### 5.3 The foot
 
 - **Top:** a flat round face 60 mm across, against the MDF, square to the bolt, centred on the bolt's axis.
@@ -131,6 +152,24 @@ under the head.)
 - **Front and back:** two of each. A front foot and a back foot differ only in height; the left and right feet are the
   same part.
 
+Amended 2026-12-26 (crossover-on-the-floor design, 5.5 and 8.2):
+- **Top:** a 60 x 60 square with R6 corners, centred on and square to the bolt (was round, Ø60), its edges 2.0 mm inside
+  the side face and the front or back face.
+- **Bottom:** the two pockets' outlines grown by 2 mm, joined into one convex outline 99.5 x 67.9, 4.5 mm outboard of
+  the bolt with the beans. **Body:** the convex hull of the top square and the bottom outline, as before.
+- **Heights:** back feet 25.17 mm, front feet 35.51 mm: 10.34 more (the feet are now 296 mm apart front to back;
+  296 x tan 2 degrees). Plastic above the seat 13.92 (back) and 24.26 (front).
+- **Bolts** stay M8 x 40 (back) and M8 x 50 (front): 2 + 13.92 = 15.92 clamped, 24.08 past the foot (the E-nut's 20
+  plus 4.08 into the bore, 29.3 allowed); 2 + 24.26 = 26.26 clamped, 23.74 past (the full 20 plus 3.74).
+- **Turn stop:** the pin stays 20 mm from the bolt towards the box's middle, so that it lands in the corner block:
+  behind the bolt on the front feet, **in front of it on the back feet** (at 32 mm from the back face, a pin behind the
+  bolt would land under the back panel). The foot still cannot go on turned round.
+- **Four parts:** with the beans outboard, a left foot is the mirror image of a right one: `BX_FootFrontLeft`,
+  `BX_FootFrontRight`, `BX_FootBackLeft`, `BX_FootBackRight`. Each carries its corner's letters, FL, FR, BL or BR, 8 mm
+  tall, cut 0.6 mm into its top face 18 mm from the bolt on the side away from the pin, reading right when the top face
+  is looked at: hidden once fitted, read while fitting. They print top face down as short bridges a stroke wide.
+- **Mass,** solid PETG as built: back feet 147.8 g, front feet 213.1 g (`box/feet_report.json`).
+
 ### 5.4 Where the feet go
 
 | | x (head coordinates) | from the box's left edge | y | from the box front |
@@ -140,6 +179,17 @@ under the head.)
 
 The centres stay front to back on the corner blocks' centres; across they move from 28 mm off the side faces (the
 cones') to 51 mm, 2 mm inboard of the blocks' centres (x +-81), well inside the blocks (x 51 to 111).
+
+Amended 2026-12-26 (crossover-on-the-floor design, 5.5 and 8.2): the bolts 32 mm in from the side faces and 32 mm in
+from the front and back faces (no longer on the blocks' centres); front to back 296 apart.
+
+| | x (head coordinates) | from the box's left edge | y | from the box front |
+|---|---|---|---|---|
+| bolt axis at the box's underside (E-nut) | +-98 | 32 and 228 | -84.52 and 211.48 | 32 and 328 |
+| turn-stop holes | +-98 | 32 and 228 | -64.52 and 191.48 | 52 and 308 |
+
+The E-nuts sit 17 mm across and 20 mm (front) or 17 mm (back) along from their block's centre (21.5 allowed each way);
+the turn-stop holes stay inside the blocks.
 
 ### 5.5 Printing
 
@@ -152,6 +202,11 @@ PETG, **top face down on the bed**, no supports:
 
 About 70 to 100 g each (Claude's estimate; the build reports the volume).
 
+Amended 2026-12-26 (crossover-on-the-floor design, 8.1 and 8.2): the body now flares out up to 24.25 mm over the back
+feet's 25.17, so its flattest face is 45.3 degrees from flat on the back feet and 55.1 on the front ones (44.5 wanted;
+the pin hole's faceted cone, 45.1, is the flattest face on every foot). The letters' roofs, 0.6 mm above the bed, print
+as short bridges and are checked apart from the flattest face.
+
 ### 5.6 Tipping
 
 Sideways the speaker tips about the pads' outer ends: x +-126.5 (79 + 47.5), 3.5 mm inside the side faces, exactly where
@@ -160,10 +215,20 @@ up it tips at 12.8 degrees, or with about 33 N pushed sideways at the head's top
 the pads' straight sides span 321.5 mm (y -95.75 to 225.75, about 1 mm further forward with the axis' lean), against 308
 for the cones.
 
+Amended 2026-12-26 (crossover-on-the-floor design, 8.2): sideways the speaker now tips about the pads' outer ends at
+x +-150, 20 mm past the side faces; the feet's rims make the footprint 304.5 mm wide (the box is 260). On that design's
+estimate (centre of gravity about 510 mm up, the crossover on the floor) it tips sideways at 16.4 degrees, or with
+about 43 N pushed sideways at the head's top (13.9 degrees, 36 N with the feet 51 mm in). Front to back the pads span
+359.4 mm, ending 0.3 mm inside the front and back faces.
+
 ### 5.7 The box's height
 
 Unchanged: 771 mm, 50.15 L. With back feet holding the box 30.0 mm up, the tweeter stands at 906.24. The box-build
 guide's note that the height waits for the cones' measurement goes; the height is final.
+
+Superseded 2026-12-26 (crossover-on-the-floor design, 5.4 and 5.5): the box is now 774 mm tall with 50.02 L of net
+air; the back feet hold its underside 26.17 mm above the floor (the front feet 10.34 mm taller, for the 2 degree
+tilt), and the tweeter stands at 906.0 (`box/box_report.json`, `feet`; `box/feet_report.json`). The height stays final.
 
 ### 5.8 What changes in the repository
 

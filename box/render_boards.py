@@ -1,14 +1,17 @@
-"""render_boards.py - the two crossover boards with their parts, leads, joints and wires, rendered from the parts side and
-from the solder side: renders/board_{W,C}_{parts,solder}.png.
+"""render_boards.py - the crossover board (one since 2026-12-26, spec 5.2) with its parts, leads, joints and wires, rendered
+from the parts side (from above, as it lies on the floor) and from the solder side (from below), the board's front edge (towards
+the baffle) at the bottom of both pictures: renders/board_X_parts.png and board_X_solder.png.
 
 Run headless from box/:  blender -b --python render_boards.py
 Reads board_layout.json (parts, holes, joints and their runs: board_layout.py) and analysis/parts_bom.json (each part's
 size); imports print/XB_Board*.stl (the board as printed, build_board.py). The parts are plain solids at their shops'
 sizes: coils as copper cylinders (an H-core's iron discs, an air coil's bobbin), capacitors as sleeved cylinders, the
 20 W resistors as ceramic blocks raised RESISTOR_RAISE on their leads; the runs under the board as wires sleeved in the
-colour of their joint on the wiring sheets (B10, B11), each joint's name under it where the sheets put it; a solder dome
+colour of their joint on the wiring sheet (B10), each joint's name under it where the sheets put it; a solder dome
 at every lead and wire hole and at every tap (a run soldered onto another of its joint); the wires that leave through
-the holes, in their colours. The colours tell kinds apart; they are not the parts' real colours. Every colour, size
+the holes, in their colours: over the back edge towards the posts and the back wall, Rz's pair over the front edge towards
+its plate on the baffle; each foot's grommet at the end of its tube (box_layout.board_foot_tube: 12 on the corner blocks,
+50 on the floor). The colours tell kinds apart; they are not the parts' real colours. Every colour, size
 and name comes from board_layout.json.
 Prior art checked: build_board.py's and build_box.py's Blender set-up (STL import, the print frame, no PNG metadata),
 reused. No outside model library was looked for the parts: plain solids at the shops' sizes are all these pictures need,
@@ -17,12 +20,16 @@ since they show where each part sits and how it is wired, not what it looks like
 import json
 import math
 import os
+import sys
 
 import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import box_layout as B                                                # noqa: E402
+
 LAY = json.load(open(os.path.join(HERE, 'board_layout.json'), encoding='utf-8'))
 BOM = {p['part']: p for p in json.load(open(os.path.join(HERE, '..', 'analysis', 'parts_bom.json'), encoding='utf-8'))['parts']}
 PLATE_T = LAY['plate_t']
@@ -219,9 +226,10 @@ def build(b, d, coll):
         unit = {'mH': 'mH', 'uF': '\u00b5F', 'ohm': '\u03a9'}[BOM[p['part']]['unit']]
         label('%s  %g %s' % (p['id'], val, unit), (lab_at[0], lab_at[1], top + 0.15), 3.6, tcol, coll)
     # the feet: the grommet in each foot's tab, its washer and pan-head screw down the foot's tube on the grommet's top
-    for f in d['feet']:
-        z_tab = -PLATE_T - LAY['foot']['above_tab'] - LAY['grommet']['groove']
-        z_top = -PLATE_T - LAY['foot']['above_tab'] + LAY['grommet']['top']        # the grommet's upper flange, in the tube
+    for f, on in zip(d['feet'], d['feet_on']):
+        tube = B.board_foot_tube(on)
+        z_tab = -PLATE_T - tube - LAY['grommet']['groove']
+        z_top = -PLATE_T - tube + LAY['grommet']['top']                            # the grommet's upper flange, in the tube
         cylinder('washer', 3.5, 0.5, Matrix.Translation((f[0], f[1], z_top + 0.25)), steel, coll, 32)
         cylinder('screw', 2.8, 2.0, Matrix.Translation((f[0], f[1], z_top + 1.5)), steel, coll, 32)
         cylinder('grommet', LAY['grommet']['od'] / 2, LAY['grommet']['lower'],
@@ -243,22 +251,33 @@ def build(b, d, coll):
     under = Z_RUN - 2.2
     under_only = []                               # shown in the solder side's pictures only
     for j in d['joints']:
-        u, v = j['label_at']
+        (u, v), anchor = j['label_at'], j['label_lead']
         under_only.append(cuboid('tag_' + j['name'], (len(j['name']) * 2.7 + 3.0, 6.0, 0.4), (u, v, under + 0.25), tag, coll))
         under_only.append(label(j['name'], (u, v, under), 4.0, ink, coll, flip=True))
-    for wv in d['wires']:                         # on its wire, just past the board's top edge
-        under_only.append(cuboid('tag_' + wv['label'], (len(wv['label']) * 2.5 + 2.6, 5.5, 0.4), (wv['u'], h + 13.0, under + 0.25),
+        if anchor:                                # a leader from the tag to the joint it names
+            under_only.append(wire('leader_' + j['name'], [(u, v, under + 0.6), (anchor[0], anchor[1], Z_RUN - 0.4)], 0.25, ink,
+                                   coll))
+    for wv in d['wires']:                         # on its wire, just past the edge it leaves over
+        v_tag = out_v(wv, h, 13.0)
+        under_only.append(cuboid('tag_' + wv['label'], (len(wv['label']) * 2.5 + 2.6, 5.5, 0.4), (wv['u'], v_tag, under + 0.25),
                                  tag, coll))
-        under_only.append(label(wv['label'], (wv['u'], h + 13.0, under), 3.6, ink, coll, flip=True))
+        under_only.append(label(wv['label'], (wv['u'], v_tag, under), 3.6, ink, coll, flip=True))
     for o in under_only:
         o['solder_side_only'] = True
-    # the wires through their holes: soldered under the board, out on the face side and away over the top edge
+    # the wires through their holes: soldered under the board, out on the face side and away over the nearer edge (the back
+    # edge towards the posts and the back wall; Rz's pair over the front edge towards its plate)
     for wv in d['wires']:
         ins = mat('ins_' + WIRE_COL[wv['label']], WIRE_COL[wv['label']], 0.0, 0.4)
         u, v = wv['u'], wv['v']
-        wire('wire_' + wv['label'], [(u, v, Z_RUN), (u, v, 2.0), (u, v + 3.0, 6.0), (u, h + 10.0, 9.0), (u, h + 28.0, 9.0)],
-             1.35, ins, coll)
+        s_ = 1.0 if wv['v'] > h / 2 else -1.0
+        wire('wire_' + wv['label'], [(u, v, Z_RUN), (u, v, 2.0), (u, v + s_ * 3.0, 6.0), (u, out_v(wv, h, 10.0), 9.0),
+                                     (u, out_v(wv, h, 28.0), 9.0)], 1.35, ins, coll)
     return board
+
+
+def out_v(wv, h, past):
+    """v `past` mm beyond the edge a wire leaves over: the back edge for a hole in the back half, else the front edge"""
+    return h + past if wv['v'] > h / 2 else -past
 
 
 def scene_setup():
@@ -295,24 +314,28 @@ def scene_setup():
 
 
 TILT = math.radians(12.0)
+FRAME_U, FRAME_V = 24.0, 64.0        # mm round the board in the pictures: the feet's edges, the wires and their tags past both edges
 
 
 def shoot(sc, cam, sun, d, side, path):
-    """the parts side as on the wiring sheets (u to the right); the solder side turned over left to right, like the
-    sheets' lower view (u to the left); both with the wire holes' edge at the top of the picture"""
+    """the parts side from above as on the wiring sheets (u to the right); the solder side from below, turned over left to
+    right like the sheets' right-hand view (u to the left); both with the board's front edge at the bottom of the picture,
+    the camera a little behind the board's middle (TILT), so that the tall coils lean towards the front in the picture and
+    leave the back strip's holes and names in sight"""
     w, h = d['w'], d['h']
-    target = Vector((w / 2, (h + 26) / 2, 0.0))
+    target = Vector((w / 2, h / 2, 0.0))
     nz = 1.0 if side == 'parts' else -1.0
     z = Vector((0.0, math.sin(TILT), nz * math.cos(TILT)))       # from the target to the camera
     y = Vector((0.0, 1.0, 0.0))
     y = (y - y.dot(z) * z).normalized()
     x = y.cross(z)
+    fw, fh = w + FRAME_U, h + FRAME_V                            # the frame, portrait: the longer side takes the lens' angle
     half_fov = math.atan(cam.data.sensor_width / 2 / cam.data.lens)
-    dist = (max(w + 24, (h + 50) * 1.45) / 2) / math.tan(half_fov) * 1.05
+    dist = (max(fw, fh) / 2) / math.tan(half_fov) * 1.05
     cam.matrix_world = Matrix.Translation(target + z * dist) @ Matrix((x, y, z)).transposed().to_4x4()
     sun.rotation_euler = (Vector((-0.45, -0.35, nz)).normalized() * -1).to_track_quat('-Z', 'Y').to_euler()
-    sc.render.resolution_x = 1600
-    sc.render.resolution_y = int(1600 / 1.45)
+    sc.render.resolution_y = 1600
+    sc.render.resolution_x = int(round(1600 * fw / fh))
     sc.render.filepath = path
     bpy.ops.render.render(write_still=True)
 

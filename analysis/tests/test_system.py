@@ -4,7 +4,9 @@ Values calibrated by running the code first (system.fit on the published data), 
 owner's SICA 5.5 (Z002810), again 2026-12-23 with the manufacturers' measured files (SB23CACS45-4, the owner's woofer;
 SICA's Z002810) and the woofer's compensation network, and again 2026-12-24: the coax's off axis from SICA's polar plots
 (the printed head's own diffraction no longer modelled), 14 parts (R3 gone, option A), the mid-tweeter crossing held at
-3 kHz or above (system.XO_MIN_HZ).
+3 kHz or above (system.XO_MIN_HZ). The limits (sound_design.limits) again 2026-12-26: SICA's 120 W for the whole coax,
+shared by its sections, and the speaker's stated rating (60 W into 4 ohm) as the cap, the owner's amplifier beside it;
+later that day the 60 W renamed the ceiling for test tones and sweeps (the power rating is parts_round's pink-noise one).
 """
 import math, os, sys
 import numpy as np
@@ -182,6 +184,82 @@ def test_travel_limits_do_not_depend_on_the_level(pick):
     assert half40 == pytest.approx(100.6, abs=0.1) and got == pytest.approx(half40 + step, abs=0.15)
 
 
+def test_sicas_120_w_is_shared_by_the_coax_sections():
+    """SICA's 120 W AES is for the whole coax, cone and tweeter together (owner, 2026-12-26): one test voltage,
+    sqrt(120 W x the rated Zmin, 6.45 ohm) = 27.8 V rms. SICA states no split and no test band: the model's estimate,
+    pink noise 20 Hz-20 kHz through SICA's minimum filter (2nd-order Butterworth at 3.0 kHz for the tweeter, the cone
+    behind the matching low-pass), gives the cone 0.725 of the power (23.7 V rms on its terminals, 1.4 dB under the
+    whole 27.8 V) and the tweeter 0.275 (14.6 V); the two add to 1. The tweeter's share is also the closed form
+    ln((1 + (20k/3k)^4) / (1 + (20/3k)^4)) / (4 ln 1000)."""
+    import sound_design as sd
+    assert sd.RATED_W['coax'] == 120.0 and sd.AES_BAND_HZ == (20.0, 20000.0) and sd.AES_SPLIT_HZ == sy.XO_MIN_HZ == 3000.0
+    sh = sd.aes_shares()
+    assert sh['mid'] == pytest.approx(0.725, abs=0.001) and sh['tweeter'] == pytest.approx(0.275, abs=0.001)
+    assert sh['mid'] + sh['tweeter'] == pytest.approx(1.0, abs=1e-9)
+    closed = math.log((1 + (20000 / 3000) ** 4) / (1 + (20 / 3000) ** 4)) / (4 * math.log(1000))
+    assert sh['tweeter'] == pytest.approx(closed, abs=1e-5)
+    c = sd.coax_volts()
+    assert c['zmin_ohm'] == pytest.approx(6.45, abs=0.005) and c['test_v'] == pytest.approx(27.8, abs=0.05)
+    assert c['mid_v'] == pytest.approx(23.7, abs=0.05) and c['tweeter_v'] == pytest.approx(14.6, abs=0.05)
+    assert 20 * math.log10(c['mid_v'] / c['test_v']) == pytest.approx(-1.39, abs=0.01)
+
+
+def test_the_test_tone_ceiling_caps_and_the_amplifiers_current_does_not_bind(pick):
+    """The ceiling for test tones and sweeps (owner, 2026-12-26: "I don't listen loud, so we can indicate a power limit
+    of our choosing"), a 60 W sine into 4 ohm, 15.49 V rms at the amplifier, is the cap in limits(), flat at that
+    voltage. The owner's amplifier (Audiophonics LPA-S400ET: 425 W into 4 ohm at 1 % THD, 41.2 V rms; 450 W into 2 ohm,
+    so 15 A) stays on record and can still be the cap (cap=sd.AMP_CAP). Its current does not bind: it holds full voltage down to
+    41.2 / 15 = 2.75 ohm, under the speaker's lowest 3.0 ohm (13.7 A there at full voltage)."""
+    import sound_design as sd
+    assert sd.LIMIT['w_4ohm'] == 60.0 and sd.LIMIT_V == pytest.approx(15.49, abs=0.01)
+    assert sd.AMP['name'] == 'Audiophonics LPA-S400ET'
+    assert sd.AMP_V == pytest.approx(41.23, abs=0.01) and sd.AMP_A == pytest.approx(15.0, abs=1e-9)
+    drv, best = pick
+    lim = sd.limits(drv, best, drv['w']['sim'])
+    cap = [k for k in lim if k.startswith('test-tone ceiling')]
+    assert len(cap) == 1 and np.all(lim[cap[0]] == sd.LIMIT_V) and not any(k.startswith('amplifier') for k in lim)
+    lim_a = sd.limits(drv, best, drv['w']['sim'], cap=sd.AMP_CAP)
+    amp = [k for k in lim_a if k.startswith('amplifier')]
+    assert len(amp) == 1 and np.all(lim_a[amp[0]] == sd.AMP_V) and not any(k.startswith('test-tone ceiling') for k in lim_a)
+    _, zin = sy.transfers(best['x'], drv)
+    assert sd.AMP_V / sd.AMP_A == pytest.approx(2.75, abs=0.01) and np.abs(zin).min() > sd.AMP_V / sd.AMP_A
+    assert sd.AMP_V / np.abs(zin).min() == pytest.approx(13.7, abs=0.1)
+
+
+def test_each_coax_section_is_held_to_its_share(pick):
+    """limits(): the cone's share (23.7 V rms) on the mid's terminals, the tweeter's (14.6 V) on the tweeter's, so the
+    tweeter is limited (until 2026-12-26 it was not: SICA's 120 W was read as the cone's alone). The loudest sine, 1 m,
+    listening window, with the amplifier's 41.2 V as the cap in place of the test-tone ceiling (cap=sd.AMP_CAP: the
+    shares bind only above the ceiling; the controller's scratch of 2026-12-26, reproduced): unchanged up
+    to 500 Hz (the amplifier holds from 186 Hz); the mid's share from 1 to 3 kHz (105.9, 108.5, 106.2 dB); the amplifier at
+    4-5 kHz; the tweeter's share from about 6 kHz up (105.9 dB at 6.3 kHz, 102.8-104.2 dB at 10-16 kHz), lowest
+    102.0 dB at 11.8 kHz. (Read as before, the amplifier held 4-20 kHz: 106.8-109.8 dB.)"""
+    import sound_design as sd
+    drv, best = pick
+    lim = sd.limits(drv, best, drv['w']['sim'], cap=sd.AMP_CAP)
+    h, _ = sy.transfers(best['x'], drv)
+    mid = [k for k in lim if k.startswith('mid power')]
+    twe = [k for k in lim if k.startswith('tweeter power')]
+    assert len(mid) == len(twe) == 1
+    assert np.allclose(lim[mid[0]] * np.abs(h[1]), sd.coax_volts()['mid_v'])
+    assert np.allclose(lim[twe[0]] * np.abs(h[2]), sd.coax_volts()['tweeter_v'])
+    v, first = sd.envelope(lim)
+    names = list(lim)
+    win = window(sy.summary(best, drv)['r'])
+    top = win + 20 * np.log10(v / 2.83)
+    want = {100: (101.8, 'woofer power'), 220: (107.8, 'amplifier'), 300: (107.9, 'amplifier'), 500: (108.9, 'amplifier'),
+            1000: (105.9, 'mid power'), 2000: (108.5, 'mid power'), 3000: (106.2, 'mid power'), 4000: (107.5, 'amplifier'),
+            5000: (107.8, 'amplifier'), 6300: (105.9, 'tweeter power'), 8000: (106.8, 'tweeter power'),
+            10000: (102.8, 'tweeter power'), 12500: (103.3, 'tweeter power'), 16000: (104.2, 'tweeter power'),
+            20000: (103.6, 'tweeter power')}
+    for q, (db, name) in want.items():
+        i = int(np.argmin(abs(F - q)))
+        assert top[i] == pytest.approx(db, abs=0.1) and names[first[i]].startswith(name), q
+    band = F > 3000
+    j = int(np.argmin(top[band]))
+    assert top[band][j] == pytest.approx(102.0, abs=0.1) and F[band][j] == pytest.approx(11800, rel=0.02)
+
+
 def test_the_measured_unit_was_new():
     """SB's impedance file fitted (Re + one resonance + K (jw/6283)^n, complex): Re 3.65 ohm, Fs 33.6 Hz, Qms 8.06,
     Qes 0.60, K 2.50, n 0.77 at 1.0 % rms. The sheet's broken-in values: 3.3 ohm, 23 Hz, 6.0, 0.35. Only K and n are
@@ -294,3 +372,29 @@ def test_bubble_change_at_220_hz_is_small(monkeypatch):
     monkeypatch.setattr(sy, 'BUBBLE_L', 14.138)
     change = 20 * np.log10(now / at_220())
     assert abs(change) < 0.5, 'the mid at 220 Hz moves %+.3f dB from 14.138 L to %.3f L' % (change, built)
+
+
+def test_the_loudest_sine_at_the_test_tone_ceiling(pick):
+    """At the test-tone ceiling (a 60 W sine into 4 ohm, 15.5 V at the amplifier; the owner's choice of 2026-12-26)
+    the cap holds from 61 Hz up; below it the woofer's and the radiators' travel, as before (83.6, 93.6, 94.9, 96.6 dB
+    at 25-50 Hz).
+    The loudest sine, 1 m, listening window, fitted values: 99.0 dB at 63 Hz, 99.4 at 80, 99.7 at 150, 100.4 at 500,
+    97.5 at 1 kHz (the head's dip), 101.2 at 8 kHz; 97.3-101.3 dB from 300 Hz to 16 kHz (with the stocked parts, 0.6 dB
+    louder: 98.0-102.2, test_parts_round.test_the_rating_leaves_margin)."""
+    import sound_design as sd
+    drv, best = pick
+    lim = sd.limits(drv, best, drv['w']['sim'])
+    v, first = sd.envelope(lim)
+    names = list(lim)
+    top = window(sy.summary(best, drv)['r']) + 20 * np.log10(v / 2.83)
+    want = {25: (83.6, 'woofer travel'), 30: (93.6, 'radiator travel'), 40: (94.9, 'woofer travel'), 50: (96.6, 'woofer travel'),
+            63: (99.0, 'test-tone ceiling'), 80: (99.4, 'test-tone ceiling'), 100: (99.0, 'test-tone ceiling'), 150: (99.7, 'test-tone ceiling'),
+            220: (99.3, 'test-tone ceiling'), 500: (100.4, 'test-tone ceiling'), 1000: (97.5, 'test-tone ceiling'),
+            3000: (98.5, 'test-tone ceiling'), 8000: (101.2, 'test-tone ceiling'), 16000: (101.3, 'test-tone ceiling')}
+    for q, (db, name) in want.items():
+        i = int(np.argmin(abs(F - q)))
+        assert top[i] == pytest.approx(db, abs=0.1) and names[first[i]].startswith(name), q
+    capped = np.array([names[k].startswith('test-tone ceiling') for k in first])
+    assert F[np.flatnonzero(~capped).max() + 1] == pytest.approx(61, abs=1) and np.all(v <= sd.LIMIT_V)
+    band = (F > 300) & (F < 16000)
+    assert top[band].min() == pytest.approx(97.3, abs=0.1) and top[band].max() == pytest.approx(101.3, abs=0.1)

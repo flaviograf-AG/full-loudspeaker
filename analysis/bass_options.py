@@ -48,7 +48,7 @@ def radiators():
         out.append(dict(model=p['model'].split(' (')[0].split(',')[0], maker=p['manufacturer'], sd_cm2=p['sd_cm2'],
                         mms0_g=p['mms_supplied_g'], cms_mm_per_n=p['cms_mm_per_n'],
                         qms=p['qms'] if p['qms'] else 5.0, qms_assumed=not p['qms'], travel_mm=travel,
-                        travel_basis=basis, frame=p['outer_frame_mm'], shape=p['shape'],
+                        travel_basis=basis, xmech_mm=mech, frame=p['outer_frame_mm'], shape=p['shape'],
                         max_added_g=p['max_added_mass_g'], price=p['price']))
     return out
 

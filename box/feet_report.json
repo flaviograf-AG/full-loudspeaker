@@ -1,26 +1,49 @@
 {
- "back": {
-  "h_axis_mm": 29.0,
-  "top_d": 60.0,
+ "front_left": {
+  "h_axis_mm": 35.507,
+  "top_mm": [
+   60.0,
+   60.0
+  ],
+  "top_r_mm": 6.0,
   "outline_mm": [
    99.5,
-   67.0
+   67.9
   ],
+  "bbox_mm": [
+   -45.25,
+   54.25,
+   -33.95,
+   33.95,
+   0.0,
+   36.692
+  ],
+  "beans_x_mm": 4.5,
   "pocket_depth_mm": 1.0,
-  "pocket_wall_mm": 1.493,
+  "pocket_wall_mm": 1.514,
   "bolt_head_inside_mm": 1.023,
-  "seat_z": 17.75,
+  "seat_z": 24.257,
   "tilt_deg": 2.0,
-  "bottom_z_front_edge": 30.048,
-  "bottom_z_back_edge": 27.952,
-  "bolt_l": 40.0,
-  "bolt_past_foot_mm": 20.25,
+  "bottom_z_front_edge": 36.554,
+  "bottom_z_back_edge": 34.459,
+  "bolt_l": 50.0,
+  "bolt_past_foot_mm": 23.743,
   "pin": {
    "offset": 20.0,
    "hole_d": 6.1,
    "depth": 8.0,
    "tip": "cone 90 deg"
   },
+  "letters": "FL",
+  "letters_depth_mm": 0.6,
+  "letters_at_mm": [
+   0.0,
+   -18.0
+  ],
+  "letters_size_mm": [
+   10.24,
+   8.0
+  ],
   "parts": {
    "nonmanifold": 0,
    "flattest_face_deg": 45.1,
@@ -28,49 +51,76 @@
    "starts_in_air_at": [],
    "size_mm": [
     99.5,
-    67.0,
-    30.2
+    67.9,
+    36.7
    ],
-   "cm3": 124.1,
-   "grams": 157.6,
+   "cm3": 167.8,
+   "grams": 213.1,
+   "engraved_roofs": 12,
+   "engraved_roofs_z": [
+    0.6
+   ],
    "starts_in_air_raw": 2,
    "starts_in_air_raw_at": [
     [
-     -35.5,
-     -7.0,
-     28.24
+     -31.0,
+     -7.5,
+     34.77
     ],
     [
-     35.5,
-     -7.0,
-     28.24
+     40.0,
+     -7.5,
+     34.77
     ]
    ],
-   "flattest_side_deg": 48.7
+   "flattest_side_deg": 55.1
   }
  },
- "front": {
-  "h_axis_mm": 38.044,
-  "top_d": 60.0,
+ "front_right": {
+  "h_axis_mm": 35.507,
+  "top_mm": [
+   60.0,
+   60.0
+  ],
+  "top_r_mm": 6.0,
   "outline_mm": [
    99.5,
-   67.0
+   67.9
   ],
+  "bbox_mm": [
+   -54.25,
+   45.25,
+   -33.95,
+   33.95,
+   0.0,
+   36.692
+  ],
+  "beans_x_mm": -4.5,
   "pocket_depth_mm": 1.0,
-  "pocket_wall_mm": 1.493,
+  "pocket_wall_mm": 1.514,
   "bolt_head_inside_mm": 1.023,
-  "seat_z": 26.794,
+  "seat_z": 24.257,
   "tilt_deg": 2.0,
-  "bottom_z_front_edge": 39.092,
-  "bottom_z_back_edge": 36.997,
+  "bottom_z_front_edge": 36.554,
+  "bottom_z_back_edge": 34.459,
   "bolt_l": 50.0,
-  "bolt_past_foot_mm": 21.206,
+  "bolt_past_foot_mm": 23.743,
   "pin": {
    "offset": 20.0,
    "hole_d": 6.1,
    "depth": 8.0,
    "tip": "cone 90 deg"
   },
+  "letters": "FR",
+  "letters_depth_mm": 0.6,
+  "letters_at_mm": [
+   0.0,
+   -18.0
+  ],
+  "letters_size_mm": [
+   11.695,
+   8.0
+  ],
   "parts": {
    "nonmanifold": 0,
    "flattest_face_deg": 45.1,
@@ -78,25 +128,183 @@
    "starts_in_air_at": [],
    "size_mm": [
     99.5,
-    67.0,
-    39.2
+    67.9,
+    36.7
    ],
-   "cm3": 165.6,
-   "grams": 210.3,
+   "cm3": 167.8,
+   "grams": 213.1,
+   "engraved_roofs": 102,
+   "engraved_roofs_z": [
+    0.6
+   ],
    "starts_in_air_raw": 2,
    "starts_in_air_raw_at": [
     [
-     -35.5,
-     -7.0,
-     37.29
+     -40.0,
+     -7.5,
+     34.77
     ],
     [
-     35.5,
-     -7.0,
-     37.29
+     31.0,
+     -7.5,
+     34.77
     ]
    ],
-   "flattest_side_deg": 56.4
+   "flattest_side_deg": 55.1
+  }
+ },
+ "back_left": {
+  "h_axis_mm": 25.17,
+  "top_mm": [
+   60.0,
+   60.0
+  ],
+  "top_r_mm": 6.0,
+  "outline_mm": [
+   99.5,
+   67.9
+  ],
+  "bbox_mm": [
+   -45.25,
+   54.25,
+   -33.95,
+   33.95,
+   0.0,
+   26.356
+  ],
+  "beans_x_mm": 4.5,
+  "pocket_depth_mm": 1.0,
+  "pocket_wall_mm": 1.514,
+  "bolt_head_inside_mm": 1.023,
+  "seat_z": 13.92,
+  "tilt_deg": 2.0,
+  "bottom_z_front_edge": 26.218,
+  "bottom_z_back_edge": 24.122,
+  "bolt_l": 40.0,
+  "bolt_past_foot_mm": 24.08,
+  "pin": {
+   "offset": -20.0,
+   "hole_d": 6.1,
+   "depth": 8.0,
+   "tip": "cone 90 deg"
+  },
+  "letters": "BL",
+  "letters_depth_mm": 0.6,
+  "letters_at_mm": [
+   0.0,
+   18.0
+  ],
+  "letters_size_mm": [
+   11.355,
+   8.0
+  ],
+  "parts": {
+   "nonmanifold": 0,
+   "flattest_face_deg": 45.1,
+   "starts_in_air": 0,
+   "starts_in_air_at": [],
+   "size_mm": [
+    99.5,
+    67.9,
+    26.4
+   ],
+   "cm3": 116.4,
+   "grams": 147.8,
+   "engraved_roofs": 111,
+   "engraved_roofs_z": [
+    0.6
+   ],
+   "starts_in_air_raw": 2,
+   "starts_in_air_raw_at": [
+    [
+     -31.0,
+     -7.5,
+     24.43
+    ],
+    [
+     40.0,
+     -7.5,
+     24.43
+    ]
+   ],
+   "flattest_side_deg": 45.3
+  }
+ },
+ "back_right": {
+  "h_axis_mm": 25.17,
+  "top_mm": [
+   60.0,
+   60.0
+  ],
+  "top_r_mm": 6.0,
+  "outline_mm": [
+   99.5,
+   67.9
+  ],
+  "bbox_mm": [
+   -54.25,
+   45.25,
+   -33.95,
+   33.95,
+   0.0,
+   26.356
+  ],
+  "beans_x_mm": -4.5,
+  "pocket_depth_mm": 1.0,
+  "pocket_wall_mm": 1.514,
+  "bolt_head_inside_mm": 1.023,
+  "seat_z": 13.92,
+  "tilt_deg": 2.0,
+  "bottom_z_front_edge": 26.218,
+  "bottom_z_back_edge": 24.122,
+  "bolt_l": 40.0,
+  "bolt_past_foot_mm": 24.08,
+  "pin": {
+   "offset": -20.0,
+   "hole_d": 6.1,
+   "depth": 8.0,
+   "tip": "cone 90 deg"
+  },
+  "letters": "BR",
+  "letters_depth_mm": 0.6,
+  "letters_at_mm": [
+   0.0,
+   18.0
+  ],
+  "letters_size_mm": [
+   12.809,
+   8.0
+  ],
+  "parts": {
+   "nonmanifold": 0,
+   "flattest_face_deg": 45.1,
+   "starts_in_air": 0,
+   "starts_in_air_at": [],
+   "size_mm": [
+    99.5,
+    67.9,
+    26.4
+   ],
+   "cm3": 116.4,
+   "grams": 147.8,
+   "engraved_roofs": 201,
+   "engraved_roofs_z": [
+    0.6
+   ],
+   "starts_in_air_raw": 2,
+   "starts_in_air_raw_at": [
+    [
+     -40.0,
+     -7.5,
+     24.43
+    ],
+    [
+     31.0,
+     -7.5,
+     24.43
+    ]
+   ],
+   "flattest_side_deg": 45.3
   }
  },
  "core_d": 29.0,

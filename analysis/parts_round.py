@@ -10,11 +10,17 @@ Then a tolerance spread: each part drawn within its tolerance (Monte Carlo), the
 
 Part data (values stocked, resistance, ESR, sizes, tolerances, prices) with their sources: analysis/parts_catalogue.json
 (quint-store, the owner's preferred shop, 2026-12-24; the 50 W resistor from elsewhere).
+Then the parts' duty: a sine at every frequency held to the drivers' limits and the ceiling for test tones (60 W into
+4 ohm), and the speaker's power rating, pink noise as SICA rates the coax, from how the crossover shares it out, the
+first of the parts' heat limits and the radiators' mechanical limit (power_rating, 2026-12-26).
 Writes analysis/parts_bom.json (read by box/box_layout.py and box/build_board.py) and chart 19.
 
 Prior art checked: VituixCAD (optimiser with E-series rounding; the method copied, the program cannot be scripted);
 XSim (manual rounding); the "round the coils first, resistors last" order is the usual hand method (e.g. Troels
-Gravesen's and Jeff Bagby's write-ups); scipy's least_squares is system.fit's own.
+Gravesen's and Jeff Bagby's write-ups); scipy's least_squares is system.fit's own. The power rating: SICA's "Rated
+Power AES" (Z002810.pdf: pink noise, 6 dB crest factor; AES2 the pink-noise method it names) and IEC 60268-5's rated
+noise power convention (watts on the rated impedance); no library computes a passive network's noise duty, so the
+model's own walk is used.
 """
 import json
 import math
@@ -25,6 +31,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import bass_options as bo                                             # noqa: E402
 import system as sy                                                   # noqa: E402
 import sound_design as sd                                             # noqa: E402
 import xover as xo                                                    # noqa: E402
@@ -206,17 +213,17 @@ def stresses(x, drv, chosen, v_rms=20.0):
         'C4': (el['t'][1]['i'], el['t'][1]['v'], None),
         'L4': (el['t'][2]['i'], el['t'][2]['v'], None),
         'C5': (el['t'][3]['i'], el['t'][3]['v'], None)}
-    # pink noise: the F grid is evenly spaced in log f, so equal power per point; scaled to 10 W into 4 ohm
-    pink = (math.sqrt(10.0 * 4.0) / v_rms) ** 2 / len(sy.F)
+    # pink noise of 10 W into 4 ohm, 20 Hz-20 kHz (sound_design.pink_mean), against the sine of v_rms the ladders carry
+    pink = (math.sqrt(10.0 * 4.0) / v_rms) ** 2
     out = {}
     for n, (i_, v, pw) in parts.items():
         d = dict(i_max_a=round(float(np.abs(i_).max()), 2), at_hz=int(round(float(sy.F[np.abs(i_).argmax()]))),
                  v_max=round(float(np.abs(v).max()), 1))
         if pw is not None:
-            d.update(p_sine_w=round(float(pw.max()), 1), p_pink10_w=round(float(pw.sum() * pink), 2))
+            d.update(p_sine_w=round(float(pw.max()), 1), p_pink10_w=round(pink * sd.pink_mean(sy.F, pw), 2))
         out[n] = d
     p_in = np.real(np.abs(vt) ** 2 / np.conj(zin))
-    out['_total'] = dict(p_pink10_w=round(float(p_in.sum() * pink), 2), basis='sine of %g V rms at the amplifier; pink '
+    out['_total'] = dict(p_pink10_w=round(pink * sd.pink_mean(sy.F, p_in), 2), basis='sine of %g V rms at the amplifier; pink '
                          'noise of 10 W into 4 ohm (20 Hz-20 kHz)' % v_rms)
     return out
 
@@ -237,46 +244,56 @@ def stresses(x, drv, chosen, v_rms=20.0):
 IRON_TEST = dict(source='https://www.mtg-designs.com/tips-tricks-tests/inductor-testing', coil='Jantzen P-core 1.0 mH 15 AWG',
                  mh=1.0, i_no_saturation_a=16.6, i_thd05_a=12.3)
 IRON_PARTS = ('L1', 'Lz')
-AMP_W = 200.0                                    # the amplifier the duty is worked for (into 4 ohm, sine at clipping)
+# where each resistor and iron coil sits in the walked ladders (walk): ladder, element
+RESISTOR_AT = dict(Rz=('w', 2), Rm=('m', 0), Rt=('t', 0))
+COIL_AT = dict(L1=('w', 0), Lz=('w', 2))
+# the sine duty is worked for the ceiling for test tones and sweeps, a 60 W sine into 4 ohm (sound_design.LIMIT_CAP: the
+# owner's choice of 2026-12-26; earlier that day the owner's amplifier's 41.2 V, before it a 200 W amplifier's 28.3 V).
+# cap=sound_design.AMP_CAP gives the duty at the amplifier's full voltage instead. The speaker's power rating is the
+# pink-noise one below (power_rating).
 
 
-def held(x, drv, chosen, amp_w=AMP_W):
-    """the loudest sine at each frequency: the amplifier voltage held to the first limit any driver reaches
-    (sound_design.limits, with these parts: woofer and radiator travel, woofer and mid power, mid travel; the tweeter
-    has no published rating) and to the amplifier. Returns the voltage, the limits' names, which one holds at each
-    frequency, and every element of the three ladders walked at that voltage."""
+def ladders(x, drv, chosen, v=1.0):
+    """every element of the three ladders (with the stocked parts) walked with v volts rms at the amplifier (a number,
+    or one per frequency of F), through the 0.1 ohm of cable; also the drivers' voltages per amplifier volt and the
+    speaker's input impedance (system.transfers)"""
     net = net_with(chosen)
-    lim = sd.limits(drv, dict(x=x), drv['w']['sim'], net=net)
-    names = list(lim) + ['amplifier (%.0f W into 4 ohm)' % amp_w]
-    vs = np.vstack(list(lim.values()) + [np.full(len(sy.F), math.sqrt(amp_w * 4.0))])
-    v, first = vs.min(axis=0), vs.argmin(axis=0)
     w, m, t = net(x)
-    _, zin = sy.transfers(x, drv, net=net)
+    h, zin = sy.transfers(x, drv, net=net)
     vt = v * zin / (zin + 0.1)
-    el = dict(w=walk(w, drv['w']['z'], vt), m=walk(m, drv['m']['z'], vt), t=walk(t, drv['t']['z'], vt))
+    return dict(w=walk(w, drv['w']['z'], vt), m=walk(m, drv['m']['z'], vt), t=walk(t, drv['t']['z'], vt)), h, zin
+
+
+def held(x, drv, chosen, cap=None):
+    """the loudest sine at each frequency: the amplifier voltage held to the first limit reached (sound_design.limits,
+    with these parts: woofer and radiator travel, woofer power, mid travel, the mid's and the tweeter's shares of
+    SICA's 120 W for the whole coax, and the cap: the test-tone ceiling by default). Returns the voltage, the limits'
+    names, which one holds at each frequency, and every element of the three ladders walked at that voltage."""
+    lim = sd.limits(drv, dict(x=x), drv['w']['sim'], net=net_with(chosen), cap=cap)
+    names = list(lim)
+    v, first = sd.envelope(lim)
+    el, _, _ = ladders(x, drv, chosen, v)
     return v, names, first, el
 
 
-def resistor_duty(x, drv, chosen, amp_w=AMP_W):
+def resistor_duty(x, drv, chosen, cap=None):
     """each resistor's heaviest heat from a sine at every frequency, held as held() holds it, against its rating"""
-    v, names, first, el = held(x, drv, chosen, amp_w)
-    where = dict(Rz=('w', 2), Rm=('m', 0), Rt=('t', 0))
+    v, names, first, el = held(x, drv, chosen, cap)
     out = {}
-    for n, (lad, k) in where.items():
+    for n, (lad, k) in RESISTOR_AT.items():
         pw = np.abs(el[lad][k]['i']) ** 2 * x[IDX[n]]
         j = int(np.argmax(pw))
         out[n] = dict(p_max_w=round(float(pw[j]), 1), at_hz=int(round(float(sy.F[j]))), limit=names[first[j]],
                       rated_w=CAT[dict(PARTS)[n]]['watts'])
-    out['_basis'] = 'sine at each frequency, held to the first driver limit and to a %.0f W amplifier' % amp_w
+    out['_basis'] = 'sine at each frequency, held to the first driver limit and to %s' % (cap or sd.LIMIT_CAP)['basis']
     return out
 
 
-def coil_duty(x, drv, chosen, amp_w=AMP_W):
+def coil_duty(x, drv, chosen, cap=None):
     """the iron coils' heaviest duty: the most current through each with a sine at every frequency, held as held()
     holds it; against the MTG result scaled to the coil's inductance (IRON_TEST)"""
-    v, names, first, el = held(x, drv, chosen, amp_w)
-    el = el['w']
-    cur = dict(L1=np.abs(el[0]['i']), Lz=np.abs(el[2]['i']))
+    v, names, first, el = held(x, drv, chosen, cap)
+    cur = {n: np.abs(el[lad][k]['i']) for n, (lad, k) in COIL_AT.items()}
     out = {}
     for n in IRON_PARTS:
         i, k = cur[n], int(np.argmax(cur[n]))
@@ -287,10 +304,157 @@ def coil_duty(x, drv, chosen, amp_w=AMP_W):
                       i_max_below_60hz_a=round(float(i[lo].max()), 2),
                       i_no_saturation_a=round(IRON_TEST['i_no_saturation_a'] * s, 2), i_thd05_a=round(IRON_TEST['i_thd05_a'] * s, 2),
                       margin=round(IRON_TEST['i_no_saturation_a'] * s / float(i[k]), 2))
-    out['_basis'] = ('sine at each frequency, held to the first driver limit and to a %.0f W amplifier; A rms unless peak. '
+    out['_basis'] = ('sine at each frequency, held to the first driver limit and to %s; A rms unless peak. '
                      'i_no_saturation_a and i_thd05_a: %s (%s) scaled by sqrt(%.1f mH / L): a lower bound if the larger core (0.325 kg of iron against 0.252) saturates no sooner (parts_round.IRON_TEST)'
-                     % (amp_w, IRON_TEST['coil'], IRON_TEST['source'], IRON_TEST['mh']))
+                     % ((cap or sd.LIMIT_CAP)['basis'], IRON_TEST['coil'], IRON_TEST['source'], IRON_TEST['mh']))
     return out
+
+
+
+# The speaker's power rating (owner, 2026-12-26: "for the power rating you need to consider the distribution of wattage
+# as per the power limits imposed by crossover"), rated the way SICA rates the coax: SICA's "Rated Power AES"
+# (Z002810.pdf page 1: 2 h, "pink noise signal, 6dB crest factor", free air, power on the rated Zmin; AES2 is the
+# pink-noise method the name refers to). IEC 60268-5's rated noise power states the watts on the rated impedance.
+# Here: pink noise, equal power per octave over sound_design.AES_BAND_HZ (20 Hz-20 kHz; SICA states no band), with
+# SICA's 6 dB crest factor, at the amplifier; the stocked crossover shares it out (walked as held() walks a sine, one
+# volt in). The limits: each driver's terminal rms voltage against its rated power (the woofer against SB's 60 W on
+# 4 ohm, 15.5 V; the coax's mid and tweeter against their shares of SICA's 120 W, sound_design.coax_volts), each
+# resistor's mean heat against its catalogue watts, and (fix round 2 of 2026-12-26) the radiators' peak travel against
+# their published mechanical limit (SB: Xmech +-11 mm, datasheets/passive_radiators.json; the full limit, not the 80 %
+# the bass study counts as usable). The first one reached, in watts on the 4 ohm nominal (V^2 / 4 ohm) rounded down to
+# 10 W, is the most the parts allow; the rating itself is the owner's (RATED_W_4OHM), under it, and every part's share
+# is given at the rating. The woofer's mechanical limit is not published (SB gives its linear coil travel,
+# 13 mm p-p, which is its Xmax), so its travel at the rating is reported, not limited. Beside the rating, not in it:
+# the iron coils' peak current against their no-saturation point as a peak (a reasoned bound), the woofer's Xmax and
+# the radiators' usable travel (distortion, not heat), the real power drawn, and the amplifier's clipping with a
+# 6 dB-crest signal. Peaks are taken as twice the rms (PEAKS_NOTE). No library computes a passive network's noise duty
+# (prior art checked: AES2, IEC 60268-5; VituixCAD's and XSim's power plots are sine only), so the model's own walk is
+# used.
+NOISE_CREST = 2.0             # 6 dB crest factor: peak = 2 x rms (SICA's AES test signal, Z002810.pdf page 1)
+NOMINAL_OHM = 4.0             # watts stated as V^2 on the 4 ohm nominal
+RATING_STEP_W = 10.0          # the most the parts allow, rounded down to a multiple of this
+# the speaker's power rating, watts of that pink noise on the 4 ohm nominal: the owner's decision of 2026-12-26,
+# verbatim "decided: max rated watts: 120" (power_rating checks that the parts allow it)
+RATED_W_4OHM = 120.0
+PEAKS_NOTE = ('peaks taken as twice the rms, the 6 dB crest factor at the amplifier; after the box\'s and the coil '
+              'branches\' filtering the peaks are likely higher, so the travel figures and the coils\' peak margins are '
+              'probably optimistic (reasoned, not measured)')
+
+
+def radiator_xmech_mm():
+    """the radiators' published mechanical limit, one way (bass_options.radiators, from datasheets/passive_radiators.json:
+    SB's Xmech for the SB20PFCR-00)"""
+    return [p for p in bo.radiators() if p['model'] == sy.PR_MODEL][0]['xmech_mm']
+
+
+def noise_duty(x, drv, chosen, band=sd.AES_BAND_HZ):
+    """pink noise over band, one volt rms at the amplifier, through the stocked parts: per volt^2, each driver's
+    terminal mean-square voltage, each resistor's mean heat (W), each iron coil's mean-square current (A^2), the real
+    power drawn (W), and each cone's mean-square travel (mm rms, squared; sound_design.travel_per_volt)"""
+    el, h, zin = ladders(x, drv, chosen)
+    pm = lambda q: sd.pink_mean(sy.F, q, band)
+    vt = zin / (zin + 0.1)
+    tr = sd.travel_per_volt(drv, h, drv['w']['sim'])
+    return dict(v2={n: pm(np.abs(h[k]) ** 2) for k, n in enumerate(('woofer', 'mid', 'tweeter'))},
+                heat={n: pm(np.abs(el[lad][k]['i']) ** 2 * x[IDX[n]]) for n, (lad, k) in RESISTOR_AT.items()},
+                i2={n: pm(np.abs(el[lad][k]['i']) ** 2) for n, (lad, k) in COIL_AT.items()},
+                p_in=pm(np.abs(vt) ** 2 * np.real(1 / zin)),
+                travel2={n: pm((t / math.sqrt(2)) ** 2) for n, (t, _) in tr.items()},
+                travel_limit_mm={n: lim for n, (_, lim) in tr.items()})
+
+
+def noise_limits(x, drv, chosen, band=sd.AES_BAND_HZ):
+    """the amplifier voltage (pink noise over band, rms) at which each limit on what the parts allow is reached,
+    first reached first: each driver's and each resistor's heat, and the radiators' published mechanical limit (peak
+    travel, NOISE_CREST x its rms); and the noise duty per volt^2 behind them (noise_duty)"""
+    d, c = noise_duty(x, drv, chosen, band), sd.coax_volts()
+    of = dict(woofer=('%.0f W on 4 ohm: %.1f V' % (sd.RATED_W['woofer'], bo.V_RATED), bo.V_RATED ** 2, d['v2']['woofer']),
+              mid=('share of SICA\'s %.0f W: %.1f V' % (sd.RATED_W['coax'], c['mid_v']), c['mid_v'] ** 2, d['v2']['mid']),
+              tweeter=('share of SICA\'s %.0f W: %.1f V' % (sd.RATED_W['coax'], c['tweeter_v']), c['tweeter_v'] ** 2,
+                       d['v2']['tweeter']))
+    for n in RESISTOR_AT:
+        w = CAT[dict(PARTS)[n]]['watts']
+        of[n] = ('%g W' % w, w, d['heat'][n])
+    out = {n: dict(limit=lab, kind='heat', volts=math.sqrt(lim / q)) for n, (lab, lim, q) in of.items()}
+    xm = radiator_xmech_mm()
+    out['radiators'] = dict(limit='Xmech %g mm one way (SB), peak travel' % xm, kind='mechanical',
+                            volts=xm / (NOISE_CREST * math.sqrt(d['travel2']['radiator'])))
+    return {n: out[n] for n in sorted(out, key=lambda k: out[k]['volts'])}, d
+
+
+def power_rating(x, drv, chosen, rated=None):
+    """the speaker's power rating (the owner's, RATED_W_4OHM, unless rated is given) against how the stocked
+    crossover shares out pink noise (see the comment above): the most the parts allow (the first limit reached,
+    rounded down to 10 W) and every limit in order, whether the rating sits inside it and by what margin, each part's
+    share at the rating, the coils' peaks, the real power, the travel under the same noise (band from 20 Hz and from
+    30 Hz) and the amplifier's clipping"""
+    w4 = lambda v: v * v / NOMINAL_OHM
+    lim, d = noise_limits(x, drv, chosen)
+    first = next(iter(lim))
+    allow = RATING_STEP_W * math.floor(w4(lim[first]['volts']) / RATING_STEP_W)
+    rated = RATED_W_4OHM if rated is None else rated
+    v = math.sqrt(rated * NOMINAL_OHM)
+    c = sd.coax_volts()
+    at = dict(woofer=dict(volts=round(v * math.sqrt(d['v2']['woofer']), 2), w_4ohm=round(w4(v * math.sqrt(d['v2']['woofer'])), 1),
+                          limit_w=sd.RATED_W['woofer']),
+              mid=dict(volts=round(v * math.sqrt(d['v2']['mid']), 2), limit_volts=round(c['mid_v'], 1)),
+              tweeter=dict(volts=round(v * math.sqrt(d['v2']['tweeter']), 2), limit_volts=round(c['tweeter_v'], 1)),
+              coax_w_on_zmin=round(v * v * (d['v2']['mid'] + d['v2']['tweeter']) / c['zmin_ohm'], 1),
+              coax_zmin_ohm=round(c['zmin_ohm'], 2),
+              radiators=dict(peak_mm=round(NOISE_CREST * v * math.sqrt(d['travel2']['radiator']), 2),
+                             usable_mm=round(d['travel_limit_mm']['radiator'], 1), xmech_mm=radiator_xmech_mm()))
+    for n in RESISTOR_AT:
+        at[n] = dict(w=round(v * v * d['heat'][n], 1), rated_w=CAT[dict(PARTS)[n]]['watts'])
+    coils = {}
+    for n in IRON_PARTS:
+        sat_pk = IRON_TEST['i_no_saturation_a'] * math.sqrt(IRON_TEST['mh'] / chosen[n]['value']) * math.sqrt(2)
+        irms = math.sqrt(d['i2'][n])
+        coils[n] = dict(i_rms_a=round(v * irms, 2), i_peak_a=round(NOISE_CREST * v * irms, 2), i_no_saturation_peak_a=round(sat_pk, 2),
+                        reached_at_w_4ohm=round(w4(sat_pk / (NOISE_CREST * irms)), 0))
+
+    def travel(band):
+        dd = noise_duty(x, drv, chosen, band)
+        out = {}
+        for n, key in (('woofer', 'woofer_xmax'), ('radiator', 'radiator_usable')):
+            vv = dd['travel_limit_mm'][n] / (NOISE_CREST * math.sqrt(dd['travel2'][n]))
+            out[key + '_volts'], out[key + '_w_4ohm'] = round(vv, 1), round(w4(vv), 0)
+        return out
+    lim30, _ = noise_limits(x, drv, chosen, (30.0, sd.AES_BAND_HZ[1]))
+    f30, s30 = list(lim30)[:2]
+    clip = sd.AMP_V * math.sqrt(2) / NOISE_CREST
+    return dict(
+        definition='pink noise, equal power per octave over %g Hz-%g kHz, with a 6 dB crest factor (peaks twice the rms), '
+                   'at the amplifier, as SICA rates the coax (SICA\'s "Rated Power AES", Z002810.pdf page 1: pink noise, '
+                   '6 dB crest factor, power on the rated Zmin; SICA states no band); watts as V^2 on the %g ohm nominal '
+                   '(IEC 60268-5: rated noise power on the rated impedance). The stocked crossover shares it out; each '
+                   'driver\'s terminal voltage and each resistor\'s heat against its own rating, and the radiators\' peak '
+                   'travel against their published mechanical limit; the first reached, rounded down to %g W, is the most '
+                   'the parts allow. The rating is the owner\'s, under it (2026-12-26: "decided: max rated watts: 120")'
+                   % (sd.AES_BAND_HZ[0], sd.AES_BAND_HZ[1] / 1000, NOMINAL_OHM, RATING_STEP_W),
+        rated_w_4ohm=int(rated) if rated == int(rated) else rated, rated_volts=round(v, 2),
+        rated_by='the owner, 2026-12-26: "decided: max rated watts: 120"' if rated == RATED_W_4OHM else 'given',
+        parts_allow_w_4ohm=int(allow), margin=round(allow / rated, 2), inside=bool(rated <= allow),
+        first_limit=first, first_limit_w_4ohm=round(w4(lim[first]['volts']), 1),
+        limits={n: dict(limit=q['limit'], kind=q['kind'], volts=round(q['volts'], 1), w_4ohm=round(w4(q['volts']), 0))
+                for n, q in lim.items()},
+        at_rating=at, coils_at_rating=coils, real_power_w=round(v * v * d['p_in'], 0),
+        travel=dict(from_20hz=travel(sd.AES_BAND_HZ), from_30hz=travel((30.0, sd.AES_BAND_HZ[1])),
+                    woofer_at_rating=dict(peak_mm=round(NOISE_CREST * v * math.sqrt(d['travel2']['woofer']), 1),
+                                          xmax_mm=d['travel_limit_mm']['woofer'],
+                                          xmech='not published: SB gives the linear coil travel, 13 mm p-p (its Xmax), '
+                                                'and no mechanical limit'),
+                    note='band-limited pink noise of the same rms, its peaks twice the rms: the amplifier voltage and watts '
+                         'at which the woofer reaches its Xmax and the radiators their usable travel (80 %% of Xmech, the '
+                         'bass study\'s margin): distortion, not heat. The radiators\' Xmech itself is a limit on what the parts allow '
+                         '(limits); the woofer\'s peak travel at the rating, noise from %g Hz, is woofer_at_rating'
+                         % sd.AES_BAND_HZ[0]),
+        from_30hz=dict(first_limit=f30, first_limit_w_4ohm=round(w4(lim30[f30]['volts']), 1),
+                       second_limit=s30, second_limit_w_4ohm=round(w4(lim30[s30]['volts']), 1),
+                       note='the same limits with the noise from 30 Hz'),
+        peaks_note=PEAKS_NOTE,
+        amplifier_clips=dict(volts=round(clip, 2), w_4ohm=round(w4(clip), 1),
+                             note='%s: %.1f V rms sine, so %.1f V peak; a 6 dB-crest signal reaches that peak at %.2f V rms'
+                                  % (sd.AMP['name'], sd.AMP_V, sd.AMP_V * math.sqrt(2), clip)))
 
 
 def bom(chosen):
@@ -314,6 +478,7 @@ def main(write=True):
     stress = stresses(rounded['x'], drv, chosen)
     duty = coil_duty(rounded['x'], drv, chosen)
     heat = resistor_duty(rounded['x'], drv, chosen)
+    rating = power_rating(rounded['x'], drv, chosen)
     spread = tolerance_spread(drv, rounded, chosen)
     items = [p for c in chosen.values() for p in c['items']]
     out = dict(
@@ -323,7 +488,7 @@ def main(write=True):
                     z_min_ohm=base['z_min_ohm'], x=[round(float(v), 4) for v in best['x']]),
         rounded=dict(level_db=round(rounded['level'], 2), window_rms_db=summ['window_rms_db'], window_dev_db=summ['window_dev_db'],
                      z_min_ohm=summ['z_min_ohm'], x=[round(float(v), 4) for v in rounded['x']], pol=list(rounded['pol'])),
-        steps=log, parts=bom(chosen), stress=stress, iron_coils=duty, resistors=heat, parts_count=len(items),
+        steps=log, parts=bom(chosen), stress=stress, iron_coils=duty, resistors=heat, power_rating=rating, parts_count=len(items),
         parts_volume_l=round(sum(part_volume_l([p]) for p in items), 3),
         price=dict(eur_per_speaker=round(part_eur(items), 2), eur_pair=round(2 * part_eur(items), 2),
                    basis='the parts above at the prices in parts_catalogue.json (quint-store, incl. VAT, 2026-12-24; the 50 W '

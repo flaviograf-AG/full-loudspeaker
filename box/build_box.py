@@ -1,6 +1,7 @@
-"""build_box.py - the whole speaker in 3D: the MDF box (box_layout.py), its braces, its upper front corner cuts and their backing
-blocks, the drivers (simplified), the four printed feet on their gel pads (build_feet.py), the guards, the two printed crossover
-boards with their parts (as blocks), the hot resistor's plate, the binding posts and the head as built.
+"""build_box.py - the whole speaker in 3D: the MDF box (box_layout.py), its two braces with their cross, its upper front corner cuts
+and their backing blocks, the drivers (simplified), the four printed feet on their gel pads (build_feet.py), the guards, the printed
+crossover board face up on the floor with its parts (as outline prisms), the hot resistor on its plate on the baffle, the binding
+posts and the head as built.
 
 Run headless from box/, on the head's own .blend (the head, tail, ring and protector come from it as they were built):
   "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b ../head/closed_head.blend --python build_box.py
@@ -141,6 +142,9 @@ def join(objs, name):
 
 # ------------------------------------------------------------------ the box
 CUT_SIDES = dict(top=(-1, 1), baffle=(-1, 1), side_left=(-1,), side_right=(1,))   # the panels each upper front corner cut goes through
+# Holes the model leaves out: the pilots (under Ø4.5) and the crossover's inserts, which sit under the board's feet and the plate's
+# spacers (box_layout.holes(): Ø2 and Ø3 pilots until the owner's inserts of 2026-12-26, so the model is as it was)
+NOT_CUT = ('board foot', 'heat sink plate')
 
 
 def corner_cutter(side, name='cornercut'):
@@ -161,7 +165,7 @@ def panels():
         axis = 'xyz'[B.PANEL_AXIS[p.name]]
         cutters = []
         for h in B.holes():
-            if h.panel != p.name or h.d < 4.5:
+            if h.panel != p.name or h.d < 4.5 or h.what.startswith(NOT_CUT):
                 continue
             a0, a1 = B.hole_span(h, 1.0)
             centre = [h.x, h.y, h.z]
@@ -195,14 +199,16 @@ def rounded_rect(x0, y0, x1, y1, r, n=8):
 
 
 def braces():
+    """each brace the inside's full size less its four windows (box_layout.brace_windows(), corners R BRACE_CORNER_R), so rails
+    round the edge and the cross's two bars, and the wire hole through the back rail (wire_hole_xy())"""
     out = []
-    ww, wd = B.brace_window()
     xi0, yi0 = -B.IW / 2, B.Y0 + B.TB
+    outer = [(xi0, yi0), (xi0 + B.IW, yi0), (xi0 + B.IW, yi0 + B.ID), (xi0, yi0 + B.ID)]
+    wins = [list(reversed(rounded_rect(x0, y0, x1, y1, B.BRACE_CORNER_R))) for x0, x1, y0, y1 in B.brace_windows()]
+    hx, hy = B.wire_hole_xy()
     for name, top, bottom in B.braces():
-        outer = [(xi0, yi0), (xi0 + B.IW, yi0), (xi0 + B.IW, yi0 + B.ID), (xi0, yi0 + B.ID)]
-        win = rounded_rect(xi0 + B.BRACE_RAIL, yi0 + B.BRACE_RAIL, xi0 + B.BRACE_RAIL + ww, yi0 + B.BRACE_RAIL + wd, B.BRACE_CORNER_R)
-        ob = prism_z('Brace_' + name, [outer, list(reversed(win))], bottom, top)
-        hole = cylinder('wirehole', (0.0, yi0 + B.ID - B.BRACE_RAIL / 2, 0.0), 'z', B.WIRE_HOLE_D / 2, bottom - 1, top + 1, 24)
+        ob = prism_z('Brace_' + name, [outer] + wins, bottom, top)
+        hole = cylinder('wirehole', (hx, hy, 0.0), 'z', B.WIRE_HOLE_D / 2, bottom - 1, top + 1, 24)
         bh.boolean(ob, hole, 'DIFFERENCE')
         out.append(link(ob, COL['brace'], 'box'))
     return out
@@ -218,14 +224,14 @@ def placed(ob, x, y):
     return ob
 
 
-def hole_centre(body, near, d):
-    """the centre in plan of a hole of diameter d through the placed foot's top face (at z = ZB) near the point `near`, fitted with a
-    circle (build_feet.circle_fit) through the vertices on its rim; raises if the rim is not there or is not d across: so the point
-    is measured on the foot, and a pin hole on the wrong side finds nothing near `near`"""
+def hole_centre(body, near, d, z=B.ZB):
+    """the centre in plan of a hole of diameter d through a placed part's flat face at height z (a foot's top face at ZB, the board's
+    underside) near the point `near`, fitted with a circle (build_feet.circle_fit) through the vertices on its rim; raises if the rim
+    is not there or is not d across: so the point is measured on the part, and a hole on the wrong side finds nothing near `near`"""
     rim = [v.co for v in body.data.vertices
-           if abs(v.co.z - B.ZB) < 1e-3 and math.hypot(v.co.x - near[0], v.co.y - near[1]) < d / 2 + 0.5]
+           if abs(v.co.z - z) < 1e-3 and math.hypot(v.co.x - near[0], v.co.y - near[1]) < d / 2 + 0.5]
     if len(rim) < 8:
-        raise RuntimeError('%s: no hole of d %.1f in its top face near (%.1f, %.1f)' % (body.name, d, near[0], near[1]))
+        raise RuntimeError('%s: no hole of d %.1f in its face at z %.1f near (%.1f, %.1f)' % (body.name, d, z, near[0], near[1]))
     cx, cy, r = bf.circle_fit(rim)
     if abs(2 * r - d) > 0.1:
         raise RuntimeError('%s: the hole near (%.1f, %.1f) is %.2f across, not %.1f' % (body.name, near[0], near[1], 2 * r, d))
@@ -234,9 +240,10 @@ def hole_centre(body, near, d):
 
 def feet():
     """the corner blocks glued on the floor (two 19 mm squares each), and the four printed feet (build_feet.py) on their two gel pads
-    each, bolted through the bottom panel into an E-nut and turned-stop by a pin; each foot is one object Foot_<i>, recorded in
-    REPORT['feet'] as measured on the placed meshes: the bolt's axis and the pin's centre (plan), and how far the foot body's
-    lowest point lies below the box's bottom face (pads, bolt and pin left out)"""
+    each, bolted through the bottom panel into an E-nut and turned-stop by a pin; each foot the kind of its corner (a left foot is the
+    mirror image of a right one), one object Foot_<i>, recorded in REPORT['feet'] as measured on the placed meshes: the bolt's axis
+    and the pin's centre (plan), how far the foot body's lowest point lies below the box's bottom face, and outer_x, the body's
+    farthest point across on its own side, signed (pads, bolt and pin left out)"""
     out, rec = [], []
     F = B.FEET
     c, stack = B.CORNER_BLOCK['size'] / 2, B.CORNER_BLOCK['layers'] * B.CORNER_BLOCK['t']
@@ -246,20 +253,23 @@ def feet():
         bh.boolean(blk, bore, 'DIFFERENCE')
         out.append(link(blk, COL['brace'], 'box'))
         front = y < B.Y0 + B.D / 2
-        kind = 'front' if front else 'back'
+        kind = ('front' if front else 'back') + ('_left' if x < 0 else '_right')
         body = placed(bf.build_foot(kind), x, y)
         pads = placed(bf.build_pads(kind), x, y)
         drop = B.ZB - min(v.co.z for v in body.data.vertices)
+        xs = [v.co.x for v in body.data.vertices]
+        outer = min(xs) if x < 0 else max(xs)
         # the bolt: its head and washer in the counterbore (the washer on the seat, the head below it), the shank up through the
         # foot and the bottom panel to bolt_past_foot above the box's bottom face; the pin Ø6 x 16, half in the foot, half in the panel
         seat = B.ZB - (B.foot_h(front) - F['cbore_depth'])
         head = cylinder('bolt_head', (x, y, 0.0), 'z', F['bolt_head_d'] / 2, seat - F['washer_t'] - F['bolt_head_h'], seat - F['washer_t'], 24)
         washer = cylinder('washer', (x, y, 0.0), 'z', F['washer_d'] / 2, seat - F['washer_t'], seat, 48)
         shank = cylinder('shank', (x, y, 0.0), 'z', BOLT_D / 2, seat - F['washer_t'], B.ZB + B.bolt_past_foot(front), 24)
-        py = y + F['pin_offset']
+        py = y + B.pin_offset_y(front)
         pin = cylinder('pin', (x, py, 0.0), 'z', F['pin_d'] / 2, B.ZB - F['pin_in_foot'], B.ZB + F['pin_l'] - F['pin_in_foot'], 24)
         ax, pn = hole_centre(body, (x, y), F['hole_d']), hole_centre(body, (x, py), F['pin_hole_foot_d'])
-        rec.append(dict(front=front, drop_mm=round(drop, 3), axis_xy=[round(c, 3) for c in ax], pin_xy=[round(c, 3) for c in pn]))
+        rec.append(dict(kind=kind, front=front, drop_mm=round(drop, 3), axis_xy=[round(c, 3) for c in ax],
+                        pin_xy=[round(c, 3) for c in pn], outer_x=round(outer, 3)))
         out.append(link(join([body, pads, head, washer, shank, pin], 'Foot_%d' % i), COL['black'], 'feet'))
     REPORT['feet'] = rec
     return out
@@ -358,43 +368,44 @@ KIND_COL = {'L': 'coil', 'C': 'cap', 'R': 'res'}                  # by the part'
 
 
 def boards():
-    out = []
-    for n, d in LAY['boards'].items():
-        bb = B.board_box(n)
-        w = d['w']
-        y_face = bb['y_back'] - B.BOARD_FEET_STANDOFF - B.BOARD['t']
-        path = os.path.join(HERE, 'print', 'XB_Board%s.stl' % n)
-        before = set(bpy.data.objects)
-        bpy.ops.wm.stl_import(filepath=path)
-        ob = (set(bpy.data.objects) - before).pop()
-        ob.name = 'Board_' + n
-        # print frame -> box: x = x0 + w - x_p, y = y_face + z_p, z = z0 + y_p (det +1)
-        ob.data.transform(Matrix(((-1, 0, 0, bb['x0'] + w), (0, 0, 1, y_face), (0, 1, 0, bb['z0']), (0, 0, 0, 1))))
-        ob.matrix_world = Matrix.Identity(4)
-        out.append(link(ob, COL['board'], 'crossover'))
-        # each part: its outline (seen from the front: u from the board's left, v up) raised to its height off the face
-        Mp = Matrix(((1, 0, 0, bb['x0']), (0, 0, -1, y_face), (0, 1, 0, bb['z0']), (0, 0, 0, 1)))    # (u, v, h) -> box; det +1
-        for p in d['parts']:
-            fp = p['footprint']
-            rings = fp[0] if isinstance(fp[0][0][0], list) else fp
-            part = prism_z('Part_%s_%s' % (n, p['id']), [list(map(tuple, r)) for r in rings], 0.0, float(p['height']), Mp)
-            out.append(link(part, COL[KIND_COL[p['id'][0]]], 'crossover'))
+    """the one board (box/print/XB_BoardX.stl, build_board.py) face up on the floor where box_layout.board_box() puts it, and each
+    of its parts an outline prism standing on its face; measured on the meshes into REPORT: each part's outline in plan
+    (board_parts, [x0, y0, x1, y1]), the board's bounds (board_bbox, [x0, x1, y0, y1, z0, z1]) and the centres of its lead holes at
+    its underside (board_leads: so a board mirrored or turned against its parts finds no hole under a lead)"""
+    bb, d = B.board_box(), LAY['boards']['X']
+    before = set(bpy.data.objects)
+    bpy.ops.wm.stl_import(filepath=os.path.join(HERE, 'print', 'XB_BoardX.stl'))
+    ob = (set(bpy.data.objects) - before).pop()
+    ob.name = 'Board_X'
+    # print frame -> box: the board prints face down (its face on the bed at z_p = 0) and mirrored (x_p = w - u), so
+    # x = x0 + w - x_p, y = y0 + y_p, z = z_face - z_p (det +1)
+    ob.data.transform(Matrix(((-1, 0, 0, bb['x0'] + d['w']), (0, 1, 0, bb['y0']), (0, 0, -1, bb['z_face']), (0, 0, 0, 1))))
+    ob.matrix_world = Matrix.Identity(4)
+    out = [link(ob, COL['board'], 'crossover')]
+    REPORT['board_bbox'] = [round(c, 3) for c in bh.bbox(ob)]
+    # each part: its outline (u from the board's left edge, v from its front edge) raised to its height off the face
+    Mp = Matrix.Translation(Vector((bb['x0'], bb['y0'], bb['z_face'])))     # (u, v, h) -> (x0 + u, y0 + v, z_face + h)
+    parts, leads = {}, {}
+    for p in d['parts']:
+        fp = p['footprint']
+        rings = fp[0] if isinstance(fp[0][0][0], list) else fp
+        part = prism_z('Part_X_%s' % p['id'], [list(map(tuple, r)) for r in rings], 0.0, float(p['height']), Mp)
+        out.append(link(part, COL[KIND_COL[p['id'][0]]], 'crossover'))
+        x0, x1, y0, y1, _, _ = bh.bbox(part)
+        parts[p['id']] = [round(c, 3) for c in (x0, y0, x1, y1)]
+        leads[p['id']] = [[round(c, 3) for c in hole_centre(ob, (bb['x0'] + u, bb['y0'] + v), LAY['lead_d'], bb['z_under'])]
+                          for u, v in p['leads']]
+    REPORT['board_parts'], REPORT['board_leads'] = parts, leads
     return out
 
 
 def hot_resistor():
-    hs = B.HEATSINK
-    s = 1.0 if hs['side'] == 'right' else -1.0
-    xin = s * B.IW / 2
-    yc, zc = B.Y0 + hs['from_front'], B.ZT - hs['centre_below_top']
-    x_plate_out = xin - s * hs['standoff']
-    x_plate_in = x_plate_out - s * hs['t']
-    plate = block('HeatsinkPlate', (min(x_plate_in, x_plate_out), yc - hs['w'] / 2, zc - hs['h'] / 2),
-                  (max(x_plate_in, x_plate_out), yc + hs['w'] / 2, zc + hs['h'] / 2))
-    r = block('Rz_HS50', (min(x_plate_in, x_plate_in - s * 14.8), yc - 72.5 / 2, zc - 29.7 / 2),
-              (max(x_plate_in, x_plate_in - s * 14.8), yc + 72.5 / 2, zc + 29.7 / 2))
-    spacers = [cylinder('spacer', (0.0, h.y, h.z), 'x', 3.5, min(xin, x_plate_out), max(xin, x_plate_out), 16)
-               for h in B.holes() if 'heat sink' in h.what]
+    """Rz's aluminium plate on the baffle's inner face (box_layout.heat_sink_box()), on four Ø7 spacers along y at its 'heat sink'
+    holes, and Rz on the plate's inner face, its length across (rz_box())"""
+    lo, hi = B.heat_sink_box()
+    plate = block('HeatsinkPlate', lo, hi)
+    spacers = [cylinder('spacer', (h.x, 0.0, h.z), 'y', 3.5, h.y, lo[1], 16) for h in B.holes() if 'heat sink' in h.what]
+    r = block('Rz_HS50', *B.rz_box())
     return [link(join([plate] + spacers, 'HeatsinkPlate'), COL['alu'], 'crossover'), link(r, COL['res'], 'crossover')]
 
 
@@ -404,7 +415,7 @@ def posts():
     for h in sorted((h for h in B.holes() if 'binding post' in h.what), key=lambda h: h.x):
         colour = COL['red'] if h.x < 0 else COL['black']            # red (+) on the right seen from behind: -x
         body = cylinder('post', (h.x, 0.0, h.z), 'y', 7.0, yb, yb + 28.0, 32)
-        stud = cylinder('stud', (h.x, 0.0, h.z), 'y', 2.2, yb - B.POST_INSIDE, yb, 16)
+        stud = cylinder('stud', (h.x, 0.0, h.z), 'y', 2.2, yb - B.POST_STUD, yb, 16)    # POST_INSIDE past the back's inner face
         nut = cylinder('nut', (h.x, 0.0, h.z), 'y', 4.5, yb - B.T - 4.0, yb - B.T, 6)
         out.append(link(join([body, stud, nut], 'Post_%s' % ('plus' if h.x < 0 else 'minus')), colour, 'posts'))
     return out
@@ -451,6 +462,7 @@ def checks(objs):
     pairs = []
     braces_ = [by['Brace_upper'], by['Brace_lower']]
     cut_blocks_ = [o for o in objs if o.name.startswith('CutBlock_')]
+    blocks_ = [o for o in objs if o.name.startswith('CornerBlock_')]
     xo = groups['crossover']
     inside_drivers = [by['Woofer'], by['Radiator_left'], by['Radiator_right']]
     for a in xo:
@@ -459,14 +471,23 @@ def checks(objs):
     for a in inside_drivers:
         for b_ in braces_ + cut_blocks_:
             pairs.append((a, b_, 3.0))
-    for a in (o for o in objs if o.name.startswith('CornerBlock_')):
+    for a in blocks_:
         for b_ in [by['Brace_lower'], by['Post_plus'], by['Post_minus']]:
             pairs.append((a, b_, 20.0))
     pairs.append((by['Radiator_left'], by['Radiator_right'], 100.0))
+    # the floor (spec 2026-12-26, 5.2-5.3): the board and its parts off the corner blocks and the floor (the grommets' room under
+    # the feet's tabs) and off the binding posts' studs; Rz and its plate off the board and its parts; the plate off the blocks
+    board_ = [o for o in xo if o.name.startswith(('Board_', 'Part_'))]
+    for a in board_:
+        for b_ in blocks_ + [by['MDF_bottom']]:
+            pairs.append((a, b_, 2.0))
+        for b_ in (by['Post_plus'], by['Post_minus']):
+            pairs.append((a, b_, 10.0))
     for a in (by['HeatsinkPlate'], by['Rz_HS50']):
-        for b_ in xo:
-            if b_.name.startswith(('Board_', 'Part_')):
-                pairs.append((a, b_, 5.0))
+        for b_ in board_:
+            pairs.append((a, b_, 7.5))
+    for b_ in blocks_:
+        pairs.append((by['HeatsinkPlate'], b_, 5.0))
     for a in groups['head']:
         if a.name == 'CH_CableGuide_inner':
             for b_ in xo + braces_:
@@ -482,7 +503,7 @@ def checks(objs):
         g = gap(a, b_)
         found.append(dict(a=a.name, b=b_.name, gap_mm=g, wanted_mm=need))
         if g < need:
-            bad.append('%s - %s: %.1f mm (%.0f wanted)' % (a.name, b_.name, g, need))
+            bad.append('%s - %s: %.1f mm (%g wanted)' % (a.name, b_.name, g, need))
     # board parts against each other and their board: separate solids, apart (the layout checked their outlines)
     tight = min((x['gap_mm'], x['a'], x['b']) for x in found)
     REPORT['clearances'] = found
@@ -507,21 +528,21 @@ def volumes(objs):
         bpy.data.objects.remove(cav)
         bpy.data.meshes.remove(me)
     led = {i: v for i, v, _ in B.displacement_ledger()}
-    REPORT['volumes_l'] = dict(braces_mesh=round(braces_l, 3), braces_ledger=round(led['two window braces'], 3),
-                               boards_mesh=round(boards_l, 3), boards_ledger=round(led['crossover boards'], 3),
+    REPORT['volumes_l'] = dict(braces_mesh=round(braces_l, 3), braces_ledger=round(led['two cross braces'], 3),
+                               boards_mesh=round(boards_l, 3), boards_ledger=round(led['crossover board'], 3),
                                corner_blocks_mesh=round(blocks_l, 3), corner_blocks_ledger=round(led['corner blocks under the feet'], 3),
                                cut_blocks_mesh=round(cut_l, 4), cut_blocks_ledger=round(led['corner cuts and backing blocks'], 4),
                                parts_outline_prisms=round(parts_l, 3), parts_ledger=round(led['crossover parts'], 3),
                                net_air_ledger=round(B.net_air_l(), 3))
     bad = []
-    if abs(braces_l - led['two window braces']) > 0.01:
-        bad.append('braces: mesh %.3f L, ledger %.3f L' % (braces_l, led['two window braces']))
+    if abs(braces_l - led['two cross braces']) > 0.01:
+        bad.append('braces: mesh %.3f L, ledger %.3f L' % (braces_l, led['two cross braces']))
     if abs(blocks_l - led['corner blocks under the feet']) > 0.01:
         bad.append('corner blocks: mesh %.3f L, ledger %.3f L' % (blocks_l, led['corner blocks under the feet']))
     if abs(cut_l - led['corner cuts and backing blocks']) > 0.01:
         bad.append('backing blocks: mesh %.4f L, ledger %.4f L' % (cut_l, led['corner cuts and backing blocks']))
-    if abs(boards_l - led['crossover boards']) > 0.03:
-        bad.append('boards: mesh %.3f L, ledger %.3f L' % (boards_l, led['crossover boards']))
+    if abs(boards_l - led['crossover board']) > 0.03:
+        bad.append('board: mesh %.3f L, ledger %.3f L' % (boards_l, led['crossover board']))
     return bad
 
 
@@ -545,21 +566,18 @@ def export_glb(objs, path):
         o.scale = (1, 1, 1)
 
 
-VIEW_SKIP_GROUPS = ('brace', 'board')    # inside the box: hidden in the viewer's solid view, so only weight
 VIEW_MAX_TRIS = 150000                    # binary STL: 84 + 50 bytes a triangle, so about 7.5 MB, under GitHub's 10 MB
 
 
 def export_view_stl(objs, path, max_tris=VIEW_MAX_TRIS):
-    """the speaker's outside as one binary STL for GitHub's 3D viewer: copies of the evaluated parts (not the braces and
-    boards inside), joined in world coordinates (mm, z up, the head's frame), and decimated to max_tris if larger;
-    returns (triangles before, triangles written, bytes)"""
+    """the speaker's outside as one binary STL for GitHub's 3D viewer: copies of every evaluated part (those inside
+    the box too: the viewer shows one colour, and the decimation keeps the file in budget), joined in world coordinates (mm,
+    z up, the head's frame), and decimated to max_tris if larger; returns (triangles before, triangles written, bytes)"""
     dg = bpy.context.evaluated_depsgraph_get()
     for o in bpy.context.scene.objects:
         o.select_set(False)
     dups = []
     for o in objs:
-        if o['group'] in VIEW_SKIP_GROUPS:
-            continue
         me = bpy.data.meshes.new_from_object(o.evaluated_get(dg))
         me.transform(o.matrix_world)
         d = bpy.data.objects.new('view_' + o.name, me)
@@ -644,7 +662,7 @@ def main():
         bad.append('panels not closed: %s' % {k: v for k, v in nm.items() if v})
     REPORT['parts'] = sorted(o.name for o in objs)
     REPORT['note'] = ('build_box.py: the whole speaker in the head\'s frame (mm). Clearances: 0 = touching or overlapping. Volumes: '
-                      'the braces and boards measured on their meshes against box_layout\'s ledger; the board parts as outline '
+                      'the braces and the board measured on their meshes against box_layout\'s ledger; the board parts as outline '
                       'prisms (a coil\'s round body counts as its full prism, so more than the ledger\'s own sizes).')
     REPORT['problems'] = bad
     with open(os.path.join(HERE, 'assembly_report.json'), 'w', encoding='utf-8', newline='\n') as fh:

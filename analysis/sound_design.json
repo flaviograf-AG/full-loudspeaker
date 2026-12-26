@@ -415,7 +415,29 @@
   }
  },
  "max_level": {
-  "note": "sine, the first limit reached at each frequency; 1 m equivalent, listening window. The tweeter has no rated power on SICA's sheet and is not limited here, so above the mid/tweeter crossover this is the mid's limit only; the amplifier is not limited either (20 V = 100 W into 4 ohm).",
+  "note": "sine, the first limit reached at each frequency; 1 m equivalent, listening window. Capped by the ceiling for test tones and sweeps, 60 W into 4 ohm as a sine (15.5 V rms at the amplifier; the owner's choice, 2026-12-26): the woofer's own rated power; a steady sine held to it keeps every crossover part inside its rating with margin (parts_bom.json, resistors and iron_coils). The speaker's power rating is for pink noise, from how the crossover shares it out (parts_bom.json, power_rating). The owner's amplifier could give 41.2 V; at_amplifier_full gives what the drivers' and the coax's limits alone would allow. SICA's 120 W (AES) is for the whole coax (owner, 2026-12-26): the AES test voltage sqrt(120 W x 6.45 ohm) = 27.8 V rms, shared between the sections by the model's estimate (SICA states neither the test's band nor the split): pink noise 20 Hz-20 kHz, the tweeter behind a 2nd-order Butterworth high-pass at 3.0 kHz (SICA's minimum), the cone behind the matching low-pass: the mid 23.7 V rms (0.725 of the power), the tweeter 14.6 V rms (0.275), each on its own terminals. Those shares bind only above the test-tone ceiling (at_amplifier_full).",
+  "test_tone_ceiling": {
+   "w_4ohm": 60.0,
+   "volts": 15.49,
+   "signal": "sine"
+  },
+  "coax": {
+   "zmin_ohm": 6.45,
+   "test_v": 27.8,
+   "mid_v": 23.7,
+   "tweeter_v": 14.6,
+   "mid_share": 0.725,
+   "tweeter_share": 0.275
+  },
+  "amplifier": {
+   "name": "Audiophonics LPA-S400ET",
+   "volts": 41.2,
+   "amps": 15.0,
+   "full_voltage_down_to_ohm": 2.75,
+   "amps_at_lowest_load": 13.7,
+   "amps_within_limits": 4.3,
+   "note": "its current (450 W into 2 ohm: 15 A rms) holds its voltage down to 2.75 ohm, under the speaker's lowest load (3.00 ohm), so the voltage is the limit"
+  },
   "at_hz": {
    "25": {
     "max_db": 83.6,
@@ -438,49 +460,176 @@
     "limit": "woofer travel (Xmax 6.5 mm)"
    },
    "63": {
-    "max_db": 99.6,
-    "amp_volts": 16.5,
-    "limit": "woofer travel (Xmax 6.5 mm)"
+    "max_db": 99.0,
+    "amp_volts": 15.5,
+    "limit": "test-tone ceiling (60 W into 4 ohm, sine: 15.5 V)"
    },
    "80": {
-    "max_db": 101.1,
-    "amp_volts": 18.8,
-    "limit": "woofer power (60 W on 4 ohm)"
+    "max_db": 99.4,
+    "amp_volts": 15.5,
+    "limit": "test-tone ceiling (60 W into 4 ohm, sine: 15.5 V)"
    },
    "100": {
-    "max_db": 101.8,
-    "amp_volts": 21.2,
-    "limit": "woofer power (60 W on 4 ohm)"
+    "max_db": 99.0,
+    "amp_volts": 15.5,
+    "limit": "test-tone ceiling (60 W into 4 ohm, sine: 15.5 V)"
    },
+   "150": {
+    "max_db": 99.7,
+    "amp_volts": 15.5,
+    "limit": "test-tone ceiling (60 W into 4 ohm, sine: 15.5 V)"
+   },
+   "220": {
+    "max_db": 99.3,
+    "amp_volts": 15.5,
+    "limit": "test-tone ceiling (60 W into 4 ohm, sine: 15.5 V)"
+   },
+   "300": {
+    "max_db": 99.4,
+    "amp_volts": 15.5,
+    "limit": "test-tone ceiling (60 W into 4 ohm, sine: 15.5 V)"
+   },
+   "500": {
+    "max_db": 100.4,
+    "amp_volts": 15.5,
+    "limit": "test-tone ceiling (60 W into 4 ohm, sine: 15.5 V)"
+   },
+   "1000": {
+    "max_db": 97.5,
+    "amp_volts": 15.5,
+    "limit": "test-tone ceiling (60 W into 4 ohm, sine: 15.5 V)"
+   },
+   "2000": {
+    "max_db": 100.1,
+    "amp_volts": 15.5,
+    "limit": "test-tone ceiling (60 W into 4 ohm, sine: 15.5 V)"
+   },
+   "3000": {
+    "max_db": 98.5,
+    "amp_volts": 15.5,
+    "limit": "test-tone ceiling (60 W into 4 ohm, sine: 15.5 V)"
+   },
+   "4000": {
+    "max_db": 99.0,
+    "amp_volts": 15.5,
+    "limit": "test-tone ceiling (60 W into 4 ohm, sine: 15.5 V)"
+   },
+   "5000": {
+    "max_db": 99.3,
+    "amp_volts": 15.5,
+    "limit": "test-tone ceiling (60 W into 4 ohm, sine: 15.5 V)"
+   },
+   "6300": {
+    "max_db": 98.3,
+    "amp_volts": 15.5,
+    "limit": "test-tone ceiling (60 W into 4 ohm, sine: 15.5 V)"
+   },
+   "8000": {
+    "max_db": 101.2,
+    "amp_volts": 15.5,
+    "limit": "test-tone ceiling (60 W into 4 ohm, sine: 15.5 V)"
+   },
+   "10000": {
+    "max_db": 98.5,
+    "amp_volts": 15.5,
+    "limit": "test-tone ceiling (60 W into 4 ohm, sine: 15.5 V)"
+   },
+   "12500": {
+    "max_db": 99.8,
+    "amp_volts": 15.5,
+    "limit": "test-tone ceiling (60 W into 4 ohm, sine: 15.5 V)"
+   },
+   "16000": {
+    "max_db": 101.3,
+    "amp_volts": 15.5,
+    "limit": "test-tone ceiling (60 W into 4 ohm, sine: 15.5 V)"
+   },
+   "20000": {
+    "max_db": 101.0,
+    "amp_volts": 15.5,
+    "limit": "test-tone ceiling (60 W into 4 ohm, sine: 15.5 V)"
+   }
+  },
+  "lowest_above_3khz": {
+   "max_db": 97.8,
+   "at_hz": 6700.0,
+   "limit": "test-tone ceiling (60 W into 4 ohm, sine: 15.5 V)"
+  },
+  "at_amplifier_full": {
    "150": {
     "max_db": 106.2,
     "amp_volts": 32.8,
     "limit": "woofer power (60 W on 4 ohm)"
    },
    "220": {
-    "max_db": 109.7,
-    "amp_volts": 51.2,
-    "limit": "woofer power (60 W on 4 ohm)"
+    "max_db": 107.8,
+    "amp_volts": 41.2,
+    "limit": "amplifier (LPA-S400ET: 41.2 V)"
    },
    "300": {
-    "max_db": 112.0,
-    "amp_volts": 66.3,
-    "limit": "mid power (120 W on 6.45 ohm)"
+    "max_db": 107.9,
+    "amp_volts": 41.2,
+    "limit": "amplifier (LPA-S400ET: 41.2 V)"
    },
    "500": {
-    "max_db": 110.9,
-    "amp_volts": 52.0,
-    "limit": "mid power (120 W on 6.45 ohm)"
+    "max_db": 108.9,
+    "amp_volts": 41.2,
+    "limit": "amplifier (LPA-S400ET: 41.2 V)"
    },
    "1000": {
-    "max_db": 107.3,
-    "amp_volts": 47.9,
-    "limit": "mid power (120 W on 6.45 ohm)"
+    "max_db": 105.9,
+    "amp_volts": 40.8,
+    "limit": "mid power (share of 120 W: 23.7 V)"
+   },
+   "2000": {
+    "max_db": 108.5,
+    "amp_volts": 40.5,
+    "limit": "mid power (share of 120 W: 23.7 V)"
    },
    "3000": {
-    "max_db": 107.6,
-    "amp_volts": 44.2,
-    "limit": "mid power (120 W on 6.45 ohm)"
+    "max_db": 106.2,
+    "amp_volts": 37.7,
+    "limit": "mid power (share of 120 W: 23.7 V)"
+   },
+   "4000": {
+    "max_db": 107.5,
+    "amp_volts": 41.2,
+    "limit": "amplifier (LPA-S400ET: 41.2 V)"
+   },
+   "5000": {
+    "max_db": 107.8,
+    "amp_volts": 41.2,
+    "limit": "amplifier (LPA-S400ET: 41.2 V)"
+   },
+   "6300": {
+    "max_db": 105.9,
+    "amp_volts": 36.9,
+    "limit": "tweeter power (share of 120 W: 14.6 V)"
+   },
+   "8000": {
+    "max_db": 106.8,
+    "amp_volts": 29.3,
+    "limit": "tweeter power (share of 120 W: 14.6 V)"
+   },
+   "10000": {
+    "max_db": 102.8,
+    "amp_volts": 25.3,
+    "limit": "tweeter power (share of 120 W: 14.6 V)"
+   },
+   "12500": {
+    "max_db": 103.3,
+    "amp_volts": 23.1,
+    "limit": "tweeter power (share of 120 W: 14.6 V)"
+   },
+   "16000": {
+    "max_db": 104.2,
+    "amp_volts": 21.6,
+    "limit": "tweeter power (share of 120 W: 14.6 V)"
+   },
+   "20000": {
+    "max_db": 103.6,
+    "amp_volts": 20.9,
+    "limit": "tweeter power (share of 120 W: 14.6 V)"
    }
   }
  },
@@ -494,9 +643,9 @@
   "watts_at_woofer_rating": 33.0,
   "at_hz": 45.0,
   "amp_volts_there_at_first_limit": 10.4,
-  "watts_within_limits": 24.0,
-  "within_at_hz": 69.0,
+  "watts_within_limits": 22.0,
+  "within_at_hz": 60.0,
   "rating_w": 50,
-  "note": "sine at 2.83 V; at the woofer's rated 60 W on 4 ohm (15.5 V: past the woofer's travel there, so it cannot be played clean); and at the loudest sine before any part's limit. Music heats it far less; it goes on a heat sink sized from its datasheet, clear of the printed board"
+  "note": "sine at 2.83 V; at the woofer's rated 60 W on 4 ohm (15.5 V: past the woofer's travel there, so it cannot be played clean); and at the loudest sine within the test-tone ceiling and the drivers' limits. Music heats it far less; it goes on a heat sink sized from its datasheet, clear of the printed board"
  }
 }

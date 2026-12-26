@@ -14,7 +14,9 @@ and the aluminium SB23NBACS45-4 beside it. Then
   refit of 2026-12-25);
 - the cone travel the woofer and radiators need for LOUD_DB at 20-150 Hz, against their linear travel;
 - the most each part allows (chart 17): cone travel against Xmax and voltage against the rated power, for woofer,
-  radiators and the coax's mid, through the crossover;
+  radiators and the coax's mid and tweeter (each its share of SICA's 120 W for the whole coax), through the crossover,
+  capped by the ceiling for test tones and sweeps (a 60 W sine into 4 ohm, 15.5 V; LIMIT). The speaker's power
+  rating is for pink noise, from how the crossover shares it out (parts_round.power_rating, parts_bom.json);
 - the crossover itself (chart 18): circuit, each branch's filter and its acoustic phase;
 - the forward directivity index: on axis against the power average 0-60 degrees (solid-angle weighted). Not the
   full-sphere DI (the simulation stops at 60 degrees); it shows whether directivity grows smoothly.
@@ -44,10 +46,40 @@ PICK = sy.PICK
 LOUD_DB = 95.0            # half space, 1 m: a loud level for the excursion comparison
 COAX_XMAX_MM = 4.0      # SICA's Xmax for the 5.5's mid, defined at 10 % THD (sheet footnote)
 # rated power (data sheets), taken as an rms voltage on the driver: SB "rated power handling" 60 W (IEC 268-5, power on
-# the rated impedance, 4 ohm: 15.5 V, as bass_options.V_RATED); SICA's woofer section 120 W (AES: 2 h pink noise, 6 dB
-# crest factor, power on the rated Zmin, here the measured impedance's lowest above resonance, 6.45 ohm). SICA states
-# none for the tweeter, so the tweeter is not limited here.
-RATED_W = {'woofer': 60.0, 'mid': 120.0}
+# the rated impedance, 4 ohm: 15.5 V, as bass_options.V_RATED). SICA's "Rated Power AES" 120 W (Z002810.pdf page 1: 2 h
+# pink noise, 6 dB crest factor, free air, power on the rated Zmin; Continuous Program Power 240 W) is for the whole
+# coax, cone and tweeter together (owner, 2026-12-26; until then it was read as the cone section's, the tweeter not
+# limited). One test voltage, sqrt(120 W x Zmin), Zmin the cone section's measured impedance's lowest above resonance
+# (6.45 ohm): 27.8 V rms. SICA states neither the test's band nor how it splits between the sections; the model's
+# estimate (coax_volts): pink noise over AES_BAND_HZ, the tweeter behind SICA's minimum high-pass (HF recommended
+# crossover 3.0 kHz, 12 dB/oct or steeper: a 2nd-order Butterworth at AES_SPLIT_HZ), the cone behind the matching
+# low-pass; each section's rms share of the test voltage is its limit, on its own terminals.
+RATED_W = {'woofer': 60.0, 'coax': 120.0}
+AES_BAND_HZ = (20.0, 20000.0)            # the pink noise's band: assumed, SICA states none
+AES_SPLIT_HZ = sy.XO_MIN_HZ              # SICA's minimum crossover for the tweeter, 3.0 kHz, 2nd order (aes_shares)
+# The owner's amplifier (named 2026-12-26): Audiophonics LPA-S400ET, 425 W into 4 ohm at 1 % THD (227 W into 8, 450 W
+# into 2 ohm): 41.2 V rms; its current at the 2 ohm rating, 15 A rms, holds that voltage down to 2.75 ohm (test_system:
+# it does not bind). Kept on record: the cap in limits() is the ceiling for test tones and sweeps below, not the
+# amplifier (AMP_CAP gives the amplifier's full voltage instead).
+AMP = dict(name='Audiophonics LPA-S400ET', w_8ohm=227.0, w_4ohm=425.0, w_2ohm=450.0)
+AMP_V = math.sqrt(AMP['w_4ohm'] * 4.0)
+AMP_A = math.sqrt(AMP['w_2ohm'] / 2.0)
+# The ceiling for test tones and sweeps: a 60 W sine into 4 ohm, 15.5 V rms at the amplifier (the owner, 2026-12-26:
+# "I don't listen loud, so we can indicate a power limit of our choosing"; the speaker's power rating proper is for
+# pink noise, parts_round.power_rating, from the owner's "for the power rating you need to consider the distribution of
+# wattage as per the power limits imposed by crossover" of the same day). The woofer's own rated power; a steady sine
+# held to it keeps every crossover part inside its rating with margin (Rt, the nearest, passes its 20 W from 70.5 W:
+# test_parts_round.test_the_rating_leaves_margin). It is the cap in limits() and in parts_round's sine duty; the
+# amplifier could give 41.2 V.
+LIMIT = dict(w_4ohm=60.0)
+LIMIT_V = math.sqrt(LIMIT['w_4ohm'] * 4.0)
+# the cap on the amplifier voltage in limits(): the test-tone ceiling (default), or the amplifier's full voltage (what
+# the drivers' and the coax's limits alone would allow, above the ceiling)
+LIMIT_CAP = dict(key='test-tone ceiling (%.0f W into 4 ohm, sine: %.1f V)' % (LIMIT['w_4ohm'], LIMIT_V), v=LIMIT_V,
+                 basis='the ceiling for test tones and sweeps, %.0f W into 4 ohm as a sine (%.1f V rms at the amplifier; the '
+                       'owner\'s amplifier could give %.1f V)' % (LIMIT['w_4ohm'], LIMIT_V, AMP_V))
+AMP_CAP = dict(key='amplifier (%s: %.1f V)' % (AMP['name'].split()[-1], AMP_V), v=AMP_V,
+               basis='the owner\'s amplifier (%s, %.0f W into 4 ohm: %.1f V rms)' % (AMP['name'], AMP['w_4ohm'], AMP_V))
 RESISTOR_W = (10, 25, 50, 100, 200)      # usual power ratings of wirewound resistors in aluminium cases
 
 
@@ -91,25 +123,81 @@ def zmin_above(path, f_lo):
     return float(z[f > f_lo].min())
 
 
-def limits(drv, best, res_w, net=None):
+def pink_mean(f, q, band=AES_BAND_HZ):
+    """the mean of q (on the increasing frequencies f) under pink noise over band: equal power per octave, so the mean
+    over log f (trapezoids), over the band's own span, so a band-limited noise of the same rms puts its power into fewer
+    octaves. The band's edges are interpolated (linear in log f), not cut at the nearest grid point; a band reaching
+    past the grid is taken to the grid's end."""
+    f, q = np.asarray(f, dtype=float), np.asarray(q, dtype=float)
+    lf = np.log10(f)
+    a, b = math.log10(max(band[0], f[0])), math.log10(min(band[1], f[-1]))
+    inside = (lf > a) & (lf < b)
+    x = np.concatenate(([a], lf[inside], [b]))
+    y = np.concatenate(([np.interp(a, lf, q)], q[inside], [np.interp(b, lf, q)]))
+    return float(np.trapezoid(y, x) / (b - a))
+
+
+def aes_shares(band=AES_BAND_HZ, fc=AES_SPLIT_HZ, n=4001):
+    """each coax section's share of the power of SICA's AES test, the model's estimate (SICA states neither the band
+    nor the split): pink noise over band (pink_mean on an even grid in log f), the tweeter behind a 2nd-order
+    Butterworth high-pass at fc, the cone behind the matching low-pass (their powers add to 1 at every frequency, so the
+    shares add to 1)"""
+    f = np.logspace(math.log10(band[0]), math.log10(band[1]), n)
+    s = 1j * f / fc
+    den = s * s + math.sqrt(2) * s + 1
+    return dict(mid=pink_mean(f, np.abs(1 / den) ** 2, band), tweeter=pink_mean(f, np.abs(s * s / den) ** 2, band))
+
+
+def coax_volts():
+    """SICA's 120 W for the whole coax as voltages: the AES test's, sqrt(120 W x Zmin) on the cone section's rated Zmin
+    (zmin_ohm), and each section's rms share of it (aes_shares), its limit on its own terminals"""
+    zm = zmin_above(xo.sica_file(sy.COAX, 'woofer', 'zma'), 150.0)
+    v, sh = math.sqrt(RATED_W['coax'] * zm), aes_shares()
+    return dict(zmin_ohm=zm, test_v=v, mid_v=v * math.sqrt(sh['mid']), tweeter_v=v * math.sqrt(sh['tweeter']),
+                mid_share=sh['mid'], tweeter_share=sh['tweeter'])
+
+
+def travel_per_volt(drv, h, res_w):
+    """cone travel, mm peak per amplifier volt rms of a sine, on F, each with its limit in mm: the woofer (Xmax), the
+    radiators (usable travel), the coax's mid (Xmax at 10 % THD). h: system.transfers' driver voltages per amplifier
+    volt; res_w as in limits() (the woofer's travel per volt raised by its level correction, as there)"""
+    up = 10 ** (drv['w']['model_shift_db'] / 20)
+    pr = [p for p in bo.radiators() if p['model'] == sy.PR_MODEL][0]
+    hw = np.abs(h[0])
+    return dict(woofer=(res_w['xd_mm'] * up / 2.83 * hw, bp.WOOFERS[PICK]['Xmax_mm']),
+                radiator=(res_w['xp_mm'] * up / 2.83 * hw, pr['travel_mm']),
+                mid=(np.abs(h[1] * sy.mid()['u'] / sy.S) * 1e3 * math.sqrt(2) / 2.83, COAX_XMAX_MM))
+
+
+def limits(drv, best, res_w, net=None, cap=None):
     """For each limit, the amplifier voltage (rms, sine) at which it is reached, on F: woofer and radiator travel,
-    woofer and mid power, mid travel. res_w: the woofer's bp.simulate result (measured voice coil). net: the networks
+    woofer power, mid travel, the mid's and the tweeter's shares of SICA's 120 W (coax_volts), and the cap: the
+    ceiling for test tones (LIMIT_CAP, by default) or the owner's amplifier's full voltage (AMP_CAP). res_w: the woofer's
+    bp.simulate result (measured voice coil). net: the networks
     (system.networks_a by default; parts_round passes the stocked parts'). The woofer's level
     is SB's measurement, the model's raised by drv['w']['model_shift_db']: its travel per volt is raised alike, so the
     travel limits stay where the model puts them in dB (bass_max). The mid's travel is SICA's T/S model, its level
     SICA's measurement: they differ by -2.3 to +2.4 dB from 150 Hz to 1 kHz, so its travel limit is uncertain by
     about 2 dB."""
     h, _ = sy.transfers(best['x'], drv, net=net)
-    hw, hm = np.abs(h[0]), np.abs(h[1])
-    up = 10 ** (drv['w']['model_shift_db'] / 20)
-    pr = [p for p in bo.radiators() if p['model'] == sy.PR_MODEL][0]
-    x_m = np.abs(h[1] * sy.mid()['u'] / sy.S) * 1e3 * math.sqrt(2) / 2.83          # mid cone, mm peak per amplifier volt
-    zm = zmin_above(xo.sica_file(sy.COAX, 'woofer', 'zma'), 150.0)
-    return {'woofer travel (Xmax %.1f mm)' % bp.WOOFERS[PICK]['Xmax_mm']: bp.WOOFERS[PICK]['Xmax_mm'] / (res_w['xd_mm'] * up / 2.83 * hw),
-            'radiator travel (%.1f mm usable)' % pr['travel_mm']: pr['travel_mm'] / (res_w['xp_mm'] * up / 2.83 * hw),
+    hw, hm, ht = np.abs(h[0]), np.abs(h[1]), np.abs(h[2])
+    (xw, lw), (xp, lp), (xm, lm) = travel_per_volt(drv, h, res_w).values()
+    c = coax_volts()
+    cap = cap or LIMIT_CAP
+    return {'woofer travel (Xmax %.1f mm)' % lw: lw / xw,
+            'radiator travel (%.1f mm usable)' % lp: lp / xp,
             'woofer power (%.0f W on 4 ohm)' % RATED_W['woofer']: bo.V_RATED / hw,
-            'mid travel (Xmax %.1f mm, 10 %% THD)' % COAX_XMAX_MM: COAX_XMAX_MM / x_m,
-            'mid power (%.0f W on %.2f ohm)' % (RATED_W['mid'], zm): math.sqrt(RATED_W['mid'] * zm) / hm}
+            'mid travel (Xmax %.1f mm, 10 %% THD)' % lm: lm / xm,
+            'mid power (share of %.0f W: %.1f V)' % (RATED_W['coax'], c['mid_v']): c['mid_v'] / hm,
+            'tweeter power (share of %.0f W: %.1f V)' % (RATED_W['coax'], c['tweeter_v']): c['tweeter_v'] / ht,
+            cap['key']: np.full(len(F), cap['v'])}
+
+
+def envelope(lim):
+    """the first limit reached at each frequency: the amplifier voltage (rms sine) there, and the limit's index in
+    list(lim)"""
+    a = np.array(list(lim.values()))
+    return a.min(axis=0), a.argmin(axis=0)
 
 
 def crossings(a, b, lo, hi):
@@ -261,17 +349,49 @@ def main():
     # ---- the most each part allows, and the compensation resistor's heat
     R = res[PICK]
     lim = limits(R['drv'], R['best'], R['drv']['w']['sim'])
-    v_env = np.min(np.array(list(lim.values())), axis=0)
-    first = np.argmin(np.array(list(lim.values())), axis=0)
+    v_env, first = envelope(lim)
     names = list(lim)
     win = R['win']
+    top = win + 20 * np.log10(v_env / 2.83)
+    c = coax_volts()
+    zin = np.abs(R['r']['0']['zin'])
+    hi = F > AES_SPLIT_HZ
+    j = int(np.argmin(top[hi]))
+    lim_a = limits(R['drv'], R['best'], R['drv']['w']['sim'], cap=AMP_CAP)          # without the test-tone ceiling
+    v_amp, first_a = envelope(lim_a)
+    top_a, names_a = win + 20 * np.log10(v_amp / 2.83), list(lim_a)
     out['max_level'] = dict(
-        note='sine, the first limit reached at each frequency; 1 m equivalent, listening window. The tweeter has no rated power on '
-             'SICA\'s sheet and is not limited here, so above the mid/tweeter crossover this is the mid\'s limit only; the amplifier '
-             'is not limited either (20 V = 100 W into 4 ohm).',
-        at_hz={q: dict(max_db=round(float(win[i] + 20 * math.log10(v_env[i] / 2.83)), 1), amp_volts=round(float(v_env[i]), 1),
-                       limit=names[first[i]]) for q in (25, 30, 40, 50, 63, 80, 100, 150, 220, 300, 500, 1000, 3000)
-               for i in [int(np.argmin(abs(F - q)))]})
+        note='sine, the first limit reached at each frequency; 1 m equivalent, listening window. Capped by the ceiling for test '
+             'tones and sweeps, %.0f W into 4 ohm as a sine (%.1f V rms at the amplifier; the owner\'s choice, 2026-12-26): the '
+             'woofer\'s own rated power; a steady sine held to it keeps every crossover part inside its rating with margin '
+             '(parts_bom.json, resistors and iron_coils). The speaker\'s power rating is for pink noise, from how the crossover '
+             'shares it out (parts_bom.json, power_rating). The owner\'s amplifier could give %.1f V; at_amplifier_full gives '
+             'what the drivers\' and the coax\'s limits alone would allow. '
+             % (LIMIT['w_4ohm'], LIMIT_V, AMP_V) +
+             'SICA\'s 120 W (AES) is for the '
+             'whole coax (owner, 2026-12-26): the AES test voltage sqrt(120 W x %.2f ohm) = %.1f V rms, shared between the '
+             'sections by the model\'s estimate (SICA states neither the test\'s band nor the split): pink noise %g Hz-%g kHz, '
+             'the tweeter behind a 2nd-order Butterworth high-pass at %.1f kHz (SICA\'s minimum), the cone behind the matching '
+             'low-pass: the mid %.1f V rms (%.3f of the power), the tweeter %.1f V rms (%.3f), each on its own terminals. '
+             'Those shares bind only above the test-tone ceiling (at_amplifier_full).'
+             % (c['zmin_ohm'], c['test_v'], AES_BAND_HZ[0], AES_BAND_HZ[1] / 1000, AES_SPLIT_HZ / 1000, c['mid_v'], c['mid_share'],
+                c['tweeter_v'], c['tweeter_share']),
+        test_tone_ceiling=dict(w_4ohm=LIMIT['w_4ohm'], volts=round(LIMIT_V, 2), signal='sine'),
+        coax=dict(zmin_ohm=round(c['zmin_ohm'], 2), test_v=round(c['test_v'], 1), mid_v=round(c['mid_v'], 1),
+                  tweeter_v=round(c['tweeter_v'], 1), mid_share=round(c['mid_share'], 3), tweeter_share=round(c['tweeter_share'], 3)),
+        amplifier=dict(name=AMP['name'], volts=round(AMP_V, 1), amps=round(AMP_A, 1), full_voltage_down_to_ohm=round(AMP_V / AMP_A, 2),
+                       amps_at_lowest_load=round(float(AMP_V / zin.min()), 1),
+                       amps_within_limits=round(float((v_env / zin).max()), 1),
+                       note='its current (%.0f W into 2 ohm: %.0f A rms) holds its voltage down to %.2f ohm, under the speaker\'s '
+                            'lowest load (%.2f ohm), so the voltage is the limit' % (AMP['w_2ohm'], AMP_A, AMP_V / AMP_A, zin.min())),
+        at_hz={q: dict(max_db=round(float(top[i]), 1), amp_volts=round(float(v_env[i]), 1), limit=names[first[i]])
+               for q in (25, 30, 40, 50, 63, 80, 100, 150, 220, 300, 500, 1000, 2000, 3000, 4000, 5000, 6300, 8000, 10000,
+                         12500, 16000, 20000)
+               for i in [int(np.argmin(abs(F - q)))]},
+        lowest_above_3khz=dict(max_db=round(float(top[hi][j]), 1), at_hz=round(float(F[hi][j]), 0), limit=names[first[hi][j]]),
+        at_amplifier_full={q: dict(max_db=round(float(top_a[i]), 1), amp_volts=round(float(v_amp[i]), 1), limit=names_a[first_a[i]])
+                           for q in (150, 220, 300, 500, 1000, 2000, 3000, 4000, 5000, 6300, 8000, 10000, 12500, 16000, 20000)
+                           for i in [int(np.argmin(abs(F - q)))]})
     each = R['r']['0']['each']
     gap = lambda a, b, q: abs(((np.degrees(np.angle(each[a][q] / each[b][q])) + 180) % 360) - 180)
     i220, i3k = int(np.argmin(abs(F - 220))), int(np.argmin(abs(F - 3000)))
@@ -285,7 +405,8 @@ def main():
                                         watts_within_limits=round(float(rz_env.max()), 0), within_at_hz=round(float(F[np.argmax(rz_env)]), 0),
                                         rating_w=next(v for v in RESISTOR_W if v >= rz60.max()),
                                         note='sine at 2.83 V; at the woofer\'s rated 60 W on 4 ohm (15.5 V: past the woofer\'s travel '
-                                             'there, so it cannot be played clean); and at the loudest sine before any part\'s limit. '
+                                             'there, so it cannot be played clean); and at the loudest sine within the test-tone '
+                                             'ceiling and the drivers\' limits. '
                                              'Music heats it far less; it goes on a heat sink sized from its datasheet, clear of the printed board')
     json.dump(out, open(os.path.join(HERE, 'sound_design.json'), 'w'), indent=1)
 
@@ -381,20 +502,28 @@ def main():
 
     # chart 17: the most each part allows
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(13, 4.8))
-    looks = [(SLOT[0], '-'), (SLOT[2], '-'), ('#0f4a96', (0, (4, 2))), (SLOT[1], '-'), ('#c2410c', (0, (4, 2)))]
+    looks = [(SLOT[0], '-'), (SLOT[2], '-'), ('#0f4a96', (0, (4, 2))), (SLOT[1], '-'), ('#c2410c', (0, (4, 2))),
+             ('#7c3aed', (0, (1, 1.5))), (INK2, (0, (6, 2)))]
     for (lab, v), (col, ls) in zip(lim.items(), looks):
         a1.plot(F, win + 20 * np.log10(v / 2.83), color=col, linewidth=1.5, linestyle=ls, label=lab)
-    a1.plot(F, win + 20 * np.log10(v_env / 2.83), color=INK, linewidth=2.4, label='the speaker: the first limit reached')
-    style(a1, 'Loudest sine before a part reaches its limit, 1 m, free field', 'dB', (20, 5000), (85, 125))
-    a1.axvspan(2900, 5000, color='#f2f2f2', zorder=0)
-    a1.text(2950, 122, 'tweeter not\nchecked (no\nrating from\nSICA)', color=INK2, fontsize=7, va='top')
-    a1.legend(frameon=False, fontsize=8, loc='lower right', labelcolor=INK)
+    a1.plot(F, top, color=INK, linewidth=2.4, label='the speaker: the first limit reached')
+    a1.plot(F, top_a, color=INK, linewidth=0.9, linestyle=(0, (1, 1.5)),
+            label='above the ceiling: the drivers\' limits and the amplifier\'s %.1f V' % AMP_V)
+    style(a1, 'Loudest sine before a part reaches its limit, 1 m, free field', 'dB', (20, 20000), (65, 125))
+    a1.legend(frameon=False, fontsize=7.5, loc='lower right', labelcolor=INK)
     a2.plot(F, v_env, color=INK, linewidth=2.2)
-    for vv, lab in ((20.0, '100 W into 4 ohm'), (28.3, '200 W into 4 ohm')):
-        a2.axhline(vv, color=INK2, linewidth=0.8, linestyle=(0, (4, 3)))
-        a2.text(1200, vv + 1, lab, color=INK2, fontsize=8)
-    a2.text(240, 6, 'above about 165 Hz a 200 W amplifier clips before\nthe woofer and mid reach their limits', color=INK2, fontsize=8)
-    style(a2, 'Amplifier voltage (rms sine) at that point', 'V', (20, 5000), (0, 60))
+    a2.plot(F, v_amp, color=INK, linewidth=0.9, linestyle=(0, (1, 1.5)))
+    a2.axhline(LIMIT_V, color=INK2, linewidth=0.8, linestyle=(0, (6, 2)))
+    a2.text(90, LIMIT_V - 2.6, 'the ceiling for test tones and sweeps: %.1f V (a %.0f W sine into 4 ohm)' % (LIMIT_V, LIMIT['w_4ohm']),
+            color=INK, fontsize=8)
+    a2.axhline(AMP_V, color=INK2, linewidth=0.8, linestyle=(0, (4, 3)))
+    a2.text(25, AMP_V + 1.2, 'the owner\'s amplifier could give %.1f V (%.0f W into 4 ohm)' % (AMP_V, AMP['w_4ohm']), color=INK2,
+            fontsize=8)
+    capped = np.array([names[k] == LIMIT_CAP['key'] for k in first])
+    a2.text(25, 49, 'the test-tone ceiling holds from %.0f Hz; below it the woofer\'s and the radiators\' travel.\n'
+            'Dotted: without the ceiling (the coax\'s shares of SICA\'s 120 W bind only there)'
+            % F[np.flatnonzero(~capped).max() + 1], color=INK2, fontsize=8)
+    style(a2, 'Amplifier voltage (rms sine) at that point', 'V', (20, 20000), (0, 60))
     fig.tight_layout(); fig.savefig(os.path.join(CHARTS, '17_max_level.png'), dpi=110); plt.close(fig)
 
     # chart 18: the crossover: circuit, filters, acoustic phase

@@ -22,7 +22,9 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, '..', 'head'))
+import box_layout as B                                                # noqa: E402
 import layout                                                         # noqa: E402
 import build_closed_head as bh                                        # noqa: E402
 
@@ -69,6 +71,17 @@ FLANGE_CUT_EDGE_MIN = 7.0
 # reaches a side, so there the clearance is reported and not enforced.
 BAFFLE_BETWEEN_SIDES = False
 
+# ---- the braces' router guide (spec 2026-12-26-crossover-on-the-floor-design.md, 8.3): one plate that sits on a brace's face and cuts the
+# four windows with a top-bearing pattern bit. In use the lip hangs down round the brace's edge; in print it rises, the router's face
+# is the bed face and is the flat first layer. Print frame: centred on the plate, X = -(u - u_mid) (the router's side is the bed face,
+# seen from below u runs the other way), Y = v - v_mid. u across from the brace's left edge, v from its front edge
+BRACE_PLATE_T = 10.0
+BRACE_LIP = dict(depth=6.0, width=4.0, clear=0.5)
+BRACE_MARK_D = 3.0
+BRACE_TEXT, BRACE_TEXT_H, BRACE_TEXT_DEPTH = 'BACK', 8.0, 0.6   # cut into the bed face; reads right from the router's side
+BRACE_TEXT_GAP = 10.0                # from the mark to the letters' left edge, along u (the mark's side that is clear of the bar's end)
+BRACE_BIT = 'top-bearing pattern bit, 12.7 or 12 mm, cutting length >= 25'
+TEXT_OUT = 3.0                       # how far the letters' cutter runs out past the bed face
 REPORT = {}
 
 
@@ -97,20 +110,31 @@ def anchors(az_list, r):
     return [(r * sin(radians(a)), r * cos(radians(a))) for a in az_list]
 
 
-def print_checks(ob):
-    """no face above the bed hangs flatter than 45 degrees and no point starts in the air (the head guard's rule)"""
+def print_checks(ob, engraved: float = 0.0):
+    """no face above the bed hangs flatter than 45 degrees and no point starts in the air (the head guard's rule).
+    engraved (ruling R1, crossover-on-the-floor plan; default off, which leaves the result as it was): the depth of letters cut into
+    the bed face. Their roofs are flat faces that face down, that deep above the bed, and print as short bridges a stroke wide; when
+    engraved > 0, the faces facing down that lie wholly at or below z0 + engraved + 0.05 are left out of flattest_face_deg and
+    reported instead as engraved_roofs (how many) and engraved_roofs_z (the distinct heights of their corners above the bed, sorted,
+    to 0.01), so a caller can check that nothing but the letters' roofs was left out"""
     bm = bmesh.new(); bm.from_mesh(ob.data); bm.normal_update()
     z0 = min(v.co.z for v in bm.verts)
-    flat = [math.degrees(math.acos(min(1.0, -f.normal.z))) for f in bm.faces       # faces under 0.01 mm2 (the socket roof's
+    down = [f for f in bm.faces                                                    # faces under 0.01 mm2 (the socket roof's
             if f.normal.z < -1e-4 and min(v.co.z for v in f.verts) > z0 + 0.05 and f.calc_area() > 0.01]   # 0.05 mm tip) print as nothing
+    roofs = {f for f in down if engraved > 0.0 and max(v.co.z for v in f.verts) <= z0 + engraved + 0.05}
+    flat = [math.degrees(math.acos(min(1.0, -f.normal.z))) for f in down if f not in roofs]
+    roofs_z = sorted({round(v.co.z - z0, 2) for f in roofs for v in f.verts})
     lows = [v for v in bm.verts if v.co.z > z0 + 0.05 and v.link_edges and all(e.other_vert(v).co.z > v.co.z + 1e-4 for e in v.link_edges)]
     air_at = [[round(v.co.x, 1), round(v.co.y, 1), round(v.co.z, 2)] for v in lows[:6]]
     bm.free()
     bb = bh.bbox(ob)
-    return dict(nonmanifold=bh.nonmanifold(ob), flattest_face_deg=round(min(flat) if flat else 90.0, 1), starts_in_air=len(lows),
-                starts_in_air_at=air_at,
-                size_mm=[round(bb[1] - bb[0], 1), round(bb[3] - bb[2], 1), round(bb[5] - bb[4], 1)],
-                cm3=round(bh.volume(ob) / 1000.0, 1), grams=round(bh.volume(ob) * PETG * 1000.0, 1))
+    out = dict(nonmanifold=bh.nonmanifold(ob), flattest_face_deg=round(min(flat) if flat else 90.0, 1), starts_in_air=len(lows),
+               starts_in_air_at=air_at,
+               size_mm=[round(bb[1] - bb[0], 1), round(bb[3] - bb[2], 1), round(bb[5] - bb[4], 1)],
+               cm3=round(bh.volume(ob) / 1000.0, 1), grams=round(bh.volume(ob) * PETG * 1000.0, 1))
+    if engraved > 0.0:
+        out.update(engraved_roofs=len(roofs), engraved_roofs_z=roofs_z)
+    return out
 
 
 def bulb_profile():
@@ -253,6 +277,131 @@ def build_template(name, frame_r, pts):
         errs.append(round(math.hypot(cx - p[0], cy - p[1]), 4))
     return t, dict(frame_r=frame_r, ring_inner_r=r_in, index_marks=index_marks(t, r_out), bores=[[round(p[0], 2), round(p[1], 2)] for p in pts], bore_d=2 * TPL_BORE_R,
                    bore_error_mm=errs)
+
+
+def rounded_rect(x0, y0, x1, y1, r, n=16):
+    """the outline of a rectangle with R r corners, counter-clockwise, n segments to a corner"""
+    pts = []
+    for cx, cy, a0 in ((x1 - r, y0 + r, -90), (x1 - r, y1 - r, 0), (x0 + r, y1 - r, 90), (x0 + r, y0 + r, 180)):
+        for k in range(n + 1):
+            t = math.radians(a0 + 90.0 * k / n)
+            pts.append((cx + r * cos(t), cy + r * sin(t)))
+    return pts
+
+
+def text_solid(name, body, height, depth, out, x, y, from_start=False):
+    """letters as a cutter, in a print frame where the bed face is the face they are read on: a text object in Blender's built-in font
+    (no font file, so every machine gives the same mesh), converted to a mesh, scaled to height tall, from out below the bed to depth
+    above it. Turned over about y, as render_boards.label(flip=True) turns its labels, so that they read right seen from below, the
+    bed face's outside (from -z in print); the reading direction is then -x. Their middle is at (x, y), or, with from_start, the
+    first letter's edge is at x. Shared by build_feet.letters and build_brace_template"""
+    cu = bpy.data.curves.new(name, 'FONT')
+    cu.font = bpy.data.fonts.load('<builtin>', check_existing=True)
+    cu.body = body
+    cu.extrude = 1.0                                                   # a solid from z -1 to +1, scaled below
+    tmp = bpy.data.objects.new(name, cu); bpy.context.scene.collection.objects.link(tmp)
+    me = bpy.data.meshes.new_from_object(tmp.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    bpy.data.objects.remove(tmp); bpy.data.curves.remove(cu)
+    bm = bmesh.new(); bm.from_mesh(me); bpy.data.meshes.remove(me)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-5)        # the text's caps and sides come apart: one closed solid
+    xs, ys = [v.co.x for v in bm.verts], [v.co.y for v in bm.verts]
+    s = height / (max(ys) - min(ys))
+    x_mid = x - s * (max(xs) - min(xs)) / 2 if from_start else x
+    half = (depth + out) / 2
+    M = (Matrix.Translation(Vector((x_mid, y, (depth - out) / 2)))
+         @ Matrix.Diagonal(Vector((-1.0, 1.0, -1.0, 1.0)))                 # turned over about y (det +1)
+         @ Matrix.Diagonal(Vector((s, s, half, 1.0)))
+         @ Matrix.Translation(Vector((-(min(xs) + max(xs)) / 2, -(min(ys) + max(ys)) / 2, 0.0))))
+    bmesh.ops.transform(bm, matrix=M, verts=bm.verts[:])
+    return bh.new_object(name, bm)
+
+
+def boundary_loops(bm, faces):
+    """the closed loops of vertex coordinates that bound the set of faces (a loop's edge has one of the faces on one side only)"""
+    parent = {}
+
+    def find(a):
+        while parent.setdefault(a, a) != a:
+            parent[a] = parent[parent[a]]; a = parent[a]
+        return a
+    for e in bm.edges:
+        if sum(1 for f in e.link_faces if f in faces) == 1:
+            parent[find(e.verts[0].index)] = find(e.verts[1].index)
+    loops = {}
+    for i in list(parent):
+        loops.setdefault(find(i), []).append(bm.verts[i].co.copy())
+    return list(loops.values())
+
+
+def measure_brace_template(ob, u_mid, v_mid, mark_uv):
+    """everything measured on the mesh, in the brace's frame (u = u_mid - x, v = y + v_mid): the loops that bound the bed face (its
+    outer edge, each opening, the mark, the letters), told apart by size; the up-facing faces' two levels (the plate's top, which is
+    the pocket's floor, and the lip's top) and the pocket's outline on that floor; each opening's corner radius; the letters' roofs
+    (the faces cut 0.6 above the bed). The corner radius: the arc's middle vertex lies r * (sqrt 2 - 1) from the bounding box's corner"""
+    bm = bmesh.new(); bm.from_mesh(ob.data); bm.normal_update(); bm.verts.ensure_lookup_table()
+    z0 = min(v.co.z for v in bm.verts)
+    bed = {f for f in bm.faces if f.normal.z < -0.999 and all(abs(v.co.z - z0) < 1e-4 for v in f.verts)}
+
+    def frame(vs):                                                      # [u0, u1, v0, v1]
+        us, vv = [u_mid - c.x for c in vs], [c.y + v_mid for c in vs]
+        return [min(us), max(us), min(vv), max(vv)]
+    loops = [(vs, frame(vs)) for vs in boundary_loops(bm, bed)]
+    openings = sorted([(vs, b) for vs, b in loops if 40.0 < b[1] - b[0] < 100.0 and 40.0 < b[3] - b[2] < 150.0], key=lambda o: (o[1][2], o[1][0]))
+    marks = [b for vs, b in loops if abs(b[1] - b[0] - BRACE_MARK_D) < 0.5 and abs(b[3] - b[2] - BRACE_MARK_D) < 0.5
+             and math.hypot((b[0] + b[1]) / 2 - mark_uv[0], (b[2] + b[3]) / 2 - mark_uv[1]) < 3.0]
+    radii = []
+    for vs, b in openings:
+        for cu, cv in ((b[0], b[2]), (b[0], b[3]), (b[1], b[2]), (b[1], b[3])):
+            radii.append(min(math.hypot(u_mid - c.x - cu, c.y + v_mid - cv) for c in vs) / (math.sqrt(2.0) - 1.0))
+    up = [f for f in bm.faces if f.normal.z > 0.999]
+    levels = sorted({round(f.verts[0].co.z - z0, 3) for f in up})
+    pocket = [frame(vs) for vs in boundary_loops(bm, {f for f in up if abs(f.verts[0].co.z - z0 - levels[0]) < 1e-3})]
+    pocket = max(pocket, key=lambda b: (b[1] - b[0]) * (b[3] - b[2])) if pocket else None
+    whole = frame([v.co for v in bm.verts])
+    roofs = [f for f in bm.faces if f.normal.z < -0.999 and f not in bed and abs(f.verts[0].co.z - z0 - BRACE_TEXT_DEPTH) < 0.05]
+    rz = [v.co.z - z0 for f in roofs for v in f.verts]
+    rv = [v.co for f in roofs for v in f.verts]
+    bm.free()
+    if len(marks) != 1 or not roofs or len(levels) != 2 or pocket is None or len(openings) != 4:
+        raise RuntimeError('brace template: %d marks, %d openings, %d letter roofs, up-facing levels %s found on the mesh'
+                           % (len(marks), len(openings), len(roofs), levels))
+    mk = marks[0]
+    inner = [pocket[1] - pocket[0], pocket[3] - pocket[2]]
+    return dict(openings=[b for vs, b in openings], opening_corner_r=round(sum(radii) / len(radii), 3),
+                mark=dict(d=round(((mk[1] - mk[0]) + (mk[3] - mk[2])) / 2, 3), uv=[round((mk[0] + mk[1]) / 2, 3), round((mk[2] + mk[3]) / 2, 3)]),
+                plate_t=levels[0], lip=dict(depth=round(levels[1] - levels[0], 3), width=round(((whole[1] - whole[0]) - inner[0]) / 4 + ((whole[3] - whole[2]) - inner[1]) / 4, 3),
+                                            clear=round((inner[0] - B.IW) / 4 + (inner[1] - B.ID) / 4, 3)),
+                pocket_clear_uv=[round((inner[0] - B.IW) / 2, 3), round((inner[1] - B.ID) / 2, 3)],
+                pocket_uv=[round(x, 3) for x in pocket],
+                text=dict(depth=round(sum(rz) / len(rz), 3), box=[round(x, 2) for x in frame(rv)]))
+
+
+def build_brace_template(name='BX_BraceTemplate'):
+    """the braces' router guide, as printed: the plate on the bed (z 0 to BRACE_PLATE_T), the lip rising from its edge, the four
+    windows and the mark through, BACK cut into the bed face beside the mark. Sizes from box_layout: the brace is IW x ID, the lip
+    stands BRACE_LIP['clear'] off it all round; the windows are B.brace_windows() in the brace's frame (u = x + IW / 2, v = y - (Y0 + TB))"""
+    lip = BRACE_LIP
+    w, d = B.IW + 2 * (lip['clear'] + lip['width']), B.ID + 2 * (lip['clear'] + lip['width'])
+    u_mid, v_mid = B.IW / 2, B.ID / 2                                   # the plate's centre, in the brace's frame
+    h = BRACE_PLATE_T + lip['depth']
+    t = prism(name, [(-w / 2, -d / 2), (w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2)], 0.0, h)
+    wi, di = B.IW + 2 * lip['clear'], B.ID + 2 * lip['clear']
+    bh.boolean(t, prism(name + '_pocket', [(-wi / 2, -di / 2), (wi / 2, -di / 2), (wi / 2, di / 2), (-wi / 2, di / 2)],
+                        BRACE_PLATE_T, h + 1.0), 'DIFFERENCE')
+    for i, (x0, x1, y0, y1) in enumerate(B.brace_windows()):           # print frame: X = -(u - u_mid), Y = v - v_mid
+        u0, u1, v0, v1 = x0 + u_mid, x1 + u_mid, y0 - (B.Y0 + B.TB), y1 - (B.Y0 + B.TB)
+        bh.boolean(t, prism('%s_window%d' % (name, i), rounded_rect(-(u1 - u_mid), v0 - v_mid, -(u0 - u_mid), v1 - v_mid, B.BRACE_CORNER_R),
+                            -1.0, h + 1.0), 'DIFFERENCE')
+    hx, hy = B.wire_hole_xy()
+    mark_uv = (hx + B.IW / 2, hy - (B.Y0 + B.TB))
+    bh.boolean(t, cyl(name + '_mark', (-(mark_uv[0] - u_mid), mark_uv[1] - v_mid), BRACE_MARK_D / 2, -1.0, h + 1.0, n=64), 'DIFFERENCE')
+    bh.boolean(t, text_solid(name + '_text', BRACE_TEXT, BRACE_TEXT_H, BRACE_TEXT_DEPTH, TEXT_OUT, -(mark_uv[0] + BRACE_TEXT_GAP - u_mid),
+                             mark_uv[1] - v_mid, from_start=True), 'DIFFERENCE')
+    m = measure_brace_template(t, u_mid, v_mid, mark_uv)
+    p = print_checks(t, engraved=BRACE_TEXT_DEPTH)
+    return t, dict(size_mm=p['size_mm'], plate_t=m['plate_t'], lip=m['lip'], pocket_uv=m['pocket_uv'], pocket_clear_uv=m['pocket_clear_uv'],
+                   openings=[[round(x, 3) for x in o] for o in m['openings']], opening_corner_r=m['opening_corner_r'], mark=m['mark'],
+                   text=BRACE_TEXT, text_depth_mm=m['text']['depth'], text_box_uv=m['text']['box'], bit=BRACE_BIT, parts=p)
 
 
 def export(ob, path):
@@ -467,14 +616,18 @@ def main():
     rt, REPORT['radiator_template'] = build_template('BX_RadiatorTemplate', RAD_FRAME_R, anchors(RAD_AZ, r_r))
     parts['woofer_template'] = print_checks(wt)
     parts['radiator_template'] = print_checks(rt)
+    bt, REPORT['brace_template'] = build_brace_template()
     REPORT['bulb'] = snap
     REPORT['parts'] = parts
     for k, p in parts.items():
         if p['nonmanifold'] or p['flattest_face_deg'] < 44.5 or p['starts_in_air']:
             raise RuntimeError('%s does not print cleanly: %s' % (k, p))
+    p = REPORT['brace_template']['parts']
+    if p['nonmanifold'] or p['flattest_face_deg'] < 44.5 or p['starts_in_air']:
+        raise RuntimeError('brace_template does not print cleanly: %s' % p)
     render_pictures(head, wg, rg, sk, anchors(WOOFER_AZ, r_w), anchors(RAD_AZ, r_r), wpts)
     os.makedirs(os.path.join(HERE, 'print'), exist_ok=True)
-    for ob in (wg, rg, sk, wt, rt):
+    for ob in (wg, rg, sk, wt, rt, bt):
         export(ob, os.path.join(HERE, 'print', ob.name + '.stl'))
     with open(os.path.join(HERE, 'guards_report.json'), 'w', encoding='utf-8', newline='\n') as fh:
         json.dump(REPORT, fh, indent=1)
@@ -484,6 +637,7 @@ def main():
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, 'guards.blend'))
     print('GUARDS', json.dumps({k: REPORT[k] for k in ('woofer', 'radiator', 'bulb')}))
     print('PARTS', json.dumps(parts))
+    print('BRACE_TEMPLATE', json.dumps(REPORT['brace_template']))
     print('SAVED')
 
 
