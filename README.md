@@ -58,8 +58,8 @@ parts against the fitted values (19). The reasoning behind every choice is in
 
 | | | |
 |---|---|---|
-| ![The head from the side](head/renders/01_side_left.png) | ![Inside the box](box/renders/assembly_cutaway_left_side_off.png) | ![Crossover board C](box/renders/board_C_face.png) |
-| the head | the box with its left side off: braces, radiator, boards, feet | crossover board C, with recessed part outlines and values |
+| ![The head from the side](head/renders/01_side_left.png) | ![Inside the box](box/renders/assembly_cutaway_left_side_off.png) | ![Crossover board C with its parts](box/renders/board_C_parts.png) |
+| the head | the box with its left side off: braces, radiator, boards, feet | crossover board C with its parts on, as wired on sheet B11 |
 
 ## What you need (one speaker)
 
@@ -126,6 +126,8 @@ cd head && "$B" -b --factory-startup --python build_closed_head.py && cd ..   # 
 python analysis/sound_design.py                       # bass, crossover and system charts 11-18
 python analysis/parts_round.py                        # the stocked parts (parts_bom.json) and chart 19
 python box/box_layout.py && python box/box_drawings.py  # box report, drawings B01-B09, hole tables
+python box/board_layout.py && python box/board_wiring.py  # crossover boards: layout, joints, wiring sheets B09-B12
+cd box && "$B" -b --python build_board.py && "$B" -b --python render_boards.py && cd ..   # board print files, renders
 cd box && "$B" -b ../head/closed_head.blend --python build_box.py             # the whole-speaker model
 ```
 

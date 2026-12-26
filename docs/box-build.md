@@ -15,7 +15,8 @@ Every number here comes from `box/box_layout.py` (the single source of the box's
 (the crossover boards). The program writes the full hole and screw tables into
 [`box/drawings/B00_tables.md`](../box/drawings/B00_tables.md), and the dimensioned sheets into
 [`box/drawings/box_drawings.pdf`](../box/drawings/box_drawings.pdf) (B01-B09). If this text and the drawings ever
-differ, go by the drawings: they are regenerated from the program, and this text is not. The 3D model of the whole
+differ, go by the drawings: they are regenerated from the program, and this text is not. The crossover boards' wiring
+is drawn on sheets B10 to B12 (`box/board_wiring.py`, section 10.1). The 3D model of the whole
 speaker is [`box/assembly.glb`](../box/assembly.glb); it opens in Windows 3D Viewer or any glTF viewer.
 
 All sizes are in millimetres. "From the left edge" means seen from the front unless the step says otherwise.
@@ -77,6 +78,7 @@ radiators sets the tuning (section 13).
 | sealant, acrylic or polyurethane | one cartridge | a bead along every inside joint, the posts, the T-nuts, the cable guide |
 | epoxy, 5-minute | small pack | under the T-nuts' flanges, on the E-nuts' threads, the feet's pins |
 | wood filler, primer, paint | as needed | screw heads and edges |
+| edge sealer: PVA glue thinned 1:1 with water, or a sanding sealer | as needed | the cut edges and the corner cuts' faces, before the primer (section 7, step 11) |
 
 ### Screws and fittings
 
@@ -105,7 +107,7 @@ radiators sets the tuning (section 13).
 | screw M3 x 10 + nut, thermal paste | 2 | Rz onto the plate |
 | added mass for each radiator, M6 | 35 g each | the radiator's rear M6 thread: a bolt and washers weighed to 35 g |
 | wire 1.5 mm² (about 15 AWG), red and black | 3.5 m each | posts to boards (one wire from each post to each board: 0.8 m to W, 1.0 m to C), board W to the woofer (0.5 m each), Rz (0.8 m each), with some spare |
-| cable ties 2.5 wide | 40 | through the boards' slots |
+| cable ties 2.5 wide | 30 | through the boards' slots: two for each coil and capacitor (22), with spare |
 | felt 10 mm | about 0.6 m² | wall lining (section 9) |
 
 ### Printed parts (PETG)
@@ -114,7 +116,7 @@ radiators sets the tuning (section 13).
 |---|---|---|
 | `box/print/XB_GrommetTest.stl` | 1 | print first: tabs with 3.6 / 3.8 / 4.0 holes; snap a grommet into each and keep the size that holds without tearing (the boards use 3.8) |
 | `box/print/XB_BoardW.stl` | 1 | board W, 210 x 106, face down, no supports, 134 g |
-| `box/print/XB_BoardC.stl` | 1 | board C, 210 x 144, face down, no supports, 175 g |
+| `box/print/XB_BoardC.stl` | 1 | board C, 210 x 144, face down, no supports, 176 g |
 | `box/print/BX_FootFront.stl`, `BX_FootBack.stl` | 2 each | the feet (section 12): back 29.00 mm, front 38.04 mm tall |
 | `head/print/CH_CableGuide.stl` | 2 | one glued on each face of the top, around the cable hole |
 | `head/print/CH_DrillGuide.stl` | 1 | guides the drill for the head's studs |
@@ -166,6 +168,7 @@ tweeter behind Rt would take as much heat, and SICA gives it no power rating of 
 - A router with a circle jig and a 6-8 mm spiral bit for the round cut-outs, and a straight bit with a guide bush or
   bearing for the brace windows.
 - A drill with a depth stop, bits Ø2, 3, 4.5, 5.6, 6, 6.5, 8.5, 9, 10, 11 and 12, and a countersink.
+- A drill-driver with an adjustable clutch, for the 59 panel screws.
 - A fine pull saw (a Japanese ryoba or dozuki) and a straight, flat board about 300 long with 120-grit paper glued on,
   for the corner cuts (section 7).
 - A digital angle gauge (or a phone's level) for the tilt.
@@ -173,8 +176,13 @@ tweeter behind Rt would take as much heat, and SICA gives it no power rating of 
 - Clamps: at least six that open to 800 mm. A large square.
 - A soldering iron of 60 W or more (for the coils' 1.4 mm wire), solder, heat-shrink, a multimeter.
 - For the tuning check (section 13): a measurement interface with REW, a DATS, or a similar impedance meter.
+- A dust mask, FFP2 at least and better FFP3, and a vacuum or dust extractor on the saw, the router and the sander. MDF
+  dust is very fine; the hand-sanded corner cuts make the most of it.
+- A helper for the first glue-up (section 7, step 1).
 
 ## 4. Cutting
+
+Wear the dust mask and run the extraction for all the cutting, routing and sanding from here on.
 
 **Measure your sheets first.** Every size below assumes 19.0 mm and 22.0 mm. MDF often runs a few tenths over, and
 0.3 mm on each of two walls makes a brace 0.6 mm too wide. If yours differ, set `MDF_T` in `head/layout.py` (and `TB`
@@ -316,8 +324,9 @@ plane passes 11.5 inside the box's inner corner. They go in during the glue-up (
 
 ## 6. Dry fit
 
-Clamp the bottom, the back, both sides, both braces and the baffle together without glue, with the top laid on.
-Check that:
+Clamp the bottom, the back, both sides, both braces and the baffle together without glue, with the top clamped on.
+Stand each brace on the same spacers as in the glue-up (section 7, steps 3 and 5): 188.5 tall on the floor for the
+lower one, 222 tall on the lower brace for the upper one. Check that:
 
 - the diagonals of the front and of each side are equal (within 1 mm);
 - the braces slide in without forcing and touch all four walls;
@@ -325,23 +334,42 @@ Check that:
 - each backing block stands in its top front corner against the baffle and the side, its top face level with their
   top edges, and clears the woofer's cut-out (by 4.5).
 
+Then, with the box still clamped and square, drill every screw pilot now, not during the glue-up: Ø3 and 35 deep,
+through each countersunk hole into the edge behind it, the drill square to the panel. That is all 59: the back into the
+sides 12, the bottom 12, the baffle into the sides 12, the top 11 and the braces 12. Lay the clamped box on its side to
+reach the bottom's holes. Draw a pencil line across every joint on the outside, so that each panel goes back where it
+was, and take the box apart. The glue-up then only has to glue, place and screw, and the screws in their pilots pull
+each panel back to where it was drilled.
+
 ## 7. Glue-up (in this order)
 
 Wipe off squeezed-out glue inside with a damp cloth before it sets: dried glue beads take up air and can buzz. Keep
 felt and sealant off the glue lands, the strips where a brace, the baffle or the top will be glued.
 
+Mind the glue's open time: PVA stays workable for about 5 to 10 minutes after it goes on (your glue's label gives its
+own). With the pilots drilled (section 6), each step is glue, place, screw and check within that time. Rehearse each step dry
+first, with the screws in their pilots. Set the drill-driver's clutch low and stop as the head goes just under the
+surface: a head driven hard crushes the MDF and the surface swells round it.
+
+Work with the box standing on its bottom: the baffle stands on the bottom's front strip and the top lies on the walls,
+so gravity holds both. Lay it on its side only to drive the screws through the bottom, and never on its back, where the
+binding posts stick out.
+
 The box is closed one compartment at a time, from the bottom up, while its front is still open. Finish everything in
 a compartment before the brace above it goes in. Afterwards the only ways in are the woofer's cut-out (top
 compartment) and the radiators' cut-outs (middle compartment, and through the lower brace's window the bottom one).
 
-1. **Back and sides on the bottom.** Glue the bottom edges of the back and both sides, and the sides' back edges. Stand
-   them on the bottom: the back flush with the bottom's back edge, the sides flush with its side edges. Screw through the
-   back into the sides (12 screws), and through the bottom into the sides and the back (9 of its 12; the three at the
-   front go into the baffle later). Drill a Ø3 pilot into every edge, on the middle of its thickness. Check square.
+1. **Back and sides on the bottom.** This step needs two people: four glued edges, three heavy panels and 21 screws at
+   once, so rehearse it dry. Glue the bottom edges of the back and both sides, and the sides' back edges. Stand them on
+   the bottom: the back flush with the bottom's back edge, the sides flush with its side edges. Screw through the back
+   into the sides (12 screws). Lay the assembly on its side and screw through the bottom into the sides and the back (9
+   of its 12; the three at the front go into the baffle later). Stand it up and check square. Then screw the top on dry,
+   with no glue and four of its screws, into the sides and the back: it holds the walls' top edges square until the
+   baffle is on (step 7).
 2. **Bottom compartment, through the open front.**
    - Fit the binding posts. Each post takes two wires, one to each board: 0.8 m to board W and 1.0 m to board C, red
      on the red post and black on the black one, four wires in all. Seal round the posts on the inside, and coil the
-     wires up out of the top.
+     wires up and out through the open front.
    - Run a bead of sealant along the floor's joints with the back and the sides, up the back's two corners to the
      lower brace's position, and round each corner block.
    - Glue felt (section 9) on the floor between the blocks, and on the back and the sides below the lower brace's
@@ -349,7 +377,8 @@ compartment) and the radiators' cut-outs (middle compartment, and through the lo
      25 mm short of the front edges, where the baffle is glued, and 5 mm under the brace's position.
 3. **Lower brace.** Thread the four post wires up through its wire hole. Glue its side and back edges and rest it on
    two spacers 188.5 tall standing on the floor between the corner blocks: its underside is then 207.5 above the box's
-   bottom face and its top face 226.5. Screw through each side (2) and the back (2). Take the spacers out through the
+   bottom face and its top face 226.5. Check that the front's diagonals are equal, then screw through each side (2) and
+   the back (2). Take the spacers out through the
    front, then run sealant along the brace's joints with the sides and the back, above and below.
 4. **Middle compartment.** Seal the back's two corners between the braces, and glue felt on the back between the
    braces. The sides stay bare here: they carry the radiators.
@@ -364,7 +393,8 @@ compartment) and the radiators' cut-outs (middle compartment, and through the lo
      places (the top 38 of the side's front 40). The back above the upper brace stays bare for the boards.
 7. **Baffle.** Glue the sides' front edges, both braces' front edges and the bottom's front strip. Set the baffle on the
    bottom, flush with the sides. Screw through the baffle into the sides (12), and through the bottom into the baffle
-   (3). Then seal the baffle's inside joints: in the top compartment from the open top, in the middle one through a
+   (3; lay the box on its side for these, once the baffle's own screws are in). Unscrew the dry top. Then seal the
+   baffle's inside joints: in the top compartment from the open top, in the middle one through a
    radiator cut-out, and in the bottom one through a radiator cut-out and the lower brace's window. For that one, push
    a 300 mm length of 8 mm tube over the sealant cartridge's nozzle.
 8. **Backing blocks.** Glue a stack into each top front corner, against the baffle and the side: 40 along each from
@@ -384,13 +414,17 @@ compartment) and the radiators' cut-outs (middle compartment, and through the lo
     2. **Saw just outside the lines** with the pull saw, about 1 mm on the waste side, keeping the blade in the plane of
        all three lines. Start at the corner's tip and watch two lines at once.
     3. **Sand flat to the lines** on the straight board, moving it across the whole face so that it stays one plane;
-       check with a straight-edge in several directions.
+       check with a straight-edge in several directions. Wear the mask: this makes the most dust of the whole build.
 
     The cut face leaves at least 10.4 mm of MDF behind it everywhere (at the backing block's lower inner corner),
     so the box stays airtight; the cut passes 15.2 clear of the woofer's frame.
-11. **Finish.** Fill the screw heads and any gaps, then sand.
+11. **Finish.**
    - If you round the edges, leave the top's front and side edges sharp where the drilling guide's lips bear on them,
      so that the guide stays seated.
+   - Fill the screw heads and any gaps, then sand.
+   - Seal the cut edges before the primer: every panel edge, the routed cut-outs and above all the three faces of each
+     corner cut, which soak up paint and raise their fibres. Brush on PVA thinned 1:1 with water (or a sanding sealer),
+     let it dry, sand lightly with 240 grit, and give the corner cuts a second coat.
    - Prime and paint, keeping paint out of the T-nuts and E-nuts.
 
 From here on, the inside is reached through the woofer's cut-out (Ø205). Both boards were sized to pass through it
@@ -438,24 +472,95 @@ cut-out.
 
 ### 10.1 Boards
 
+The pictures for this step:
+
+- `box/drawings/B12_wiring_overview.png`: the whole speaker, from the amplifier's cable to each board and driver.
+- `box/drawings/B10_wiring_W.png` (board W) and `box/drawings/B11_wiring_C.png` (board C): each board's parts side,
+  and its solder side with every joint drawn as one coloured line.
+- `box/renders/board_W_parts.png`, `board_W_solder.png`, `board_C_parts.png`, `board_C_solder.png`: the boards with
+  their parts on, from both sides.
+
+| Board C, parts side | Board C, solder side |
+|---|---|
+| ![Board C with its parts](../box/renders/board_C_parts.png) | ![Board C's joints under the board](../box/renders/board_C_solder.png) |
+
 1. Print `XB_GrommetTest` first, then the boards with the hole size that held.
-2. Each part sits on its recessed outline, with its value cut into the board beside it. Push its leads through the
-   Ø2.5 holes, tie it down with two cable ties through the slots on either side, and put a dab of neutral silicone
-   under the heavy coils. Turn each coil the way its outline shows (lying flat, standing, or on edge): the coils are
-   set at right angles to each other so that they don't couple.
-3. Solder under the board (the side with the feet), along the routes below. Each row is one joint of the leads named.
-   Bend the leads along the board to reach each other, or bridge with offcuts of solid wire. Insulate long runs with
-   heat-shrink.
+2. **Parts.** Each part sits on its recessed outline, with its value cut into the board beside it. Push its leads
+   through the Ø2.5 holes.
+   - Coils and capacitors: tie each down with two cable ties through the slots on either side, and put a dab of
+     neutral silicone under the heavy coils.
+   - Turn each coil the way its outline shows (lying flat, standing, or on edge). The coils are set at right angles
+     to each other so that they don't couple.
+   - The two 20 W resistors on board C (Rm, Rt) get no ties. They stand 6 mm off the board on their own leads, so
+     that their heat goes into the air and not into the plastic. A 6 mm offcut under each one while you solder sets
+     the height. Then set a bead of high-temperature silicone (red RTV, rated 250 °C or more) under each end of the
+     resistor, from its body down to the board, so that it doesn't hang on its leads alone; the middle stays open to
+     the air.
+   - **No part on these boards has a polarity.** Coils, resistors and the capacitors (Jantzen ECap are bipolar, Cross
+     Caps are film) go in either way round. Only the wires have a polarity: see step 5.
+   - **No aluminium foil or tape under the parts.** It conducts, so a lead through the board can short on it. Near a
+     coil, aluminium acts as a shorted turn and lowers the coil's value: in Gravesen's tests a cored coil lost 14.5 %
+     beside an aluminium plate. Foil is also too thin to spread heat. The parts that get warm are dealt with instead:
+     Rm and Rt stand off the board, and Rz sits on its aluminium plate, away from every coil.
+3. **Solder under the board** (the side with the feet), along the coloured lines on the lower half of sheets B10 and
+   B11. Each line is one joint, named as in the tables below. This is soldering, not welding: use a 60 W iron or more
+   for the thick coil wire.
+   - **Every run is insulated; only the solder points are bare.** Push each lead through its hole, slide heat-shrink
+     over it, bend it along its line, shrink the sleeve and solder the lead's end. Where a lead doesn't reach, bridge
+     with insulated solid wire (single core, 1.0 to 1.5 mm²), stripped at its ends only.
+   - A dot on a line, with no hole under it, is a tap: the end of one run soldered onto another run of the same joint.
+     Leave the sleeve open there, or strip 5 mm of the bridge wire, and solder the end onto it.
+   - The coils' leads are enamelled copper, and solder takes only where the enamel is off. Scrape it off wherever you
+     cut a lead or solder onto it past its tinned end.
+   - Keep every lead and joint within 10 mm of the board's back: the back panel is 16.6 mm away.
+   - Runs of different joints stay apart, as drawn: at least 4 mm between their centres, 8 mm between the amplifier's
+     + and - runs, which never cross. Where two lines cross (the dashed rings on the sheets), one passes over the
+     other in its sleeve, and nothing is soldered there.
+4. **Check each board on the bench with a multimeter**, before any wire goes on it. Probe a joint at any of its solder
+   points. Touch the probes together first and take that reading off the low values. A capacitor reads open after a
+   moment's charging.
+
+   | between | reads about |
+   |---|---|
+   | IN+ and WOOF+ holes (board W) | 0.3 Ω (L1) |
+   | joints W-A and W-B | 0.55 Ω (Lz) |
+   | IN+ and IN- holes, on each board | open: no direct path |
+   | IN+ hole and joint M1 (board C) | 3.3 Ω (Rm) |
+   | IN+ hole and joint T1 | 4.3 Ω (Rt) |
+   | joint M2 and the IN- hole | 2.9 Ω (L2) |
+   | joint M2 and the W- hole | 0.85 Ω (L3): the mid's hot side goes to its - terminal |
+   | joint T2 and the IN- hole | 0.14 Ω (L4) |
+   | the IN- hole and the W+ hole; the IN- hole and the T+ hole | 0 Ω: the coax's + terminals go to the black side |
+   | the IN+ hole and the W- hole; the IN+ hole and the T- hole | open |
+
+5. **Wires,** with the boards still outside the box.
+   - First undo the lever connectors from the measuring and take the woofer out: its eight M4 screws, then lay it face
+     down on a cloth in front of the box. Its wires stay on its terminals. Pull the posts' four wires and the coax's
+     two cords out through the cut-out.
+   - Each hole along a board's top edge takes one wire, and the board names it under the hole.
+   - Red is +, black is -, all the way from the amplifier. Each post has two wires, fitted with the posts: the red
+     post's two red wires go one to each board's IN+ hole, the black post's two black wires one to each board's IN-
+     hole. They run up the middle of the box through the braces' Ø10 holes; above the upper brace, board W's go up
+     the right wall and over its top edge, board C's up the left wall (sheet B12).
+   - On board W, WOOF+ (red) and WOOF- (black) take the free ends of the woofer's wires, and the two RZ holes take
+     Rz's two wires, either way round.
+   - Board C takes the coax's two flat twin cords from the head: W (the cone) and T (the tweeter). In each cord, the
+     conductor with the stripe or rib (or the red one) is the + one, at both ends. Wire each cord plainly, + to +
+     and - to -: the marked conductor goes to the W+ or T+ hole here and to the + terminal on the coax.
+   - **Finding a driver's + terminal.** It is marked + or red. If one isn't, touch a 1.5 V battery to the woofer's
+     terminals (or the coax cone's) for a moment. When the cone moves out, the battery's + is on the + terminal.
+     Never do this on the tweeter. SICA's datasheet shows no terminal markings: check the coax itself, and if its
+     tweeter terminals carry no mark, ask the seller.
 
 **Board W (woofer)**
 
 | joint | leads and wires joined |
 |---|---|
-| W-in | wire from the red (+) post, L1 |
-| W-A | L1 (other lead), C1, Lz, the wire to the woofer's + terminal (WOOF+) |
+| W-in | the red wire from the red (+) post (hole IN+), L1 |
+| W-A | L1 (other lead), C1, Lz, the red wire to the woofer's + terminal (hole WOOF+) |
 | W-B | Lz (other lead), Cz |
-| W-C | Cz (other lead), one Rz wire |
-| W-gnd | C1 (other lead), the other Rz wire, the wire to the woofer's - terminal (WOOF-), wire from the black (-) post |
+| W-C | Cz (other lead), one Rz wire (hole RZ) |
+| W-gnd | C1 (other lead), the other Rz wire (hole RZ), the black wire to the woofer's - terminal (hole WOOF-), the black wire from the black (-) post (hole IN-) |
 
 That puts L1 in series with the woofer, C1 across it, and the compensation chain Lz - Cz - Rz across it too.
 
@@ -463,38 +568,34 @@ That puts L1 in series with the woofer, C1 across it, and the compensation chain
 
 | joint | leads and wires joined |
 |---|---|
-| C-in | wire from the red (+) post, Rm, Rt |
+| C-in | the red wire from the red (+) post (hole IN+), Rm, Rt |
 | M1 | Rm (other lead), C2 |
 | M2 | C2 (other lead), L2, L3 |
-| M3 | L3 (other lead), C3, the coax mid's hot cord (to its - terminal) |
+| M3 | L3 (other lead), C3, the W cord's plain conductor, to the coax's W (cone) - terminal (hole W-) |
 | T1 | Rt (other lead), C4 |
 | T2 | C4 (other lead), L4, C5 |
-| T3 | C5 (other lead), the coax tweeter's hot cord (to its - terminal) |
-| C-gnd | L2, C3, L4 (other leads), wire from the black (-) post, the coax mid's return cord (to its + terminal), the coax tweeter's return cord (to its + terminal) |
+| T3 | C5 (other lead), the T cord's plain conductor, to the coax's T (tweeter) - terminal (hole T-) |
+| C-gnd | L2, C3, L4 (other leads), the black wire from the black (-) post (hole IN-), the W cord's marked conductor, to the coax's W (cone) + terminal (hole W+), the T cord's marked conductor, to the coax's T (tweeter) + terminal (hole T+) |
 
-**The coax is wired reversed on purpose.** Both its mid and its tweeter take the network's hot side on their - terminal
-(the note "W,T HOT TO -" is cut into board C). The crossover was fitted with that polarity; wired normally, the mid and
-the woofer cancel round 220 Hz.
+**The coax is wired reversed on purpose.** Both its mid and its tweeter take the network's hot side on their - terminal:
+joints M3 and T3 go to the W- and T- holes. "REVERSED ON PURPOSE" is cut into board C. The crossover was fitted with that
+polarity; wired normally, the mid and the woofer cancel round 220 Hz. The reversal is made on the board, so the cords
+themselves are wired plainly, + to +.
 
-4. **Check with a multimeter before anything is connected:**
-
-   | between | reads about |
-   |---|---|
-   | red post and WOOF+ | 0.3 Ω (L1) |
-   | W-A and W-B | 0.55 Ω (Lz) |
-   | the two Rz wires | 3.3 Ω |
-   | red post and M1 | 3.3 Ω (Rm) |
-   | red post and T1 | 4.3 Ω (Rt) |
-   | M2 and the black post | 2.9 Ω (L2) |
-   | red and black posts | open: no direct path |
-
-5. **Mount the boards.**
+6. **Mount the boards.**
    - Snap a grommet into each foot's tab, from the board's back.
-   - Hold board W (the lower one) on its pilots and drive a 3.0 x 20 screw with an M3 washer through each foot, from
-     the board's face. Tighten until the washer just meets the rubber, no more: the rubber carries the board, and the
-     screw only holds it there.
+   - Hold board W (the lower one) on its pilots. Drop a 3.0 x 20 screw with an M3 washer down each foot's tube, from
+     the board's face, and drive it into the pilot. Tighten until the washer just meets the rubber, no more.
+   - The screws carry the board's weight: the board hangs on them, through the thin wall of rubber between each tab
+     and its screw. The rubber's two flanges, above and below the tab, keep the board off the screw's head and off the
+     panel, so the panel's vibration reaches the parts only through rubber, damped. Overtightened, the flanges squash
+     flat and pass it on.
    - Then fit board C above it. Use a long, thin screwdriver through the woofer's cut-out. Board W's lower feet sit
      about 46 mm under the cut-out's lower edge: reach them with the screwdriver at a slant through the opening.
+   - Check through the cut-out before the woofer goes back: red post to each board's IN+ hole and black post to each
+     IN- hole read 0 Ω, and the red and black posts read about 3.6 Ω: L1 and the woofer's coil (3.3 Ω) in series, since
+     every other path is blocked by a capacitor. Open means a wire is off; near 0 Ω means a short.
+   - Put the woofer back as in 10.2, step 1: its terminals pointing down, red to +.
 
 ### 10.2 Drivers
 

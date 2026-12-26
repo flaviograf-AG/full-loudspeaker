@@ -3371,8 +3371,9 @@ def _shell_volume(faces):
 
 # ============================== ring (2026-12-17) ==============================
 # A separate ring carries the ES curve from the top edge of the driver's frame (es.R_S) to the seam (es.R_SEAM) and hides the
-# driver's 8 screws. It rests on the flange and on the head's ledge. Three keys on the head's seam wall, unevenly spaced, let it in
-# one way only; a dot of neutral silicone on each key keeps it. It prints on its back: the slots over the keys have 45-degree roofs.
+# driver's 6 screws. It rests on the flange and on the head's ledge. Three keys on the head's seam wall, unevenly spaced, let it in
+# one way only; a thin bed of neutral silicone on the ledge and on the flange between the screws keeps it and stops it buzzing
+# (head/README, step 7). It prints on its back, every edge of the back chamfered (check_ring_back).
 KEY_AZ = (0.0, 100.0, 230.0)     # deg from "towards body", as HOLE_AZ
 KEY_W, KEY_DEPTH = 6.0, 3.0      # across, and in from the seam wall
 # Q head: the ring is flat and only qp.z_ring() (3.065) thick, too thin for a blind slot with a roof over a key that still stands 1 mm
@@ -3399,7 +3400,7 @@ def az_frame(az, r=0.0):
 
 
 def ring_screws():
-    """the driver's 8 screw heads on its flange (es.SCREW), for the fit checks only"""
+    """the driver's 6 screw heads on its flange (es.SCREW), for the fit checks only"""
     out = []
     for k, az in enumerate(HOLE_AZ):
         c, er, ec = az_frame(az, HOLE_PCR)

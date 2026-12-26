@@ -81,9 +81,9 @@ refitted to the Q head on 2026-12-25, on the makers' measured driver files, with
 
    Screw in the inserts, then the four M6 studs with thread locker.
 
-   **Cable guides.** Both cords (the woofer's and the tweeter's, flat 14 AWG twin cord, 8 × 4 mm) come up from inside
+   **Cable guides.** Both of the coax's cords (W for its cone, T for its tweeter, flat 14 AWG twin cord, 8 × 4 mm) come up from inside
    the box through one guide under the top panel, the 12 mm hole and a second guide on the top. Each guide has two
-   channels, the woofer's marked W and the tweeter's T: W goes on the left as seen from the front, on both. The top
+   channels, the cone's marked W and the tweeter's T: W goes on the left as seen from the front, on both. The top
    guide lies lip down, its letters read from behind the speaker; the inside one is the same part turned over, lip up
    against the panel's underside (fit it before the top panel is closed, or reach it through the woofer's hole). Thread
    the cords through both, glue or silicone both lips to the MDF (the cords centre each guide over the hole) and fill
@@ -122,12 +122,38 @@ refitted to the Q head on 2026-12-25, on the makers' measured driver files, with
    on the flanks (72° either side of straight down) and four higher up. Push the tail fully home first: the screws sit
    square to the bubble's slope, so they hold the tail straight but do not pull it in. Tighten them evenly; their
    heads sit flush. A straight 2.5 mm hex driver with a handle up to 30 mm across reaches each one along its axis.
-7. **Coax.** Plug the coax in, seat it with its six screws, then the ring and the protector.
+7. **Coax and ring.** Plug the coax in and seat it with its six screws. The ring (`CH_Ring`) then goes on in three
+   stages, so that it sits flush and cannot buzz. It lies against the coax's flange, which vibrates with the driver, and
+   a ring that touches the flange only here and there chatters against it.
+   1. **Dry.** Fit the ring with nothing under it. Its three slots go over the head's three keys one way only, with the
+      groove on its rim beside the groove in the head. Press each side in turn and watch the opposite side: it must not
+      rock. If it does, look for a blob on its printed back or a screw head standing proud (each head has 0.3 mm in its
+      pocket) and put that right. Then lay a steel rule on edge across the seam, from the ring onto the head's flat face
+      (8.5 mm wide, to where the front curves back), in three places round the ring. A 0.2 mm feeler gauge must not
+      slip under it on either side, and the three places should look alike. If the ring stands proud all round, rub its
+      back a few strokes on 240-grit paper laid on glass and try again. A step this small does nothing to the sound (the
+      shortest wavelength the coax plays is 17 mm); what the check finds is a ring sitting on something, which shows as
+      a larger gap on one side.
+   2. **Bed it.** Use neutral-cure silicone (sold for mirrors or electronics; not the kind that smells of vinegar, whose
+      acid attacks metal), from a nozzle cut to a small hole. Run a thin bead, about 1 mm, all round the head's ledge,
+      the 7 mm strip between the flange's edge and the seam, passing inside the three keys. Add a 40 mm bead on the
+      flange midway between each pair of screw heads. Keep it off the flange's inner part, so that the ring's inner edge
+      stays free for taking it off. Press the ring home and check it with the rule again straight away (the film lifts
+      it about 0.1 mm). Hold it with three strips of masking tape from its face onto the head's face while the silicone
+      cures, a day. Silicone that shows in the seam can be trimmed flush with a sharp blade once cured. Fit the
+      protector the next day.
+   3. **Listen.** Tap round the ring with a fingernail: it should sound dull everywhere. Then play a slow sine sweep
+      from 20 Hz to 2 kHz over a minute or so, a little louder than you listen, with your ear close to the ring (REW's
+      signal generator, set up as in `../docs/measuring.md`, or any sweep-tone track). A buzz at one pitch means a loose
+      spot: press the ring there with a finger, and if the buzz stops, lift the ring and bed it again.
 
 None of this touches the bubble's sealed air except the O-ring seam and the two putty seals in the pipes. The box's
 air is sealed at the cable hole by the guides' glued lips and their putty.
 
-**Taking it off:** take the protector and the ring off, undo the coax's six screws, pull the coax forward and unplug
+**Taking it off:** take the protector off, then the ring. Rest a plastic opening tool (a spudger) on the coax's
+clamp ring, the narrow flat ring between the rubber surround and the printed ring, slip its tip under the printed
+ring's chamfered inner edge and twist gently; work round until the silicone lets go. Keep the tool off the rubber
+surround, and clean the old silicone off both faces before bedding the ring again. Undo the coax's six screws, pull the coax forward and unplug
 it. Undo the six seam screws and pull the tail straight back. Draw the cables out of the pipes (take the putty out
 first), undo the four nuts from the box's side and lift the head off. The cables stay in the box, through the
 guides, whose putty is not disturbed.
@@ -149,7 +175,8 @@ guides, whose putty is not disturbed.
   starts about 13.3 mm below the head's top. An M4 × 20 then engages 6.7 mm of the 8 mm insert (13.3 + 8 = 21.3) and
   ends 5.5 mm short of the hole's end. For another insert, take 13.3 mm plus its length, at most 25.5 mm.
 - The coax's six low-head M4 screws (NBK SSHS-M4, 14–16 mm; check NBK's drawing before ordering) in M4/M6 inserts,
-  silicone for the seat's groove.
+  neutral-cure silicone for the seat's groove and the ring's bed (step 7); for the ring also masking tape, a steel
+  rule, a 0.2 mm feeler gauge and a plastic opening tool to take it off.
 - Four Ø20 × 6 magnets (printed into the head) and four Ø20 × 3 magnets (in the protector's feet), axially magnetised,
   N42 or similar; one more of each for `CH_MagnetTest`.
 - Butyl putty for the two cable pipes and the two cable guides' pockets; wood glue or silicone for the guides' lips.

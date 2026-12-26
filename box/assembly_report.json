@@ -485,31 +485,31 @@
   {
    "a": "Part_C_Rm",
    "b": "Woofer",
-   "gap_mm": 226.2,
+   "gap_mm": 220.2,
    "wanted_mm": 5.0
   },
   {
    "a": "Part_C_Rm",
    "b": "Radiator_left",
-   "gap_mm": 223.28,
+   "gap_mm": 221.1,
    "wanted_mm": 5.0
   },
   {
    "a": "Part_C_Rm",
    "b": "Radiator_right",
-   "gap_mm": 224.17,
+   "gap_mm": 222.01,
    "wanted_mm": 5.0
   },
   {
    "a": "Part_C_Rm",
    "b": "CutBlock_0",
-   "gap_mm": 260.72,
+   "gap_mm": 255.09,
    "wanted_mm": 5.0
   },
   {
    "a": "Part_C_Rm",
    "b": "CutBlock_1",
-   "gap_mm": 261.04,
+   "gap_mm": 255.42,
    "wanted_mm": 5.0
   },
   {
@@ -527,31 +527,31 @@
   {
    "a": "Part_C_Rt",
    "b": "Woofer",
-   "gap_mm": 226.2,
+   "gap_mm": 220.2,
    "wanted_mm": 5.0
   },
   {
    "a": "Part_C_Rt",
    "b": "Radiator_left",
-   "gap_mm": 236.43,
+   "gap_mm": 234.52,
    "wanted_mm": 5.0
   },
   {
    "a": "Part_C_Rt",
    "b": "Radiator_right",
-   "gap_mm": 188.41,
+   "gap_mm": 186.01,
    "wanted_mm": 5.0
   },
   {
    "a": "Part_C_Rt",
    "b": "CutBlock_0",
-   "gap_mm": 280.07,
+   "gap_mm": 274.84,
    "wanted_mm": 5.0
   },
   {
    "a": "Part_C_Rt",
    "b": "CutBlock_1",
-   "gap_mm": 264.53,
+   "gap_mm": 258.98,
    "wanted_mm": 5.0
   },
   {
@@ -977,13 +977,13 @@
   {
    "a": "HeatsinkPlate",
    "b": "Part_C_Rm",
-   "gap_mm": 118.96,
+   "gap_mm": 114.12,
    "wanted_mm": 5.0
   },
   {
    "a": "HeatsinkPlate",
    "b": "Part_C_Rt",
-   "gap_mm": 98.38,
+   "gap_mm": 92.48,
    "wanted_mm": 5.0
   },
   {
@@ -1067,13 +1067,13 @@
   {
    "a": "Rz_HS50",
    "b": "Part_C_Rm",
-   "gap_mm": 141.51,
+   "gap_mm": 135.99,
    "wanted_mm": 5.0
   },
   {
    "a": "Rz_HS50",
    "b": "Part_C_Rt",
-   "gap_mm": 130.67,
+   "gap_mm": 124.67,
    "wanted_mm": 5.0
   },
   {
@@ -1349,13 +1349,13 @@
   {
    "a": "CH_CableGuide_inner",
    "b": "Part_C_Rm",
-   "gap_mm": 108.25,
+   "gap_mm": 108.01,
    "wanted_mm": 3.0
   },
   {
    "a": "CH_CableGuide_inner",
    "b": "Part_C_Rt",
-   "gap_mm": 128.87,
+   "gap_mm": 128.44,
    "wanted_mm": 3.0
   },
   {
@@ -1409,13 +1409,13 @@
  "volumes_l": {
   "braces_mesh": 1.251,
   "braces_ledger": 1.254,
-  "boards_mesh": 0.243,
+  "boards_mesh": 0.244,
   "boards_ledger": 0.248,
   "corner_blocks_mesh": 0.544,
   "corner_blocks_ledger": 0.547,
   "cut_blocks_mesh": 0.1216,
   "cut_blocks_ledger": 0.1216,
-  "parts_outline_prisms": 0.532,
+  "parts_outline_prisms": 0.542,
   "parts_ledger": 0.456,
   "net_air_ledger": 50.152
  },
@@ -1494,7 +1494,7 @@
  "note": "build_box.py: the whole speaker in the head's frame (mm). Clearances: 0 = touching or overlapping. Volumes: the braces and boards measured on their meshes against box_layout's ledger; the board parts as outline prisms (a coil's round body counts as its full prism, so more than the ledger's own sizes).",
  "problems": [],
  "view_stl": {
-  "triangles_before": 560182,
+  "triangles_before": 561436,
   "triangles": 147000,
   "bytes": 7350084,
   "note": "assembly.stl for GitHub's 3D viewer (.stl only, up to 10 MB): the outside, decimated"

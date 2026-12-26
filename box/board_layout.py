@@ -23,7 +23,8 @@ panel), v from its bottom edge, z off its face (towards the baffle).
 Prior art checked: printed crossover plates on Printables / MakerWorld (zip-tie posts, 3 mm screws) and diyAudio threads
 (zip ties, PETG near heat), from the parts research; the Hershey stroke fonts (would need a download); KiCad (a printed
 plate is not a PCB; its footprint libraries do not cover loudspeaker coils). Glyphs from matplotlib + shapely are a few
-lines of glue.
+lines of glue. The wiring under the boards (routes): see the prior-art note above GRID; shapely and scipy do the
+geometry, the path search is Lee's maze routing with A*.
 """
 import functools
 import json
@@ -82,14 +83,38 @@ AUTO_STEP = 2.0               # mm: the search grid
 AUTO_CLEAR = 1.0              # mm between whatever two parts take (outline groove, slots, holes, text)
 BOARDS = {n: dict(B.BOARDS[n], title_at=at) for n, at in (('W', (176.0, 98.0)), ('C', (105.0, 6.5)))}   # sizes: box_layout
 # wires that leave a board: (board, label, u, v); the label sits under the hole. Polarity (analysis/system.py, the fit):
-# woofer +1, mid and tweeter -1: the coax's two sections are wired reversed, their hot wires to the drivers' - terminals
+# woofer +1, mid and tweeter -1: the coax's two sections are wired reversed, their hot wires to the drivers' - terminals.
+# Board C's cord holes are labelled by the coax terminal each wire lands on (2026-12-25, for the wiring sheets): W the
+# cone (the head's cord pipe is marked W too), T the tweeter; the note says the reversal is meant.
+# The pairs' order along the edge (each pair side by side: one cord or two wires that run together), and which hole of a
+# pair: of all 48 arrangements, the one whose runs, routed with the clearances below (routes), break no rule, cross least,
+# then are shortest (scratch study of 2026-12-25, after the review: board W no crossing, 603 mm; board C 2 crossings,
+# 1259 mm, against 3 and 1219 mm for the shortest).
 WIRES = [
-    ('W', 'IN+', 30.0, 98.0), ('W', 'IN-', 52.0, 98.0), ('W', 'WOOF+', 86.0, 98.0), ('W', 'WOOF-', 114.0, 98.0),
-    ('W', 'RZ', 136.0, 98.0), ('W', 'RZ', 152.0, 98.0),
-    ('C', 'IN+', 26.0, 136.0), ('C', 'IN-', 44.0, 136.0), ('C', 'T', 66.0, 136.0), ('C', 'T', 82.0, 136.0),
-    ('C', 'W', 104.0, 136.0), ('C', 'W', 120.0, 136.0),
+    ('W', 'WOOF+', 30.0, 98.0), ('W', 'WOOF-', 57.0, 98.0), ('W', 'RZ', 86.0, 98.0), ('W', 'RZ', 114.0, 98.0),
+    ('W', 'IN-', 136.0, 98.0), ('W', 'IN+', 152.0, 98.0),
+    ('C', 'W+', 26.0, 136.0), ('C', 'W-', 44.0, 136.0), ('C', 'T+', 66.0, 136.0), ('C', 'T-', 82.0, 136.0),
+    ('C', 'IN-', 104.0, 136.0), ('C', 'IN+', 120.0, 136.0),
 ]
-NOTES = {'C': ('W,T HOT TO -', (160.0, 136.0))}
+NOTES = {'C': ('REVERSED ON PURPOSE', (158.0, 136.0), 4.0)}      # text, centre, size
+# The circuit (owner 2026-12-25: "how things should be connected ... and with which polarity in each part"): each solder
+# joint under a board and what meets there, a part's id (one of its two leads) or a wire hole's label. It is
+# analysis/system.py's networks_a ladder (tests/test_board.py checks it against that) with parts_bom.json's polarity
+# (1, -1, -1): the coax's hot sides (M3, T3) go to its - terminals, through the holes W- and T-.
+JOINTS = {
+    'W': [('W-in', ('IN+', 'L1')), ('W-A', ('L1', 'C1', 'Lz', 'WOOF+')), ('W-B', ('Lz', 'Cz')), ('W-C', ('Cz', 'RZ')),
+          ('W-gnd', ('C1', 'RZ', 'WOOF-', 'IN-'))],
+    'C': [('C-in', ('IN+', 'Rm', 'Rt')), ('M1', ('Rm', 'C2')), ('M2', ('C2', 'L2', 'L3')), ('M3', ('L3', 'C3', 'W-')),
+          ('T1', ('Rt', 'C4')), ('T2', ('C4', 'L4', 'C5')), ('T3', ('C5', 'T-')),
+          ('C-gnd', ('L2', 'C3', 'L4', 'IN-', 'W+', 'T+'))],
+}
+RESISTOR_RAISE = 6.0          # mm: the 20 W resistors stand off the board on their leads (air under them), no tie
+UNDER_MAX = math.floor(B.BOARD_FEET_STANDOFF - 6.0)   # mm: nothing under a board deeper than this (6 mm clear of the back)
+POST_WIRE_M = dict(W=0.8, C=1.0)   # m of wire from each binding post to each board's IN holes, with slack (my call)
+# The joints' colours on the sheets and in the renders: red and black for the amplifier's + and - sides (the wiring
+# convention), the others the default categorical palette's slots 1-7 in fixed order (the dataviz skill's palette.md)
+PLUS_COL, GND_COL = '#d62728', '#1a1a1a'
+NODE_COLS = ('#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2')
 
 
 # ------------------------------------------------------------------ text
@@ -141,7 +166,7 @@ def geometry(it, place):
     else:                                          # a resistor l x w x h, lying with l along the axis
         l_, w_, h_ = s['l'], s['w'], s['h']
         fp = sbox(cu - l_ / 2, cv - w_ / 2, cu + l_ / 2, cv + w_ / 2) if axis == 'u' else sbox(cu - w_ / 2, cv - l_ / 2, cu + w_ / 2, cv + l_ / 2)
-        top = h_
+        top = h_ + RESISTOR_RAISE                  # it stands on its leads
     box_axis = {'n': 'Y', 'u': 'X', 'v': 'Z'}[axis]
     return fp, top, box_axis
 
@@ -159,6 +184,10 @@ def ties_and_leads(it, place, fp):
         slots = [(cu, miny - SLOT_OUT, 0.0), (cu, maxy + SLOT_OUT, 0.0)]
     if coil and axis == 'n':
         slots = [(minx - SLOT_OUT, cv, 90.0), (maxx + SLOT_OUT, cv, 90.0)]
+    if it['family'].startswith('resistor'):
+        # stands RESISTOR_RAISE off the board on its own leads, a dab of silicone at each end: a tie would pull it down
+        # onto the PETG, which softens near 80 C (2026-12-25)
+        slots = []
     if coil:
         # its leads leave anywhere: two holes at its lower right, outside it
         leads = [(maxx - 4.0, miny - 3.5), (maxx - 12.0, miny - 3.5)] if axis != 'n' else \
@@ -212,8 +241,8 @@ def layout() -> dict:
                       parts=[], wires=[], marks=[])
     for b, lab, u, v in WIRES:
         out[b]['wires'].append(dict(label=lab, u=u, v=v, text_poly=text_poly(lab, TEXT_SMALL, (u, v - 7.0))))
-    for b, (s_, (u, v)) in NOTES.items():
-        out[b]['marks'].append(dict(text=s_, poly=text_poly(s_, TEXT_SMALL, (u, v))))
+    for b, (s_, (u, v), size) in NOTES.items():
+        out[b]['marks'].append(dict(text=s_, poly=text_poly(s_, size, (u, v))))
     for b, d in out.items():
         d['marks'].append(dict(text=d['title'], poly=text_poly(d['title'], TEXT_SIZE, BOARDS[b]['title_at'])))
     taken = {b: [Point(u, v).buffer(WIRE_D / 2 + 0.5) for _, _, u, v in [w_ for w_ in WIRES if w_[0] == b]] +
@@ -373,6 +402,366 @@ def problems(L=None) -> list:
     return out
 
 
+# ------------------------------------------------------------------ the wiring under the boards
+# Each joint's leads and wires are joined under the board by runs: bent leads, sleeved in heat-shrink, and bridges of
+# insulated solid wire. Every run is insulated; only the solder points are bare. Even so the runs keep apart, the
+# amplifier's + and - furthest (the review of 2026-12-25 found them 2 mm apart for 46 mm on board C).
+# Prior art checked (2026-12-25): shapely (distances, crossings: used), scipy.sparse.csgraph.minimum_spanning_tree (the
+# trees: used), scipy.ndimage.distance_transform_edt / _cdt (the clearance field and the A* estimate: used); for the path
+# search networkx astar_path, scikit-image's MCP / route_through_array and python-pathfinding (none takes a cost per bend,
+# which keeps the runs straight enough to bend by hand; networkx would need a 120 000-node state graph per run, rebuilt
+# as the costs change) and FreeRouting (a PCB autorouter: needs a Specctra DSN board and Java, for a dozen hand-made runs
+# whose geometry has to come back into this file for the drawings, renders and tests). So the search itself is Lee's
+# maze routing (1961) with A* (Hart, Nilsson and Raphael 1968), a cost per bend and Lee's multi-pin rule (each new pin
+# routed to the nearest cell of its net so far), written here in about 120 lines.
+GRID = 1.0                    # mm
+R_KEEP = 3.0                  # mm beyond another joint's hole's edge: no run there (the solder fillet, a slip of the iron)
+RUN_GAP = 5.0                 # mm, centre to centre, wanted between runs of different joints (closer costs more)
+RUN_GAP_MIN = 4.0             # mm: never closer, but where one run crosses another straight over
+PG_GAP = 8.0                  # mm between the amplifier's + run and its - run, which never cross
+CROSS_KEEP = 7.0              # mm: no crossing nearer any hole than this
+END_FREE = 1.0                # mm at each end of a run (from its hole to the grid) that the checks leave out
+TURN, NEAR, CROSS, BAND, TAP = 4.0, 3.0, 40.0, 15.0, 6.0   # costs, in mm of run: a bend, a mm closer than RUN_GAP,
+# a crossing, passing under a cable tie's band, ending on a run instead of at a hole
+ROUTE_TRIES = 3               # the best lead and hole assignments (by straight runs) that are routed in full
+
+
+def joint_kind(members) -> str:
+    """'plus' for the joint the amplifier's + reaches, 'gnd' for its -, 'node' for the rest"""
+    return 'plus' if 'IN+' in members else ('gnd' if 'IN-' in members else 'node')
+
+
+def _mst(pts):
+    """a minimum spanning tree of the points: [(i, j), ...] (scipy)"""
+    from scipy.sparse.csgraph import minimum_spanning_tree
+    from scipy.spatial.distance import cdist
+    if len(pts) < 2:
+        return []
+    m = minimum_spanning_tree(cdist(pts, pts)).tocoo()
+    return sorted((int(i), int(j)) for i, j in zip(m.row, m.col))
+
+
+def _assignments(d, b):
+    """every way to give each part's two leads to its two joints and each of two same-label holes to its joints, with
+    its straight-run trees, best first: (fewest conflicts, i.e. straight runs of different joints that cross, run over
+    another joint's hole or through a foot; then the shortest)"""
+    import itertools
+    import numpy as np
+    import shapely
+    leads = {p['id']: p['leads'] for p in d['parts']}
+    holes = {}
+    for wv in d['wires']:
+        holes.setdefault(wv['label'], []).append((wv['u'], wv['v']))
+    parts = sorted(leads)
+    groups = sorted(k for k, v in holes.items() if len(v) > 1)
+    feet = shapely.points(np.array(d['feet'], dtype=float))
+    out = []
+    for bits in itertools.product((0, 1), repeat=len(parts)):
+        flip = dict(zip(parts, bits))
+        for perms in itertools.product(*[itertools.permutations(range(len(holes[g]))) for g in groups]):
+            perm = dict(zip(groups, perms))
+            seen, joints = {}, []
+            for name, members in JOINTS[b]:
+                pts = []
+                for m in members:
+                    k = seen.get(m, 0)
+                    seen[m] = k + 1
+                    if m in leads:
+                        pts.append((m, tuple(leads[m][flip[m] if k == 0 else 1 - flip[m]])))
+                    else:
+                        pts.append(('%s hole' % m, holes[m][perm[m][k] if m in perm else k]))
+                edges = _mst([q for _, q in pts])
+                joints.append(dict(name=name, kind=joint_kind(members), members=list(members), points=pts,
+                                   segments=[(pts[i][1], pts[j][1]) for i, j in edges]))
+            segs = [(n, s) for n, j in enumerate(joints) for s in j['segments']]
+            owner = np.array([n for n, _ in segs])
+            lines = shapely.linestrings(np.array([s for _, s in segs], dtype=float))
+            allpts = [(n, q) for n, j in enumerate(joints) for _, q in j['points']]
+            pown = np.array([n for n, _ in allpts])
+            pgeo = shapely.points(np.array([q for _, q in allpts], dtype=float))
+            conf = int((shapely.distance(lines[:, None], feet[None, :]) < B.FOOT['tube_od'] / 2 + 1.0).sum())
+            near = shapely.distance(lines[:, None], pgeo[None, :]) < LEAD_D / 2 + 1.0
+            conf += int((near & (owner[:, None] != pown[None, :])).sum())
+            cr = shapely.crosses(lines[:, None], lines[None, :]) & (owner[:, None] < owner[None, :])
+            conf += int(cr.sum())
+            out.append(((conf, float(shapely.length(lines).sum())), joints))
+    out.sort(key=lambda t: t[0])
+    return out
+
+
+def routes(L=None) -> dict:
+    """per board: each joint's points (the lead and wire holes that meet there) and its runs under the board, as a builder
+    makes them. The best ROUTE_TRIES lead and hole assignments are routed in full (_maze) and the one with no problem,
+    the fewest crossings and the shortest runs kept. Board coordinates (u, v), as seen from the face; the runs are under
+    the board. Each joint: points [(what, (u, v))], runs [[(u, v), ...]] (each from a point to a point of its joint or to
+    a tap, a solder point on one of its runs), taps [(u, v)]; per board crossings [(over, under, (u, v))], run_length."""
+    import copy
+    L = L or layout()
+    out = {}
+    for b, d in L.items():
+        best = None
+        for _, joints in _assignments(d, b)[:ROUTE_TRIES]:
+            joints = copy.deepcopy(joints)
+            try:
+                crossings = _maze(d, joints)
+            except RuntimeError:
+                continue
+            r = dict(joints=joints, crossings=crossings, run_length=sum(_poly_len(x) for j in joints for x in j['runs']))
+            key = (len(_board_problems(b, d, r)), len(crossings), r['run_length'])
+            if best is None or key < best[0]:
+                best = (key, r)
+        if best is None:
+            raise RuntimeError('board %s: no assignment routes' % b)
+        out[b] = best[1]
+    return out
+
+
+def _poly_len(r):
+    return sum(math.dist(r[i], r[i + 1]) for i in range(len(r) - 1))
+
+
+def _maze(d, joints) -> list:
+    """routes each joint's points into one tree (adds 'runs' and 'taps'); returns the crossings [(over, under, (u, v))].
+    Lee's multi-pin rule: the pending point nearest its joint's tree so far is routed next, to any cell of that tree, by
+    A* on a 1 mm grid with a cost per bend. Never: through a foot's tube or a tie slot, within R_KEEP of another joint's
+    hole, within RUN_GAP_MIN of another joint's run but straight across it (a crossing, not within CROSS_KEEP of a hole),
+    within PG_GAP of the amplifier's other pole. Cost: per mm, per bend, per mm closer than RUN_GAP to another joint's
+    run, per crossing, per tie band passed under, per run ending on a run (a tap) rather than at a hole."""
+    import heapq
+    import numpy as np
+    from scipy import ndimage
+    import shapely
+    from shapely.geometry import LineString
+    w, h = d['w'], d['h']
+    lo = RIM_W + 1.5
+    nu, nv = int((w - 2 * lo) / GRID) + 1, int((h - 2 * lo) / GRID) + 1
+    cell = lambda q: (min(nu - 1, max(0, round((q[0] - lo) / GRID))), min(nv - 1, max(0, round((q[1] - lo) / GRID))))
+    pos = lambda c: (lo + c[0] * GRID, lo + c[1] * GRID)
+    U, V = np.meshgrid(lo + np.arange(nu) * GRID, lo + np.arange(nv) * GRID, indexing='ij')
+    disc = lambda q, r: (U - q[0]) ** 2 + (V - q[1]) ** 2 < r * r
+    hard = np.zeros((nu, nv), bool)
+    for f in d['feet']:
+        hard |= disc(f, B.FOOT['tube_od'] / 2 + 1.0)
+    band = np.zeros((nu, nv), bool)
+    for p in d['parts']:
+        for s in p['slots']:
+            x0, y0, x1, y1 = s.buffer(1.0).bounds
+            hard |= (U >= x0) & (U <= x1) & (V >= y0) & (V <= y1)
+        if len(p['slots']) == 2:                       # the tie's band on the back, from slot to slot
+            seg = LineString([p['slots'][0].centroid, p['slots'][1].centroid])
+            band |= shapely.distance(seg, shapely.points(np.stack([U, V], axis=-1))) < 2.0
+    radius = lambda what: (WIRE_D if what.endswith('hole') else LEAD_D) / 2
+    holes_all = [q for j in joints for _, q in j['points']]
+    nocross = np.zeros((nu, nv), bool)
+    for q in holes_all:
+        nocross |= disc(q, CROSS_KEEP)
+    keep = {}
+    for j in joints:
+        m = np.zeros((nu, nv), bool)
+        for what, q in j['points']:
+            m |= disc(q, radius(what) + R_KEEP)
+        keep[j['name']] = m
+    owner = np.full((nu, nv), -1, int)                 # cell -> index of the joint whose run it carries
+    for j in joints:
+        j['runs'], j['taps'], j['tree'] = [], [], {cell(j['points'][0][1])}
+        j['pending'] = list(range(1, len(j['points'])))
+    crossings = []
+    steps = ((1, 0), (-1, 0), (0, 1), (0, -1))
+    while any(j['pending'] for j in joints):
+        n, i = min(((n, i) for n, j in enumerate(joints) for i in j['pending']),
+                   key=lambda t: min(abs(cell(joints[t[0]]['points'][t[1]][1])[0] - c[0]) +
+                                     abs(cell(joints[t[0]]['points'][t[1]][1])[1] - c[1]) for c in joints[t[0]]['tree']))
+        j = joints[n]
+        start = cell(j['points'][i][1])
+        own_pts = {cell(q) for _, q in j['points']}
+        others = (owner >= 0) & (owner != n)
+        dist = ndimage.distance_transform_edt(~others) * GRID if others.any() else np.full((nu, nv), 1e9)
+        bad = hard | np.logical_or.reduce([keep[k['name']] for k in joints if k is not j])
+        if j['kind'] in ('plus', 'gnd'):
+            opp = [m for m, k in enumerate(joints) if k['kind'] == {'plus': 'gnd', 'gnd': 'plus'}[j['kind']]]
+            pole = np.isin(owner, opp)
+            if pole.any():
+                bad |= ndimage.distance_transform_edt(~pole) * GRID < PG_GAP
+        else:
+            pole = np.zeros((nu, nv), bool)
+        own_zone = np.logical_or.reduce([disc(q, radius(what) + 1.5) for what, q in j['points']])
+        near = (dist < RUN_GAP_MIN) & ~own_zone         # a run leaves its own hole freely (hole to grid)
+        pen = NEAR * np.clip(RUN_GAP - dist, 0.0, None)
+        target = np.zeros((nu, nv), bool)
+        for c in j['tree']:
+            target[c] = True
+        hest = ndimage.distance_transform_cdt(~target, metric='taxicab') * GRID
+        ok = lambda c: 0 <= c[0] < nu and 0 <= c[1] < nv
+        heap = [(hest[start], 0.0, start, k) for k in range(4)]
+        heapq.heapify(heap)
+        cost, came, end = {(start, k): 0.0 for k in range(4)}, {}, None
+        while heap:
+            _, g, c, k = heapq.heappop(heap)
+            if g > cost.get((c, k), 1e18):
+                continue
+            if target[c]:
+                end = (c, k)
+                break
+            for k2, (du, dv) in enumerate(steps):
+                c2 = (c[0] + du, c[1] + dv)
+                if not ok(c2) or (bad[c2] and c2 not in own_pts):
+                    continue
+                path, extra = [c2], 0.0
+                if near[c2] and not target[c2]:        # a crossing: straight on until clear of the other run
+                    crossed = set()
+                    while ok(path[-1]) and near[path[-1]] and not target[path[-1]]:
+                        cc = path[-1]
+                        if bad[cc] or nocross[cc] or pole[cc] or len(path) > 2 * RUN_GAP_MIN / GRID + 2:
+                            break
+                        if owner[cc] >= 0:
+                            crossed.add(int(owner[cc]))
+                        path.append((cc[0] + du, cc[1] + dv))
+                    cc = path[-1]
+                    if not ok(cc) or near[cc] and not target[cc] or bad[cc] and cc not in own_pts or len(crossed) != 1:
+                        continue
+                    extra = CROSS
+                g2 = g + len(path) * GRID + (TURN if k2 != k else 0.0) + extra + float(pen[path[-1]]) \
+                    + (BAND if band[path[-1]] and not band[c] else 0.0) \
+                    + (TAP if target[path[-1]] and path[-1] not in own_pts else 0.0)
+                st = (path[-1], k2)
+                if g2 < cost.get(st, 1e18):
+                    cost[st] = g2
+                    came[st] = ((c, k), path)
+                    heapq.heappush(heap, (g2 + hest[path[-1]], g2, path[-1], k2))
+        if end is None:
+            raise RuntimeError('board %s: no run for %s' % (d['title'], j['name']))
+        cells, st = [end[0]], end
+        while st in came:
+            st, path = came[st]                        # path: the cells from the step after st to the cell reached
+            cells = [st[0]] + path[:-1] + cells
+        for c in cells:
+            o = int(owner[c])
+            if o >= 0 and o != n and (not crossings or crossings[-1][:2] != (j['name'], joints[o]['name'])
+                                      or math.dist(crossings[-1][2], pos(c)) > 2 * RUN_GAP_MIN):
+                crossings.append((j['name'], joints[o]['name'], pos(c)))
+            if o < 0:
+                owner[c] = n
+            j['tree'].add(c)
+        pts = [pos(c) for c in cells]
+        corners = [pts[0]] + [pts[m] for m in range(1, len(pts) - 1)
+                              if (pts[m][0] - pts[m - 1][0], pts[m][1] - pts[m - 1][1]) !=
+                              (pts[m + 1][0] - pts[m][0], pts[m + 1][1] - pts[m][1])] + [pts[-1]]
+        hit = [q for _, q in j['points'] if cell(q) == end[0]]
+        if hit:
+            last = tuple(hit[0])
+        else:
+            last = pos(end[0])
+            j['taps'].append(last)
+        run = [tuple(j['points'][i][1])] + corners + [last]
+        j['runs'].append([q for m, q in enumerate(run) if m == 0 or math.dist(q, run[m - 1]) > 1e-9])
+        j['pending'].remove(i)
+    for j in joints:
+        del j['tree'], j['pending']
+    return crossings
+
+
+def _board_problems(b, d, r) -> list:
+    """one board's routed joints against the rules above (joint_problems)"""
+    from shapely.geometry import LineString, Point
+    from shapely.ops import unary_union
+    out = []
+    joints = r['joints']
+    used = [tuple(q) for j in joints for _, q in j['points']]
+    want = [tuple(q) for p in d['parts'] for q in p['leads']] + [(w_['u'], w_['v']) for w_ in d['wires']]
+    if sorted(used) != sorted(want):
+        out.append('board %s: the joints do not use each lead and wire hole once' % b)
+    body = {}
+    for j in joints:
+        pts = [tuple(q) for _, q in j['points']]
+        nodes = pts + [tuple(t) for t in j.get('taps', [])]
+        parent = {q: q for q in nodes}
+        find = lambda q: q if parent[q] == q else find(parent[q])
+        lines = [LineString(x) for x in j['runs']]
+        for x in j['runs']:                            # a run joins its two ends; a tap joins the run it sits on
+            for e in (tuple(x[0]), tuple(x[-1])):
+                if e not in parent:
+                    out.append('board %s: %s has a run ending nowhere (%s)' % (b, j['name'], e))
+                    parent[e] = e
+            parent[find(tuple(x[0]))] = find(tuple(x[-1]))
+        for t in j.get('taps', []):                    # the run that ends there, and the one it joins
+            on = [x for x, g in zip(j['runs'], lines) if g.distance(Point(t)) < 1e-6]
+            if len(on) < 2:
+                out.append('board %s: %s has a tap on no run (%s)' % (b, j['name'], t))
+            for x in on:
+                parent[find(tuple(t))] = find(tuple(x[0]))
+        if len({find(q) for q in pts}) != 1 or len(j['runs']) != len(pts) - 1:
+            out.append('board %s: %s is not one tree of runs' % (b, j['name']))
+        ends = unary_union([Point(x[0]).buffer(END_FREE) for x in j['runs']] + [Point(x[-1]).buffer(END_FREE) for x in j['runs']])
+        body[j['name']] = [g.difference(ends) for g in lines]
+        for g in lines:
+            for f in d['feet']:
+                if g.distance(Point(f)) < B.FOOT['tube_od'] / 2:
+                    out.append('board %s: %s runs through the foot at %s' % (b, j['name'], f))
+    for j in joints:
+        for g in body[j['name']]:
+            for k in joints:
+                if k is j:
+                    continue
+                for what, q in k['points']:
+                    keep = (WIRE_D if what.endswith('hole') else LEAD_D) / 2 + R_KEEP - 0.75 * GRID
+                    if g.distance(Point(q)) < keep:
+                        out.append('board %s: %s runs %.1f mm from %s (%s)' % (b, j['name'], g.distance(Point(q)), what, k['name']))
+    pole = {'plus': 'gnd', 'gnd': 'plus'}
+    for a in range(len(joints)):
+        for c in range(a + 1, len(joints)):
+            ja, jc = joints[a], joints[c]
+            xs = [q for x, y, q in r['crossings'] if {x, y} == {ja['name'], jc['name']}]
+            if xs and pole.get(ja['kind']) == jc['kind']:
+                out.append('board %s: the amplifier\'s + and - runs cross' % b)
+            zone = unary_union([Point(q).buffer(RUN_GAP_MIN + 1.5) for q in xs]) if xs else None
+            ga = [g.difference(zone) if zone is not None else g for g in body[ja['name']]]
+            gc = [g.difference(zone) if zone is not None else g for g in body[jc['name']]]
+            gap = min((x.distance(y) for x in ga for y in gc if not x.is_empty and not y.is_empty), default=1e9)
+            need = PG_GAP if pole.get(ja['kind']) == jc['kind'] else RUN_GAP_MIN
+            if gap < need - 0.75 * GRID:
+                out.append('board %s: %s and %s run %.1f mm apart' % (b, ja['name'], jc['name'], gap))
+    for x, y, q in r['crossings']:
+        near = min(math.dist(q, h_) for j in joints for _, h_ in j['points'])
+        if near < CROSS_KEEP - 0.75 * GRID:
+            out.append('board %s: %s crosses %s %.1f mm from a hole' % (b, x, y, near))
+    return out
+
+
+def label_spots(d, r) -> dict:
+    """where each joint's name goes on the solder side (the sheets and the renders): on a straight stretch of 9 mm or
+    more of its runs, as far as can be from every solder point, tap, crossing, wire hole's tag and name placed before it"""
+    joints = r['joints']
+    busy = [tuple(q) for j in joints for _, q in j['points']] + [tuple(q) for _, _, q in r['crossings']]
+    busy += [tuple(t) for j in joints for t in j['taps']] + [(w_['u'], w_['v'] - 5.0) for w_ in d['wires']]
+    out = {}
+    for j in joints:
+        best = None
+        for run in j['runs']:
+            for a, c in zip(run[:-1], run[1:]):
+                if math.dist(a, c) < 9.0:
+                    continue
+                for f in (0.25, 0.5, 0.75):
+                    q = (a[0] + f * (c[0] - a[0]), a[1] + f * (c[1] - a[1]))
+                    score = min(math.dist(q, z) for z in busy)
+                    if best is None or score > best[0]:
+                        best = (score, q)
+        if best is None:                           # short runs only: the middle of its first
+            r0 = j['runs'][0]
+            best = (0.0, ((r0[0][0] + r0[-1][0]) / 2, (r0[0][1] + r0[-1][1]) / 2))
+        busy.append(best[1])
+        out[j['name']] = best[1]
+    return out
+
+
+def joint_problems(L, R) -> list:
+    """every lead and wire hole in exactly one joint; each joint's runs join all its points (one tree, taps on its own
+    runs); no run through a foot's tube; none nearer another joint's hole than its edge + R_KEEP; runs of different
+    joints at least RUN_GAP_MIN apart but where one crosses another, the amplifier's + and - PG_GAP apart and never
+    crossing; no crossing within CROSS_KEEP of a hole (each less 0.75 of the grid's step; each run's END_FREE at its
+    ends, from the hole to the grid, left out)"""
+    return [p for b, d in L.items() for p in _board_problems(b, d, R[b])]
+
+
 def heat_sink_box():
     """the aluminium plate on the right side panel's inner face: (lo, hi), head coordinates"""
     H = B.HEATSINK
@@ -389,11 +778,12 @@ def polys_json(g):
     return [[r(p.exterior)] + [r(i) for i in p.interiors] for p in gs if not p.is_empty]
 
 
-def to_json(L) -> dict:
+def to_json(L, R=None) -> dict:
     out = dict(note='The two crossover boards (board_layout.py). Board coordinates: u from the left edge seen from the front of '
                     'the box, v from the bottom edge, mm; the face (towards the baffle) is printed on the bed.',
                plate_t=PLATE_T, rim=dict(w=RIM_W, h=RIM_H), mark_depth=MARK_DEPTH, lead_d=LEAD_D, wire_d=WIRE_D,
-               foot=dict(B.FOOT, standoff=B.BOARD_FEET_STANDOFF), grommet=B.GROMMET, boards={})
+               foot=dict(B.FOOT, standoff=B.BOARD_FEET_STANDOFF), grommet=B.GROMMET, resistor_raise=RESISTOR_RAISE,
+               under_max=UNDER_MAX, post_wire_m=POST_WIRE_M, post_from_bottom=B.POST_FROM_BOTTOM, boards={})
     for b, d in L.items():
         out['boards'][b] = dict(
             title=d['title'], w=d['w'], h=d['h'], bottom_from_bottom=d['bottom_from_bottom'], feet=d['feet'],
@@ -403,6 +793,23 @@ def to_json(L) -> dict:
                         leads=[[round(a, 2), round(c, 2)] for a, c in p['leads']]) for p in d['parts']],
             wires=[dict(label=w_['label'], u=w_['u'], v=w_['v'], text_poly=polys_json(w_['text_poly'])) for w_ in d['wires']],
             marks=[dict(text=m['text'], poly=polys_json(m['poly'])) for m in d['marks']])
+    if R is not None:
+        rnd = lambda q: [round(q[0], 2), round(q[1], 2)]
+        for b, r in R.items():
+            cols, k = {}, 0
+            for j in r['joints']:
+                if j['kind'] == 'node':
+                    cols[j['name']], k = NODE_COLS[k], k + 1
+                else:
+                    cols[j['name']] = PLUS_COL if j['kind'] == 'plus' else GND_COL
+            spots = label_spots(L[b], r)
+            out['boards'][b]['joints'] = [dict(name=j['name'], kind=j['kind'], colour=cols[j['name']], members=j['members'],
+                                               label_at=rnd(spots[j['name']]),
+                                               points=[dict(what=w_, u=round(q[0], 2), v=round(q[1], 2)) for w_, q in j['points']],
+                                               runs=[[rnd(q) for q in run] for run in j['runs']],
+                                               taps=[rnd(t) for t in j['taps']]) for j in r['joints']]
+            out['boards'][b]['crossings'] = [dict(a=x, b=y, u=round(q[0], 2), v=round(q[1], 2)) for x, y, q in r['crossings']]
+            out['boards'][b]['run_length_mm'] = round(r['run_length'])
     return out
 
 
@@ -460,9 +867,10 @@ def draw(L, path):
 
 def main():
     L = layout()
-    pr = problems(L)
+    R = routes(L)
+    pr = problems(L) + joint_problems(L, R)
     with open(os.path.join(HERE, 'board_layout.json'), 'w', encoding='utf-8') as fh:
-        json.dump(dict(to_json(L), problems=pr), fh, indent=0)
+        json.dump(dict(to_json(L, R), problems=pr), fh, indent=0)
     os.makedirs(os.path.join(HERE, 'drawings'), exist_ok=True)
     draw(L, os.path.join(HERE, 'drawings', 'B09_boards.png'))
     return L, pr

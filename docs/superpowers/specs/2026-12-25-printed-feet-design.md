@@ -206,7 +206,9 @@ settings beyond the solid core; the drawing sheet's layout.
 - The box stays 771 mm and 50 L: the feet hold it 30 mm up (back), as the box's height had assumed, rather than a box
   taller by 8 mm on lower feet, which would have changed the air and with it the radiators' weights and the crossover.
 - The beans across the box, hollow sides facing, 14.5 mm apart at their ends.
-- The large DIN 9021 washer, 1.5 Nm by torque and threadlocker, a solid core round the bolt.
+- The large DIN 9021 washer, 1.5 Nm by torque and threadlocker, a solid core round the bolt. The threadlocker stays
+  medium strength (owner, 2026-12-26), after the final review suggested low strength because undoing a bolt later
+  could turn the zinc E-nut in the MDF.
 - A steel dowel pin as the turn stop, so the foot prints top face down and the washer's seat prints flat.
 - Foot centres 51 mm from the side faces.
 - No glue under the pads.
