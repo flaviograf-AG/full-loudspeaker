@@ -98,7 +98,7 @@ it, without touching.
 
 Measure the impedance at a low level, as REW's help sets it up. `Z_woofer` doubles as the tuning check
 of the build guide's section 13: with no crossover connected, it shows the woofer-alone shape, two peaks near 21.5 and
-41 Hz (32 to 36 Ω) with the dip between them at 29.4 Hz, the box's tuning.
+41 Hz (34 to 37 Ω) with the dip between them at 29.4 Hz, the box's tuning.
 
 For the second speaker, measure `Z_woofer`, `Z_mid`, `Z_tweeter` and the three `FF_..._0` only, to show that the pair
 matches.

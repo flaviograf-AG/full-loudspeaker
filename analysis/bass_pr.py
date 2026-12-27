@@ -58,6 +58,14 @@ def _pr_mech(pr):
     return mmp, cmp_, rmp
 
 
+def weighted(mms0_g, sd_cm2, cms_mm_per_n, qms0, added_g):
+    """a radiator with added_g bolted on. Its Qms is published as supplied (mms0_g); the weight changes the mass, not the
+    suspension's friction, so Rms stays and Q rises with sqrt(mass)"""
+    rms = math.sqrt(mms0_g * 1e-3 / (cms_mm_per_n * 1e-3)) / qms0
+    mms = mms0_g + added_g
+    return dict(sd_cm2=sd_cm2, mms_g=mms, cms_mm_per_n=cms_mm_per_n, qms=qms0 * math.sqrt(mms / mms0_g), rms=rms)
+
+
 def mass_for_port(vb_l, sp_cm2, fb):
     """Moving mass (kg) that makes a suspension-free radiator of area sp tune the box to fb: a port."""
     cab = vb_l * 1e-3 / (RHO * C * C)

@@ -28,7 +28,7 @@ turn, scroll to zoom. It shows the outside in one colour.
 | Impedance | 4 Ω nominal, lowest 3.3 Ω at 72 Hz: use an amplifier rated into 2 Ω |
 | Power rating | **120 W into 4 Ω** of pink noise, 20 Hz to 20 kHz with a 6 dB crest factor, as SICA rates the coax (the owner's choice). The crossover shares it out: the parts allow up to 440 W, set by the tweeter's 20 W resistor, and at 120 W every crossover part is inside its rating ([`docs/sound-design.md`](docs/sound-design.md), section 4, Power rating) |
 | Test tones | sine and sweeps: **under 15.5 V rms at the amplifier (a 60 W sine into 4 Ω)**. A steady sine puts all its power into one frequency; the tweeter's 20 W resistor passes its rating from 90 W, the woofer's 50 W resistor from 99.5 W |
-| Deep bass | at the 120 W rating, on noise reaching down to 20 Hz, the woofer swings 6.7 of its 12 mm Xmax and the radiators 5.2 of their 8.8 mm usable travel. The radiators pass theirs from 347 W and the woofer its Xmax from 385 W |
+| Deep bass | at the 120 W rating, on noise reaching down to 20 Hz, the woofer swings 6.7 of its 12 mm Xmax and the radiators 5.3 of their 8.8 mm usable travel. The radiators pass theirs from 327 W and the woofer its Xmax from 380 W |
 | Loudest clean sine | 93 dB at 30 Hz, 96 dB at 40 Hz and 96 dB at 80 Hz at 1 m in free field (about 6 dB more against a wall); from 30 Hz up the 60 W test-tone ceiling sets it: 93 to 99.5 dB up to 20 kHz |
 | Box | 260 wide x 360 deep x 774 tall, 19 mm MDF with a 22 mm front, its two upper front corners cut at 45°, two braces with a cross in each, 49.5 L of net air; the woofer 232 mm under the coax; woofer and radiators flush, the crossover on the floor of the bottom compartment |
 | Overall | about 1.08 m tall on four printed feet on gel pads that reach 20 mm past the sides, leaning back 4° (the front feet are 20.7 mm taller); the tweeter 905 mm above the floor, its axis rising to 1.12 m at 3 m |
@@ -169,7 +169,7 @@ skip where it is missing, and the box's two build tests also wait for the head's
 - **The woofer's series resistor gets hot on test tones:** 30 W from a sine near 73 Hz at the 60 W ceiling, 50 W from a
   100 W sine, 11 W from pink noise at the 120 W rating. That is why it sits on an aluminium plate. A steady tone near
   119 Hz at the owner's amplifier's full 41.2 V would put 141 W into it: only the volume control prevents that.
-- **The bass is a little uneven by choice:** the single resistor leaves it within -2.0 to +1.6 dB of the box's own roll-off;
+- **The bass is a little uneven by choice:** the single resistor leaves it within -2.1 to +1.6 dB of the box's own roll-off;
   the three-part network it replaced held 0.4 dB for about EUR 68 more a speaker.
 - **The amplifier should be rated into 2 Ω**, since the load dips to 3.3 Ω at 72 Hz. The owner's Audiophonics LPA-S400ET is rated 450 W into 2 Ω and gives up to 41.2 V rms as a
   sine; a signal of 6 dB crest factor it clips at 29.15 V rms, 212.5 W into 4 Ω, well over the speaker's 120 W

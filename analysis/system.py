@@ -58,7 +58,7 @@ K_IRON, K_AIR = 0.06, 0.35  # coil resistance per mH
 # ---------- woofer
 PR_MODEL = 'SB20PFCR-00'
 # Added mass per radiator: bass_options.best_tuning (flattest deepest tuning, cached), or what is set here. SB23MFCL45-4: 35 g
-# (owner, 2026-12-27: "keep the sb radiators"). best_tuning goes on to 65 g, which takes 1 dB from 40 Hz and from the loudest
+# (owner, 2026-12-27: "keep the sb radiators"). best_tuning goes on to 70 g, which takes 1 dB from 40 Hz and from the loudest
 # level there for depth below 30 Hz; at 35 g the box keeps the 29.6 Hz tuning it was designed round.
 PR_ADDED_G = {'SB23MFCL45-4': 35.0}
 _PR = {}
@@ -130,7 +130,7 @@ def pr_choice(drv):
         import bass_options as bo
         pr = [p for p in bo.radiators() if p['model'] == PR_MODEL][0]
         added = PR_ADDED_G[drv['name']] if drv['name'] in PR_ADDED_G else bo.best_tuning(pr, drv)[0]
-        _PR[drv['name']] = dict(sd_cm2=pr['sd_cm2'], mms_g=pr['mms0_g'] + added, cms_mm_per_n=pr['cms_mm_per_n'], qms=pr['qms'])
+        _PR[drv['name']] = bp.weighted(pr['mms0_g'], pr['sd_cm2'], pr['cms_mm_per_n'], pr['qms'], added)
     return _PR[drv['name']]
 
 

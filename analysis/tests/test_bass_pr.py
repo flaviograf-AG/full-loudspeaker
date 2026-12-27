@@ -95,3 +95,27 @@ def test_agrees_with_the_owners_simulator():
     assert np.max(np.abs(np.abs(r['Z']) / np.array(out['impedance_ohm']) - 1)) < 0.01
     # The simulator labels its excursion "peak" but computes it from the rms drive: ours is sqrt(2) larger
     assert np.max(np.abs(r['xd_mm'] / np.array(out['cone_displacement_mm']) / math.sqrt(2) - 1)) < 0.01
+
+
+def test_added_mass_leaves_the_radiators_friction_alone():
+    """Qms is published for the radiator as supplied; a weight bolted on changes its mass, not its suspension's loss
+    (Small 1974: Rmp is a property of the suspension). Until 2026-12-27 the sheet's Qms was kept with the added mass, which
+    raised the friction by sqrt(total/supplied), 21 % at 35 g; found by comparing with Speaker Box Genius 2.1.0."""
+    bare = bp.weighted(76.7, 216.0, 0.83, 6.8, 0.0)
+    loaded = bp.weighted(76.7, 216.0, 0.83, 6.8, 35.0)
+    assert bp._pr_mech(loaded)[2] == pytest.approx(bp._pr_mech(bare)[2])
+    assert bp._pr_mech(bare)[2] == pytest.approx(math.sqrt(0.0767 / 0.83e-3) / 6.8)
+    assert loaded['mms_g'] == pytest.approx(111.7)
+    assert loaded['qms'] == pytest.approx(6.8 * math.sqrt(111.7 / 76.7))
+
+
+def test_the_design_uses_it():
+    import bass_options as bo
+    import system as sy
+    want = math.sqrt(0.0767 / 0.83e-3) / 6.8
+    drv = bp.WOOFERS[sy.PICK]
+    assert bp._pr_mech(sy.pr_choice(drv))[2] == pytest.approx(want)
+    pr = [p for p in bo.radiators() if p['model'] == sy.PR_MODEL][0]
+    f, got = bo.F, bo.evaluate(pr, 35.0, drv)['r']
+    ref = bp.simulate(drv, bo.VB_L, dict(sd_cm2=216.0, mms_g=111.7, cms_mm_per_n=0.83, rms=want), 2, f, ql=bo.QL)
+    assert np.allclose(got['spl_half_db'], ref['spl_half_db'])

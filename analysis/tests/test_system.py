@@ -55,10 +55,10 @@ def test_bass_shape_leaves_out_the_voice_coil():
 
 
 def test_radiator_mass_comes_from_the_bass_study():
-    """Two SB20PFCR-00 (76.7 g as supplied): +5 g each for the plan's woofer, +35 g for the
+    """Two SB20PFCR-00 (76.7 g as supplied): +10 g each for the plan's woofer, +35 g for the
     aluminium and ceramic ones; the SB23MFCL45-4's 35 g is set (system.PR_ADDED_G; owner 2026-12-27: "keep the sb radiators")."""
     assert sy.pr_choice(bp.WOOFERS['SB23MFCL45-4'])['mms_g'] == pytest.approx(111.7) and sy.PICK == 'SB23MFCL45-4'
-    assert sy.pr_choice(bp.WOOFERS['SB23NRXS45-4'])['mms_g'] == pytest.approx(81.7)
+    assert sy.pr_choice(bp.WOOFERS['SB23NRXS45-4'])['mms_g'] == pytest.approx(86.7)
     assert sy.pr_choice(bp.WOOFERS['SB23NBACS45-4'])['mms_g'] == pytest.approx(111.7)
     assert sy.pr_choice(bp.WOOFERS['SB23CACS45-4'])['mms_g'] == pytest.approx(111.7)
 
@@ -105,13 +105,13 @@ def test_the_mid_must_be_reversed(pick):
 # loudspeaker", 2026-12-19). Cause: the low-pass coil resonated with the cone's moving mass (Mms / Bl^2) near 80 Hz.
 def test_the_bass_follows_the_woofer(pick):
     """The speaker's listening-window sum against the box's own bass roll-off (system.woofer: nat) at the system's level,
-    30 to 300 Hz: -2.62 dB at 30 Hz to +1.18 dB at 53 Hz (2026-12-27). That is the price of one series resistor in place
+    30 to 300 Hz: -2.72 dB at 30 Hz to +1.18 dB at 53 Hz (2026-12-27). That is the price of one series resistor in place
     of the compensation network (within 0.40 dB with it, for about EUR 68 more a speaker); the owner chose the resistor."""
     drv, best = pick
     r = sy.summary(best, drv)['r']
     dev = window(r) - best['level'] - (xo.db(drv['w']['nat']) - xo.db(np.ones(1))[0])
     m = (F >= 30) & (F <= 300)
-    assert dev[m].min() == pytest.approx(-2.62, abs=0.1) and dev[m].max() == pytest.approx(1.18, abs=0.1)
+    assert dev[m].min() == pytest.approx(-2.72, abs=0.05) and dev[m].max() == pytest.approx(1.18, abs=0.1)
 
 
 def test_the_filter_barely_lifts_the_woofer(pick):
@@ -370,7 +370,7 @@ def test_bubble_change_at_220_hz_is_small(monkeypatch):
 def test_the_loudest_sine_at_the_test_tone_ceiling(pick):
     """At the test-tone ceiling (a 60 W sine into 4 ohm, 15.5 V at the amplifier; the owner's choice of 2026-12-26) the cap
     holds from 30 Hz up (from 61 Hz with the SB23CACS45-4, whose travel ran out first); below it the radiators' travel.
-    The loudest sine, 1 m, listening window, fitted values: 96.1 dB at 40 Hz (94.9 with the ceramic), 96.9 at 50; from
+    The loudest sine, 1 m, listening window, fitted values: 96.2 dB at 40 Hz (94.9 with the ceramic), 96.9 at 50; from
     300 Hz to 16 kHz 95.5-99.2 dB (97.3-101.3 with the ceramic: the speaker is about 2 dB less sensitive)."""
     import sound_design as sd
     drv, best = pick
@@ -378,7 +378,7 @@ def test_the_loudest_sine_at_the_test_tone_ceiling(pick):
     v, first = sd.envelope(lim)
     names = list(lim)
     top = window(sy.summary(best, drv)['r']) + 20 * np.log10(v / 2.83)
-    want = {25: (85.5, 'radiator travel'), 30: (93.5, 'test-tone ceiling'), 40: (96.1, 'test-tone ceiling'),
+    want = {25: (85.5, 'radiator travel'), 30: (93.8, 'test-tone ceiling'), 40: (96.2, 'test-tone ceiling'),
             50: (96.9, 'test-tone ceiling'), 80: (95.7, 'test-tone ceiling'), 150: (97.7, 'test-tone ceiling'),
             220: (97.0, 'test-tone ceiling'), 500: (98.0, 'test-tone ceiling'), 1000: (95.7, 'test-tone ceiling'),
             3000: (96.4, 'test-tone ceiling'), 8000: (99.0, 'test-tone ceiling'), 16000: (99.5, 'test-tone ceiling')}

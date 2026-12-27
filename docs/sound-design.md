@@ -22,7 +22,7 @@ published data, before anything is built.
 > 14, EUR 103.66 a speaker instead of 171.91. **What it buys:** twice the linear travel, so at the test-tone ceiling the
 > bass is limited by the ceiling, not by the cone, from 30 Hz up, and 4 to 5 dB more bass is there above it from 35 to
 > 50 Hz. **What it costs:** about 3 dB of sensitivity (82.0 against 85.3 dB with stocked parts), and a bass that
-> follows the box's own roll-off within -2.0 to +1.6 dB instead of within 0.4 dB. The cheaper filter would have worked
+> follows the box's own roll-off within -2.1 to +1.6 dB instead of within 0.4 dB. The cheaper filter would have worked
 > with the ceramic woofer too; the travel is what the new woofer brings.
 
 **Owner's choices:** option A (2026-12-18, section 7). The box size follows from it (section 3), and the head is
@@ -73,7 +73,7 @@ curves in the model. SICA's agree with the traced ones within 0.2 dB rms.
 - **Power rating:** 120 W into 4 ohm (the owner's decision), pink noise from 20 Hz to 20 kHz with a 6 dB crest
   factor, as SICA rates the coax. The parts allow up to 440 W, a margin of 3.67 (section 4, Power rating).
 - **Loudness:** the loudest sine. From 30 Hz up the ceiling for test tones and sweeps sets it (a 60 W sine into 4 ohm,
-  15.5 V at the amplifier): 93.5 dB at 30 Hz, 96.1 at 40 Hz (1 m, free field; against a wall about 6 dB more in the
+  15.5 V at the amplifier): 93.8 dB at 30 Hz, 96.2 at 40 Hz (1 m, free field; against a wall about 6 dB more in the
   deep bass), 95-99.5 dB from 50 Hz to 20 kHz (chart 17; 94.9-99.1 dB from 300 Hz to 16 kHz with the stocked parts,
   `test_the_rating_leaves_margin`). Below 30 Hz the radiators' travel does.
 - **Stocked parts (2026-12-27, prices of 2026-12-24):** the fitted values were rounded to parts quint-store
@@ -113,13 +113,13 @@ three on 2026-12-18). What the data does settle:
 
   | Cone travel for 95 dB at 1 m, % of the linear range | 25 Hz | 30 Hz | 35 Hz | 40 Hz | 50 Hz | 63 Hz |
   |---|---|---|---|---|---|---|
-  | **SB23MFCL45-4, box tuned to 29.6 Hz** | 103 | 20 | 27 | 29 | 25 | 18 |
-  | SB23NRXS45-4, box tuned to 34.6 Hz | 540 | 105 | 26 | 34 | 37 | 29 |
-  | SB23NBACS45-4 / CACS45-4, box tuned to 29.6 Hz | 185 | 36 | 49 | 52 | 44 | 32 |
+  | **SB23MFCL45-4, box tuned to 29.6 Hz** | 102 | 18 | 27 | 29 | 25 | 18 |
+  | SB23NRXS45-4, box tuned to 33.5 Hz | 443 | 82 | 27 | 38 | 39 | 30 |
+  | SB23NBACS45-4 / CACS45-4, box tuned to 29.6 Hz | 182 | 33 | 48 | 52 | 44 | 32 |
 
   The chosen woofer uses a little over half of what the aluminium and ceramic ones do at every frequency: for the same
   loudness and box its cone moves about as far, but its linear range is almost twice theirs. At 30 Hz the plan's woofer
-  is past its linear range.
+  uses four times as much of its range, and at 25 Hz it is far past it.
 
   Corrected 2026-12-23 (independent review): below the crossover the travel for a given loudness is set by the cone's
   area, the box and the radiators alone, not by the motor or any correction of the level, so the aluminium and ceramic
@@ -129,7 +129,7 @@ three on 2026-12-18). What the data does settle:
   1 kHz and 57 dB below at 4 kHz.
 
 **Suited to a passive radiator box.** SB calls the MFCL "optimized for smaller enclosures": with a Vas of 37 L the box's
-air is the softer spring, and in the fixed 50 L it plays flat to a lower corner (28.4 Hz against 31.8 for the ceramic,
+air is the softer spring, and in the fixed 50 L it plays flat to a lower corner (28.3 Hz against 31.5 for the ceramic,
 section 2) with the same radiators and the same 35 g.
 
 **Its price is sensitivity:** the cone weighs 59 g, so it needs about twice the power for the same loudness.
@@ -146,18 +146,23 @@ on the woofer (section 4).
 
 Eleven radiator types with complete maker data (`datasheets/passive_radiators.json`), two in the 50 L box each.
 The added mass is the one giving the deepest bass without a hump (no rise of more than 0.5 dB), except the chosen pair's:
-there that rule asks for 65 g each (3 dB down at 26.7 Hz), and the 35 g is kept, because heavier radiators run out of travel
+there that rule asks for 70 g each (3 dB down at 25.8 Hz), and the 35 g is kept, because heavier radiators run out of travel
 no later and lose level at 30 to 40 Hz through the crossover. Chart 11.
+
+Corrected 2026-12-27: the added weight changes a radiator's mass, not its friction. Until then the model kept the sheet's Qms
+with the weight on, which gave the SB20PFCR-00 21 % too much friction at 35 g. The comparison with Speaker Box Genius 2.1.0
+(an independent box simulator: same inputs, 20 to 100 Hz, within 0.3 dB, 0.05 mm of cone travel and 0.4 ohm) showed it. All
+figures and charts were recalculated: up to 0.3 dB more near 27 Hz, 3 % more radiator travel, and the same parts to buy.
 
 | Woofer + 2 radiators | Added each | Tuning | -3 / -6 / -10 dB | Max at 30 / 40 Hz (1 m, half space) |
 |---|---|---|---|---|
-| **SB23MFCL45-4 + SB20PFCR-00 (chosen)** | **35 g** | **29.6 Hz** | **28.4 / 26.7 / 24.8 Hz** | **99.7 / 105.5 dB** |
-| SB23MFCL45-4 + oval SB15SFCR-00 | 15 g | 30.7 Hz | 33.3 / 29.6 / 26.9 Hz | 97.5 / 105.0 dB |
-| SB23MFCL45-4 + Dayton RSS210-PR | 40 g | 26.7 Hz | 26.4 / 24.7 / 23.2 Hz | 104.9 / 104.0 dB |
+| **SB23MFCL45-4 + SB20PFCR-00 (chosen)** | **35 g** | **29.6 Hz** | **28.3 / 26.6 / 24.8 Hz** | **99.6 / 105.5 dB** |
+| SB23MFCL45-4 + oval SB15SFCR-00 | 25 g | 28.9 Hz | 31.8 / 27.9 / 25.5 Hz | 98.9 / 104.6 dB |
+| SB23MFCL45-4 + Dayton RSS210-PR | 40 g | 26.7 Hz | 26.1 / 24.5 / 23.0 Hz | 105.0 / 104.0 dB |
 | plan: SB23NRXS45-4 + oval SB15SFCR-00 | 0 g | 34.3 Hz | 42.5 / 35.3 / 31.1 Hz | 92.5 / 102.0 dB |
-| SB23NRXS45-4 + SB20PFCR-00 | 5 g | 34.6 Hz | 36.5 / 32.6 / 29.7 Hz | 94.6 / 104.3 dB |
-| SB23NBACS45-4 or CACS45-4 + SB20PFCR-00 | 35 g | 29.6 Hz | 31.8 / 28.3 / 25.4 Hz | 99.7 / 100.6 dB |
-| SB23NBACS45-4 or CACS45-4 + Dayton RSS210-PR | 15 g | 29.2 Hz | 31.3 / 27.8 / 25.4 Hz | 102.8 / 100.0 dB |
+| SB23NRXS45-4 + SB20PFCR-00 | 10 g | 33.5 Hz | 36.3 / 32.0 / 28.9 Hz | 96.3 / 103.4 dB |
+| SB23NBACS45-4 or CACS45-4 + SB20PFCR-00 | 35 g | 29.6 Hz | 31.5 / 27.9 / 25.2 Hz | 99.6 / 100.6 dB |
+| SB23NBACS45-4 or CACS45-4 + Dayton RSS210-PR | 10 g | 29.8 Hz | 31.3 / 28.1 / 25.8 Hz | 101 / 100.4 dB |
 
 Maximum levels: the woofer alone, sine, the first limit reached (`analysis/sound_design.json`, `bass`). Travel limits
 do not depend on the woofer's level (section 1); only a power limit does. The chosen woofer is limited by its rated
@@ -167,9 +172,9 @@ do not depend on the woofer's level (section 1); only a power limit does. The ch
   it tunes below the flat point without any added mass.
 - **SB20PFCR-00:** round, 218 mm frame, about EUR 30 each (soundimports.eu). The 35 g each is added to the cone. SB's sheet gives no maximum added mass: check with SB or the dealer before buying.
 - **What the new woofer asks of the radiators** (the owner's question, 2026-12-27). At the speaker's 120 W they work less:
-  5.2 mm at their peaks against 8.2 with the ceramic, because the MFCL plays quieter from the same voltage. For the same
+  5.3 mm at their peaks against about 8.4 with the ceramic, because the MFCL plays quieter from the same voltage. For the same
   loudness they work the same, since near 30 Hz they make most of the sound. At full output they are the limit from
-  about 23 to 35 Hz (99.7 dB at 30 Hz, 80 % of their 11 mm mechanical limit counted as usable), so below 35 Hz the new
+  about 23 to 35 Hz (99.6 dB at 30 Hz, 80 % of their 11 mm mechanical limit counted as usable), so below 35 Hz the new
   woofer adds nothing. A loud steady tone there could drive them to their stops.
 - **Dayton's RSS210-PR** (EUR 100 each) would allow 5 dB more at 30 Hz, for about EUR 280 more a pair of speakers and new
   holes and guards. Not taken: "keep the sb radiators" (the owner, 2026-12-27).
@@ -238,7 +243,7 @@ than the amplifier gives at 67 Hz, and the load would fall to 1.83 ohm at 73 Hz.
 |---|---|---|
 | Parts in the woofer's filter | 5 | 3 |
 | Woofer filter, per speaker | EUR 115 | EUR 47 |
-| Bass against the box's own roll-off, 30-300 Hz | within 0.4 dB (ceramic woofer) | -2.6 to +1.2 dB as fitted, -2.0 to +1.6 dB stocked (MFCL) |
+| Bass against the box's own roll-off, 30-300 Hz | within 0.4 dB (ceramic woofer) | -2.7 to +1.2 dB as fitted, -2.1 to +1.6 dB stocked (MFCL) |
 
 **The owner chose the series resistor** ("will be series resistor"): a room changes the bass by more than the difference.
 I had recommended the network on 2026-12-23 without testing the plain resistor or offering it; an outside review the owner
@@ -309,9 +314,9 @@ distortion; uncertain by about 2 dB, section 6), the coax's rated power, and the
 
 | Hz | 25 | 30 | 40 | 50 | 63 | 80 | 100 | 150 |
 |---|---|---|---|---|---|---|---|---|
-| Loudest sine, dB at 1 m | 85.5 | 93.5 | 96.1 | 96.9 | 96.7 | 95.6 | 95.7 | 97.7 |
+| Loudest sine, dB at 1 m | 85.5 | 93.8 | 96.2 | 96.9 | 96.7 | 95.6 | 95.7 | 97.7 |
 | First limit | radiator travel | test-tone ceiling | test-tone ceiling | test-tone ceiling | test-tone ceiling | test-tone ceiling | test-tone ceiling | test-tone ceiling |
-| Amplifier, V rms | 13.3 | 15.5 | 15.5 | 15.5 | 15.5 | 15.5 | 15.5 | 15.5 |
+| Amplifier, V rms | 12.9 | 15.5 | 15.5 | 15.5 | 15.5 | 15.5 | 15.5 | 15.5 |
 
 From 30 Hz up the first limit is the test-tone ceiling everywhere:
 
@@ -338,7 +343,7 @@ The first one reached is Rt's 20 W, at 448 W (42.3 V): the parts allow 440 W, 3.
 
 | Part | Takes | Its rating |
 |---|---|---|
-| Radiators, peak travel | 5.18 mm | usable 8.8 mm (80 % of Xmech); Xmech 11 mm (mechanical) |
+| Radiators, peak travel | 5.33 mm | usable 8.8 mm (80 % of Xmech); Xmech 11 mm (mechanical) |
 | Woofer | 10.8 V (29.1 W on 4 ohm), 6.7 mm peak | 150 W on 4 ohm (24.5 V), Xmax 12 mm |
 | Coax mid | 6.59 V | its share of SICA's 120 W: 23.7 V |
 | Coax tweeter | 4.29 V | its share: 14.6 V |
@@ -348,10 +353,10 @@ The first one reached is Rt's 20 W, at 448 W (42.3 V): the parts allow 440 W, 3.
 | Rt (tweeter) | 5.4 W | 20 W |
 | L1, peak current | 5.44 A | 9.92 A peak (no saturation, scaled) |
 
-Above it the limits come in this order (watts of pink noise into 4 ohm): Rt at 448 W, Rm at 489 W, Rw and the radiators'
-Xmech at 542 W, the woofer's 150 W at 619 W, the tweeter's share at 1384 W, the mid's at 1551 W. Travel shows first as
-distortion: with the noise reaching down to 20 Hz the radiators pass their usable 8.8 mm from 347 W and the woofer its Xmax
-from 385 W. SB publishes no mechanical limit for the woofer. The owner's amplifier clips such a signal at 212.5 W, before any
+Above it the limits come in this order (watts of pink noise into 4 ohm): Rt at 448 W, Rm at 489 W, the radiators'
+Xmech at 511 W, Rw at 540 W, the woofer's 150 W at 619 W, the tweeter's share at 1384 W, the mid's at 1551 W. Travel shows first as
+distortion: with the noise reaching down to 20 Hz the radiators pass their usable 8.8 mm from 327 W and the woofer its Xmax
+from 380 W. SB publishes no mechanical limit for the woofer. The owner's amplifier clips such a signal at 212.5 W, before any
 of these.
 
 Assumed, and what moves it:
@@ -514,14 +519,14 @@ starts at the cone's line, and the front rolls back from r 90 (below, "In the he
 
 | | Woofer | Radiators | Bass -3 dB | Max at 30 Hz | Level at 2.83 V | Note |
 |---|---|---|---|---|---|---|
-| **A (chosen; the woofer since 2026-12-27)** | SB23MFCL45-4 | 2x SB20PFCR-00 + 35 g, sides | 30 Hz | 99.7 dB | 82.0 dB | radiators cost about EUR 60 a speaker |
-| A until 2026-12-27 | SB23CACS45-4 (or SB23NBACS45-4) | same | 32 Hz | 99.7 dB | 85.3 dB | half the linear travel |
-| B | SB23MFCL45-4 | 2x Dayton RSS210-PR + 40 g, sides | 26 Hz (box alone) | 104.9 dB | about 82 dB | +5 dB at 30 Hz, about EUR 140 more a speaker |
-| C | SB23NRXS45-4 (plan) | 2x SB20PFCR-00 + 5 g | 36.5 Hz | 94.6 dB | 88.1 dB | cone past its linear range at 30 Hz at 95 dB |
+| **A (chosen; the woofer since 2026-12-27)** | SB23MFCL45-4 | 2x SB20PFCR-00 + 35 g, sides | 30 Hz | 99.6 dB | 82.0 dB | radiators cost about EUR 60 a speaker |
+| A until 2026-12-27 | SB23CACS45-4 (or SB23NBACS45-4) | same | 32 Hz | 99.6 dB | 85.3 dB | half the linear travel |
+| B | SB23MFCL45-4 | 2x Dayton RSS210-PR + 40 g, sides | 26 Hz (box alone) | 105.0 dB | about 82 dB | +5 dB at 30 Hz, about EUR 140 more a speaker |
+| C | SB23NRXS45-4 (plan) | 2x SB20PFCR-00 + 10 g | 36.3 Hz | 96.3 dB | 88.1 dB | cone at 82 % of its linear range at 30 Hz at 95 dB |
 
 Levels with the SICA 5.5 coax. Max at 30 Hz: the woofer alone (section 2). Level at 2.83 V: A with the stocked crossover (2026-12-27); B the same
 woofer and crossover (its radiators change only the deep bass); C as of 2026-12-19. **Why A:** it meets the owner's three criteria. Its
-deep bass distorts least: 20 % of the linear travel at 30 Hz for 95 dB, against 36 % for the ceramic woofer and 105 % for
+deep bass distorts least: 18 % of the linear travel at 30 Hz for 95 dB, against 33 % for the ceramic woofer and 82 % for
 the plan's. Its response stays within 1.9 dB (0.78 dB rms, the head's simulated dip near 1 kHz included). Its directivity
 equals the others'. B only buys
 headroom at 30 Hz, at full power.

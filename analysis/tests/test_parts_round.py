@@ -115,14 +115,14 @@ def test_capacitors_within_their_voltage(run):
 
 
 def test_hot_resistor(run):
-    """Rw carries all the woofer's current: 50.3 W from a 100 W sine at 73 Hz, 0.92 W from 10 W of pink noise (music). Held
+    """Rw carries all the woofer's current: 50.3 W from a 100 W sine at 73 Hz, 0.93 W from 10 W of pink noise (music). Held
     to the test-tone ceiling (15.5 V): 30.2 W of its 50, on its heat sink plate. The ceiling matters more than it did: at the
     amplifier's full 41.2 V a steady tone near 119 Hz would put 141 W in it before the woofer's own limit (33 W in the
     compensation resistor it replaced, where the ceramic's travel ran out first)."""
     import sound_design as sd
     st = run['out']['stress']['Rw']
     assert st['p_sine_w'] == pytest.approx(50.3, abs=0.5) and st['at_hz'] == pytest.approx(73, abs=2)
-    assert st['p_pink10_w'] == pytest.approx(0.92, abs=0.005)
+    assert st['p_pink10_w'] == pytest.approx(0.93, abs=0.005)
     held = run['out']['resistors']['Rw']
     assert held['p_max_w'] == pytest.approx(30.2, abs=0.1) and held['rated_w'] == 50 and held['at_hz'] == pytest.approx(73, abs=2)
     assert held['limit'].startswith('test-tone ceiling')
@@ -230,10 +230,10 @@ def test_the_rating_leaves_margin(run):
 def test_the_power_rating_from_how_the_crossover_shares_pink_noise(run):
     """The speaker's power rating is the owner's, 120 W into 4 ohm (2026-12-26: "decided: max rated watts: 120"), of
     pink noise 20 Hz-20 kHz with SICA's 6 dB crest factor, watts on the 4 ohm nominal. Against it, how the stocked
-    crossover shares that noise out: the first limit reached is now a resistor's heat, Rt at 448 W, then Rm 489, Rw and the
-    radiators' Xmech 542, the woofer's 150 W 619, the tweeter's share 1384, the mid's 1551. The parts allow 440 W, 3.67
+    crossover shares that noise out: the first limit reached is now a resistor's heat, Rt at 448 W, then Rm 489, the
+    radiators' Xmech 511, Rw 540, the woofer's 150 W 619, the tweeter's share 1384, the mid's 1551. The parts allow 440 W, 3.67
     times the rating (210 W with the SB23CACS45-4, the radiators first). At 120 W (21.91 V): woofer 29.1 of 150 W, 6.7 mm
-    peak inside its 12 mm Xmax (the ceramic 10.5 of 6.5); mid 6.59 of 23.7 V; tweeter 4.29 of 14.6 V; radiators 5.18 mm peak
+    peak inside its 12 mm Xmax (the ceramic 10.5 of 6.5); mid 6.59 of 23.7 V; tweeter 4.29 of 14.6 V; radiators 5.33 mm peak
     of 8.8 usable; Rw 11.1 of 50 W, Rm 4.9 and Rt 5.4 of 20; L1 5.44 A peak against 9.92; 45 W really drawn. The owner's
     amplifier clips such a signal at 212.5 W, before any part's limit."""
     p = run['out']['power_rating']
@@ -243,7 +243,7 @@ def test_the_power_rating_from_how_the_crossover_shares_pink_noise(run):
     assert p['first_limit'] == 'Rt' and p['first_limit_w_4ohm'] == pytest.approx(447.6, abs=0.5)
     assert p['parts_allow_w_4ohm'] == 440 and p['inside'] is True and p['margin'] == pytest.approx(3.67, abs=0.005)
     assert [n for n in lim][:2] == ['Rt', 'Rm'] and [n for n in lim][4:] == ['woofer', 'tweeter', 'mid']
-    for n, w in (('Rt', 448), ('Rm', 489), ('Rw', 542), ('radiators', 542), ('woofer', 619), ('tweeter', 1384), ('mid', 1551)):
+    for n, w in (('Rt', 448), ('Rm', 489), ('radiators', 511), ('Rw', 540), ('woofer', 619), ('tweeter', 1384), ('mid', 1551)):
         assert lim[n]['w_4ohm'] == pytest.approx(w, abs=1), n
     assert lim['radiators']['kind'] == 'mechanical' and all(lim[n]['kind'] == 'heat' for n in lim if n != 'radiators')
     assert pr.radiator_xmech_mm() == 11 and '11 mm' in lim['radiators']['limit'] and '150 W' in lim['woofer']['limit']
@@ -252,17 +252,17 @@ def test_the_power_rating_from_how_the_crossover_shares_pink_noise(run):
     assert at['mid']['volts'] == pytest.approx(6.59, abs=0.005) and at['tweeter']['volts'] == pytest.approx(4.29, abs=0.005)
     assert at['coax_w_on_zmin'] == pytest.approx(9.6, abs=0.05) and at['coax_zmin_ohm'] == pytest.approx(6.45, abs=0.005)
     r = at['radiators']
-    assert r['peak_mm'] == pytest.approx(5.18, abs=0.01) and r['peak_mm'] <= r['usable_mm'] == 8.8 and r['usable_mm'] < r['xmech_mm']
+    assert r['peak_mm'] == pytest.approx(5.33, abs=0.01) and r['peak_mm'] <= r['usable_mm'] == 8.8 and r['usable_mm'] < r['xmech_mm']
     for n, w in (('Rw', 11.1), ('Rm', 4.9), ('Rt', 5.4)):
         assert at[n]['w'] == pytest.approx(w, abs=0.05) and at[n]['w'] <= at[n]['rated_w'], n
     for n in ('mid', 'tweeter'):
         assert at[n]['volts'] <= at[n]['limit_volts'], n
     c = p['coils_at_rating']
     assert c['L1']['i_peak_a'] == pytest.approx(5.44, abs=0.01) and c['L1']['i_no_saturation_peak_a'] == pytest.approx(9.92, abs=0.005)
-    assert c['L1']['i_peak_a'] == pytest.approx(2 * c['L1']['i_rms_a'], abs=0.01) and c['L1']['reached_at_w_4ohm'] == pytest.approx(400, abs=1)
+    assert c['L1']['i_peak_a'] == pytest.approx(2 * c['L1']['i_rms_a'], abs=0.01) and c['L1']['reached_at_w_4ohm'] == pytest.approx(399, abs=1)
     assert p['real_power_w'] == 45
     tr = p['travel']
-    assert tr['from_20hz']['woofer_xmax_w_4ohm'] == pytest.approx(385, abs=1) and tr['from_20hz']['radiator_usable_w_4ohm'] == pytest.approx(347, abs=1)
+    assert tr['from_20hz']['woofer_xmax_w_4ohm'] == pytest.approx(380, abs=1) and tr['from_20hz']['radiator_usable_w_4ohm'] == pytest.approx(327, abs=1)
     assert p['rated_w_4ohm'] < min(tr['from_20hz']['woofer_xmax_w_4ohm'], tr['from_20hz']['radiator_usable_w_4ohm'])
     assert tr['woofer_at_rating']['peak_mm'] == pytest.approx(6.7, abs=0.05) and tr['woofer_at_rating']['xmax_mm'] == 12.0
     assert 'not published' in tr['woofer_at_rating']['xmech'] and 'distortion, not heat' in tr['note']

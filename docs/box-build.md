@@ -1118,9 +1118,9 @@ ready-made impedance meter.
 
 **What to read.** The classic shape, two peaks with a dip between them, shifted a little by the crossover. Look for:
 
-- a peak near 19.5 Hz (about 30 Ω);
+- a peak near 19.5 Hz (about 35 Ω);
 - then the dip, near **27.75 Hz** (about 7 Ω);
-- then a second peak near 36 Hz (about 15 Ω).
+- then a second peak near 36 Hz (about 16 Ω).
 
 That dip sits about 2 Hz below the tuning: with the crossover as listed it reads 27.75 Hz when the box is tuned to
 29.6 Hz. The tolerances of the crossover parts move it by about 0.1 Hz. Above the second peak the curve falls to its
@@ -1134,7 +1134,7 @@ lowest point, 3.3 Ω near 72 Hz: that belongs to the crossover, not to the box.
 - A box 1 L smaller raises it by about 0.15 Hz.
 
 **Woofer alone (optional).** Measured at the woofer's own terminals, with nothing else connected, the classic shape
-shows: peaks near 21.5 and 41 Hz (32 to 36 Ω), with the dip between them near 29.4 Hz, the box's tuning.
+shows: peaks near 21.5 and 41 Hz (34 to 37 Ω), with the dip between them near 29.4 Hz, the box's tuning.
 
 **Rub check.** Play a 25 to 35 Hz tone, fairly loud, and listen at each radiator for scraping or rattling. The weights
 hang on a horizontal axis.

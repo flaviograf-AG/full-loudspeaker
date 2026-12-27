@@ -64,7 +64,7 @@ def edge(f, y, level):
 
 
 def evaluate(pr, added_g, drv=bp.WOOFER):
-    prm = dict(sd_cm2=pr['sd_cm2'], mms_g=pr['mms0_g'] + added_g, cms_mm_per_n=pr['cms_mm_per_n'], qms=pr['qms'])
+    prm = bp.weighted(pr['mms0_g'], pr['sd_cm2'], pr['cms_mm_per_n'], pr['qms'], added_g)
     r = bp.simulate(drv, VB_L, prm, N_PR, F, ql=QL, volts=2.83)
     ref = float(np.interp(150.0, F, r['spl_half_db']))
     rel = r['spl_half_db'] - ref
