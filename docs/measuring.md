@@ -15,17 +15,14 @@ the woofer's single series resistor (2026-12-27), and the load above 3.2 Ω, the
 ## 1. What has to be built first
 
 Everything except the crossover board (build guide, the order at its start, steps 1 to 6): the box glued up round
-its dry right side, sealed and lined, its corners cut; the radiators with their 35 g weights; the woofer; the head on the box with the coax in it;
+and round, sealed and lined, its corners cut; the radiators with their 35 g weights; the woofer; the head on the box with the coax in it;
 the coax's two cords through the cable guides into the top compartment; the feet on and the 4° tilt set. The board
-goes in after the refit, through the open right side.
+goes in after the refit, through the hatch in the right side.
 
-**The right side is not glued yet.** It is screwed on with the 16 of its screws that the feet and the head leave
-reachable, M4 machine screws turned by hand into threaded inserts set after the dry fit, and its four seams are
-taped on the outside (build guide, 10.4, which says why the top's and the bottom's three stay out). It goes on once
-and stays on for the whole session. Before measuring, check that it is tight (build guide, section 8, which also says
-what to do if it is not): an impedance sweep, the side taken off and screwed and taped on again, a second sweep; the
-two must agree within 0.5 Hz at both peaks (near 21.5 and 41 Hz) and within 5 % in their height. A loose or leaking side
-shifts the radiators' tuning, and the files would not show the speaker that will be glued.
+**The hatch's lid is on** and stays on for the whole session (build guide, 10.4). Before measuring, check that it is tight (build
+guide, section 8, which also says what to do if it is not): an impedance sweep, the lid taken off and screwed on again, a
+second sweep; the two must agree within 0.5 Hz at both peaks (near 21.5 and 41 Hz) and within 5 % in their height. A
+leaking lid shifts the radiators' tuning, and the files would show a speaker that is not the finished one.
 
 **The temporary pair.** A pair of wires, red and black, runs from the binding posts up through both braces' wire holes
 into the top compartment (build guide, 10.2). Join it to one driver at a time with lever connectors (WAGO 221 or
@@ -144,12 +141,12 @@ done on this side, from the impulse responses.
 The refit gives the final parts list and the board. Then (build guide, sections 10.1 to 10.6):
 
 1. Buy the parts (build guide, section 2), and print and wire the board.
-2. Take the right side off, put the board in through the open side on its six feet, with Rw's plate and the wiring.
-3. Screw the side on dry again, its seams taped, and check the finished speaker before anything is glued: the battery
+2. Take the hatch's lid off, put the board in through it on its six feet, under Rw's heat sink (mounted first), with the wiring.
+3. Screw the lid on again and check the finished speaker: the battery
    check, the impedance at the posts (`Z_speaker`) and a sweep at M0 (`FF_speaker_0`) with the crossover in place, the
    polarity, and a short listen. The refit's prediction for these comes with it, so the two can be laid over each
-   other. A wiring fault can still be reached now, and never after the glue.
-4. Only when they match, glue the side for good with slow epoxy, and check the box for leaks again.
+   other. If they don't match, take the lid off and look for a wiring fault.
+4. When they match, finish the box (10.6) and check it for leaks again.
 
 Keep test tones short, and never above the ceiling for test tones and sweeps: **15.5 V rms on the binding posts, a
 60 W sine into 4 ohm**, for any sweep or tone (the multimeter, AC volts, tells). The speaker's 120 W rating is for pink

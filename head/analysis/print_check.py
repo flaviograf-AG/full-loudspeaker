@@ -280,14 +280,15 @@ def crescents(F, up, to_head=lambda p: p, n_to_head=lambda n: n):
         p, ax = np.array(s['p_xyz']), np.array(s['axis']) / np.linalg.norm(s['axis'])
         t = (Ch - p) @ ax
         rr = np.linalg.norm(Ch - p - np.outer(t, ax), axis=1)
-        sel = (t > -0.5) & (t < R + 0.5) & (rr < R + 0.3) & (np.abs(np.abs(Nh @ ax) - math.sqrt(0.5)) < 0.2)
+        sel = (t > s['csk_top_mm'] - 0.5) & (t < s['csk_top_mm'] + R + 0.5) & (rr < R + 0.3) & (np.abs(np.abs(Nh @ ax) - math.sqrt(0.5)) < 0.2)
 
         def dist(P, p=p, ax=ax):
             P = to_head(P)
             return np.linalg.norm(P - p - np.outer((P - p) @ ax, ax), axis=1)
-        each.append(dict(az_deg=s['az_deg'], **spot(sel, F, up, dist)))
+        lean = np.degrees(np.arcsin(np.clip(-(N[sel] @ np.array(tuple(up))), -1, 1))) if sel.any() else [0.0]
+        each.append(dict(az_deg=s['az_deg'], seat_faces=int(sel.sum()), seat_lean_deg=round(float(max(lean)), 1), **spot(sel, F, up, dist)))
     return dict(cm2=round(sum(e['cm2'] for e in each), 3), steepest_deg=max(e.get('steepest_deg', 0.0) for e in each), each=each,
-                where='on the head\'s outside at Y %.0f, the side of each countersink toward the seam' % SEAM['built']['screws'][0]['p_xyz'][1],
+                where='on the head\'s outside at Y %.0f, the side of each countersink, at its pocket\'s bottom, that faces the bed' % SEAM['built']['screws'][0]['p_xyz'][1],
                 note='if one prints rough, finish it with a 90-degree countersink bit (README)')
 
 

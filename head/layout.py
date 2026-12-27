@@ -244,20 +244,20 @@ def scoop_x(xf: float, yf: float, y: float, z: float, off: float = 0.0) -> float
 
 
 # ---- the seam between head and tail: the tail's spigot in the head's socket, an O-ring, six radial screws (four until 2026-12-23)
-# The socket is 28 long, from Y 82 to the seam (22 until Task 3; 26 by ruling T3-c1; 28 by T3-c9, 2026-12-22, for the 4 mm ring): a
-# screw square to the 28.5-degree surface runs forward on its way in, so the groove has to sit well ahead of the screws for its
-# insert holes to keep 3 mm of plastic from the groove's rear corner.
+# The socket is 28 long, from Y 82 to the seam (22 until Task 3; 26 by ruling T3-c1; 28 by T3-c9, 2026-12-22, for the 4 mm ring).
 SOCKET_L, SPIGOT_T, SEAM_CLEAR = 28.0, 6.0, 0.2
-# Pre-flight ruling B: a screw square to the 28.5-degree taper runs about 6 mm forward on its way in, so at 103 its hole crossed
-# the groove at 95. The groove (5.4 wide) sits 2 mm behind the spigot's front end (Y 82, the groove Y 84.0-89.4); the screws at 104.
-ORING_Y, SEAM_SCREW_Y = 86.7, 104.0
+# The groove (5.4 wide) sits 2 mm behind the spigot's front end (Y 82, the groove Y 84.0-89.4).
+# The screws draw the tail home (2026-12-27, the owner's audit). Each leans SEAM_LEAN_DEG back on its way in, from the radial line, and
+# crosses the socket's bore at SEAM_BORE_Y: its insert lies behind its head, so its pull on the tail runs outwards and forwards, into the
+# socket, up against the seam face. Until then they stood square to the 28.4-degree taper, the insert 6 mm ahead of the head, and
+# tightening pushed the tail out with 0.48 of each screw's tension. The heads, flush then, now sit in round pockets.
+ORING_Y, SEAM_BORE_Y, SEAM_LEAN_DEG = 86.7, 98.0, 16.0
 # degrees from straight down. Not +-100 (the plan's): the bosses inside the spigot, slid on along Y, came 0.8 mm from the ribs'
 # legs at 108 and 252 degrees (2.2 at 117.5, 1.7 at 117). +-117.5 is the nearest to 100 that keeps 2 mm (ruling T3-c2), 62.5
 # degrees from the cable pipes (+-55) and 32.5 from the screws at +-150.
 # +-72 (owner, 2026-12-23: "two more screws low on the flanks"): with the four upper screws alone nothing held the bottom of the
-# seam, and the spigot's 0.2 mm play over its 28 mm lets the tail tilt up to about 0.8 degrees (the screws, square to the taper,
-# locate the tail and stop it rocking; they do not draw it home: it is pushed home first). 72 lies midway between the
-# cage's ribs (36, 108) and 17 degrees beyond the cable pipes (55), whose bosses end 8.5 mm ahead of SEAM_SCREW_Y
+# seam, and the spigot's 0.2 mm play over its 28 mm lets the tail tilt up to about 0.8 degrees. 72 lies midway between the
+# cage's ribs (36, 108) and 17 degrees beyond the cable pipes (55), whose bosses end about 2.5 mm ahead of SEAM_BORE_Y
 # (docs/superpowers/specs/2026-12-23-rear-cap-lower-screws-design.md).
 SEAM_SCREW_AZ = (-150.0, -117.5, -72.0, 72.0, 117.5, 150.0)
 # The largest stretch of seam between neighbouring screws, at most (Claude's call, 2026-12-23): over 180 degrees a whole half of
@@ -304,8 +304,8 @@ CABLE_GUIDE = dict(lip_d=56.0, lip_t=3.0, body_d=36.0, proud=10.0, divider=1.2, 
 # lip_d: 22 mm of glue round the hole (Claude's call for "generous"); body_d: room for the putty pocket and a letter beside it;
 # proud: the guide's end face this far off its MDF face, lip included; divider: between the two channels, which end in one opening
 # merge mm deep at the MDF face (it fits the hole); pocket: the channels' outline grown by pocket_grow, pocket_depth deep, for putty
-CABLE_LETTER_AZ = dict(W=-67.0, T=67.0)     # each letter on the bubble, by its pipe (CABLE_AZ), clear of the low seam screws
-CABLE_LETTER_Y, CABLE_LETTER_H, CABLE_LETTER_STROKE, CABLE_LETTER_DEPTH = 84.0, 10.0, 1.6, 0.8
+CABLE_LETTER_AZ = dict(W=-67.0, T=67.0)     # each letter on the bubble, by its pipe (CABLE_AZ), clear of the low seam screws' pockets (Y 84 until 2026-12-27)
+CABLE_LETTER_Y, CABLE_LETTER_H, CABLE_LETTER_STROKE, CABLE_LETTER_DEPTH = 79.5, 10.0, 1.6, 0.8
 GUIDE_LETTER_H, GUIDE_LETTER_STROKE, GUIDE_LETTER_DEPTH = 5.5, 1.0, 0.8
 
 # ---- the name (owner, 2026-12-25: '"GRAF" sideways in times new roman at the bubble base, both sides of the bubble'): cut into the

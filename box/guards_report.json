@@ -247,6 +247,72 @@
    ]
   }
  },
+ "hatch_template": {
+  "plate_t": 10.0,
+  "lip_depth": 6.0,
+  "lip_w": 4.0,
+  "clear": 0.5,
+  "top_bar": 25.0,
+  "ring_clear": 0.25,
+  "ring_t": 18.0,
+  "bit": "top-bearing pattern bit 12.7 mm, cutting length 12.7 at most; the opening's last 3 mm with one of 25 or more",
+  "outer_uv": [
+   -4.5,
+   323.5,
+   -4.5,
+   217.0
+  ],
+  "window_uv": [
+   16.0,
+   306.0,
+   8.0,
+   192.0
+  ],
+  "ring_outer_uv": [
+   16.25,
+   305.75,
+   8.25,
+   191.75
+  ],
+  "ring_window_uv": [
+   32.0,
+   290.0,
+   24.0,
+   176.0
+  ],
+  "parts": {
+   "template": {
+    "nonmanifold": 0,
+    "flattest_face_deg": 90.0,
+    "starts_in_air": 0,
+    "starts_in_air_at": [],
+    "size_mm": [
+     328.0,
+     221.5,
+     16.0
+    ],
+    "cm3": 211.7,
+    "grams": 268.9,
+    "engraved_roofs": 212,
+    "engraved_roofs_z": [
+     0.6
+    ]
+   },
+   "ring": {
+    "nonmanifold": 0,
+    "flattest_face_deg": 90.0,
+    "starts_in_air": 0,
+    "starts_in_air_at": [],
+    "size_mm": [
+     289.5,
+     183.5,
+     18.0
+    ],
+    "cm3": 250.4,
+    "grams": 318.0
+   }
+  }
+ },
  "bulb": {
   "bulb_d": 6.6,
   "throat_d": 5.4,
@@ -328,6 +394,36 @@
    ],
    "cm3": 93.1,
    "grams": 118.2
+  },
+  "hatch_template": {
+   "nonmanifold": 0,
+   "flattest_face_deg": 90.0,
+   "starts_in_air": 0,
+   "starts_in_air_at": [],
+   "size_mm": [
+    328.0,
+    221.5,
+    16.0
+   ],
+   "cm3": 211.7,
+   "grams": 268.9,
+   "engraved_roofs": 212,
+   "engraved_roofs_z": [
+    0.6
+   ]
+  },
+  "hatch_ring": {
+   "nonmanifold": 0,
+   "flattest_face_deg": 90.0,
+   "starts_in_air": 0,
+   "starts_in_air_at": [],
+   "size_mm": [
+    289.5,
+    183.5,
+    18.0
+   ],
+   "cm3": 250.4,
+   "grams": 318.0
   }
  }
 }

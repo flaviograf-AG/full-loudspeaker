@@ -27,18 +27,18 @@ def test_outer_size_and_air():
     # with the crossover refit of 2026-12-25 (its parts 0.03 L smaller). Then 774 for the crossover on the floor (spec
     # 2026-12-26-crossover-on-the-floor-design.md, 5.4): the braces' crosses take 0.36 L, the one board and the smaller plate
     # 0.013 L less than before; at 771 the air would be 49.80 L, 0.10 L from the band's edge, so the box grows 3 mm (50.02 L).
-    # Then 49.46 L with the SB23MFCL45-4 flush in the baffle (owner, 2026-12-27): its motor is bigger and 21 mm deeper; the height
-    # stays (box_layout.NET_TOL_L)
+    # Then 49.45 L with the SB23MFCL45-4 flush in the baffle (owner, 2026-12-27): its motor is bigger and 21 mm deeper; the height
+    # stays (box_layout.NET_TOL_L); 49.43 L with Rw's finned heat sink (owner, the same day)
     assert (B.T, B.TB) == (19.0, 22.0)
     assert (B.W, B.D, B.H) == (260.0, 360.0, 774.0)
     assert B.gross_air_l() == pytest.approx(222 * 319 * 736 * 1e-6, abs=1e-6)
-    assert B.net_air_l() == pytest.approx(49.452, abs=0.005)
-    assert B.height_for() == pytest.approx(781.74, abs=0.05)
+    assert B.net_air_l() == pytest.approx(49.433, abs=0.005)
+    assert B.height_for() == pytest.approx(782.00, abs=0.05)
     led = {i: v for i, v, _ in B.displacement_ledger()}
     assert led['two cross braces'] == pytest.approx(1.615, abs=0.002)
-    # one 210 x 250 plate, its rim and six feet, two of them 50 long; Rw's plate 140 x 135 x 3 and Rw
+    # one 210 x 250 plate, its rim and six feet, two of them 50 long; Rw's heat sink 150 x 60 x 25 and Rw
     assert led['crossover board'] == pytest.approx(0.241, abs=0.001)
-    assert led['hot resistor on its plate'] == pytest.approx(0.087, abs=0.001)
+    assert led['hot resistor on its heat sink'] == pytest.approx(0.105, abs=0.001)
     # the cuts take only air the blocks already took: per corner the cut's tetrahedron inside the box has legs of 20 mm, all
     # inside the 40 x 40 x 38 block, so the entry is the blocks' own volume
     assert led['corner cuts and backing blocks'] == pytest.approx(4 * 40 * 40 * 19 * 1e-6, abs=1e-9)
@@ -59,7 +59,7 @@ def test_cut_list():
     got = {(p, q, a, b, t) for p, q, a, b, t, _ in B.cut_list()}
     assert got == {('top', 1, 260.0, 360.0, 19.0), ('bottom', 1, 260.0, 360.0, 19.0), ('baffle', 1, 260.0, 736.0, 22.0),
                    ('back', 1, 260.0, 736.0, 19.0), ('side_left', 1, 319.0, 736.0, 19.0), ('side_right', 1, 319.0, 736.0, 19.0),
-                   ('brace', 2, 222.0, 319.0, 19.0), ('corner block', 8, 60.0, 60.0, 19.0), ('backing block', 4, 40.0, 40.0, 19.0)}
+                   ('brace', 2, 222.0, 319.0, 19.0), ('hatch lid', 1, 289.0, 183.0, 19.0), ('corner block', 8, 60.0, 60.0, 19.0), ('backing block', 4, 40.0, 40.0, 19.0)}
     brace = [n for p, *_, n in B.cut_list() if p == 'brace'][0]
     assert 'four windows 63.5 x 112' in brace and 'bars 25' in brace and 'Ø16 hole' in brace
 
@@ -67,7 +67,7 @@ def test_cut_list():
 def test_cutting_plan_fits_one_sheet():
     """the pair's 19 mm parts on one 2440 x 1220 sheet, none overlapping (kerf between)"""
     parts = BD.cutting_layout()
-    assert len(parts) == 14                        # 4 sides, 2 backs, 4 caps, 4 braces
+    assert len(parts) == 16                        # 4 sides, 2 backs, 4 caps, 4 braces, 2 hatch lids
     for _, x, y, w, h in parts:
         assert x >= 0 and y >= 0 and x + w <= 2440 and y + h <= 1220
     for (_, x1, y1, w1, h1), (_, x2, y2, w2, h2) in itertools.combinations(parts, 2):
@@ -82,7 +82,8 @@ def test_drawings_are_the_box():
     out = os.path.join(HERE, 'drawings')
     box_sheets = sorted(f for f in os.listdir(out) if re.match(r'B0[0-8]', f))
     assert box_sheets == ['B00_tables.md', 'B01_overview.png', 'B02_top.png', 'B03_bottom.png', 'B03b_bottom_inner.png',
-                          'B04_baffle.png', 'B04b_baffle_inner.png', 'B05_back_outer.png', 'B06_side.png', 'B07_brace.png',
+                          'B04_baffle.png', 'B04b_baffle_inner.png', 'B05_back_outer.png', 'B06_side_left.png', 'B06l_hatch_lid.png', 'B06r_side_right.png',
+                          'B07_brace.png',
                           'B08_cutting_plan.png']
     for f in box_sheets[1:]:                                           # every sheet is a real picture, not an empty file
         assert os.path.getsize(os.path.join(out, f)) > 10000, f
@@ -91,15 +92,13 @@ def test_drawings_are_the_box():
     assert tables == BD.tables_md()
     assert 'B03b' in tables and 'B04b' in tables and '260 x 360 x 774' in tables
     assert 'B05b' not in tables and 'B06b' not in tables and 'right side only' not in tables
-    # the board's six inserts (four in the blocks, two in the floor) and the plate's four on the baffle, set at the refit (owner,
+    # the board's six inserts (four in the blocks, two in the floor) and the plate's four on the baffle, set on the bench (owner,
     # 2026-12-26: threaded inserts, not screws straight into the MDF)
     assert tables.count('board foot: M3 x 8 insert in the corner block (M3 x 14 through a grommet)') == 4
     assert tables.count('board foot: M3 x 8 insert in the floor (M3 x 14 through a grommet)') == 2
-    assert tables.count('heat sink plate: M4 x 10 insert, set at the refit through the plate (M4 x 20 through a 10 mm spacer)') == 4
-    # the right side's 22: M4 x 30 into inserts, on the four sheets they go through and the side's own; the others chipboard
-    assert tables.count("The right side's screws through this panel (%s" % B.SIDE_SCREW['size']) == 5
-    assert '- %s: 33 per box.' % B.SCREW['size'] in tables and '- %s: 22 per box' % B.SIDE_SCREW['size'] in tables
-    assert 'M3 x 8, 6 per box' in tables and 'M4 x 10, about 38 per box' in tables
+    assert tables.count('heat sink: M4 x 10 insert (M4 x 35 between two fins)') == 4
+    assert tables.count('hatch lid: M4 x 10 insert, right through the ledge') == 10
+    assert 'M3 x 8, 6 per box' in tables and 'M4 x 10, about 26 per box' in tables
     assert 'are starting sizes from Accu-Components\' chart for comparable inserts (4.6-4.8 and 6.0-6.2)' in tables
 
 
@@ -361,47 +360,54 @@ def test_crossover_on_the_floor():
 
 
 def test_floor_parts_follow_the_floor(monkeypatch):
-    """Review Focus 2: the board, its feet and Rw's plate are measured from the inner floor (the old boards were placed from the top),
+    """Review Focus 2: the board, its feet and Rw's heat sink are measured from the inner floor (the old boards were placed from the top),
     so a change of height leaves them where they are above it"""
     monkeypatch.setattr(B, 'H', 780.0)
     monkeypatch.setattr(B, 'ZB', B.ZT - 780.0)
     monkeypatch.setattr(B, 'IH', 780.0 - 2 * B.T)
     floor = B.ZB + B.T
     assert B.board_box()['z_under'] - floor == pytest.approx(54.6)
-    assert B.heat_sink_box()[0][2] - floor == pytest.approx(45.0)
+    assert B.heat_sink_box()[0][2] - floor == pytest.approx(120.0)
     assert sorted({round(h.z - floor, 6) for h in B.holes() if h.what.startswith('board foot')}) == pytest.approx([0.0, 38.0])
-    assert sorted({round(h.z - floor, 6) for h in B.holes() if 'heat sink' in h.what}) == pytest.approx([55.0, 170.0])
+    assert sorted({round(h.z - floor, 6) for h in B.holes() if 'heat sink' in h.what}) == pytest.approx([130.0, 170.0])
 
 
 def test_rz_plate():
-    """spec 2026-12-26, 5.3: Rw's plate on the baffle's inner face in the bottom compartment, centred, 140 wide x 135 tall x 3, 45 to
-    180 above the inner floor (over the front blocks, under the lower brace), on four 10 mm spacers whose pilots are drilled at the
-    refit through the plate; Rw on its inner face, length across. Its top 27.8 from the baffle, 8.2 short of the board's front edge.
-    The right side's plate pilots are gone"""
+    """spec 2026-12-26, 5.3, with the owner's finned heat sink of 2026-12-27 (a 140 x 135 x 3 plate until then): on the baffle's inner
+    face in the bottom compartment, centred, 150 wide x 60 tall x 25, its fins on the baffle, 120 to 180 above the inner floor, on four
+    inserts; Rw on its base, length across. With Rw it is 39.8 deep, 3.8 past the board's front edge, so it hangs above the room for
+    the board's parts"""
     (x0, y0, z0), (x1, y1, z1) = B.heat_sink_box()
     floor, yi0 = B.ZB + B.T, B.Y0 + B.TB
-    assert (x0, x1) == pytest.approx((-70.0, 70.0))
-    assert (y0 - yi0, y1 - y0) == pytest.approx((10.0, 3.0))
-    assert (z0 - floor, z1 - floor) == pytest.approx((45.0, 180.0))
+    assert (x0, x1) == pytest.approx((-75.0, 75.0))
+    assert (y0 - yi0, y1 - y0) == pytest.approx((0.0, 25.0))
+    assert (z0 - floor, z1 - floor) == pytest.approx((120.0, 180.0))
     assert B.rw_size() == pytest.approx(dict(l=72.5, w=29.7, h=14.8))      # analysis/parts_bom.json: the Arcol HS50
     (rx0, ry0, rz0), (rx1, ry1, rz1) = B.rw_box()
     assert (rx0, rx1) == pytest.approx((-36.25, 36.25))                       # length across, terminals sideways
     assert ry0 == pytest.approx(y1) and (rz0 + rz1) / 2 == pytest.approx((z0 + z1) / 2)
-    assert ry1 - yi0 == pytest.approx(27.8)
-    assert B.board_box()['y0'] - ry1 == pytest.approx(8.2)
+    assert ry1 - yi0 == pytest.approx(39.8)
+    bb = B.board_box()
+    assert bb['y0'] - ry1 == pytest.approx(-3.8) and rz0 - bb['z_parts'] == pytest.approx(6.55)
+    assert bb['y0'] - y1 == pytest.approx(11.0) and B.braces()[1][2] - z1 == pytest.approx(11.5)
+    # the board goes in lifted 28 (its feet over the sill): under Rw there is only its bare front edge, 40 mm of it
+    with open(os.path.join(HERE, 'board_layout.json'), encoding='utf-8') as fh:
+        parts = json.load(fh)['boards']['X']['parts']
+    assert min(p['centre'][1] - max(p['size'][:2]) / 2 if 'size' in p else p['centre'][1] - 25 for p in parts) > 12.0
+    assert bb['z_face'] + 28.0 < rz0 - 40.0
     hs = [h for h in B.holes() if 'heat sink' in h.what]
     assert len(hs) == 4 and all((h.panel, h.face) == ('baffle', 'inner') for h in hs)
-    assert sorted((round(h.x, 6), round(h.z - floor, 6)) for h in hs) == [(-60.0, 55.0), (-60.0, 170.0), (60.0, 55.0), (60.0, 170.0)]
-    assert all(h.y == pytest.approx(yi0) and 'set at the refit' in h.what for h in hs)
+    assert sorted((round(h.x, 6), round(h.z - floor, 6)) for h in hs) == [(-65.0, 130.0), (-65.0, 170.0), (65.0, 130.0), (65.0, 170.0)]
+    assert all(h.y == pytest.approx(yi0) for h in hs)
     # M4 x 10 inserts since the owner's ruling of 2026-12-26 (Ø3 x 12 pilots for 4.0 x 25 wood screws until then): Ø6.1 x 12 in the
-    # 22 mm baffle; the M4 x 20 pan head through the plate (3) and a spacer (10) takes 7 of the insert's 10
+    # 22 mm baffle; the M4 x 35 pan head through the heat sink (25) takes all 10 of the insert, 2 short of the hole's end
     assert all((h.d, h.depth) == (6.1, 12.0) for h in hs) and B.TB - 12.0 == pytest.approx(10.0)
-    assert B.plate_screw_reach() == pytest.approx(7.0)
+    assert B.plate_screw_reach() == pytest.approx(10.0)
     assert B.INSERT['M4']['l'] / 2 < B.plate_screw_reach() <= B.INSERT['M4']['l']
     assert not [h for h in B.holes() if h.panel == 'side_right' and 'heat sink' in h.what]
     r = B.report()['heatsink']
     assert r['wall'] == 'baffle' and r['box'] == [[round(v, 2) for v in p] for p in B.heat_sink_box()]
-    assert not [p for p in B.problems() if 'plate' in p or 'Rw' in p]
+    assert not [p for p in B.problems() if 'heat sink' in p or 'Rw' in p]
 
 
 def test_panels_ring_above_the_crossover():
@@ -435,33 +441,17 @@ def test_screws_clamp_every_joint():
     assert sum(len(r[3]) for r in rows) == 55
     assert all(r[0] != 'baffle' for r in braces)                      # the show face: no screws into the braces
     assert sorted(p for r in braces if r[0] == 'back' for p in r[3]) == [40.0, 40.0, 182.0, 182.0]
-    # owner 2026-12-26: the right side's 22 are M4 x 30 countersunk socket screws into M4 x 10 inserts, the other 33 chipboard screws
-    count = lambda kind, joint: sum(len(r[3]) for r in rows if B.screw_kind(r[0], r[1]) == kind and r[1].startswith('brace') != joint)
-    assert (count('chipboard', True), count('chipboard', False), count('side', True), count('side', False)) == (25, 8, 18, 4)
-    assert B.report()['screws'] == dict(chipboard=33, right_side=22)
+    # all 55 chipboard, 4.0 x 50 but for the seven beside the hatch (2026-12-27; test_hatch.py)
+    assert B.report()['screws'] == dict(long=48, short=7)
 
 
-def test_right_side_on_inserts():
-    """owner 2026-12-26 ("I prefer not to insert screws directly onto mdf but via wood inserts", and "Also the right side's 22"):
-    the right side's 22 go into M4 x 10 inserts (ALL-NUT B063), 18 in its own edges and 4 in the braces' right ends, in the
-    dry-fit pilots opened to the inserts' hole: Ø6.1, a start from Accu-Components' chart (6.0-6.2) to settle in an off-cut. One
-    screw, M4 x 30 countersunk (ISO 10642), for all: through a 19 mm panel its tip goes 11 into the edge and it takes all 10 of
-    the insert, through the 22 mm baffle 8; one depth for all 22, 13 (the deepest tip + 2), so no tip bottoms"""
-    si = B.side_inserts()
-    assert [(s['part'], s['edge'], s['through'], len(s['positions']), s['tip'], s['reach']) for s in si] == [
-        ('side_right', 'top edge', 'top', 3, 11.0, 10.0), ('side_right', 'bottom edge', 'bottom', 3, 11.0, 10.0),
-        ('side_right', 'front edge', 'baffle', 6, 8.0, 8.0), ('side_right', 'back edge', 'back', 6, 11.0, 10.0),
-        ('brace_upper', 'right end', 'side_right', 2, 11.0, 10.0), ('brace_lower', 'right end', 'side_right', 2, 11.0, 10.0)]
-    assert sum(len(s['positions']) for s in si) == 22
-    assert B.side_insert_depth() == 13.0 and all(B.side_insert_depth() >= s['tip'] + B.INSERT_PAST for s in si)
+def test_inserts():
+    """owner 2026-12-26 ("I prefer not to insert screws directly onto mdf but via wood inserts"): the board's feet, Rw's heat sink, the
+    tie mounts and, since 2026-12-27, the hatch's lid; the glued joints' screws stay chipboard"""
     assert (B.INSERT['M3'], B.INSERT['M4']) == (dict(l=8.0, hole_d=4.7, chart=(4.6, 4.8)), dict(l=10.0, hole_d=6.1, chart=(6.0, 6.2)))
     assert all(lo <= v['hole_d'] <= hi for v in B.INSERT.values() for lo, hi in [v['chart']])
     assert (B.insert_depth('M3'), B.insert_depth('M4')) == (10.0, 12.0)
-    assert (B.SIDE_SCREW['l'], B.SIDE_SCREW['head_d'], B.SIDE_SCREW['key']) == (30.0, 8.96, 2.5)
-    assert B.insert_count() == dict(M3=dict(board_feet=6, total=6), M4=dict(right_side=22, plate=4, tie_mounts=12, total=38))
-    assert B.screw_kind('baffle', 'side_right') == B.screw_kind('side_right', 'brace_upper') == 'side'
-    assert B.screw_kind('side_left', 'brace_upper') == B.screw_kind('back', 'side_left') == 'chipboard'
-    assert not [p for p in B.problems() if 'insert' in p]
+    assert B.insert_count() == dict(M3=dict(board_feet=6, total=6), M4=dict(hatch=10, plate=4, tie_mounts=12, total=26))
     assert B.problems() == []
 
 
@@ -469,25 +459,17 @@ def test_bottom_screws_clear_the_feet(monkeypatch):
     """Review Focus 3 (spec 2026-12-26, 5.5 and 8.2): every screw through the bottom keeps its head 5 mm off every foot's top
     face, the 60 x 60 square: the front and back rows (chipboard, Ø8) start 71 from the side faces, with the spacing rule
     unchanged. The clearance is measured here with shapely, apart from box_layout's own measure, and problems() reports a screw
-    under a foot when the rows keep only 40. Since the owner's inserts (2026-12-26) the right side's row is of M4 x 30 countersunk
-    socket screws, heads Ø8.96, and both side rows are kept with that head (fix round 1: symmetric, 71.48 from the front and back
-    faces, 49.5 / 158 / 266.5 from the baffle's inner face), so the left row's chipboard heads keep 5.5 off the feet"""
+    under a foot when the rows keep only 40. The right side's row stands 13 from the side's face, clear of the hatch (2026-12-27)"""
     at = {(r[0], r[1]): r[3] for r in B.screw_rows()}
     assert at[('bottom', 'baffle')] == at[('bottom', 'back')] == [74.0, 186.0]
-    assert at[('bottom', 'side_left')] == at[('bottom', 'side_right')] == [49.5, 158.0, 266.5]  # along the side, from the baffle
-    assert (B.bottom_row_head(False), B.bottom_row_head(True)) == (8.0, 8.96)
-    assert B.bottom_screw_keep(False) == 74.0 and B.bottom_screw_keep(True) == pytest.approx(71.48)
-    assert B.report()['feet']['bottom_screw_keep_mm'] == dict(side=74.0, end=71.48)
+    assert at[('bottom', 'side_left')] == at[('bottom', 'side_right')] == [49.0, 158.0, 267.0]  # along the side, from the baffle
     screws = B.bottom_screws()
     assert sorted((round(B.from_left(x), 1), round(B.from_front(y), 1), hd) for x, y, hd in screws) == sorted(
-        [(u, v, 8.0) for u in (74.0, 186.0) for v in (11.0, 350.5)] + [(9.5, v, 8.0) for v in (71.5, 180.0, 288.5)]
-        + [(250.5, v, 8.96) for v in (71.5, 180.0, 288.5)])
+        [(u, v, 8.0) for u in (74.0, 186.0) for v in (11.0, 350.5)] + [(u, v, 8.0) for u in (9.5, 247.0) for v in (71.0, 180.0, 289.0)])
     from shapely.geometry import Point, Polygon
     tops = [Polygon(np.c_[x + np.sign(x) * t[:, 0], y + t[:, 1]]) for x, y in B.feet_xy() for t in [B.foot_top_outline(B._is_front(y))]]
     gap = lambda keep: min(Point((x, y)).distance(t) - hd / 2 for x, y, hd in screws if keep(x, hd) for t in tops)
-    assert gap(lambda x, hd: True) == pytest.approx(5.0, abs=0.01) and gap(lambda x, hd: True) >= B.FOOT_SCREW_CLEAR - 1e-6
-    assert gap(lambda x, hd: hd > 8.0) == pytest.approx(5.02, abs=0.01)                          # the right row's M4 heads
-    assert gap(lambda x, hd: hd == 8.0 and abs(B.from_left(x) - 9.5) < 0.1) == pytest.approx(5.5, abs=0.01)  # the left row
+    assert gap(lambda x, hd: True) >= B.FOOT_SCREW_CLEAR - 1e-6
     assert not [p for p in B.problems() if 'bottom screw' in p]
     monkeypatch.setattr(B, 'bottom_screw_keep', lambda end: 40.0)
     assert [p for p in B.problems() if 'bottom screw' in p]
@@ -533,11 +515,9 @@ def test_guide_quotes_the_program():
         'at least %.1f mm of MDF behind it' % B.mdf_behind_cut(),
         'the cut passes %.1f clear of the woofer\'s frame' % B.cut_to_woofer_frame(),
     ]
-    # the screws by kind (owner 2026-12-26): chipboard for the joints that are glued, the right side's 22 into inserts
-    chip = [r for r in B.screw_rows() if B.screw_kind(r[0], r[1]) == 'chipboard']
-    want.append('| %d | panel joints (%d) and braces (%d)' % (sum(len(r[3]) for r in chip),
-                                                            sum(len(r[3]) for r in chip if not r[1].startswith('brace')),
-                                                            sum(len(r[3]) for r in chip if r[1].startswith('brace'))))
+    n = B.screw_count()
+    want.append('That is all %d:' % sum(n.values()))
+    want.append('for the %d chipboard screws' % sum(n.values()))
     # the joints' screw rows, as the guide lists them panel by panel (fix round 1, 2026-12-25: the back's heights were given as
     # "the same as the baffle's" after the corner cuts had shortened the baffle's rows only). Both sides of each row must agree:
     # the guide gives one list for "each side edge"
@@ -555,13 +535,9 @@ def test_guide_quotes_the_program():
     for side in ('side_left', 'side_right'):
         want.append('into the sides: %s from each side edge, at %s from the front edge' % (
             g(B.T / 2), listed([p + B.TB for p in rows[('top', side)]])))
-    # the bottom's side rows: both kept clear of the feet with the right side's wider head (M4 x 30, Ø8.96; fix round 1)
     assert rows[('bottom', 'side_left')] == rows[('bottom', 'side_right')]
-    want.append('back %s from the back edge, each at %s from the left edge; into the sides %s from each side edge, at %s from '
-                "the front edge, both sides alike: the right side's M4 x 30 have the wider head (Ø%s, against the chipboard "
-                "screws' Ø%g), and the left row keeps their places" % (
-                    g(B.T / 2), listed(rows[('bottom', 'back')]), g(B.T / 2),
-                    listed([p + B.TB for p in rows[('bottom', 'side_right')]]), g(B.SIDE_SCREW['head_d']), B.SCREW['head_d']))
+    want.append('into the sides at %s from the front edge, %s from the left edge on the left and **%g from the right edge on the right**' % (
+        listed([p + B.TB for p in rows[('bottom', 'side_right')]]), g(B.T / 2), B.SCREW_SHORT['from_face']))
     want.append('into the baffle %s from the front edge and into the' % g(B.TB / 2))
     assert rows[('bottom', 'baffle')] == rows[('bottom', 'back')]        # the guide's "each at"
     want.append('screw through it into the back and the two sides (%d screws)' % sum(len(r) for (a, _), r in rows.items() if a == 'top'))
@@ -582,7 +558,7 @@ def test_guide_quotes_the_program():
 
 def test_guide_quotes_the_crossover_on_the_floor():
     """docs/box-build.md as rewritten for spec 2026-12-26 (plan Task 8): the air budget row by row from the ledger, the cut
-    list, the right side's screws, the board, its feet and Rw's plate measured from the inner floor, the braces' cross and its
+    list, the right side's screws, the board, its feet and Rw's heat sink measured from the inner floor, the braces' cross and its
     router guide, the wires from board_wiring's modelled runs, the feet 32 in with their pads past the sides, the woofer's
     terminals and the lining's height, all against the program and its reports"""
     import board_wiring as BW
@@ -598,31 +574,10 @@ def test_guide_quotes_the_crossover_on_the_floor():
         if part != 'side_right':
             name, n = ('side (left, right)', 2) if part == 'side_left' else (part, qty)
             want.append('| %s | %d | %g x %g | %g |' % (name, n, a, b, t))
-    # the right side: screwed on dry with its own screws until the final glue-up (spec 5.1)
-    rs = [r for r in B.screw_rows() if 'side_right' in r[:2]]
-    n = lambda pred: sum(len(r[3]) for r in rs if pred(r))
-    want.append('its %d M4 screws' % n(lambda r: True))               # all of them for the glue-up (section 7)
-    # from the feet and the head on, the top's and the bottom's screws into it cannot be reached (review of Task 8, I1); since
-    # 2026-12-26 M4 x 30 into inserts, by hand with the ISO 10642 screw's key
-    want.append("turn the %d M4 x %g that the feet and the head leave reachable into their inserts, by hand with the %g mm hex "
-                "key: the baffle's %d, the back's %d and the braces' %d" % (
-                    n(lambda r: r[0] not in ('top', 'bottom')), B.SIDE_SCREW['l'], B.SIDE_SCREW['key'], n(lambda r: r[0] == 'baffle'),
-                    n(lambda r: r[0] == 'back'), n(lambda r: r[1].startswith('brace'))))
-    want.append("The top's %d and the bottom's %d screws into the right side stay out from here on" % (
-        n(lambda r: r[0] == 'top'), n(lambda r: r[0] == 'bottom')))
-    # the reason as the guide gives it, from the head's base plate (its half-width x, from the box front to y1): the top's
-    # front two sit just outside its edge, alongside it; the back one lies behind it, in the open
-    with open(os.path.join(HERE, '..', 'head', 'closed_head_report.json'), encoding='utf-8') as fh:
-        plate = json.load(fh)['plate']
-    top_y = [yi0 + p for p in dict(((r[0], r[1]), r[3]) for r in rs)[('top', 'side_right')]]
-    assert [y < plate['y'][1] for y in top_y] == [True, True, False]
-    want.append('its edge passes %g mm from their centres' % round(B.W / 2 - B.T / 2 - plate['x_mm'], 1))
-    after = guide.split('## 8. Air-tightness check')[1]                # once the feet and the head are on, never all of them
-    assert '%d screws' % n(lambda r: True) not in after and "side's %d" % n(lambda r: True) not in after
     # the floor's felt goes in after the lower brace, whose spacers stand on the bare floor as in the dry fit (review, I2)
     steps = guide.split('## 7. Glue-up')[1].split('## 8. ')[0]
-    assert steps.index('glue the floor\'s felt') > steps.index('11. **The right side off.**')
-    # the board, its six feet and Rw's plate, all measured from the inner floor (spec 5.2, 5.3)
+    assert steps.index("glue the floor's felt") > steps.index('3. **Lower brace.**')
+    # the board, its six feet and Rw's heat sink, all measured from the inner floor (spec 5.2, 5.3)
     want.append("its front edge %g behind the baffle's inner face and its back edge %g in front of the back's" % (
         bb['y0'] - yi0, B.Y0 + B.D - B.T - bb['y1']))
     want.append('its underside %.1f above the inner floor, its parts up to %.1f' % (bb['z_under'] - floor, bb['z_parts'] - floor))
@@ -697,29 +652,18 @@ def test_guide_quotes_the_final_review():
     assert sliver == pytest.approx(1.0) and side_gap - BD.FELT_OFF_GLUE < BD.FELT_HOLE_D / 2
     want = [
         "with a Ø%g hole, or a notch to the wall, round each of the board's two floor inserts" % BD.FELT_HOLE_D,
-        "the left one would leave a %g mm sliver of felt against the left side, and the right one runs out through the felt's "
-        "edge, %g mm short of the right side's line, so cut either as a notch to the wall" % (sliver, BD.FELT_OFF_GLUE),
+        "a hole leaves only a %g mm sliver of felt against the side" % sliver,
         "a Ø%g hole clears the foot's Ø%g tube by %g mm all round" % (BD.FELT_HOLE_D, B.FOOT['tube_od'],
                                                                       (BD.FELT_HOLE_D - B.FOOT['tube_od']) / 2),
-        "%g mm short of the right side's inner face" % BD.FELT_OFF_GLUE,
-        "%g mm short of the right side's line" % BD.FELT_OFF_GLUE,
-        "Keep the felt %g mm off every glue land, the right side's included" % BD.FELT_OFF_GLUE,
+        "Keep the felt %g mm off every glue land" % BD.FELT_OFF_GLUE,
         "All six sit %g from a side wall's inner face" % side_gap,
         "the floor feet's tubes reach %.1f above the floor, more than a jobber Ø2 bit (about 49 long) can" % tube_top,
         'a nail thin enough for the grommet\'s bore and at least 75 long',
-        "1 mm in from the walls' lines so that no block can stop a wall seating",
-        "the strips where the two braces' ends and the right backing block meet it (the corner blocks stand 1 mm clear of it",
-        'brace ends and the right backing block, with the faces they meet (the corner blocks stand 1 mm clear of the side',
-        'onto four edges and three other faces at once',
-        'Take the tape off the seams outside first; the tape on the side\'s edges and faces stays.',
-        'Take the tape off the seams outside first. Then take the right side off again',
-        'Take the tape off the seams and the right side off',
         'But a foot on the diagonally opposite corner, turned 180°, seats with its pads out past the side and looks right: '
         'only its letters (read them before it goes on) and the tilt check (step 5) catch it',
     ]
     missing = [w for w in want if w not in guide]
     assert not missing, missing
-    assert 'five other faces' not in guide and 'two right corner blocks' not in guide and '2 mm short' not in guide
     # README: the braces' router guide needs the large bed too; the feet and the guards in the rebuild block; NumPy 2
     with open(os.path.join(HERE, 'guards_report.json'), encoding='utf-8') as fh:
         size = json.load(fh)['brace_template']['size_mm']
@@ -729,33 +673,27 @@ def test_guide_quotes_the_final_review():
 
 
 def test_guide_quotes_the_inserts():
-    """owner 2026-12-26: threaded inserts wherever a screw went straight into the MDF (the board's six feet, Rw's plate, the tie
-    mounts and the right side's 22). The guide's materials, starting holes, depths, screws and counts against box_layout; the
+    """owner 2026-12-26: threaded inserts wherever a screw went straight into the MDF (the board's six feet, Rw's heat sink, the tie
+    mounts and the hatch's lid). The guide's materials, starting holes, depths, screws and counts against box_layout; the
     hole sizes a start from Accu-Components' chart, the off-cut test the rule, as for the M8 E-nut"""
     guide = ' '.join(open(os.path.join(HERE, '..', 'docs', 'box-build.md'), encoding='utf-8').read().split())
     m3, m4, c = B.INSERT['M3'], B.INSERT['M4'], B.insert_count()
-    chip = sum(len(r[3]) for r in B.screw_rows() if B.screw_kind(r[0], r[1]) == 'chipboard')
+    chip = sum(B.screw_count().values())
     floor_tube = B.board_foot_tube('floor') + B.BOARD['t']
-    side, bottom = [next(p for p in B.panels() if p.name == n) for n in ('side_right', 'bottom')]
-    assert (side.y0 - bottom.y0, (bottom.y0 + bottom.dy) - (side.y0 + side.dy)) == (B.TB, B.T) == (22.0, 19.0)
-    assert side.x0 + side.dx == bottom.x0 + bottom.dx                 # the side's outer face flush with the bottom's edge
     want = [
         # section 2
-        '| countersunk socket screw M4 x %g (ISO 10642), for a %g mm hex key | %d |' % (
-            B.SIDE_SCREW['l'], B.SIDE_SCREW['key'], c['M4']['right_side']),
         '| threaded insert for wood, M3 x %g, 304 stainless, hex drive (ALL-NUT B063) | %d (%d for the pair) |' % (
             m3['l'], c['M3']['total'], 2 * c['M3']['total']),
         '| threaded insert for wood, M4 x %g, the same | about %d (about %d for the pair) |' % (
             m4['l'], c['M4']['total'], 2 * c['M4']['total']),
-        "the right side's %d (section 6), Rw's plate %d and the cable-tie mounts about %d (10.1)" % (
-            c['M4']['right_side'], c['M4']['plate'], c['M4']['tie_mounts']),
+        "the hatch's %d (5.2), Rw's heat sink %d" % (c['M4']['hatch'], c['M4']['plate']),
         '| pan-head machine screw M3 x %g (ISO 7045, cross recess PH1) + M3 washer (ISO 7089, %g thick, Ø%g) | 6 each |' % (
             B.BOARD_SCREW['l'], B.BOARD_SCREW['washer_t'], B.BOARD_SCREW['washer_d']),
         'past the washer (%g) and the grommet (%g), it reaches %g mm into the %g mm insert, its tip inside it' % (
             B.BOARD_SCREW['washer_t'], B.GROMMET['top'] + B.GROMMET['groove'] + B.GROMMET['lower'], B.board_screw_reach(), m3['l']),
         "the floor feet's screws sit %g mm down their 8 mm tubes" % floor_tube,
-        '| pan-head machine screw M4 x %g (ISO 7045, PH2) | 4 | plate to the baffle: through the plate (%g) and a spacer (%g), %g mm '
-        'into a %g mm M4 insert |' % (B.PLATE_SCREW['l'], B.HEATSINK['t'], B.HEATSINK['standoff'], B.plate_screw_reach(), m4['l']),
+        '| pan-head machine screw M4 x %g (ISO 7045, PH2) | 4 | heat sink to the baffle: through its base and between two fins (%g), %g mm '
+        'into a %g mm M4 insert |' % (B.PLATE_SCREW['l'], B.HEATSINK['t'], B.plate_screw_reach(), m4['l']),
         'as long as the mount\'s base is thick plus %g to %g mm' % B.TIE_SCREW['reach'],
         # sections 3 and 5: the bits for the off-cut test, the starting sizes and depths
         'for the threaded inserts Ø%.1f, %.1f and %.1f and Ø%.1f, %.1f and %.1f' % (
@@ -764,78 +702,39 @@ def test_guide_quotes_the_inserts():
         "Accu-Components' chart for comparable inserts gives %.1f to %.1f for M3 and %.1f to %.1f for M4, so start at Ø%g and Ø%g" % (
             *m3['chart'], *m4['chart'], m3['hole_d'], m4['hole_d']),
         "Each hole is the insert's length plus %g deep" % B.INSERT_PAST,
-        "%g for an M3, %g for an M4, %g for the right side's" % (B.insert_depth('M3'), B.insert_depth('M4'), B.side_insert_depth()),
-        "countersunk for the M4 x %g's head, Ø%g (ISO 10642)" % (B.SIDE_SCREW['l'], round(B.SIDE_SCREW['head_d'])),
+        "%g for an M3, %g for an M4. The hatch's ten go right through the ledge" % (B.insert_depth('M3'), B.insert_depth('M4')),
         # 5.5, 6 and 10.1: where each is set
         'drill each Ø%g x %g' % (m3['hole_d'], B.insert_depth('M3')),
-        'Ø%g x %g to start (section 5), the bit following the pilot' % (m4['hole_d'], B.side_insert_depth()),
-        'through a 19 mm panel each reaches through all %g mm of its insert, through the 22 mm baffle %g into it' % (
-            min(s['reach'] for s in B.side_inserts() if s['through'] != 'baffle'),
-            [s['reach'] for s in B.side_inserts() if s['through'] == 'baffle'][0]),
-        'MDF edges split under an insert:',
         'Drill them Ø%g x %g (or the size your off-cut test settled, section 5), square to the baffle' % (
             m4['hole_d'], B.insert_depth('M4')),
         "Each reaches %g mm into its insert's %g" % (B.plate_screw_reach(), m4['l']),
         "the screw then reaches %g mm into the insert's %g, its tip inside it" % (B.board_screw_reach(), m3['l']),
         # fix round 1 (2026-12-26): each figure is the screw's reach; the builder checks the inserts' threaded length
         '**Check the threaded length.** The guide gives each screw\'s reach into its insert',
-        "%g of the M3's %g under the board's feet, %g of the M4's %g under Rw's plate, all %g for the right side's screws through "
-        "a 19 mm panel and %g through the baffle, %g to %g for the tie mounts'" % (
-            B.board_screw_reach(), m3['l'], B.plate_screw_reach(), m4['l'],
-            min(s['reach'] for s in B.side_inserts() if s['through'] != 'baffle'),
-            [s['reach'] for s in B.side_inserts() if s['through'] == 'baffle'][0], *B.TIE_SCREW['reach']),
+        "%g of the M3's %g under the board's feet, %g of the M4's %g under Rw's heat sink, %g for the hatch's lid, %g to %g for the tie mounts'" % (
+            B.board_screw_reach(), m3['l'], B.plate_screw_reach(), m4['l'], B.hatch_screw_reach(), *B.TIE_SCREW['reach']),
         "Each screw should hold on at least a standard nut's height of thread, %g for M3 and %g for M4 (ISO 4032), and these "
         "lengths do with a socket up to %g deep" % (B.NUT_H['M3'], B.NUT_H['M4'], B.insert_socket_max()),
         "ISO 4032 (hexagon nuts: height %g for M3, %g for M4)" % (B.NUT_H['M3'], B.NUT_H['M4']),
         "Nor does it give the threaded length: each screw length here is from the screw's reach into its insert",
-        # fix round 1: the right side's pilots centred, a screw that will not start, a missed board insert, glue-up step 1
-        "a self-centring (Vix) bit with a Ø3 drill that reaches 35 deep, or a centring sleeve that fits the Ø4.5 holes",
-        "The right side's 22 (next paragraph) are drilled with the self-centring (Vix) bit or through the centring sleeve",
-        'If a screw will not start, do not force it',
         # fix round 2: the recovery in an order a builder can follow (board out to drill, in to spot, out to drill, in to check)
         'An insert that misses its foot: take the board out, turn the insert out, drill its hole out Ø8 x 12, glue in a '
         'length of 8 mm hardwood dowel, let it set and cut it flush. Stand the board in its place again and spot the '
         "foot's centre on the dowel with the long Ø2 bit down the tube; take the board out, drill Ø%g x %g at the mark and "
         'set a new insert; stand the board in once more and check that foot again' % (m3['hole_d'], B.insert_depth('M3')),
-        "First, before any glue goes on, screw the taped right side to the bottom",
-        # fix round 2: where the side stands on the bottom, from the panels as the model places them (the side runs from the
-        # baffle's inner face to the back's: TB behind the bottom's front edge, T in front of its back edge, outer faces flush)
-        "so that the bottom's right-hand edge and the side's outer face both rest on the bench, flush",
-        "its front edge goes %g behind the bottom's front edge and its back edge %g in front of the bottom's back edge" % (
-            side.y0 - bottom.y0, (bottom.y0 + bottom.dy) - (side.y0 + side.dy)),
-        "A clamp or a helper holds the bottom on its edge until the first screw bites; turn the three M4 x %g in by hand" % (
-            B.SIDE_SCREW['l']),
-        'Then stand the pair up, the bottom flat on the bench and the side upright on it, and check that the witness lines '
-        'across this joint (section 6) meet',
-        'two glued panels and %d screws at once' % (
-            sum(len(r[3]) for r in B.screw_rows() if r[0] == 'back' and r[1].startswith('side'))
-            + sum(len(r[3]) for r in B.screw_rows() if r[0] == 'bottom' and r[1] in ('side_left', 'back'))),
-        'with a %g mm hex bit in the drill-driver at its lowest clutch setting, stopped as each head seats' % B.SIDE_SCREW['key'],
-        # fix round 1: the tie mounts' inserts set before the board goes in, the chips vacuumed out, the mounts screwed on later
-        "**The tie mounts' inserts,** now, with the side off and the board out, so that no chips fall on the wired board",
         'Ø%g x %g (or the size your off-cut test settled, section 5), square to the face' % (m4['hole_d'], B.insert_depth('M4')),
-        'Nothing is drilled after this. Vacuum the chips out of every compartment now',
-        'the M%g x %g insert set for it at step 5' % (4, m4['l']),
-        'in the %g between the upper brace and the top, the back\'s in the %g between the baffle and the back' % (
-            B.below_top(B.braces()[0][1]) - B.T, B.ID),
-        'in the %g between them' % (B.below_top(B.braces()[0][1]) - B.T),
         # sources
         '<https://de.aliexpress.com/item/1005007131126638.html>', '<https://de.aliexpress.com/item/32867372203.html>',
         '<https://accu-components.com/de/p/505-selftapping-threaded-insert-pilot-hole-size-charts-for-metal-plastic-wood>',
     ]
     missing = [w for w in want if ' '.join(w.split()) not in guide]
     assert not missing, missing
-    # the deepest unthreaded socket these lengths allow: Rw's plate screw's 7 less an M4 nut's 3.2 (calibrated 2026-12-26)
-    assert B.insert_socket_max() == pytest.approx(B.plate_screw_reach() - B.NUT_H['M4']) == pytest.approx(3.8)
+    # the deepest unthreaded socket these lengths allow: the tie mounts' 7 at least, less an M4 nut's 3.2 (calibrated 2026-12-26)
+    assert B.insert_socket_max() == pytest.approx(B.TIE_SCREW['reach'][0] - B.NUT_H['M4']) == pytest.approx(3.8)
     # every M4 tip inside its insert's hole, every reach above half the insert (box_layout.problems() checks the same)
-    assert all(s['reach'] > m4['l'] / 2 and s['tip'] + B.INSERT_PAST <= B.side_insert_depth() for s in B.side_inserts())
-    # nothing drives the right side's screws into pilots any more, or a wood screw into the MDF where an insert now is
     for gone in ('into the dry-fit pilots', 'into the same pilots', '3.0 x 20', '3.0 x 12', '4.0 x 25', 'Ø2 x 14', 'Ø3 x 12',
-                 # fix round 1: no thread-engagement figures, no drilling after the board is in, no asymmetric bottom rows
-                 'takes all 10', 'of thread in', 'Each takes', 'the screw then takes', 'set now through the open side',
-                 '20 screws at once', 'which always go in by hand', 'into the left side, and at',
-                 # fix round 2: the side cannot be flush with the bottom's front and back edges (319 against 360)
-                 'flush at the front and back', 'turn it out, drill its hole out'):
+                 # the side that was glued last (until 2026-12-27)
+                 'M4 x 30', 'Vix', 'release tape'):
         assert gone not in guide, gone
 
 

@@ -21,7 +21,7 @@ turn, scroll to zoom. It shows the outside in one colour.
 |---|---|
 | Type | passive 3-way: woofer with two passive radiators in an MDF box; coaxial mid/tweeter in a sealed printed head |
 | Drivers | woofer **SB Acoustics SB23MFCL45-4** (8", long-stroke, mounted flush); 2 x passive radiator **SB Acoustics SB20PFCR-00**, 35 g added to each; coax **SICA 5.5 C 1.5 CP** (Z002810) |
-| Crossover | 219 Hz (woofer to mid) and 3.2 kHz (mid to tweeter, held above SICA's 3 kHz minimum); 12 stocked parts, one per position: 11 on one printed board lying on the box's floor, and a 50 W resistor in series with the woofer on its own aluminium plate |
+| Crossover | 219 Hz (woofer to mid) and 3.2 kHz (mid to tweeter, held above SICA's 3 kHz minimum); 12 stocked parts, one per position: 11 on one printed board lying on the box's floor, and a 50 W resistor in series with the woofer on its own heat sink |
 | Bass | box tuned to 29.4 Hz: 3 dB down at 30 Hz, 6 dB down at 27 Hz (free field) |
 | Response | as modelled, the listening window (0-30°) stays within about 2 dB of its level from 60 Hz to 15 kHz; what the model can't know is under Open points |
 | Sensitivity | about 82 dB at 2.83 V, 1 m |
@@ -64,21 +64,21 @@ parts against the fitted values (19). The reasoning behind every choice is in
 | | | |
 |---|---|---|
 | ![The head from the side](head/renders/01_side_left.png) | ![Inside the box](box/renders/assembly_cutaway_left_side_off.png) | ![The crossover board with its parts](box/renders/board_X_parts.png) |
-| the head | the box with its left side off: the cross braces, the right radiator, the crossover board on the floor beside the resistor's plate, the feet | the crossover board with its parts on, as wired on sheet B10 |
+| the head | the box with its left side off: the cross braces, the right radiator, the crossover board on the floor under the resistor's heat sink, the feet | the crossover board with its parts on, as wired on sheet B10 |
 
 ## What you need (one speaker)
 
 - **Drivers:** 1 x SB23MFCL45-4, 2 x SB20PFCR-00, 1 x SICA 5.5 C 1.5 CP (Z002810).
 - **Crossover:** 12 parts, one per position: Jantzen coils, capacitors and 20 W resistors from quint-store, and a
-  50 W resistor (Arcol HS50, which quint-store doesn't stock) on an aluminium plate. About EUR 104 a speaker at
+  50 W resistor (Arcol HS50, which quint-store doesn't stock) on a finned heat sink. About EUR 104 a speaker at
   quint-store's prices of 2026-12-24. The list with shop references is `analysis/parts_bom.json`; section 2 of the
   build guide repeats it with the board. Buy them after measuring (see Building it): the refit may change values.
 - **Wood and hardware:** half a 2440 x 1220 sheet of 19 mm MDF (one sheet makes the pair), a 260 x 736 piece of
-  22 mm MDF, wood glue, slow epoxy for the last side, sealant, screws, T-nuts, inserts, M8 bolts and steel pins and gel
+  22 mm MDF, wood glue, epoxy, sealant, screws, T-nuts, inserts, M8 bolts and steel pins and gel
   pads for the printed feet, felt, binding posts. All are itemised in section 2 of [`docs/box-build.md`](docs/box-build.md).
 - **Printing:** PETG. The head needs a bed of at least 360 x 282 mm and 228 mm of height (a Kobra 3 Max class
-  printer), and a pause in its print to drop in four magnets. The braces' router guide, 231 x 328 mm, needs the same
-  large bed; every other part fits a common one. The head alone is about 4.0 kg of plastic.
+  printer), and a pause in its print to drop in four magnets. The braces' router guide, 231 x 328 mm, needs the same large bed, and so do
+  the hatch's guide (328 x 222) and ring (290 x 184); every other part fits a common one. The head alone is about 4.0 kg of plastic.
 - **Tools:** a table or track saw, a router with a circle jig and a top-bearing pattern bit, a drill with a depth
   stop, a soldering iron, and for the checks a measurement microphone with REW (or an impedance meter for the tuning).
 
@@ -95,18 +95,18 @@ Measure first, then fit the crossover: the crossover parts are bought last.
 3. **Print the test pieces first:** for the head, the seam, the seat, a foot, the gel pads' pockets and the magnets
    (`head/README.md`, "Before printing"); for the box, the grommet test and one back foot.
 4. **Print the parts:** the head, its tail, ring and guard, the drilling and cable guides (`head/print/`), the four
-   feet, the driver guards and the braces' router guide (`box/print/`). Not the crossover board yet.
+   feet, the driver guards and the router guides for the braces and the hatch (`box/print/`). Not the crossover board yet.
 5. **Build the box** with [`docs/box-build.md`](docs/box-build.md): cut list, every hole, the glue-up compartment by
-   compartment with the right side screwed on dry, sealing, lining, the corner cuts; then, with the right side off, the
+   compartment, the corner cuts, the last sealing through the hatch; then the
    drivers (10.2), the feet and their tilt (10.3, before anything goes on the top), the guards and head (11,
-   `head/README.md`); then the right side screwed on and taped (10.4) and the air check (8). Leave out the board (10.1).
+   `head/README.md`); then the hatch's lid (10.4) and the air check (8). Leave out the board (10.1).
    The dimensioned sheets are in `box/drawings/box_drawings.pdf`, and the hole and screw tables in
    `box/drawings/B00_tables.md`.
 6. **Measure** each driver in the finished speaker ([`docs/measuring.md`](docs/measuring.md)) and send the files. The
    crossover is refitted to them, which fixes the final parts list and the board.
-7. **Buy the crossover parts, print the board, wire it and mount it** through the open right side (build guide, 10.1).
-   Screw the side on dry and check the speaker against the refit's prediction (10.5), then glue the side for good with
-   slow epoxy (10.6). After that the crossover cannot be reached again.
+7. **Buy the crossover parts, print the board, wire it and mount it** through the hatch in the right side (build guide, 10.1).
+   Screw the lid on, check the speaker against the refit's prediction (10.5), then finish the box (10.6). The crossover can be reached
+   through the hatch at any time.
 8. **Check the tuning** (build guide, section 13).
 
 The whole speaker can be looked at in 3D. In the browser on GitHub: [`box/assembly.stl`](box/assembly.stl), the outside in
@@ -139,7 +139,7 @@ python analysis/parts_round.py                        # the stocked parts (parts
 python box/box_layout.py && python box/box_drawings.py  # box report, drawings B01-B08, hole tables
 python box/board_layout.py && python box/board_wiring.py  # crossover board: layout B09, joints, wiring sheets B10-B11
 cd box && "$B" -b --python build_board.py && "$B" -b --python render_boards.py && cd ..   # the board's print file and renders
-cd box && "$B" -b ../head/closed_head.blend --python build_guards.py && cd ..   # the driver guards, sockets, drilling templates, the braces' router guide
+cd box && "$B" -b ../head/closed_head.blend --python build_guards.py && cd ..   # the driver guards, sockets, drilling templates, the braces' and the hatch's router guides
 cd box && "$B" -b ../head/closed_head.blend --python-exit-code 3 --python build_feet.py && cd ..   # the four feet
 cd box && "$B" -b ../head/closed_head.blend --python build_box.py             # the whole-speaker model
 ```
@@ -167,7 +167,7 @@ skip where it is missing, and the box's two build tests also wait for the head's
   into it near 13 kHz.
 - **The radiators' added mass:** SB gives no maximum for the SB20PFCR-00. Check the 35 g with SB or a dealer.
 - **The woofer's series resistor gets hot on test tones:** 30 W from a sine near 73 Hz at the 60 W ceiling, 50 W from a
-  100 W sine, 11 W from pink noise at the 120 W rating. That is why it sits on an aluminium plate. A steady tone near
+  100 W sine, 11 W from pink noise at the 120 W rating. That is why it sits on a finned heat sink, 150 x 60 x 25. A steady tone near
   119 Hz at the owner's amplifier's full 41.2 V would put 141 W into it: only the volume control prevents that.
 - **The bass is a little uneven by choice:** the single resistor leaves it within -2.1 to +1.6 dB of the box's own roll-off;
   the three-part network it replaced held 0.4 dB for about EUR 68 more a speaker.

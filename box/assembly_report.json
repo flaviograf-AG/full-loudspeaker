@@ -765,19 +765,19 @@
   {
    "a": "HeatsinkPlate",
    "b": "Woofer",
-   "gap_mm": 321.86,
+   "gap_mm": 321.29,
    "wanted_mm": 5.0
   },
   {
    "a": "HeatsinkPlate",
    "b": "Radiator_left",
-   "gap_mm": 108.78,
+   "gap_mm": 98.97,
    "wanted_mm": 5.0
   },
   {
    "a": "HeatsinkPlate",
    "b": "Radiator_right",
-   "gap_mm": 108.78,
+   "gap_mm": 98.97,
    "wanted_mm": 5.0
   },
   {
@@ -795,43 +795,43 @@
   {
    "a": "Rw_HS50",
    "b": "Brace_upper",
-   "gap_mm": 305.15,
+   "gap_mm": 267.65,
    "wanted_mm": 5.0
   },
   {
    "a": "Rw_HS50",
    "b": "Brace_lower",
-   "gap_mm": 64.15,
+   "gap_mm": 26.65,
    "wanted_mm": 5.0
   },
   {
    "a": "Rw_HS50",
    "b": "Woofer",
-   "gap_mm": 374.59,
+   "gap_mm": 338.35,
    "wanted_mm": 5.0
   },
   {
    "a": "Rw_HS50",
    "b": "Radiator_left",
-   "gap_mm": 152.94,
+   "gap_mm": 124.03,
    "wanted_mm": 5.0
   },
   {
    "a": "Rw_HS50",
    "b": "Radiator_right",
-   "gap_mm": 152.94,
+   "gap_mm": 124.03,
    "wanted_mm": 5.0
   },
   {
    "a": "Rw_HS50",
    "b": "CutBlock_0",
-   "gap_mm": 571.71,
+   "gap_mm": 534.28,
    "wanted_mm": 5.0
   },
   {
    "a": "Rw_HS50",
    "b": "CutBlock_1",
-   "gap_mm": 571.71,
+   "gap_mm": 534.28,
    "wanted_mm": 5.0
   },
   {
@@ -1491,169 +1491,169 @@
   {
    "a": "HeatsinkPlate",
    "b": "Board_X",
-   "gap_mm": 23.06,
+   "gap_mm": 62.38,
    "wanted_mm": 7.5
   },
   {
    "a": "HeatsinkPlate",
    "b": "Part_X_L1",
-   "gap_mm": 195.5,
+   "gap_mm": 184.15,
    "wanted_mm": 7.5
   },
   {
    "a": "HeatsinkPlate",
    "b": "Part_X_L2",
-   "gap_mm": 63.5,
+   "gap_mm": 60.32,
    "wanted_mm": 7.5
   },
   {
    "a": "HeatsinkPlate",
    "b": "Part_X_L3",
-   "gap_mm": 149.0,
+   "gap_mm": 141.01,
    "wanted_mm": 7.5
   },
   {
    "a": "HeatsinkPlate",
    "b": "Part_X_L4",
-   "gap_mm": 218.0,
+   "gap_mm": 207.44,
    "wanted_mm": 7.5
   },
   {
    "a": "HeatsinkPlate",
    "b": "Part_X_C5",
-   "gap_mm": 218.0,
+   "gap_mm": 209.02,
    "wanted_mm": 7.5
   },
   {
    "a": "HeatsinkPlate",
    "b": "Part_X_Rm",
-   "gap_mm": 196.0,
+   "gap_mm": 188.71,
    "wanted_mm": 7.5
   },
   {
    "a": "HeatsinkPlate",
    "b": "Part_X_Rt",
-   "gap_mm": 176.0,
+   "gap_mm": 169.27,
    "wanted_mm": 7.5
   },
   {
    "a": "HeatsinkPlate",
    "b": "Part_X_C1",
-   "gap_mm": 150.0,
+   "gap_mm": 144.66,
    "wanted_mm": 7.5
   },
   {
    "a": "HeatsinkPlate",
    "b": "Part_X_C3",
-   "gap_mm": 150.5,
+   "gap_mm": 145.44,
    "wanted_mm": 7.5
   },
   {
    "a": "HeatsinkPlate",
    "b": "Part_X_C4",
-   "gap_mm": 184.0,
+   "gap_mm": 178.41,
    "wanted_mm": 7.5
   },
   {
    "a": "HeatsinkPlate",
    "b": "Part_X_C2",
-   "gap_mm": 116.5,
+   "gap_mm": 115.16,
    "wanted_mm": 7.5
   },
   {
    "a": "Rw_HS50",
    "b": "Board_X",
-   "gap_mm": 39.9,
+   "gap_mm": 76.55,
    "wanted_mm": 7.5
   },
   {
    "a": "Rw_HS50",
    "b": "Part_X_L1",
-   "gap_mm": 183.26,
+   "gap_mm": 174.11,
    "wanted_mm": 7.5
   },
   {
    "a": "Rw_HS50",
    "b": "Part_X_L2",
-   "gap_mm": 53.23,
+   "gap_mm": 62.13,
    "wanted_mm": 7.5
   },
   {
    "a": "Rw_HS50",
    "b": "Part_X_L3",
-   "gap_mm": 136.32,
+   "gap_mm": 133.2,
    "wanted_mm": 7.5
   },
   {
    "a": "Rw_HS50",
    "b": "Part_X_L4",
-   "gap_mm": 203.28,
+   "gap_mm": 195.32,
    "wanted_mm": 7.5
   },
   {
    "a": "Rw_HS50",
    "b": "Part_X_C5",
-   "gap_mm": 203.62,
+   "gap_mm": 197.77,
    "wanted_mm": 7.5
   },
   {
    "a": "Rw_HS50",
    "b": "Part_X_Rm",
-   "gap_mm": 182.25,
+   "gap_mm": 178.56,
    "wanted_mm": 7.5
   },
   {
    "a": "Rw_HS50",
    "b": "Part_X_Rt",
-   "gap_mm": 162.38,
+   "gap_mm": 159.74,
    "wanted_mm": 7.5
   },
   {
    "a": "Rw_HS50",
    "b": "Part_X_C1",
-   "gap_mm": 136.83,
+   "gap_mm": 136.41,
    "wanted_mm": 7.5
   },
   {
    "a": "Rw_HS50",
    "b": "Part_X_C3",
-   "gap_mm": 137.48,
+   "gap_mm": 137.29,
    "wanted_mm": 7.5
   },
   {
    "a": "Rw_HS50",
    "b": "Part_X_C4",
-   "gap_mm": 171.04,
+   "gap_mm": 169.19,
    "wanted_mm": 7.5
   },
   {
    "a": "Rw_HS50",
    "b": "Part_X_C2",
-   "gap_mm": 104.98,
+   "gap_mm": 109.93,
    "wanted_mm": 7.5
   },
   {
    "a": "HeatsinkPlate",
    "b": "CornerBlock_0",
-   "gap_mm": 7.0,
+   "gap_mm": 82.0,
    "wanted_mm": 5.0
   },
   {
    "a": "HeatsinkPlate",
    "b": "CornerBlock_1",
-   "gap_mm": 246.1,
+   "gap_mm": 247.95,
    "wanted_mm": 5.0
   },
   {
    "a": "HeatsinkPlate",
    "b": "CornerBlock_2",
-   "gap_mm": 7.0,
+   "gap_mm": 82.0,
    "wanted_mm": 5.0
   },
   {
    "a": "HeatsinkPlate",
    "b": "CornerBlock_3",
-   "gap_mm": 246.1,
+   "gap_mm": 247.95,
    "wanted_mm": 5.0
   },
   {
@@ -1923,13 +1923,13 @@
   {
    "a": "CH_CableGuide_inner",
    "b": "HeatsinkPlate",
-   "gap_mm": 591.89,
+   "gap_mm": 587.36,
    "wanted_mm": 3.0
   },
   {
    "a": "CH_CableGuide_inner",
    "b": "Rw_HS50",
-   "gap_mm": 635.66,
+   "gap_mm": 596.31,
    "wanted_mm": 3.0
   },
   {
@@ -1961,7 +1961,15 @@
   "cut_blocks_ledger": 0.1216,
   "parts_outline_prisms": 0.288,
   "parts_ledger": 0.258,
-  "net_air_ledger": 49.452
+  "net_air_ledger": 49.433
+ },
+ "hatch": {
+  "proud_outside_mm": 0.0,
+  "proud_inside_mm": 0.0,
+  "gap_to_side_mm": 0.5,
+  "gap_to_brace_mm": 12.5,
+  "gap_to_crossover_mm": 6.0,
+  "screws": 10
  },
  "box_panels_nonmanifold": {
   "MDF_top": 0,
@@ -1972,6 +1980,7 @@
   "MDF_side_right": 0,
   "Brace_upper": 0,
   "Brace_lower": 0,
+  "Hatch_lid": 0,
   "CutBlock_0": 0,
   "CutBlock_1": 0,
   "CornerBlock_0": 0,
@@ -2004,6 +2013,18 @@
   "Guard_radiator_left",
   "Guard_radiator_right",
   "Guard_woofer",
+  "Hatch_foam",
+  "Hatch_lid",
+  "Hatch_screw_0",
+  "Hatch_screw_1",
+  "Hatch_screw_2",
+  "Hatch_screw_3",
+  "Hatch_screw_4",
+  "Hatch_screw_5",
+  "Hatch_screw_6",
+  "Hatch_screw_7",
+  "Hatch_screw_8",
+  "Hatch_screw_9",
   "HeatsinkPlate",
   "MDF_back",
   "MDF_baffle",
@@ -2035,7 +2056,7 @@
  "note": "build_box.py: the whole speaker in the head's frame (mm). Clearances: 0 = touching or overlapping. Volumes: the braces and the board measured on their meshes against box_layout's ledger; the board parts as outline prisms (a coil's round body counts as its full prism, so more than the ledger's own sizes).",
  "problems": [],
  "view_stl": {
-  "triangles_before": 555444,
+  "triangles_before": 563914,
   "triangles": 147000,
   "bytes": 7350084,
   "note": "assembly.stl for GitHub's 3D viewer (.stl only, up to 10 MB): the outside, decimated"

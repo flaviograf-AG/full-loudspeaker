@@ -1,5 +1,5 @@
 """The printed crossover board (board_layout.py; one board since 2026-12-26, spec 5.2): every stocked part placed once,
-nothing over anything, coils apart or at right angles and clear of Rw's plate, feet reachable, the board where
+nothing over anything, coils apart or at right angles and clear of Rw's heat sink, feet reachable, the board where
 box_layout.py puts it, face up on the floor of the bottom compartment."""
 import copy
 import math
@@ -39,7 +39,7 @@ def test_text_inside_each_outline(lay):
 
 def test_coils_by_hand(lay):
     """the four coils placed by hand on the one board (spec 5.2: their spacing and axes matter), with no problem (the
-    outline, Rw's plate, COIL_FAR / COIL_GAP); the iron coil L1 next to a foot, its centre within 50 of it"""
+    outline, Rw's heat sink, COIL_FAR / COIL_GAP); the iron coil L1 next to a foot, its centre within 50 of it"""
     coils = {p['id']: p for p in lay['X']['parts'] if p['family'].endswith('coil')}
     assert sorted(coils) == ['L1', 'L2', 'L3', 'L4']
     assert all(BL.PLACE[c][0] == 'X' and BL.PLACE[c][1] in ('n', 'u', 'v') for c in coils)
@@ -48,14 +48,14 @@ def test_coils_by_hand(lay):
 
 
 def test_coil_near_the_plate_is_caught(lay):
-    """Review Focus 4: the plate stands on the baffle, the coils lie on the board. L4 lying front to back at the board's
-    front edge (its front 15 in from the edge, the plate's inner face 23 in front of the edge) is 38 mm from the plate in
-    3D, and problems() says so; 13 mm further back (51 from it) it is not named"""
+    """Review Focus 4: the heat sink stands on the baffle, the coils lie on the board. L4 lying front to back at the board's
+    front edge (its front 15 in from the edge, the heat sink's base 11 in front of the edge) is 36 mm from it in
+    3D, and problems() says so; 18 mm further back (51 from it) it is not named"""
     it = next(i for i in BL.items() if i['id'] == 'L4')
-    for v, caught in ((20.0, True), (33.0, False)):
+    for v, caught in ((20.0, True), (38.0, False)):
         d = dict(lay['X'], parts=[p if p['id'] != 'L4' else BL.make_part(it, ('X', 'v', (105.0, v))) for p in lay['X']['parts']])
-        probs = [p for p in BL.problems({'X': d}) if 'heat sink plate' in p]
-        assert probs == (['L4: 38 mm from the heat sink plate (50 wanted)'] if caught else []), (v, probs)
+        probs = [p for p in BL.problems({'X': d}) if 'heat sink' in p]
+        assert probs == (['L4: 36 mm from the heat sink (50 wanted)'] if caught else []), (v, probs)
 
 
 def test_board_where_the_box_has_it(lay):
@@ -78,7 +78,7 @@ def test_board_where_the_box_has_it(lay):
 
 def test_wire_holes_where_the_wires_come(lay):
     """spec 5.2: the input at the back edge facing the posts, the driver outputs at the back edge in the middle, where
-    their wires come down (x 0); the RW pair at the front edge, under Rw's plate. Each pair's holes side by side"""
+    their wires come down (x 0); the RW pair at the front edge, under Rw's heat sink. Each pair's holes side by side"""
     d = lay['X']
     mid = d['w'] / 2
     back = {w['label']: w for w in d['wires'] if w['label'] != 'RW'}
@@ -603,11 +603,8 @@ def test_guide_quotes_the_woofer_loop():
                "with about %d mm (red) and %d mm (black) to spare: the woofer's service loop" % (
                    round(loops['WOOF+']['spare_mm'], -1), round(loops['WOOF-']['spare_mm'], -1)),
                'hold it with one tie through that mount, clear of the cone and the basket',
-               # owner 2026-12-26: each mount on an M4 insert in bare MDF; fix round 1: the inserts set at step 5, before the
-               # board goes in (no chips on the wired board), the mounts screwed on here
-               'Each mount is screwed into the M4 x 10 insert set for it at step 5, in bare MDF, with its M4 pan-head screw',
-               'nothing is drilled now',
-               'in the squares cut out of the felt for it (section 7)']
+               # 2026-12-27: with the sides glued no drill reaches them, so the mounts go on before the glue-up
+               'The mounts were screwed on before the glue-up (section 7)']
     # the controller's wording point of 2026-12-26: the black's loop laid flat along the top's underside, toward the back
     # wall. Under its last tie, on its line (x_line right of the middle), the basket's widest part (Ø203, WOOFER_BASKET_R) tops
     # out 22 mm lower (calibrated 22.36; 25.02 with the ceramic woofer's Ø198); its spare (123 mm)
@@ -622,9 +619,9 @@ def test_guide_quotes_the_woofer_loop():
                     round(gap), 2 * B.WOOFER_BASKET_R),
                 'about %d mm folded in two, would drop about %d mm, onto the basket' % (
                     round(loops['WOOF-']['spare_mm'], -1), round(hang, -1))]
-    want7 = ["each screwed into an M4 insert set in bare MDF: on 10 mm of felt a mount would not sit firm",
-             "cut a square the size of a mount's base out of the felt there",
-             "under the top on the black wire's line, %g right of the middle seen from the front, from the back forward every "
+    want7 = ["on 10 mm of felt a mount would not sit firm, so cut a square the size of its base out of the felt there",
+             "set their inserts and screw the mounts on now",
+             "under the top, on the black wire's line, %g right of the middle seen from the front, from the back forward every "
              "100 to 150 to the last one, %d behind the baffle" % (x_line, behind)]
     missing = [w for w in want101 if w not in s101] + [w for w in want7 if w not in s7]
     missing += [w for w in ['The woofer comes out on its wires', 'tuck each loop back under its tie'] if w not in s106]

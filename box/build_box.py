@@ -145,7 +145,7 @@ def join(objs, name):
 CUT_SIDES = dict(top=(-1, 1), baffle=(-1, 1), side_left=(-1,), side_right=(1,))   # the panels each upper front corner cut goes through
 # Holes the model leaves out: the pilots (under Ø4.5) and the crossover's inserts, which sit under the board's feet and the plate's
 # spacers (box_layout.holes(): Ø2 and Ø3 pilots until the owner's inserts of 2026-12-26, so the model is as it was)
-NOT_CUT = ('board foot', 'heat sink plate')
+NOT_CUT = ('board foot', 'heat sink')
 
 
 def corner_cutter(side, name='cornercut'):
@@ -185,6 +185,8 @@ def panels():
             centre['xyz'.index(axis)] = 0.0
             cutters.append(cylinder('cut', centre, axis, h.d / 2, a0, a1, 64 if h.d > 50 else 24))
         cutters += [corner_cutter(s) for s in CUT_SIDES.get(p.name, ())]
+        if p.name == 'side_right':                                    # the hatch: the lid's recess, then the opening through its floor
+            cutters += [hatch_prism('cut', 'recess', -B.HATCH['recess_depth'], 1.0), hatch_prism('cut', 'opening', -B.T - 1.0, 1.0)]
         for c in cutters:                                             # one at a time: joined, the woofer's recess and its cut-out
             bh.boolean(ob, c, 'DIFFERENCE')                           # overlap, and the solver added them to the baffle (2026-12-27)
         cut, least = p.dx * p.dy * p.dz - bh.volume(ob), least_cut(p)
@@ -192,6 +194,55 @@ def panels():
             raise RuntimeError('MDF_%s: the holes took %.0f mm3, its largest alone takes %.0f' % (p.name, cut, least))
         out[p.name] = link(ob, COL['mdf'], 'box')
     return out
+
+
+def on_right_side():
+    """(u, v, w) on the right side (u from its front edge, v from its bottom edge, w out of its outer face) -> the head's frame"""
+    x, y, z = B.hatch_xyz(0.0, 0.0)
+    return Matrix(((0, 0, 1, x), (1, 0, 0, y), (0, 1, 0, z), (0, 0, 0, 1)))
+
+
+def hatch_prism(name, what, w0, w1):
+    u0, u1, v0, v1 = B.hatch_rect(what)
+    return prism_z(name, [rounded_rect(u0, v0, u1, v1, B.hatch_corner_r(what))], w0, w1, on_right_side())
+
+
+def hatch():
+    """the lid as screwed on: the stepped plate, its foam on the ledge, its ten screws, flush (box_layout HATCH)"""
+    lid = hatch_prism('Hatch_lid', 'middle', -B.T, 0.0)
+    bh.boolean(lid, hatch_prism('lip', 'lip', -B.hatch_lip_t(), 0.0), 'UNION')
+    u0, u1, v0, v1 = B.hatch_rect('screws')
+    f = B.HATCH['foam'][1] / 2
+    ring = lambda k, r: rounded_rect(u0 - k, v0 - k, u1 + k, v1 + k, r)
+    foam = prism_z('Hatch_foam', [ring(f, 6.0), list(reversed(ring(-f, 1.0)))], -B.HATCH['recess_depth'], -B.hatch_lip_t(), on_right_side())
+    s, out = B.HATCH_SCREW, []
+    for i, q in enumerate(B.hatch_screws()):
+        x, y, z = B.hatch_xyz(*q)
+        bh.boolean(lid, cylinder('cut', (0, y, z), 'x', s['clearance'] / 2, x - B.T, x + 1, 24), 'DIFFERENCE')
+        bh.boolean(lid, cylinder('cut', (0, y, z), 'x', s['head_d'] / 2 + 0.1, x - s['head_h'], x + 1, 32), 'DIFFERENCE')
+        o = cylinder('Hatch_screw_%d' % i, (0, y, z), 'x', s['head_d'] / 2, x - s['head_h'], x - 0.1, 32)
+        bh.boolean(o, cylinder('shank', (0, y, z), 'x', 2.0, x - s['l'], x - 1.0, 24), 'UNION')
+        out.append(link(o, COL['black'], 'hatch'))
+    link(lid, COL['mdf'], 'box')
+    return [lid, link(foam, (0.25, 0.25, 0.25, 1), 'hatch')] + out
+
+
+def hatch_checks(objs):
+    """the lid measured on its mesh: flush with the side's two faces, clear of the recess's and the opening's edges, and of the board"""
+    by = {o.name: o for o in objs}
+    bb = bh.bbox(by['Hatch_lid'])
+    x = B.hatch_xyz(0, 0)[0]
+    r = dict(proud_outside_mm=round(bb[1] - x, 3), proud_inside_mm=round((x - B.T) - bb[0], 3), gap_to_side_mm=gap(by['Hatch_lid'], by['MDF_side_right']),
+             gap_to_brace_mm=gap(by['Hatch_lid'], by['Brace_lower']),
+             gap_to_crossover_mm=min(gap(by['Hatch_lid'], o) for o in objs if o['group'] == 'crossover'),
+             screws=sum(o.name.startswith('Hatch_screw_') for o in objs))
+    REPORT['hatch'] = r
+    bad = []
+    if abs(r['proud_outside_mm']) > 0.01 or abs(r['proud_inside_mm']) > 0.01:
+        bad.append('the hatch lid is not flush: %s' % r)
+    if r['gap_to_side_mm'] < 0.9 * B.HATCH['lip_gap'] or r['gap_to_crossover_mm'] < 5.0 or r['gap_to_brace_mm'] < 5.0:
+        bad.append('the hatch lid is too near something: %s' % r)
+    return bad
 
 
 def cut_blocks():
@@ -416,13 +467,15 @@ def boards():
 
 
 def hot_resistor():
-    """Rw's aluminium plate on the baffle's inner face (box_layout.heat_sink_box()), on four Ø7 spacers along y at its 'heat sink'
-    holes, and Rw on the plate's inner face, its length across (rw_box())"""
+    """Rw's finned heat sink on the baffle's inner face (box_layout.heat_sink_box()): its base away from the baffle, its upright fins
+    to it; and Rw on the base, its length across (rw_box())"""
     lo, hi = B.heat_sink_box()
-    plate = block('HeatsinkPlate', lo, hi)
-    spacers = [cylinder('spacer', (h.x, 0.0, h.z), 'y', 3.5, h.y, lo[1], 16) for h in B.holes() if 'heat sink' in h.what]
+    k = B.HEATSINK
+    plate = block('HeatsinkPlate', (lo[0], hi[1] - k['base'], lo[2]), hi)
+    pitch = (k['w'] - k['fin_t']) / (k['fins'] - 1)
+    fins = [block('fin', (lo[0] + i * pitch, lo[1], lo[2]), (lo[0] + i * pitch + k['fin_t'], hi[1] - k['base'] + 0.5, hi[2])) for i in range(k['fins'])]
     r = block('Rw_HS50', *B.rw_box())
-    return [link(join([plate] + spacers, 'HeatsinkPlate'), COL['alu'], 'crossover'), link(r, COL['res'], 'crossover')]
+    return [link(join([plate] + fins, 'HeatsinkPlate'), COL['alu'], 'crossover'), link(r, COL['res'], 'crossover')]
 
 
 def posts():
@@ -705,6 +758,16 @@ def render(objs):
     shoot('crossover_in_place', (-1.0, -0.1, 0.95), 400.0, at=((bb['x0'] + bb['x1']) / 2, B.Y0 + B.D / 2, bb['z_face'] + 20.0), size=(1500, 1100),
           hide={'MDF_side_left', 'Radiator_left', 'R_diaphragm_left', 'Guard_radiator_left', 'Brace_lower', 'Brace_upper', 'MDF_top', 'Woofer', 'W_cone',
                 'Radiator_right', 'R_diaphragm_right', 'CH_Head', 'CH_Tail', 'CH_Ring', 'CH_Guard', 'CH_CableGuide', 'CH_CableGuide_inner', 'Coax', 'Coax_cone'})
+    # the hatch open: the lid and its screws drawn out of the right side, the crossover behind it
+    out_ = stands.to_3x3() @ Vector((1.0, 0.0, 0.0))
+    moved = [(o, d) for o in sc.objects if o.name.startswith('Hatch_') for d in [
+        0.0 if o.name == 'Hatch_foam' else 150.0 if o.name == 'Hatch_lid' else 215.0]]
+    for o, d in moved:
+        o.matrix_world = Matrix.Translation(out_ * d) @ o.matrix_world
+    shoot('hatch_open', (1.0, -0.62, 0.42), 560.0, at=(B.W / 2 + 60.0, B.Y0 + B.D / 2, B.ZB + 150.0), size=(1500, 1100),
+          hide={'Guard_radiator_right'})
+    for o, d in moved:
+        o.matrix_world = Matrix.Translation(out_ * -d) @ o.matrix_world
 
 
 def main():
@@ -712,6 +775,7 @@ def main():
     pan = panels()
     objs += list(pan.values())
     objs += braces()
+    objs += hatch()
     objs += cut_blocks()
     objs += feet()
     objs += woofer()
@@ -722,7 +786,7 @@ def main():
     objs += boards()
     objs += hot_resistor()
     objs += posts()
-    bad = checks(objs) + volumes(objs)
+    bad = checks(objs) + volumes(objs) + hatch_checks(objs)
     nm = {o.name: bh.nonmanifold(o) for o in objs if o['group'] in ('box',)}
     REPORT['box_panels_nonmanifold'] = nm
     if any(nm.values()):

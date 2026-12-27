@@ -1,6 +1,6 @@
 """board_layout.py - the printed crossover board: where each stocked part sits, its outline and its value recessed into
 the board, the cable-tie slots, the wire holes, the feet; and the checks (parts apart, coils apart or at right angles
-and clear of Rw's plate, feet reachable, the board where box_layout.py puts it). Pure Python: build_board.py (Blender)
+and clear of Rw's heat sink, feet reachable, the board where box_layout.py puts it). Pure Python: build_board.py (Blender)
 makes the solid from box/board_layout.json, which this writes, with box/drawings/B09_boards.png.
 
 Owner (2026-12-23): "design a 3d printed crossover board with embossed component spec and shape indication and with feet
@@ -9,10 +9,10 @@ but embossed under the surface". The parts: analysis/parts_bom.json (stocked val
 
 One board since 2026-12-26 (docs/superpowers/specs/2026-12-26-crossover-on-the-floor-design.md, 5.2; until then two, the
 woofer's W and the coax's C, on the back panel above the upper brace): board X, face up on the floor of the bottom
-compartment, solder side down, on six feet (four on the corner blocks, two on the floor), put in through the right side
-while it is off. Coils (spec 5.2: placed by hand, turned before anything else; the outline, Rw's plate and the coupling
+compartment, solder side down, on six feet (four on the corner blocks, two on the floor), put in through the hatch in
+the right side. Coils (spec 5.2: placed by hand, turned before anything else; the outline, Rw's heat sink and the coupling
 rule are hard limits): any two closer than 100 mm (centres) have their axes at right angles and 15 mm between their
-bodies (Gravesen, coils.htm: no change at 10 cm; stacked coils +15 % / -10 %); 50 mm from the aluminium plate that Rw,
+bodies (Gravesen, coils.htm: no change at 10 cm; stacked coils +15 % / -10 %); 50 mm from the aluminium heat sink that Rw,
 the 50 W resistor, sits on (same source: a cored coil beside aluminium lost 14.5 %), in 3D: the plate stands on the
 baffle in front of the board's front edge. The iron coils next to feet; the input and the drivers' holes at the back
 edge (the posts, and the wires that come down at x 0), Rw's pair at the front edge.
@@ -71,7 +71,7 @@ EDGE = 3.0                    # parts this far inside the board's edge
 # of everything placed.
 # The coils (2026-12-26, spec 5.2; Lz gone 2026-12-27 with the compensation network): the woofer's iron one, L1, flat at
 # the back left, 48 from the foot there; the coax's air ones down the right, L2 flat at the front
-# (66 from Rw's plate, the nearest coil to it), L3 across, L4 front to back: the two pairs closer than COIL_FAR (L2-L3
+# (66 from Rw's heat sink, the nearest coil to it), L3 across, L4 front to back: the two pairs closer than COIL_FAR (L2-L3
 # 75, L3-L4 60) have their axes at right angles and 36 and 38 mm between their bodies. The tallest, L1, 46.
 PLACE = {
     'L1':  ('X', 'n', (36.0, 200.0)),
@@ -421,14 +421,14 @@ def problems(L=None) -> list:
         top = max(p['height'] for p in d['parts'])
         if top > B.BOARD['parts_h']:
             out.append('board %s: a part %.0f mm tall (%.0f allowed)' % (b, top, B.BOARD['parts_h']))
-    # coils: apart, or at right angles with a gap; away from the aluminium plate (on the baffle, in front of the board)
+    # coils: apart, or at right angles with a gap; away from the heat sink (on the baffle, in front of the board)
     coils = [(b, p) for b, d in L.items() for p in d['parts'] if p['family'].endswith('coil')]
     hs = B.heat_sink_box()
     for i in range(len(coils)):
         bi, pi = coils[i]
         ci = coil_box(bi, pi)
         if box_gap(ci, hs) < ALU_GAP:
-            out.append('%s: %.0f mm from the heat sink plate (%g wanted)' % (pi['id'], box_gap(ci, hs), ALU_GAP))
+            out.append('%s: %.0f mm from the heat sink (%g wanted)' % (pi['id'], box_gap(ci, hs), ALU_GAP))
         for j in range(i + 1, len(coils)):
             bj, pj = coils[j]
             cj = coil_box(bj, pj)
@@ -949,7 +949,7 @@ def axis_labels(d) -> list:
 
 
 def draw(L, path):
-    """B09: the board seen from above (its face, with the markings), the front at the bottom of the sheet; Rw's plate in
+    """B09: the board seen from above (its face, with the markings), the front at the bottom of the sheet; Rw's heat sink in
     front of it and the line a coil's body stays behind"""
     import matplotlib
     matplotlib.use('Agg')
@@ -957,17 +957,17 @@ def draw(L, path):
     from matplotlib.patches import Polygon as MPoly, Rectangle, Circle
     b, d, bb = 'X', L['X'], B.board_box()
     (px0, _, _), (px1, py1, _) = B.heat_sink_box()
-    gap, u0, u1 = bb['y0'] - py1, px0 - bb['x0'], px1 - bb['x0']   # the board's front edge to Rw's plate; the plate across
+    gap, u0, u1 = bb['y0'] - py1, px0 - bb['x0'], px1 - bb['x0']   # the board's front edge to Rw's heat sink; the heat sink across
     fig, ax = plt.subplots(1, 1, figsize=(11.7, 14.2))
     ax.set_aspect('equal')
     ax.set_xlim(-12, d['w'] + 12)
     ax.set_ylim(-gap - 16, d['h'] + 14)
     ax.axis('off')
     ax.add_patch(Rectangle((u0, -gap - B.HEATSINK['t']), u1 - u0, B.HEATSINK['t'], facecolor='#9aa7b4', edgecolor='none'))
-    ax.text((u0 + u1) / 2, -gap - B.HEATSINK['t'] - 2.0, 'FRONT: Rw\'s plate on the baffle, %g mm in front of the board'
+    ax.text((u0 + u1) / 2, -gap - B.HEATSINK['t'] - 2.0, 'FRONT: Rw\'s heat sink on the baffle, above the board and %g mm in front of it'
             % round(gap, 1), ha='center', va='top', fontsize=8)
     ax.plot([u0, u1], [ALU_GAP - gap] * 2, color='#8a5a00', lw=0.8, ls=':', zorder=4)
-    ax.text(u1 + 1.0, ALU_GAP - gap, 'coils behind:\n%g from the plate' % ALU_GAP, ha='left', va='center', fontsize=6.5,
+    ax.text(u1 + 1.0, ALU_GAP - gap, 'coils behind:\n%g from the heat sink' % ALU_GAP, ha='left', va='center', fontsize=6.5,
             color='#8a5a00', zorder=4)
     ax.text(d['w'] / 2, d['h'] + 3.0, 'BACK: the binding posts; the drivers\' wires come down here', ha='center',
             va='bottom', fontsize=8)

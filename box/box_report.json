@@ -15,8 +15,8 @@
   "bottom_face_z": -391.3986886806843
  },
  "gross_air_l": 52.122,
- "net_air_l": 49.452,
- "height_for_50l_mm": 781.7,
+ "net_air_l": 49.433,
+ "height_for_50l_mm": 782.0,
  "ledger": [
   {
    "item": "two cross braces",
@@ -44,9 +44,9 @@
    "basis": "analysis/parts_bom.json (each stocked part's own size; the 50 W resistor below)"
   },
   {
-   "item": "hot resistor on its plate",
-   "litres": 0.087,
-   "basis": "plate 140 x 135 x 3 + resistor"
+   "item": "hot resistor on its heat sink",
+   "litres": 0.105,
+   "basis": "heat sink 150 x 60 x 25 + resistor"
   },
   {
    "item": "inner cable guide",
@@ -62,6 +62,11 @@
    "item": "corner cuts and backing blocks",
    "litres": 0.122,
    "basis": "two 19 mm MDF squares 40 x 40 in each upper front corner, and the inside the cuts take beyond them"
+  },
+  {
+   "item": "hatch in the right side",
+   "litres": 0.0,
+   "basis": "its lid is flush inside; the gap round it gives 0.01 L, counted as nothing"
   },
   {
    "item": "wires, binding posts' studs, screws",
@@ -265,21 +270,24 @@
   ]
  },
  "heatsink": {
-  "w": 140.0,
-  "h": 135.0,
-  "t": 3.0,
-  "standoff": 10.0,
+  "w": 150.0,
+  "h": 60.0,
+  "t": 25.0,
+  "base": 4.0,
+  "fins": 24,
+  "fin_t": 1.3,
+  "standoff": 0.0,
   "wall": "baffle",
-  "z0_above_floor": 45.0,
+  "z0_above_floor": 120.0,
   "box": [
    [
-    -70.0,
-    -84.52,
-    -327.4
+    -75.0,
+    -94.52,
+    -252.4
    ],
    [
-    70.0,
-    -81.52,
+    75.0,
+    -69.52,
     -192.4
    ]
   ],
@@ -291,17 +299,17 @@
   "rw_box": [
    [
     -36.25,
-    -81.52,
-    -274.75
+    -69.52,
+    -237.25
    ],
    [
     36.25,
-    -66.72,
-    -245.05
+    -54.72,
+    -207.55
    ]
   ],
-  "rz_top_from_baffle": 27.8,
-  "board_past_rz_mm": 8.2
+  "rz_top_from_baffle": 39.8,
+  "board_past_rz_mm": -3.8
  },
  "feet": {
   "model": "printed pedestal, PETG",
@@ -404,11 +412,7 @@
   "pocket_wall_mm": 1.514,
   "bottom_screw_keep_mm": {
    "side": 74.0,
-   "end": 71.48
-  },
-  "bottom_row_head_mm": {
-   "side": 8.0,
-   "end": 8.96
+   "end": 71.0
   },
   "bottom_screws_clear_mm": 5.0,
   "bolt_head_inside_mm": 1.045,
@@ -439,8 +443,7 @@
   "past": 2.0,
   "depth": {
    "M3": 10.0,
-   "M4": 12.0,
-   "right_side": 13.0
+   "M4": 12.0
   },
   "count": {
    "M3": {
@@ -448,10 +451,10 @@
     "total": 6
    },
    "M4": {
-    "right_side": 22,
+    "hatch": 10,
     "plate": 4,
     "tie_mounts": 12,
-    "total": 38
+    "total": 26
    }
   },
   "board_screw": {
@@ -465,10 +468,10 @@
    "reach_mm": 6.9
   },
   "plate_screw": {
-   "size": "M4 x 20 pan head (ISO 7045, PH2)",
-   "l": 20.0,
+   "size": "M4 x 35 pan head (ISO 7045, PH2)",
+   "l": 35.0,
    "drive": "PH2",
-   "reach_mm": 7.0
+   "reach_mm": 10.0
   },
   "tie_screw": {
    "size": "M4 pan head (ISO 7045, PH2)",
@@ -477,90 +480,15 @@
     10.0
    ]
   },
-  "side_screw": {
-   "size": "M4 x 30 countersunk socket screw (ISO 10642)",
-   "l": 30.0,
+  "hatch_screw": {
+   "size": "M4 x 16 countersunk socket screw (ISO 10642)",
+   "l": 16.0,
    "head_d": 8.96,
-   "key": 2.5
+   "head_h": 2.48,
+   "key": 2.5,
+   "clearance": 4.5,
+   "reach_mm": 8.0
   },
-  "right_side": [
-   {
-    "part": "side_right",
-    "edge": "top edge",
-    "through": "top",
-    "positions": [
-     88.5,
-     183.8,
-     279.0
-    ],
-    "tip": 11.0,
-    "reach": 10.0
-   },
-   {
-    "part": "side_right",
-    "edge": "bottom edge",
-    "through": "bottom",
-    "positions": [
-     49.5,
-     158.0,
-     266.5
-    ],
-    "tip": 11.0,
-    "reach": 10.0
-   },
-   {
-    "part": "side_right",
-    "edge": "front edge",
-    "through": "baffle",
-    "positions": [
-     40.0,
-     162.6,
-     285.2,
-     407.8,
-     530.4,
-     653.0
-    ],
-    "tip": 8.0,
-    "reach": 8.0
-   },
-   {
-    "part": "side_right",
-    "edge": "back edge",
-    "through": "back",
-    "positions": [
-     40.0,
-     171.2,
-     302.4,
-     433.6,
-     564.8,
-     696.0
-    ],
-    "tip": 11.0,
-    "reach": 10.0
-   },
-   {
-    "part": "brace_upper",
-    "edge": "right end",
-    "through": "side_right",
-    "positions": [
-     40.0,
-     279.0
-    ],
-    "tip": 11.0,
-    "reach": 10.0
-   },
-   {
-    "part": "brace_lower",
-    "edge": "right end",
-    "through": "side_right",
-    "positions": [
-     40.0,
-     279.0
-    ],
-    "tip": 11.0,
-    "reach": 10.0
-   }
-  ],
   "nut_h": {
    "M3": 2.4,
    "M4": 3.2
@@ -569,8 +497,100 @@
   "note": "hole_d a start (Accu-Components' chart for comparable inserts), settled by a test insert in an off-cut"
  },
  "screws": {
-  "chipboard": 33,
-  "right_side": 22
+  "long": 48,
+  "short": 7
+ },
+ "hatch": {
+  "recess": [
+   16.0,
+   306.0,
+   8.0,
+   192.0
+  ],
+  "recess_depth": 8.0,
+  "ledge": 16.0,
+  "foam": [
+   3.0,
+   10.0
+  ],
+  "foam_squeezed": 1.5,
+  "lip_gap": 0.5,
+  "middle_gap": 1.0,
+  "corner_r": 8.0,
+  "screws": [
+   3,
+   2
+  ],
+  "opening": [
+   32.0,
+   290.0,
+   24.0,
+   176.0
+  ],
+  "lip": [
+   16.5,
+   305.5,
+   8.5,
+   191.5
+  ],
+  "middle": [
+   33.0,
+   289.0,
+   25.0,
+   175.0
+  ],
+  "lip_t": 6.5,
+  "ledge_t": 11.0,
+  "screws_uv": [
+   [
+    24.0,
+    16.0
+   ],
+   [
+    115.33,
+    16.0
+   ],
+   [
+    206.67,
+    16.0
+   ],
+   [
+    298.0,
+    16.0
+   ],
+   [
+    24.0,
+    184.0
+   ],
+   [
+    115.33,
+    184.0
+   ],
+   [
+    206.67,
+    184.0
+   ],
+   [
+    298.0,
+    184.0
+   ],
+   [
+    24.0,
+    100.0
+   ],
+   [
+    298.0,
+    100.0
+   ]
+  ],
+  "board_path_mm": {
+   "front": 4.0,
+   "back": 4.0,
+   "sill": 4.0,
+   "over_parts": 19.4,
+   "under_brace": 34.9,
+   "hand_over_parts": 47.4
+  }
  },
  "holes": [
   {
@@ -1198,54 +1218,184 @@
    "from_bottom": 100.0
   },
   {
-   "panel": "baffle",
-   "what": "heat sink plate: M4 x 10 insert, set at the refit through the plate (M4 x 20 through a 10 mm spacer)",
+   "panel": "side_right",
+   "what": "hatch lid: M4 x 10 insert, right through the ledge",
    "d": 6.1,
-   "depth": 12.0,
-   "x": -60.0,
-   "y": -94.51946639158179,
-   "z": -317.3986886806843,
-   "face": "inner",
-   "from_left": 70.0,
-   "from_front": 22.0,
-   "from_bottom": 74.0
+   "depth": 0.0,
+   "x": 130.0,
+   "y": -70.51946639158179,
+   "z": -356.3986886806843,
+   "face": "outer",
+   "from_left": 260.0,
+   "from_front": 46.0,
+   "from_bottom": 35.0
+  },
+  {
+   "panel": "side_right",
+   "what": "hatch lid: M4 x 10 insert, right through the ledge",
+   "d": 6.1,
+   "depth": 0.0,
+   "x": 130.0,
+   "y": 20.81386694175154,
+   "z": -356.3986886806843,
+   "face": "outer",
+   "from_left": 260.0,
+   "from_front": 137.33,
+   "from_bottom": 35.0
+  },
+  {
+   "panel": "side_right",
+   "what": "hatch lid: M4 x 10 insert, right through the ledge",
+   "d": 6.1,
+   "depth": 0.0,
+   "x": 130.0,
+   "y": 112.14720027508487,
+   "z": -356.3986886806843,
+   "face": "outer",
+   "from_left": 260.0,
+   "from_front": 228.67,
+   "from_bottom": 35.0
+  },
+  {
+   "panel": "side_right",
+   "what": "hatch lid: M4 x 10 insert, right through the ledge",
+   "d": 6.1,
+   "depth": 0.0,
+   "x": 130.0,
+   "y": 203.48053360841823,
+   "z": -356.3986886806843,
+   "face": "outer",
+   "from_left": 260.0,
+   "from_front": 320.0,
+   "from_bottom": 35.0
+  },
+  {
+   "panel": "side_right",
+   "what": "hatch lid: M4 x 10 insert, right through the ledge",
+   "d": 6.1,
+   "depth": 0.0,
+   "x": 130.0,
+   "y": -70.51946639158179,
+   "z": -188.3986886806843,
+   "face": "outer",
+   "from_left": 260.0,
+   "from_front": 46.0,
+   "from_bottom": 203.0
+  },
+  {
+   "panel": "side_right",
+   "what": "hatch lid: M4 x 10 insert, right through the ledge",
+   "d": 6.1,
+   "depth": 0.0,
+   "x": 130.0,
+   "y": 20.81386694175154,
+   "z": -188.3986886806843,
+   "face": "outer",
+   "from_left": 260.0,
+   "from_front": 137.33,
+   "from_bottom": 203.0
+  },
+  {
+   "panel": "side_right",
+   "what": "hatch lid: M4 x 10 insert, right through the ledge",
+   "d": 6.1,
+   "depth": 0.0,
+   "x": 130.0,
+   "y": 112.14720027508487,
+   "z": -188.3986886806843,
+   "face": "outer",
+   "from_left": 260.0,
+   "from_front": 228.67,
+   "from_bottom": 203.0
+  },
+  {
+   "panel": "side_right",
+   "what": "hatch lid: M4 x 10 insert, right through the ledge",
+   "d": 6.1,
+   "depth": 0.0,
+   "x": 130.0,
+   "y": 203.48053360841823,
+   "z": -188.3986886806843,
+   "face": "outer",
+   "from_left": 260.0,
+   "from_front": 320.0,
+   "from_bottom": 203.0
+  },
+  {
+   "panel": "side_right",
+   "what": "hatch lid: M4 x 10 insert, right through the ledge",
+   "d": 6.1,
+   "depth": 0.0,
+   "x": 130.0,
+   "y": -70.51946639158179,
+   "z": -272.3986886806843,
+   "face": "outer",
+   "from_left": 260.0,
+   "from_front": 46.0,
+   "from_bottom": 119.0
+  },
+  {
+   "panel": "side_right",
+   "what": "hatch lid: M4 x 10 insert, right through the ledge",
+   "d": 6.1,
+   "depth": 0.0,
+   "x": 130.0,
+   "y": 203.48053360841823,
+   "z": -272.3986886806843,
+   "face": "outer",
+   "from_left": 260.0,
+   "from_front": 320.0,
+   "from_bottom": 119.0
   },
   {
    "panel": "baffle",
-   "what": "heat sink plate: M4 x 10 insert, set at the refit through the plate (M4 x 20 through a 10 mm spacer)",
+   "what": "heat sink: M4 x 10 insert (M4 x 35 between two fins)",
    "d": 6.1,
    "depth": 12.0,
-   "x": -60.0,
+   "x": -65.0,
+   "y": -94.51946639158179,
+   "z": -242.3986886806843,
+   "face": "inner",
+   "from_left": 65.0,
+   "from_front": 22.0,
+   "from_bottom": 149.0
+  },
+  {
+   "panel": "baffle",
+   "what": "heat sink: M4 x 10 insert (M4 x 35 between two fins)",
+   "d": 6.1,
+   "depth": 12.0,
+   "x": -65.0,
    "y": -94.51946639158179,
    "z": -202.3986886806843,
    "face": "inner",
-   "from_left": 70.0,
+   "from_left": 65.0,
    "from_front": 22.0,
    "from_bottom": 189.0
   },
   {
    "panel": "baffle",
-   "what": "heat sink plate: M4 x 10 insert, set at the refit through the plate (M4 x 20 through a 10 mm spacer)",
+   "what": "heat sink: M4 x 10 insert (M4 x 35 between two fins)",
    "d": 6.1,
    "depth": 12.0,
-   "x": 60.0,
+   "x": 65.0,
    "y": -94.51946639158179,
-   "z": -317.3986886806843,
+   "z": -242.3986886806843,
    "face": "inner",
-   "from_left": 190.0,
+   "from_left": 195.0,
    "from_front": 22.0,
-   "from_bottom": 74.0
+   "from_bottom": 149.0
   },
   {
    "panel": "baffle",
-   "what": "heat sink plate: M4 x 10 insert, set at the refit through the plate (M4 x 20 through a 10 mm spacer)",
+   "what": "heat sink: M4 x 10 insert (M4 x 35 between two fins)",
    "d": 6.1,
    "depth": 12.0,
-   "x": 60.0,
+   "x": 65.0,
    "y": -94.51946639158179,
    "z": -202.3986886806843,
    "face": "inner",
-   "from_left": 190.0,
+   "from_left": 195.0,
    "from_front": 22.0,
    "from_bottom": 189.0
   },
@@ -1668,6 +1818,14 @@
    "b": 40.0,
    "t": 19.0,
    "notes": "two glued in each upper front inner corner, against the top, the baffle and the side, behind the corner cut"
+  },
+  {
+   "part": "hatch lid",
+   "qty": 1,
+   "a": 289.0,
+   "b": 183.0,
+   "t": 19.0,
+   "notes": "stepped: the lip 6.5 thick all round, the middle 256 x 150 at full thickness; cut after the opening, to fit it (drawing B06l)"
   }
  ],
  "problems": []

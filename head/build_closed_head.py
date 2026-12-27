@@ -198,12 +198,13 @@ DRIVER_KG, DRIVER_CG_BEHIND_SEAT = 1.7, 44.5                   # SICA 5.5 net we
 # the wool scales with the bubble's volume (0.75 cubed) and moves with it; the rear joint's bolts went with the joint (2026-12-22)
 # The seam's hardware (head revision, Task 6 ruling 3), from the parts on the model: six M4 x 20 countersunk screws (ISO 10642, steel
 # 7.85 g/cm3: the head's cone, k 2.48 and dk 8.96, less its 2.5 hex socket, and the shank at the thread's pitch diameter: 1.97 g each,
-# centred 8.2 mm down its axis from the surface at SEAM_SCREW_Y: Y 100.1), six inserts of the seat's type, self-tapping, M4 inside
+# centred 8.2 mm down its axis from the surface: Y 100.1), six inserts of the seat's type, self-tapping, M4 inside
 # and M6 outside (counted as brass, 8.5 g/cm3; INSERT_OD 6 x 8 long, the bore at the pitch diameter, sunk 1.8 mm: 1.25 g each, Y 95.7;
 # in steel, 7.85 g/cm3, 0.1 g less each) and the O-ring (132 x 4, 5.37 cm3, NBR at 1.25 g/cm3: 6.7 g at
 # ORING_Y 86.7; in FKM, 1.85 g/cm3, 9.9 g). 26.0 g at Y 95.4 (in FKM: 29.2 g at Y 94.4). With four screws (until 2026-12-23) it was
 # 19.6 g at Y 94.4; the plan's 0.02 kg at Y 103 put it all at the screws' heads, 8.6 mm behind the parts' centre, so the parts' value
-# is used
+# is used. (Those places are for the screws square to the taper, until 2026-12-27; leaning back they come to Y 95.1. Kept: 0.3 mm on 26 g
+# moves the head's centre by about 0.001 mm)
 EXTRAS = [('dense wool', 0.10 * bubble.S ** 3, bubble_map(-45.0)), ('light fill', 0.15 * bubble.S ** 3, bubble_map(170.0)),
           ('loose wool in the neck', 0.025 * bubble.S ** 3, bubble_map(180.0)), ('seat screws and inserts', 0.03, Y_SEAT + 5.0),
           ('seam screws, inserts, O-ring', 0.0260, 95.4)]
@@ -2812,8 +2813,8 @@ def bubble_shape(head):
 
 # ============================== the seam joint (head revision 2026-12-22, Task 3; design §4) ==============================
 # The tail's spigot carries an O-ring (layout.ORING) in a groove 2 mm behind its front end; the socket's mouth has a lead-in chamfer
-# (HEAD_INSIDE). Six flush M4 countersunk screws (ISO 10642; four until 2026-12-23) go square to the bubble's outside at SEAM_SCREW_Y
-# through the head's wall into threaded inserts on the spigot's inside: the seat's M4/M6 self-tapping inserts in the same Ø5.0 x 14 blind holes
+# (HEAD_INSIDE). Six M4 countersunk screws (ISO 10642; four until 2026-12-23), their heads in round pockets, lean back on their way in
+# (layout.SEAM_LEAN_DEG, SEAM_BORE_Y; since 2026-12-27, so that they draw the tail into the socket) through the head's wall into threaded inserts on the spigot's inside: the seat's M4/M6 self-tapping inserts in the same Ø5.0 x 14 blind holes
 # (INSERT_OD, HOLE_R, HOLE_DEPTH). Each insert sits in a boss, a prism in its screw's meridian plane standing on the tail's print bed
 # (the spigot's front end, SOCKET_Y0): its inner face runs along the axis, its top face along the insert, its sides square to the
 # plane, so none of its faces overhangs (the tail prints tip up). It keeps SEAM_WALL of plastic round the insert and past the hole.
@@ -2821,6 +2822,8 @@ def bubble_shape(head):
 # (dk 8.96, 90 degrees) and ISO 273's medium clearance hole (4.5); the seat's inserts and their holes reused.
 SEAM_HOLE_R = 2.25               # Ø4.5: ISO 273 medium clearance for M4
 SEAM_CSK_R = 4.48                # ISO 10642 M4: head diameter dk 8.96 (theoretical), 90-degree countersink
+SEAM_POCKET_R = 4.75             # the round pocket over the countersink, out to the surface: 0.27 of room round the head
+SEAM_SEAT_WALL = 6.0             # at least this much plastic, along the screw, from the countersink's narrow end to the bore
 SEAM_FLUSH_MARGIN = 0.05         # the head's top stays this far under the surface where the surface comes nearest to it
 SEAM_WALL = HOLE_WALL_MIN + 0.25  # plastic round the insert and past the hole's end: 2 wanted, 0.25 to spare
 SEAM_SWEEP = 30.0                # each boss slid back along +Y this far (the tail slides on): from behind the ribs' feet to its seat
@@ -2839,15 +2842,17 @@ SEAM_REPORT = {}
 
 def seam_frame(az):
     """the screw at azimuth az (degrees from straight down, positive towards +x, as layout.SEAM_SCREW_AZ). In its meridian plane
-    (y, r): the point on bubble.outer_r at SEAM_SCREW_Y, the unit axis a2 into the plastic (square to the surface) and p2 square to
-    it towards +Y. In the world: the same as P, a and p, the plane's radial unit V and its normal W"""
+    (y, r): the point on bubble.outer_r where its axis comes out, the unit axis a2 into the plastic (leaning SEAM_LEAN_DEG back from
+    the radial line, through the bore at SEAM_BORE_Y) and p2 square to it towards +Y. In the world: the same as P, a and p, the plane's radial unit V and its normal W"""
     th = radians(az)
     V, W = Vector((sin(th), 0.0, -cos(th))), Vector((cos(th), 0.0, sin(th)))
-    y0 = layout.SEAM_SCREW_Y
-    r0 = bubble.outer_r(y0)
-    s = (bubble.outer_r(y0 + 1e-4) - bubble.outer_r(y0 - 1e-4)) / 2e-4
-    m = hypot(s, 1.0)
-    a2, p2 = (s / m, -1.0 / m), (1.0 / m, s / m)
+    l = radians(layout.SEAM_LEAN_DEG)
+    a2, p2 = (sin(l), -cos(l)), (cos(l), sin(l))
+    lo, hi = 0.0, 40.0                                                   # out from the bore along the axis to the surface
+    for _ in range(60):
+        mid = 0.5 * (lo + hi)
+        lo, hi = (mid, hi) if SOCKET_R - a2[1] * mid < bubble.outer_r(layout.SEAM_BORE_Y - a2[0] * mid) else (lo, mid)
+    y0, r0 = layout.SEAM_BORE_Y - a2[0] * lo, SOCKET_R - a2[1] * lo
     vec = lambda q: Vector((0.0, q[0], 0.0)) + V * q[1]
     return dict(az=az, th=th, V=V, W=W, y=y0, r=r0, a2=a2, p2=p2, P=Vector((0.0, y0, Z4)) + V * r0, a=vec(a2), p=vec(p2))
 
@@ -2867,17 +2872,17 @@ def seam_ring(f, t, R, n=SEAM_N):
 
 
 def seam_csk_depth(f, rho):
-    """how far the bubble's outside lies under the tangent plane at P, at rho from P, the most round the axis (the surface is round
-    across and straight along the taper): the countersink's top goes that much, and SEAM_FLUSH_MARGIN, under P. In double
+    """how far along the axis from P the bubble's outside lies at rho from it, the deepest round the axis (behind the axis, where the
+    taper falls away): the countersink's top goes that deep, and SEAM_FLUSH_MARGIN more, so the head stands proud nowhere. In double
     precision in the screw's own frame (mathutils' vectors are float32: at Z4 they move the surface by about 3e-5 mm)"""
     (ay, ar), (py, pr) = f['a2'], f['p2']
     worst = 0.0
     for k in range(72):
         cw, cp = rho * cos(2 * pi * k / 72), rho * sin(2 * pi * k / 72)      # across the meridian plane (W), and along p in it
         g = lambda t: hypot(f['r'] + cp * pr + t * ar, cw) - bubble.outer_r(f['y'] + cp * py + t * ay)
-        lo, hi = 0.0, 2.0
+        lo, hi = -15.0, 15.0
         if g(lo) < -1e-9 or g(hi) > 0.0:
-            raise RuntimeError('seam screw %s: the surface is not convex round its point' % f['az'])
+            raise RuntimeError('seam screw %s: no surface within 15 mm of its point' % f['az'])
         for _ in range(50):
             mid = 0.5 * (lo + hi); lo, hi = (mid, hi) if g(mid) > 0.0 else (lo, mid)
         worst = max(worst, 0.5 * (lo + hi))
@@ -2891,17 +2896,16 @@ def seam_screw(az):
     rb = INSERT_OD / 2 + SEAM_WALL                                       # the boss's half-width: SEAM_WALL beside the insert
     f['t_bore'], f['t_spigot'] = seam_t(f, SOCKET_R), seam_t(f, SPIGOT_R_OUT)
     f['t_end'] = f['t_spigot'] + HOLE_DEPTH
-    f['csk_top'] = seam_csk_depth(f, SEAM_CSK_R) + SEAM_FLUSH_MARGIN
+    f['csk_top'] = seam_csk_depth(f, SEAM_POCKET_R) + SEAM_FLUSH_MARGIN    # under the pocket's rim all round
     t1 = f['t_end'] + SEAM_WALL
-    C = seam_pt(f, t1, rb)                                               # the boss's inner corner, SEAM_WALL past the hole's end
+    C0, C = seam_pt(f, t1, -rb), seam_pt(f, t1, rb)                      # the boss's inner end, SEAM_WALL past the hole's end
     D = seam_pt(f, seam_t(f, SPIGOT_R_IN + 1.0, rb), rb)                  # its top face, 1 mm into the spigot's wall
-    f['boss'] = [(SOCKET_Y0, SPIGOT_R_IN + 1.0), (SOCKET_Y0, C[1]), C, D]
+    f['boss'] = [(SOCKET_Y0, SPIGOT_R_IN + 1.0), (SOCKET_Y0, C0[1]), C0, C, D]
     f['boss_t'] = 2 * rb
     # the relief where the clearance hole breaks into the socket's bore (ruling T3-c10: the O-ring slides over the opening on
     # assembly): a 45-degree countersink from the bore side, on the bore's normal (V) through the hole's centre there, so that it
-    # meets the bore at 45 degrees all round. (A cone on the hole's own axis, which leans 28.5 degrees, would meet the bore at 16.5
-    # degrees on the front side, a ramp running forward towards the O-ring's seat, and at 73.5 on the rear.) Its radius on the bore
-    # takes it SEAM_RELIEF deep (along V) at its shallowest, the opening's rear edge, where hole and bore meet at 61.5 degrees
+    # meets the bore at 45 degrees all round (a cone on the hole's own axis, which leans, would not). Its radius on the bore takes it
+    # SEAM_RELIEF deep (along V) at its shallowest, the edge of the opening where hole and bore meet at the sharper angle
     k = f['a2'][0] / f['a2'][1]                                          # the hole's walls move this far along Y per mm along V
     f['relief_y'] = seam_pt(f, f['t_bore'])[0]                           # the hole's centre in the bore
     f['relief_r'] = SEAM_HOLE_R / abs(f['a2'][1]) + SEAM_RELIEF * (1.0 + abs(k))   # the opening's half-length along Y, and the rest
@@ -2912,7 +2916,7 @@ def seam_screw(az):
 
 def seam_joint(head, tail):
     """cut the O-ring's groove into the spigot, add the bosses inside it (one a screw), bore the inserts' blind holes into them and the
-    clearance holes with their countersinks into the head, each square to the surface (design §4, Task 3)"""
+    clearance holes with their countersinks and pockets into the head (design §4, Task 3; the lean 2026-12-27)"""
     g = layout.ORING
     gy0, gy1, gb = layout.ORING_Y - g['groove_w'] / 2, layout.ORING_Y + g['groove_w'] / 2, g['groove_d'] / 2
     rb = INSERT_OD / 2 + SEAM_WALL
@@ -2926,7 +2930,8 @@ def seam_joint(head, tail):
         boolean(tail, tilted_cylinder('seam_insert%d' % k, f['P'], f['a'], f['W'], f['p'], HOLE_R, f['t_spigot'] - 3.0, f['t_end'], n=SEAM_N),
                 'DIFFERENCE')
         tc = f['csk_top'] + SEAM_CSK_R - SEAM_HOLE_R                     # where the 90-degree cone narrows to the clearance hole
-        boolean(head, sweep_mesh('seam_screw%d' % k, [seam_ring(f, -3.0, SEAM_CSK_R + f['csk_top'] + 3.0), seam_ring(f, tc, SEAM_HOLE_R),
+        boolean(head, sweep_mesh('seam_screw%d' % k, [seam_ring(f, -10.0, SEAM_POCKET_R),
+                                                       seam_ring(f, f['csk_top'] - (SEAM_POCKET_R - SEAM_CSK_R), SEAM_POCKET_R), seam_ring(f, tc, SEAM_HOLE_R),
                                                        seam_ring(f, f['t_bore'] + 1.5, SEAM_HOLE_R)]), 'DIFFERENCE')
         # the relief: from 1 mm inside the bore (in the air) to a cap of radius 0.5, which must lie in the hole's air
         O, rr = Vector((0.0, f['relief_y'], Z4)), f['relief_r']
@@ -3001,8 +3006,8 @@ def check_seam(head, tail):
     """the seam joint measured on the finished meshes (Task 3; rulings T3-c1 to T3-c10): the outer step across the seam (all round
     but the stripe and, since the head revision's Task 4, the plate's fill under the seam: ruling T4-q3), the plastic under the
     groove (radially all round, and from the groove to each insert's outside), the groove, the socket's lead-in (its length, the
-    seam face it leaves, its distance from the screws' clearance holes), and per screw: its axis passes through both holes, the
-    head sits flush, the insert's hole is blind with plastic past its end and round the insert, how far an insert set flush with
+    seam face it leaves, its distance from the screws' clearance holes), and per screw: its axis passes through both holes, it
+    pulls the tail into the socket, its head stands proud nowhere, the insert's hole is blind with plastic past its end and round the insert, how far an insert set flush with
     the hole's mouth would stand proud, the boss leans nowhere and passes the ribs' legs as the tail slides on, the bore relief
     (T3-c10), and the distances to the groove, the seam face and the stripe. Raises where a limit is missed"""
     rad = lambda c: hypot(c.x, c.z - Z4)
@@ -3079,7 +3084,7 @@ def check_seam(head, tail):
         ins_pts = [P + a * (f['t_spigot'] + (f['t_end'] - f['t_spigot']) * i / 28) + (f['W'] * cos(2 * pi * j / 36) + f['p'] * sin(2 * pi * j / 36)) * (INSERT_OD / 2)
                    for i in range(29) for j in range(36)]
         # an insert set flush with the hole's mouth at its centre (where the axis meets the spigot's outside): its top, square to
-        # the hole, stands proud of the spigot on the front side, where the hole leans 28.5 degrees to the surface (Task 3 review,
+        # the hole, stands proud of the spigot on the front side, where the hole leans to the surface (Task 3 review,
         # M2). How far, along the hole, from each point of its rim outside the plastic to the spigot's outside
         M, proud = P + a * f['t_spigot'], 0.0
         for j in range(72):
@@ -3087,14 +3092,14 @@ def check_seam(head, tail):
             h = tb.ray_cast(q, a, 10.0)
             if h[0] is not None and h[1].dot(a) < 0.0:                   # the ray enters the plastic: the rim stood outside it
                 proud = max(proud, h[3])
-        # the rim of the countersink on the head's outside, and how far the screw head's top lies under it
+        # the pocket's rim on the head's outside, and how far the screw head's top lies under it
         rim = []
         for c in hv:
             v = c - P; t = v.dot(a); rho = (v - a * t).length
-            if rho < SEAM_CSK_R + f['csk_top'] + 1.0 and abs(rho - (SEAM_CSK_R + f['csk_top'] - t)) < 0.02 and abs(rad(c) - bubble.outer_r(c.y)) < 0.05:
+            if abs(rho - SEAM_POCKET_R) < 0.02 and abs(rad(c) - bubble.outer_r(c.y)) < 0.05:
                 rim.append((c, f['csk_top'] - t))
         if len(rim) < 12:
-            raise RuntimeError('seam screw %s: %d vertices on its countersink\'s rim' % (f['az'], len(rim)))
+            raise RuntimeError('seam screw %s: %d vertices on its pocket\'s rim' % (f['az'], len(rim)))
         # the bore relief (T3-c10), by its edge on the hole's wall (the vertices on both the Ø4.5 cylinder and the relief's cone): how
         # deep it reaches from the bore along V at its shallowest and deepest, and how far it stays from the countersink along the hole
         O = Vector((0.0, f['relief_y'], Z4))
@@ -3143,7 +3148,7 @@ def check_seam(head, tail):
         tilt = 0.0
         for p_ in tail.data.polygons:
             c = p_.center
-            if (p_.normal.y < -1e-6 and abs((c - Vector((0.0, 0.0, Z4))).dot(f['W'])) <= rb + 0.1 and SOCKET_Y0 + 0.01 < c.y < f['boss'][3][0] + 0.5
+            if (p_.normal.y < -1e-6 and abs((c - Vector((0.0, 0.0, Z4))).dot(f['W'])) <= rb + 0.1 and SOCKET_Y0 + 0.01 < c.y < max(q[0] for q in f['boss']) + 0.5
                     and rad(c) < SPIGOT_R_IN + 1.1 and not is_hole([tail.data.vertices[i].co for i in p_.vertices], f)):
                 tilt = max(tilt, math.degrees(math.asin(min(1.0, -p_.normal.y))))
         # the boss slid on from behind the seam (the tail goes on along -Y): its hull against every rib of the head (ruling 2; the
@@ -3156,7 +3161,13 @@ def check_seam(head, tail):
         hbm.free()
         mouth = [Vector(c) for c in hole_verts if abs(rad(Vector(c)) - SPIGOT_R_OUT) < 0.02]
         gr = [c for c in tv if abs(rad(c) - SPIGOT_R_OUT) < 0.02 and abs(c.y - gy1) < 0.05]
-        sc = dict(az_deg=f['az'], flush_mm=round(max(d for _, d in rim), 3), flush_min_mm=round(min(d for _, d in rim), 3),
+        # the pull (2026-12-27): the screw pulls its insert towards its head. The insert's mouth must lie behind the pocket, both as
+        # found on the meshes, for that pull to run into the socket
+        mc = sum(mouth, Vector((0.0, 0.0, 0.0))) / len(mouth)
+        sc = dict(az_deg=f['az'], pocket_depth_mm=round(max(d for _, d in rim), 3), flush_min_mm=round(min(d for _, d in rim), 3),
+                  insert_behind_head_mm=round(mc.y - rc.y, 3), pull_home=round((mc - rc).normalized().y, 3),
+                  head_to_spigot_mm=round(f['t_spigot'] - f['csk_top'], 3),
+                  seat_wall_mm=round(f['t_bore'] - (f['csk_top'] + SEAM_CSK_R - SEAM_HOLE_R), 3),
                   csk_rim_vertices=len(rim), through_both=bool(through), hole_depth_mm=round(depth, 3),
                   insert_hole_blind=bool(past >= HOLE_WALL_MIN), past_end_mm=round(past, 3), insert_wall_mm=round(wall, 3),
                   boss_overhang_deg=round(tilt, 3), boss_bed_y=round(min(q[0] for q in f['boss']), 3), to_rib_mm=round(to_rib, 3),
@@ -3168,11 +3179,11 @@ def check_seam(head, tail):
         screws.append(sc)
         for k_, lo in (('insert_wall_mm', HOLE_WALL_MIN), ('to_rib_mm', 2.0), ('to_groove_mm', 1.5), ('to_seam_face_mm', 1.5),
                        ('to_stripe_mm', 3.0), ('past_end_mm', HOLE_WALL_MIN), ('bore_relief_mm', 0.4), ('relief_to_csk_mm', 2.0),
-                       ('key_clear_mm', SEAM_KEY_REACH), ('key_to_cable_mm', SEAM_KEY_CABLE),
+                       ('pull_home', 0.2), ('seat_wall_mm', SEAM_SEAT_WALL), ('key_clear_mm', SEAM_KEY_REACH), ('key_to_cable_mm', SEAM_KEY_CABLE),
                        ('key_handle_room_mm', SEAM_KEY_HANDLE_R)):
             if sc[k_] is None or sc[k_] < lo:
                 problems.append('screw %s: %s %s (%s wanted)' % (f['az'], k_, sc[k_], lo))
-        if not 0.0 <= sc['flush_min_mm'] <= sc['flush_mm'] <= 0.2 or not through or sc['boss_overhang_deg'] > 45.0 or abs(depth - HOLE_DEPTH) > 0.05:
+        if not 0.0 <= sc['flush_min_mm'] <= 0.6 or sc['pocket_depth_mm'] > 10.0 or not through or sc['boss_overhang_deg'] > 45.0 or abs(depth - HOLE_DEPTH) > 0.05:
             problems.append('screw %s: %s' % (f['az'], sc))
     for b in ribs:
         b.free()
@@ -3210,7 +3221,8 @@ def check_seam(head, tail):
                largest_gap_deg=round(gap, 2), largest_gap_max_deg=layout.SEAM_GAP_MAX,
                key=dict(width_mm=SEAM_KEY_W, reach_mm=SEAM_KEY_REACH, to_cable_min_mm=SEAM_KEY_CABLE, ray_cap_mm=2 * SEAM_KEY_REACH,
                         handle_from_mm=SEAM_KEY_HANDLE_FROM, handle_r_mm=SEAM_KEY_HANDLE_R),
-               csk=dict(head_d_mm=2 * SEAM_CSK_R, angle_deg=90.0, clearance_d_mm=2 * SEAM_HOLE_R, standard='ISO 10642 M4'),
+               csk=dict(head_d_mm=2 * SEAM_CSK_R, angle_deg=90.0, clearance_d_mm=2 * SEAM_HOLE_R, pocket_d_mm=2 * SEAM_POCKET_R, lean_deg=layout.SEAM_LEAN_DEG,
+                        standard='ISO 10642 M4'),
                insert=dict(hole_d_mm=2 * HOLE_R, depth_mm=HOLE_DEPTH, od_mm=INSERT_OD), sweep_mm=SEAM_SWEEP)
     if step > 0.2:
         problems.append('outer step %.3f mm' % step)

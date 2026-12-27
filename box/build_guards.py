@@ -416,6 +416,43 @@ def build_brace_template(name='BX_BraceTemplate'):
                    text=BRACE_TEXT, text_depth_mm=m['text']['depth'], text_box_uv=m['text']['box'], bit=BRACE_BIT, parts=p)
 
 
+HATCH_TPL = dict(plate_t=10.0, lip_depth=6.0, lip_w=4.0, clear=0.5, top_bar=25.0, ring_clear=0.25, ring_t=18.0)
+HATCH_BIT = 'top-bearing pattern bit 12.7 mm, cutting length 12.7 at most; the opening\'s last 3 mm with one of 25 or more'
+
+
+def build_hatch_template(name='BX_HatchTemplate'):
+    """the router guide for the hatch in the right side, as printed: a plate on the bed whose window is the lid's recess, with a lip that
+    hooks over the side's front, back and bottom edges, FRONT cut into the bed face; and the ring that then stands in the routed
+    recess, whose window is the opening. Side coordinates u, v (box_layout HATCH); print frame X = -(u - u_mid), Y = v - v_mid"""
+    k = HATCH_TPL
+    e = k['clear'] + k['lip_w']
+    r0, r1, s0, s1 = B.hatch_rect('recess')
+    top = s1 + k['top_bar']
+    u_mid, v_mid, h = B.ID / 2, (top - e) / 2, k['plate_t'] + k['lip_depth']
+    rect = lambda u0, u1, v0, v1: [(-(u1 - u_mid), v0 - v_mid), (-(u0 - u_mid), v0 - v_mid), (-(u0 - u_mid), v1 - v_mid), (-(u1 - u_mid), v1 - v_mid)]
+    t = prism(name, rect(-e, B.ID + e, -e, top), 0.0, h)
+    bh.boolean(t, prism(name + '_pocket', rect(-k['clear'], B.ID + k['clear'], -k['clear'], top + 5.0), k['plate_t'], h + 1.0), 'DIFFERENCE')
+    bh.boolean(t, prism(name + '_window', rounded_rect(-(r1 - u_mid), s0 - v_mid, -(r0 - u_mid), s1 - v_mid, B.hatch_corner_r('recess')),
+                        -1.0, h + 1.0), 'DIFFERENCE')
+    bh.boolean(t, text_solid(name + '_text', 'FRONT', BRACE_TEXT_H, BRACE_TEXT_DEPTH, TEXT_OUT, -(6.0 - u_mid), s1 + k['top_bar'] / 2 - v_mid,
+                             from_start=True), 'DIFFERENCE')
+    o0, o1, p0, p1 = B.hatch_rect('opening')
+    um, vm, c = (r0 + r1) / 2, (s0 + s1) / 2, k['ring_clear']
+    ring = prism('BX_HatchRing', rounded_rect(-(r1 - c - um), s0 + c - vm, -(r0 + c - um), s1 - c - vm, B.hatch_corner_r('recess') - c), 0.0, k['ring_t'])
+    bh.boolean(ring, prism('ring_window', rounded_rect(-(o1 - um), p0 - vm, -(o0 - um), p1 - vm, B.hatch_corner_r('opening')), -1.0, k['ring_t'] + 1.0),
+               'DIFFERENCE')
+    # measured on the meshes: the loops that bound the template's bed face and the ring's, in side coordinates
+    def loops(ob, cu, cv):
+        bm = bmesh.new(); bm.from_mesh(ob.data); bm.normal_update(); bm.verts.ensure_lookup_table()
+        bed = {f for f in bm.faces if f.normal.z < -0.999 and all(abs(v.co.z) < 1e-4 for v in f.verts)}
+        out = [[min(cu - q.x for q in vs), max(cu - q.x for q in vs), min(cv + q.y for q in vs), max(cv + q.y for q in vs)] for vs in boundary_loops(bm, bed)]
+        bm.free()
+        return sorted(([round(x, 3) for x in b] for b in out), key=lambda b: -(b[1] - b[0]) * (b[3] - b[2]))
+    a, b = loops(t, u_mid, v_mid), loops(ring, um, vm)
+    pt, pr = print_checks(t, engraved=BRACE_TEXT_DEPTH), print_checks(ring)
+    return t, ring, dict(k, bit=HATCH_BIT, outer_uv=a[0], window_uv=a[1], ring_outer_uv=b[0], ring_window_uv=b[1], parts=dict(template=pt, ring=pr))
+
+
 def export(ob, path):
     me = ob.data.copy(); tmp = bpy.data.objects.new('export_' + ob.name, me); bpy.context.scene.collection.objects.link(tmp)
     bb = bh.bbox(tmp)
@@ -634,6 +671,8 @@ def main():
     parts['woofer_template'] = print_checks(wt)
     parts['radiator_template'] = print_checks(rt)
     bt, REPORT['brace_template'] = build_brace_template()
+    ht, hr, REPORT['hatch_template'] = build_hatch_template()
+    parts['hatch_template'], parts['hatch_ring'] = REPORT['hatch_template']['parts']['template'], REPORT['hatch_template']['parts']['ring']
     REPORT['bulb'] = snap
     REPORT['parts'] = parts
     for k, p in parts.items():
@@ -644,7 +683,7 @@ def main():
         raise RuntimeError('brace_template does not print cleanly: %s' % p)
     render_pictures(head, wg, rg, sk, anchors(WOOFER_AZ, r_w), anchors(RAD_AZ, r_r), wpts)
     os.makedirs(os.path.join(HERE, 'print'), exist_ok=True)
-    for ob in (wg, rg, sk, wt, rt, bt):
+    for ob in (wg, rg, sk, wt, rt, bt, ht, hr):
         export(ob, os.path.join(HERE, 'print', ob.name + '.stl'))
     with open(os.path.join(HERE, 'guards_report.json'), 'w', encoding='utf-8', newline='\n') as fh:
         json.dump(REPORT, fh, indent=1)

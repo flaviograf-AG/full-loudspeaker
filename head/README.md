@@ -121,9 +121,10 @@ the Q head's simulated effect (1.55 mm behind with the ceramic woofer before it;
    (`renders/41_tail_fins.png`). Grease the O-ring and the
    socket's bore lightly (silicone grease), roll the O-ring into the groove on the tail's spigot, and slide the tail
    in straight, its ornament stripe in line with the head's. Fit the six countersunk M4 screws into the inserts, two low
-   on the flanks (72° either side of straight down) and four higher up. Push the tail fully home first: the screws sit
-   square to the bubble's slope, so they hold the tail straight but do not pull it in. Tighten them evenly; their
-   heads sit flush. A straight 2.5 mm hex driver with a handle up to 30 mm across reaches each one along its axis.
+   on the flanks (72° either side of straight down) and four higher up. Push the tail home by hand first, then
+   start all six screws before tightening any. They lean 16° back on their way in, so tightening draws the tail the last bit
+   into the socket until the seam closes. Tighten them evenly, crosswise, and stop when the seam is shut: they go into
+   plastic. Their heads sit at the bottom of round pockets, Ø9.5 and up to 9.4 deep. A straight 2.5 mm hex driver with a handle up to 30 mm across reaches each one along its axis.
 7. **Coax and ring.** Plug the coax in and seat it with its six screws. The ring (`CH_Ring`) then goes on in three
    stages, so that it sits flush and cannot buzz. It lies against the coax's flange, which vibrates with the driver, and
    a ring that touches the flange only here and there chatters against it.
@@ -170,12 +171,12 @@ guides, whose putty is not disturbed.
   allow only 0.25 mm all round;
   the printed feet use more beans (docs/superpowers/specs/2026-12-25-printed-feet-design.md, section 9).
 - Seam: 6 countersunk screws ISO 10642 M4 × 20, 6 self-tapping threaded inserts of the seat's type, M4 inside and M6
-  outside, 8 mm long (Ø5 hole, 14 deep; not heat-set inserts, which want a larger hole), each driven at least 1.8 mm
-  below the centre of its hole's mouth (flush, its front side would stand 1.6 mm proud and stop the tail), and one
+  outside, 8 mm long (Ø5 hole, 14 deep; not heat-set inserts, which want a larger hole), each driven 1 mm
+  below the centre of its hole's mouth (flush, one side would stand 0.9 mm proud and stop the tail), and one
   O-ring 140 × 132 × 4 (OD × ID × cross-section, the owner's chosen supplier ring), with silicone grease. The screw's length follows from the
-  model: it runs 11.5 mm from the top of its head to the spigot, and with the insert sunk 1.8 mm the insert's thread
-  starts about 13.3 mm below the head's top. An M4 × 20 then engages 6.7 mm of the 8 mm insert (13.3 + 8 = 21.3) and
-  ends 5.5 mm short of the hole's end. For another insert, take 13.3 mm plus its length, at most 25.5 mm.
+  model: it runs 11.9 mm from the top of its head to the spigot, and with the insert sunk 1 mm the insert's thread
+  starts about 12.9 mm below the head's top. An M4 × 20 then engages 7.1 mm of the 8 mm insert (12.9 + 8 = 20.9) and
+  ends 5.9 mm short of the hole's end. For another insert, take 12.9 mm plus its length, at most 25.5 mm.
 - The coax's six low-head M4 screws (NBK SSHS-M4, 14–16 mm; check NBK's drawing before ordering) in M4/M6 inserts,
   neutral-cure silicone for the seat's groove and the ring's bed (step 7); for the ring also masking tape, a steel
   rule, a 0.2 mm feeler gauge and a plastic opening tool to take it off.
@@ -214,23 +215,22 @@ guides, whose putty is not disturbed.
      bed, outside the part). The O-ring groove stays empty without a blocker: its ledge stands over the 2 mm lip, and
      "build plate only" puts no support on the part. The Q head prints without supports (spec 2026-12-24, goal 6; support
      marks on its visible front would count as a failure; ruling R39): the print check finds only the ribs' rear edges,
-     on their own printed support, and a few small spots, 2.5 cm² in all (`head.other_overhang_cm2`). Nothing inside
+     on their own printed support, and a few small spots, 2.9 cm² in all (`head.other_overhang_cm2`). Nothing inside
      the bubble needs a support. Bed-only automatic supports could still land on the front's small spots, so `head.ini`
      turns supports off and the head needs no support blocker. If the preview shows a spot that would sag, you may turn
      supports on, from the build plate only. If you do, also add the support blocker the old profile carried, a cylinder
      Ø154 on the socket's axis from the bed to the top of the print (the socket's mouth, Ø143.7 with its lead-in, plus
      5 mm all round, inside the seam face's Ø154.8), so that tree supports cannot grow into the bubble through the socket.
-   - **the seam's two overhangs:** on the tail, the O-ring groove's rear wall is a flat ledge 2.9 mm wide, 7.4 mm above
-     the bed (it prints as a short overhang; a support in the groove would not come out); on the head, each
-     countersink's side toward the seam leans up to 74.6° and is about 2.4 mm wide (`closed_head_print_check.json`,
-     `head.seam_spots`). If a countersink prints rough, finish it
-     with a 90° countersink bit.
+   - **the seam's overhangs:** on the tail, the O-ring groove's rear wall is a flat ledge 2.9 mm wide, 7.4 mm above
+     the bed (it prints as a short overhang; a support in the groove would not come out); on the head, the
+     screws' seats lean only 29° and print cleanly, but the roof of each Ø9.5 pocket over them may sag a little. Put a
+     screw in each pocket before assembly: its head must sit on the seat all round. If not, scrape the pocket's roof.
    - **the tail's thinnest part:** the 2 mm lip in front of the O-ring groove, on the bed (between the spigot's front
      end and the groove).
 3. **The test pieces, before the big prints:**
    - `CH_SeamTest` first. Fit the O-ring in it and slide the two rings together. The two parts' print errors add up: a
      bore printed 0.2 mm small with a groove bottom 0.2 mm large gives a fill of 0.86 and a squeeze of 32.5 %, past
-     the usual 85 % and 30 %. The test ring shows the real fit. It also tries the lead-in, the inserts (sunk 1.8 mm),
+     the usual 85 % and 30 %. The test ring shows the real fit. It also tries the lead-in, the inserts (sunk 1 mm),
      the screws and both overhangs above.
    - `CH_SeatTest` with the coax and its inserts: the basket through the Ø113 opening, the six holes over the inserts
      (Ø138, or Ø139 if SICA's product page is right), and whether the flange's 0.5 mm front layer is a gasket to peel

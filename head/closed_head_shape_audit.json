@@ -7,17 +7,17 @@
  },
  "parts": {
   "CH_Head": {
-   "triangles": 271594,
-   "long_inward_rays": 25061,
+   "triangles": 272040,
+   "long_inward_rays": 25337,
    "area_cm2_by_thickness_mm": {
     "0-1.6": 0.0,
     "1.6-2.2": 0.3,
     "2.2-4": 917.3,
-    "4-7": 1229.1,
-    "7-12": 516.7,
-    "12-999": 2230.2
+    "4-7": 1228.1,
+    "7-12": 532.3,
+    "12-999": 2222.4
    },
-   "median_thickness_mm": 16.89,
+   "median_thickness_mm": 16.7,
    "thin": [
     {
      "area_mm2": 0.5,
@@ -171,11 +171,11 @@
    ],
    "thick": [
     {
-     "area_mm2": 215558.4,
-     "faces": 139562,
+     "area_mm2": 214771.3,
+     "faces": 139171,
      "centre": [
       -0.4,
-      -37.0,
+      -37.5,
       493.5
      ],
      "lo": [
@@ -893,21 +893,21 @@
     "shells": 5,
     "inconsistent_edges": 0,
     "recalc_flips": 0,
-    "signed_volume_cm3": 5173.1,
+    "signed_volume_cm3": 5171.2,
     "crossing_triangle_pairs": 0,
     "crossing_pairs_both_over_0_5mm2": 0
    }
   },
   "CH_Tail": {
-   "triangles": 163074,
+   "triangles": 163092,
    "long_inward_rays": 636,
    "area_cm2_by_thickness_mm": {
     "0-1.6": 0.0,
     "1.6-2.2": 25.2,
-    "2.2-4": 77.8,
-    "4-7": 749.2,
-    "7-12": 163.4,
-    "12-999": 68.8
+    "2.2-4": 86.4,
+    "4-7": 736.5,
+    "7-12": 160.2,
+    "12-999": 89.2
    },
    "median_thickness_mm": 6.0,
    "thin": [],
@@ -936,37 +936,16 @@
    ],
    "thick": [
     {
-     "area_mm2": 4303.3,
-     "faces": 1181,
-     "centre": [
-      0.8,
-      87.6,
-      486.3
-     ],
-     "lo": [
-      -69.3,
-      82.0,
-      408.2
-     ],
-     "hi": [
-      69.3,
-      101.1,
-      546.9
-     ],
-     "min": 12.3,
-     "max": 51.47
-    },
-    {
-     "area_mm2": 2223.7,
-     "faces": 3065,
+     "area_mm2": 8573.0,
+     "faces": 4657,
      "centre": [
       -0.0,
-      126.3,
-      490.5
+      99.2,
+      490.0
      ],
      "lo": [
       -75.5,
-      110.3,
+      82.0,
       402.0
      ],
      "hi": [
@@ -1089,7 +1068,7 @@
     "shells": 1,
     "inconsistent_edges": 0,
     "recalc_flips": 0,
-    "signed_volume_cm3": 306.6,
+    "signed_volume_cm3": 311.9,
     "crossing_triangle_pairs": 0,
     "crossing_pairs_both_over_0_5mm2": 0
    }
@@ -1111,7 +1090,7 @@
   "seed_in_solid": [],
   "blocked": false,
   "leak": false,
-  "bubble_air_l": 6.403,
+  "bubble_air_l": 6.398,
   "sealed_pockets": [
    {
     "voxels": 6115,

@@ -19,7 +19,7 @@ RAYS_FLOOR = 4300           # the bubble audit's ray count: 4320 on the first ru
 #   than a fingertip shows. TL v2's head allowed 22.6. 3.0 since 2026-12-23: two more countersinks (the low seam screws). 3.4 on
 #   the Q head (2026-12-25): the stripe's grooves where it runs on Q's 45-degree back at the top tip, Y 60 to 80 (0.54). Since the
 #   Q head's seven pads (plan Task 6, ruling R27) the pads' walls are summed apart (pad_walls, below), the old four's (0.9) with
-#   them: 2.5 measured, so 1.0 on top
+#   them: 2.5 measured, so 1.0 on top (2.9 since 2026-12-27: the roofs of the seam screws' pockets)
 # - head pad_walls 4.0 cm2: the seven pads' 1 mm walls that face the bed in the nose-up print, the pockets' front walls and the
 #   lands' rear walls (3.51 measured: bean 1.71, each corner oval 0.34, each stud oval 0.28). A 1 mm step prints without supports
 # - tail 12.5 cm2: the O-ring groove's rear ledge (12.55, named in test_seam_overhangs_named) and nothing else. 0.5 on top, so
@@ -284,7 +284,7 @@ def test_wool_fins(report):
             assert f['eye_web_mm'] >= 2.5
     assert [f['eye_web_mm'] for f in neck['fins']] == pytest.approx([3.04, 2.89, 2.89, 2.89, 2.89], abs=0.02)
     assert [f['eye_web_mm'] for f in cone['fins']] == pytest.approx([2.65] * 3, abs=0.02)
-    assert [f['to_seam_bosses_mm'] for f in cone['fins']] == pytest.approx([22.76, 26.56, 45.58], abs=0.05)
+    assert [f['to_seam_bosses_mm'] for f in cone['fins']] == pytest.approx([18.01, 21.48, 40.32], abs=0.05)   # longer bosses since 2026-12-27
     assert all(f['to_seam_bosses_mm'] >= 3.0 for f in cone['fins'])
     assert [f['root_mm'] for f in neck['fins']] == pytest.approx([21.9, 15.64, 15.64, 15.64, 15.64], abs=0.05)
     assert all(f['root_mm'] == pytest.approx(35.23, abs=0.05) for f in cone['fins'])
@@ -316,7 +316,14 @@ def test_seam(report):
     s = report['seam']
     assert s['outer_step_mm'] <= 0.2 and s['under_groove_mm'] >= 3.0
     assert s['screws'] == 6 and [sc['az_deg'] for sc in s['screw_list']] == list(L.SEAM_SCREW_AZ)
-    assert all(sc['flush_mm'] <= 0.2 and sc['through_both'] for sc in s['screw_list'])
+    assert all(0.0 <= sc['flush_min_mm'] <= 0.6 and sc['through_both'] for sc in s['screw_list'])       # in pockets, never proud
+    # tightening draws the tail INTO the socket (owner's audit 2026-12-27: square to the taper, the screws pushed it out with 0.48 of
+    # their tension): on the meshes each insert's mouth lies behind its pocket, by the lean's sine
+    assert all(sc['insert_behind_head_mm'] >= 3.0 for sc in s['screw_list'])
+    assert all(sc['pull_home'] == pytest.approx(math.sin(math.radians(L.SEAM_LEAN_DEG)), abs=0.06) for sc in s['screw_list'])
+    assert all(sc['seat_wall_mm'] >= 6.0 for sc in s['screw_list'])      # plastic under each screw's head
+    # an M4 x 20 with the insert sunk 1 mm: at least 6 of its 8 mm engaged, and clear of the hole's end
+    assert all(20.0 - sc['head_to_spigot_mm'] - 1.0 >= 6.0 and 20.0 - sc['head_to_spigot_mm'] <= 13.0 for sc in s['screw_list'])
     assert all(sc['insert_hole_blind'] and sc['to_stripe_mm'] >= 3.0 for sc in s['screw_list'])
     assert all(sc['to_groove_mm'] >= 1.5 and sc['to_seam_face_mm'] >= 1.5 for sc in s['screw_list'])   # ruling B
     assert all(sc['to_rib_mm'] >= 2.0 for sc in s['screw_list'])         # each boss, slid on, passes the ribs (ruling 2)
@@ -325,7 +332,7 @@ def test_seam(report):
     assert s['tail_seam_ring_overhang_mm'] == pytest.approx(7.0, abs=1.0)   # printed on outside supports (§4)
     # held all round (owner 2026-12-23: the two low screws): no stretch of seam over 150 degrees without a screw
     # (from the countersinks as found on the mesh, each within 0.5 degree of its layout angle)
-    assert s['largest_gap_deg'] == pytest.approx(144.0, abs=0.5) and s['largest_gap_deg'] <= s['largest_gap_max_deg'] == 150.0
+    assert s['largest_gap_deg'] == pytest.approx(144.5, abs=0.5) and s['largest_gap_deg'] <= s['largest_gap_max_deg'] == 150.0
     assert [sc['az_on_mesh_deg'] for sc in s['screw_list']] == pytest.approx(list(L.SEAM_SCREW_AZ), abs=0.5)
     # a straight 4 mm wide hex driver reaches each screw along its axis, 100 mm clear of the head, the tail, the box and the cables,
     # and its handle (15 mm round the axis, from 75 mm out) clears them too; key_open: nothing met within the rays' 200 mm
@@ -341,9 +348,9 @@ def test_seam(report):
         assert sc['flush_min_mm'] >= 0.0 and sc['boss_overhang_deg'] <= 45.0 and sc['relief_to_csk_mm'] >= 2.0
         assert sc['hole_depth_mm'] == pytest.approx(14.0, abs=0.05)
         assert sc['groove_to_insert_mm'] >= 3.0                          # to the insert's outside, not the 5 mm hole (M5)
-        # the hole leans 28.5 degrees to the spigot's surface: an insert set flush with its mouth's centre stands this far proud
-        # on its front side (M2); the design tells the builder to sink it deeper
-        assert sc['insert_proud_if_flush_mm'] == pytest.approx(3.0 * 0.5430, abs=0.05)
+        # the hole leans SEAM_LEAN_DEG to the spigot's surface: an insert set flush with its mouth's centre stands this far proud
+        # on one side (M2); the README tells the builder to sink it 1 mm
+        assert sc['insert_proud_if_flush_mm'] == pytest.approx(3.0 * math.tan(math.radians(L.SEAM_LEAN_DEG)), abs=0.05) and sc['insert_proud_if_flush_mm'] < 1.0
     # the plate and its fill lie under the seam round straight down (Task 4, ruling T4-q3): the step is measured elsewhere
     lo, hi = s['outer_step_skipped_under_deg']
     assert -60.0 < lo < 0.0 < hi < 60.0 and s['outer_step_rays'] >= 400
@@ -514,9 +521,10 @@ def test_air_measured_on_the_meshes(report):
     # 2026-12-23) and the tail's three wool fins (2026-12-23) (ruling 2). The ribs' legs stood in it too until 2026-12-23
     b = report['bubble']
     assert b['shells'] == 1 and b['tail_shells'] == 1
-    # 0.0133 L as built (2026-12-23): the six bosses (about 0.0116, 0.0018 a boss) and the three fins (0.0021). Leaving the fins
-    # out would give about 0.0112, and the legs, if they were back, about 0.0192, so the bounds sit between (Task 6 review, M3)
-    assert 0.0125 < b['inside_tail_not_air_l'] < 0.016
+    # 0.0185 L as built (2026-12-27, the bosses longer for the screws that lean back; 0.0133 before): the six bosses (about 0.0164)
+    # and the three fins (0.0021). Leaving the fins out would give about 0.0164, and the legs, if they were back, about 0.0244, so
+    # the bounds sit between (Task 6 review, M3)
+    assert 0.0175 < b['inside_tail_not_air_l'] < 0.021
     assert b['tail_l'] == pytest.approx(b['tail_gross_l'] - b['inside_tail_not_air_l'], abs=1.5e-3)
     assert b['tail_gross_l'] == pytest.approx(report['tail']['air_l'], abs=1e-3)
     assert b['net_l'] == pytest.approx(b['head_l'] + b['tail_l'] - b['driver_l'], abs=1.5e-3)
@@ -559,12 +567,12 @@ def test_measured_values_pinned(report):
     assert report['mass']['cg_y'] == pytest.approx(-29.95, abs=1.0)
     # the finished head without the ribs' support (16.96 cm3, about 0.021 kg, below the tolerances above): pinned tight, so the
     # support cannot leak into the weight or the parts' volumes unseen (review M2)
-    # with the name on the plate (2026-12-25, 0.18 cm3 cut): 5173.08; before it, with the seven pads' lands and pockets and the smaller
+    # with the seam screws' pockets (2026-12-27): 5171.15; with the name on the plate (2026-12-25, 0.18 cm3 cut): 5173.08; before it, with the seven pads' lands and pockets and the smaller
     # stud holes: 5173.27 (5170.92 with the magnets' pockets, Q head 5179.23,
     # 7556.44 on the flower, 7551.22 with the Ø114 opening); in the mass its nose (q_nose) counts at 25 %, less the pockets' air
-    assert report['parts']['CH_Head']['plastic_cm3'] == pytest.approx(5173.08, abs=0.05)
+    assert report['parts']['CH_Head']['plastic_cm3'] == pytest.approx(5171.15, abs=0.05)
     items = {i['name']: i for i in report['mass']['items']}
-    assert items['CH_Head']['kg'] == pytest.approx(4.0487, abs=1e-3)      # 4.0489 before the name, 4.0459 before the pads, 4.0563 before the magnets' pockets
+    assert items['CH_Head']['kg'] == pytest.approx(4.0462, abs=1e-3)      # 4.0487 before the seam screws' pockets, 4.0489 before the name, 4.0459 before the pads, 4.0563 before the magnets' pockets
     mg = items['4 magnets 20 x 6 in the head']                                                # NdFeB at 7.5 g/cm3, in the pockets' middles
     assert mg['kg'] == pytest.approx(4 * math.pi / 4 * 20.0 ** 2 * 6.0 * 7.5e-6, abs=1e-9) and mg['y'] == pytest.approx(-110.0529, abs=1e-3)
     assert (mg['x'], mg['z']) == pytest.approx((0.0, L.Z4), abs=1e-6)
@@ -584,9 +592,9 @@ def test_cable_letters(report):
         pipe = [p for p in report['cable']['pipe_list'] if p['route_from_xyz'][0] * l_['centre_xyz'][0] > 0]
         assert len(pipe) == 1                                        # on its own pipe's side: W left (-X), T right
     assert let['W']['centre_xyz'][0] < 0 < let['T']['centre_xyz'][0]
-    # calibrated on the 2026-12-23 build
-    assert let['W']['to_cable_boss_mm'] == pytest.approx(6.59, abs=0.1) and let['T']['to_cable_boss_mm'] == pytest.approx(6.55, abs=0.1)
-    assert let['W']['to_seam_screw_mm'] == pytest.approx(10.84, abs=0.1) and let['T']['to_seam_screw_mm'] == pytest.approx(12.81, abs=0.1)
+    # calibrated on the 2026-12-27 build (the letters 4.5 further forward, clear of the screws' pockets)
+    assert let['W']['to_cable_boss_mm'] == pytest.approx(5.61, abs=0.1) and let['T']['to_cable_boss_mm'] == pytest.approx(6.26, abs=0.1)
+    assert let['W']['to_seam_screw_mm'] == pytest.approx(3.02, abs=0.1) and let['T']['to_seam_screw_mm'] == pytest.approx(4.63, abs=0.1)
 
 
 def test_plate_name(report):
@@ -770,20 +778,20 @@ def test_pause_layer_clean(printing, report):
 
 def test_seam_overhangs_named(printing):
     """the seam's two overhangs (Task 3 review, P-T3-3), named in the print check so the owner knows where to look: on the tail
-    (tip up) the O-ring groove's rear ledge faces the bed, flat; on the head (nose up) each countersink's front crescent leans
-    about 73 degrees (74.6 at the two low screws since the Q head: the bubble's outside ahead of Y_FIX, now 106, is faceted per
-    azimuth, and one more face falls in their crescents). Both print on the seam test ring first. The tail's 2 mm lip in front of
+    (tip up) the O-ring groove's rear ledge faces the bed, flat; on the head (nose up) each screw's
+    seat leans 29 degrees since the screws lean back (2026-12-27; about 73 until then), so none of it passes 45. Both print on the seam test ring first. The tail's 2 mm lip in front of
     the groove is named too"""
     g = printing['tail']['seam_spots']['groove_rear_ledge']
     assert g['steepest_deg'] == pytest.approx(90.0, abs=0.5) and g['width_mm'] == pytest.approx(2.9, abs=0.1)
     assert g['model_y'] == pytest.approx(89.4, abs=0.05)
     c = printing['head']['seam_spots']['countersink_front_crescents']
-    assert [e['az_deg'] for e in c['each']] == list(L.SEAM_SCREW_AZ) and c['steepest_deg'] == pytest.approx(74.6, abs=1.0)  # six
-    assert all(0.0 < e['cm2'] < 0.5 for e in c['each'])
+    assert [e['az_deg'] for e in c['each']] == list(L.SEAM_SCREW_AZ) and c['cm2'] == 0.0      # six
+    lean = 45.0 - L.SEAM_LEAN_DEG
+    assert all(e['seat_faces'] > 50 and e['seat_lean_deg'] == pytest.approx(lean, abs=0.5) for e in c['each'])   # seen, not missed
     assert printing['tail']['front_lip']['mm'] == pytest.approx(2.0, abs=0.05)
     s = printing['seam_test']['seam_spots']                              # the test ring prints both, as the parts do
     assert s['groove_rear_ledge']['cm2'] == pytest.approx(g['cm2'], rel=0.02)
-    assert s['countersink_front_crescents']['cm2'] == pytest.approx(c['cm2'], rel=0.02)
+    assert [e['seat_lean_deg'] for e in s['countersink_front_crescents']['each']] == [e['seat_lean_deg'] for e in c['each']]
 
 
 def test_ribs_on_their_support_in_print(printing, report):

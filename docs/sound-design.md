@@ -191,11 +191,11 @@ do not depend on the woofer's level (section 1); only a power limit does. The ch
 |---|---|
 | Outside | W 260 x D 360 x H 774 mm (19 mm MDF, 22 mm baffle); on four printed feet on gel pads that reach 20 mm past the sides, leaning back 4° (front feet 20.7 mm taller), the box 15.80 mm up at the back, so that the tweeter's centre, 95 above the top, is 905 above the floor; its axis at about 1.12 m 3 m away |
 | Inside | 222 x 319 x 736 mm = 52.12 L gross |
-| Taken from the air | the two cross braces 1.61 L, the crossover board 0.24 L, the crossover parts 0.26 L, the woofer 0.57 L, the corner blocks under the feet 0.55 L, the corner cuts and their backing blocks 0.12 L, the resistor's plate, cable guide, wires 0.14 L; the radiators give back 0.83 L, since the air in their cut-outs counts for the box and their bodies behind the panels take less: 49.45 L net (the itemised budget is in docs/box-build.md) |
+| Taken from the air | the two cross braces 1.61 L, the crossover board 0.24 L, the crossover parts 0.26 L, the woofer 0.57 L, the corner blocks under the feet 0.55 L, the corner cuts and their backing blocks 0.12 L, the resistor's heat sink, cable guide, wires 0.16 L; the radiators give back 0.83 L, since the air in their cut-outs counts for the box and their bodies behind the panels take less: 49.43 L net (the itemised budget is in docs/box-build.md) |
 | Woofer | centre 137 mm below the box top (637 above the bottom face), 232 mm under the coax's axis, flush in a recess Ø235 x 10 |
 | Radiators | one per side, between the two braces, centres 433.5 mm below the top and 181.5 behind the front face, flush in recesses Ø219 x 8 (the owner, 2026-12-27) |
 | Braces | two, 19 mm, each with a cross: rails 35 mm and bars 25 mm on the centre lines round four windows, glued to all four walls, the upper one under the woofer's cut-out and T-nuts; lowest panel mode 426 Hz |
-| Crossover | one printed board lying face up on the floor of the bottom compartment, on the corner blocks; the 50 W resistor on an aluminium plate on the baffle's inner face beside it |
+| Crossover | one printed board lying face up on the floor of the bottom compartment, on the corner blocks; the 50 W resistor on a finned heat sink on the baffle's inner face above its front edge |
 | Terminals | two 4.5 mm holes, 100 mm above the bottom face, on the back |
 
 The drivers' displacements behind the panels come from the makers' drawings and SB's 3D model;
@@ -206,7 +206,7 @@ the crossover moved to the floor and the braces got their crosses (owner, 2026-1
 have been 49.80 L, only 0.10 L from the edge of the ±0.3 L then allowed.
 
 **The new woofer in it (2026-12-27).** The SB23MFCL45-4 has a bigger motor and lies flush in the baffle, so the net air is
-49.45 L, 0.55 L under the 50 L the bass is designed for. The box keeps its 774 mm: 7.7 mm more height would restore the
+49.43 L, 0.57 L under the 50 L the bass is designed for. The box keeps its 774 mm: 8.0 mm more height would restore the
 50 L, for less than 0.1 Hz of tuning. The radiators keep their 35 g. The woofer-alone impedance peaks sit at 21.5 and 41 Hz,
 with the dip between them at 29.4 Hz; the build guide's tuning check (section 13) uses these figures.
 
