@@ -2,16 +2,14 @@
 off axis and into the amplifier.
 
 Sources (manufacturers' data; nothing measured here yet):
-- woofer, SB23CACS45-4 (the owner's, 2026-12-23): below 400 Hz bass_pr.py (the data sheet's T/S, broken in, in 50 L
-  with the radiator pair chosen in bass_options.py, the voice coil from SB's measured impedance); above 700 Hz SB
-  Acoustics' measured response (sb23cacs45_4/, IEC baffle, 2.83 V / 1 m), crossfaded between (VituixCAD's Merger does
-  the same); minimum phase. Why 400-700 Hz: below 500 Hz SB's response ripples by +-1.5 dB (peaks 180 and 350 Hz, dips
-  238 and 400 Hz) where its impedance is smooth to 0.01 ohm, so the ripple is the measurement's (room, or SB's own
-  near-field splice), not the driver's; above it the ceramic cone rises 1-3 dB toward its 4 kHz breakup, which only the
-  measurement has. 400-700 Hz is where the two differ least (1.3 dB max-min; 3.5 dB at 120-190 Hz). Then the box front's textbook baffle step (one pole, f = 115 / width;
-  Linkwitz, Olson), half space -> full space below it. ESTIMATE in the fit: the boundary-element run of the box with the Q
-  head on it (head_bem.py, in .venv-bem; head_gain.json's woofer_box, read by box_step() below) replaces it since the
-  crossover refit of 2026-12-25 (USE_HEAD). The two other woofers (T/S only) stay for the bass study.
+- woofer, SB23MFCL45-4 (the owner's since 2026-12-27; the SB23CACS45-4 until then, kept for comparison): below 400 Hz
+  bass_pr.py (the data sheet's T/S, broken in, in 50 L with two SB20PFCR-00, 35 g added to each), above 700 Hz SB
+  Acoustics' response (for this woofer read off the data sheet's chart, sb23mfcl45_4/; IEC baffle, 2.83 V / 1 m),
+  crossfaded between (VituixCAD's Merger does the same); minimum phase. Below 500 Hz SB's response ripples by +-2 dB where
+  its impedance is smooth, so the ripple is the measurement's, not the driver's. The load on the crossover uses the voice
+  coil fitted to SB's impedance; the level uses the sheet's plain Le (merged_response says why). Then the step of the box
+  with the Q head on it, half space -> full space, from the boundary-element run (head_bem.py, in .venv-bem;
+  head_gain.json's woofer_box, read by box_step() below; USE_HEAD). The two other woofers (T/S only) stay for the bass study.
 - coax mid and tweeter (SICA 5.5 C 1.5 CP, Z002810, since 2026-12-19): SICA's measured curves (since 2026-12-23;
   sica_measured.py: sica_z002810/*.frd, *.zma, minimum phase), the mid moved from SICA's 8 L vented test box into the
   closed bubble by the ratio of the two T/S models; off axis, SICA's polar plots (data sheet page 2, read by
@@ -20,10 +18,11 @@ Sources (manufacturers' data; nothing measured here yet):
   Q head (head_gain.json, 2026-12-25; head_gain() below, USE_HEAD); to be confirmed by measuring the built speaker.
 - crossover parts: xover.py. Iron-core coils for the woofer (DCR 0.06 ohm/mH, e.g. Jantzen P-Core), air-core
   1.0-1.2 mm for the coax (0.35 ohm/mH): Claude's calls, stated in the note.
-- the woofer's compensation network (owner's choice, 2026-12-23): a series R-L-C across the woofer. Without it the
-  low-pass coil resonates with the woofer's moving mass (Mms / Bl^2, about 730 uF) near 80 Hz and lifts the woofer by
-  2.5 dB there, which no filter can do below 50 Hz (the "woofer and speaker do not match" of 2026-12-19). With it the
-  coil sees a resistive load (impedance compensation: Dickason, Loudspeaker Design Cookbook).
+- the resistor Rw in series with the woofer's coil (owner, 2026-12-27: "will be series resistor"). The low-pass coil
+  resonates with the woofer's moving mass (Mms / Bl^2, about 640 uF; 730 for the SB23CACS45-4) near 75 Hz and would lift
+  the woofer there; Rw damps it. Until then a series R-L-C across the woofer did (2026-12-23): it follows the box's
+  roll-off more closely (within 0.4 dB against about 3) for about EUR 68 more a speaker. That lower-cost option had not
+  been tried or shown to the owner (tasks/lessons.md, 2026-12-27).
 
 The crossover is found as VituixCAD's optimiser would: each branch fitted to an acoustic Linkwitz-Riley target
 (4th order) at the two crossover points, listening window 0-30 degrees, then the sum checked. scipy least_squares.
@@ -48,7 +47,7 @@ WINDOW = ('0', '10', '20', '30')
 WIDTH_M = 0.26
 # the woofer's centre below the coax's and its acoustic centre behind the coax's: from the head's layout (head/layout.py
 # WOOFER_Z and acoustic_offset_mm), read there so the two cannot drift apart. The Q head: 232 mm (287 until 2026-12-24, a typed-in
-# copy) and 1.55 mm (2.82 with the flower front).
+# copy); 31.4 mm with the SB23MFCL45-4, flush in the baffle and its motor 21 mm deeper than the SB23CACS45-4's (1.55 mm until 2026-12-27).
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'head'))
 import layout as _layout                                       # noqa: E402
 SPACING_M = (_layout.Z4 - _layout.WOOFER_Z) / 1000.0
@@ -57,53 +56,67 @@ LISTEN_M = 3.0
 K_IRON, K_AIR = 0.06, 0.35  # coil resistance per mH
 
 # ---------- woofer
-# Two SB20PFCR-00, added mass per woofer from bass_options.best_tuning (flattest deepest tuning, cached)
 PR_MODEL = 'SB20PFCR-00'
+# Added mass per radiator: bass_options.best_tuning (flattest deepest tuning, cached), or what is set here. SB23MFCL45-4: 35 g
+# (owner, 2026-12-27: "keep the sb radiators"). best_tuning goes on to 65 g, which takes 1 dB from 40 Hz and from the loudest
+# level there for depth below 30 Hz; at 35 g the box keeps the 29.6 Hz tuning it was designed round.
+PR_ADDED_G = {'SB23MFCL45-4': 35.0}
 _PR = {}
-PICK = 'SB23CACS45-4'          # the owner's woofer: the one with SB's measured files
-SB_FRD = os.path.join(HERE, 'sb23cacs45_4', 'SB23CACS45-4.frd')
-SB_ZMA = os.path.join(HERE, 'sb23cacs45_4', 'SB23CACS45-4.zma')
-MERGE_HZ = (400.0, 700.0)      # the T/S model below, SB's measured response above, crossfaded in between (see woofer())
+PICK = 'SB23MFCL45-4'          # the owner's woofer
+CERAMIC = 'SB23CACS45-4'       # the owner's until 2026-12-27; kept for the comparison (sound_design.py)
+# SB's curves: name -> (response, impedance, does the impedance file carry a phase)
+SB_FILES = {PICK: (os.path.join(HERE, 'sb23mfcl45_4', 'SB23MFCL45-4_traced.frd'),
+                   os.path.join(HERE, 'sb23mfcl45_4', 'SB23MFCL45-4_traced.zma'), False),
+            CERAMIC: (os.path.join(HERE, 'sb23cacs45_4', 'SB23CACS45-4.frd'),
+                      os.path.join(HERE, 'sb23cacs45_4', 'SB23CACS45-4.zma'), True)}
+MERGE_HZ = (400.0, 700.0)      # the T/S model below, SB's response above, crossfaded in between (see woofer())
 _SB = {}
 
 
-def sb_coil():
-    """SB's measured impedance (complex, 4.4 Hz - 3.3 kHz) fitted with Re + one resonance + K (jw/6283)^n.
-    The unit SB measured was new (Fs 33.6 Hz, Qes 0.60, Re 3.65; the sheet's broken-in values are 23 Hz, 0.35, 3.3):
-    only the voice coil's K and n are used, with the sheet's Re (sb23cacs45_4/SOURCES.md)."""
-    if not _SB:
-        f, z, ph = xo.read_curve(SB_ZMA)
-        Z = z * np.exp(1j * np.radians(ph))
-
-        def model(p):
-            re, res, q, fs, k, n = p
-            return re + res / (1 + 1j * q * (f / fs - fs / f)) + k * (2j * np.pi * f / 6283) ** n
-
-        def res(p):
-            d = (model(p) - Z) / np.abs(Z)
-            return np.concatenate([d.real, d.imag])
-        p = least_squares(res, [3.5, 45, 6, 33, 2, 0.7], bounds=([2, 1, 0.5, 15, 0.01, 0.3], [6, 200, 30, 60, 20, 1.0])).x
+def sb_coil(name=PICK):
+    """SB's impedance fitted with Re + one resonance + K (jw/6283)^n; only the voice coil's K and n are used, with the
+    sheet's Re. SB23CACS45-4: complex, 4.4 Hz - 3.3 kHz; the unit was new (Fs 33.6 Hz, Qes 0.60, Re 3.65; the sheet's
+    broken-in values are 23 Hz, 0.35, 3.3: sb23cacs45_4/SOURCES.md). SB23MFCL45-4: the magnitude traced from the sheet,
+    60 Hz - 5 kHz, with the peak read off the same chart (75.5 ohm at 29.4 Hz) held."""
+    if name not in _SB:
+        f, z, ph = xo.read_curve(SB_FILES[name][1])
+        coil_ = lambda k, n: k * (2j * np.pi * f / 6283) ** n
+        peak = lambda res, q, fs: res / (1 + 1j * q * (f / fs - fs / f))
+        if SB_FILES[name][2]:
+            Z = z * np.exp(1j * np.radians(ph))
+            err = lambda p: (p[0] + peak(p[1], p[2], p[3]) + coil_(p[4], p[5]) - Z) / np.abs(Z)
+            res = lambda p: np.concatenate([err(p).real, err(p).imag])
+            p = least_squares(res, [3.5, 45, 6, 33, 2, 0.7], bounds=([2, 1, 0.5, 15, 0.01, 0.3], [6, 200, 30, 60, 20, 1.0])).x
+        else:
+            full = lambda q: (q[0], 75.5 - q[0], q[1], 29.4, q[2], q[3])
+            res = lambda q: np.abs(q[0] + peak(75.5 - q[0], q[1], 29.4) + coil_(q[2], q[3])) / z - 1
+            p = full(least_squares(res, [3.5, 7, 5, 0.7], loss='soft_l1', f_scale=0.02,
+                                   bounds=([2, 0.5, 0.01, 0.3], [6, 30, 20, 1.0])).x)
+            res = lambda p_, r_=res: r_((p_[0], p_[2], p_[4], p_[5]))
         re, rs_, q, fs, k, n = p
-        _SB.update(Re=re, fs=fs, Qms=q, Qes=q * re / rs_, K=k, n=n, rms_pct=100 * float(np.sqrt(np.mean(res(p) ** 2))))
-    return _SB
+        _SB[name] = dict(Re=re, fs=fs, Qms=q, Qes=q * re / rs_, K=k, n=n, rms_pct=100 * float(np.sqrt(np.mean(res(p) ** 2))))
+    return _SB[name]
 
 
 def with_measured_coil(drv):
-    """the owner's woofer: the data sheet's driver with the voice coil SB measured (Re stays the sheet's)"""
-    return dict(drv, ze_k=sb_coil()['K'], ze_n=sb_coil()['n']) if drv['name'] == PICK else drv
+    """a woofer with SB's curves: the data sheet's driver with the voice coil SB measured (Re stays the sheet's)"""
+    return dict(drv, ze_k=sb_coil(drv['name'])['K'], ze_n=sb_coil(drv['name'])['n']) if drv['name'] in SB_FILES else drv
 
 
 def merged_response(drv, pr, n_pr, vb_l):
-    """Pressure (Pa, half space, 1 m, 2.83 V) of the owner's woofer: the T/S model up to MERGE_HZ, SB's measured
-    response above, magnitudes crossfaded in dB over the band (log frequency), the model's level matched to SB's there
-    (the model, with the measured voice coil, reads 0.6 dB under SB's there; below 400 Hz SB's own curve ripples by
-    +-1.5 dB, the measurement's, see the top);
-    minimum phase of the whole (SB's own phase is the minimum phase plus a 59 us delay: tests/test_measured.py).
+    """Pressure (Pa, half space, 1 m, 2.83 V) of a woofer with SB's curves: the T/S model up to MERGE_HZ, SB's response
+    above, magnitudes crossfaded in dB over the band (log frequency), the model's level matched to SB's there; minimum
+    phase of the whole (SB's own phase, where it gives one, is the minimum phase plus a delay: tests/test_measured.py).
+    The model here takes the sheet's plain Le, not the coil fitted to the impedance (since 2026-12-27). SB's responses fall
+    from 100 to 700 Hz as the plain Le says (the difference is -0.4 to -0.9 dB in every band, for both woofers); the fitted
+    coil loses too much at 500 Hz (the MFCL's 5 dB against about 2), and matching there would lift the whole bass by the
+    error. Until then the ceramic's bass sat 1.5 dB higher this way.
     Returns the pressure on F and the level shift given to the model (dB)."""
+    drv = {k: v for k, v in drv.items() if k not in ('ze_k', 'ze_n')}
     fq = np.logspace(0, math.log10(20000), 1500)              # from 1 Hz: the model's own bass slope goes into the phase
     r = bp.simulate(drv, vb_l, pr, n_pr, fq, ql=10.0, volts=2.83)
     ts = 20 * np.log10(np.abs(bp.RHO * 2j * np.pi * fq * r['U'] / (2 * np.pi)) / 20e-6)
-    f_m, db_m, _ = xo.read_curve(SB_FRD)
+    f_m, db_m, _ = xo.read_curve(SB_FILES[drv['name']][0])
     meas = np.interp(np.log10(fq), np.log10(f_m), db_m)
     band = (fq >= MERGE_HZ[0]) & (fq <= MERGE_HZ[1])
     shift = float(np.mean(meas[band] - ts[band]))
@@ -116,7 +129,7 @@ def pr_choice(drv):
     if drv['name'] not in _PR:
         import bass_options as bo
         pr = [p for p in bo.radiators() if p['model'] == PR_MODEL][0]
-        added, _ = bo.best_tuning(pr, drv)
+        added = PR_ADDED_G[drv['name']] if drv['name'] in PR_ADDED_G else bo.best_tuning(pr, drv)[0]
         _PR[drv['name']] = dict(sd_cm2=pr['sd_cm2'], mms_g=pr['mms0_g'] + added, cms_mm_per_n=pr['cms_mm_per_n'], qms=pr['qms'])
     return _PR[drv['name']]
 
@@ -169,7 +182,7 @@ def box_step(plane='side', ang=0):
 
 def woofer(drv=None, pr=None, n_pr=2, vb_l=50.0, width_m=WIDTH_M):
     """the woofer in its box, full space below the box front's baffle step, at the listener (path and acoustic offset
-    against the coax). The owner's woofer from SB's measured files (merged_response); the others from the T/S model
+    against the coax). The woofers with SB's curves (SB_FILES) by merged_response; the others from the T/S model
     alone, set to the data sheet's level at 400 Hz (with a plain Le the model loses too little in the coil there, so their
     bass comes out about 1.3 dB low: docs/sound-design.md section 6).
     nat, the box's own bass roll-off (the fit's target shape), comes from the same model with the voice coil a plain
@@ -179,7 +192,7 @@ def woofer(drv=None, pr=None, n_pr=2, vb_l=50.0, width_m=WIDTH_M):
     pr = pr or pr_choice(drv)
     r = bp.simulate(drv, vb_l, pr, n_pr, F, ql=10.0, volts=2.83)
     model = bp.RHO * S * r['U'] / (2 * np.pi)
-    if drv['name'] == PICK:
+    if drv['name'] in SB_FILES:
         half, shift = merged_response(drv, pr, n_pr, vb_l)
     else:
         shift = drv['sens_2v83_db'] - float(bp.simulate(drv, vb_l, None, 0, np.array([400.0]), ql=math.inf)['spl_half_db'][0])
@@ -188,7 +201,8 @@ def woofer(drv=None, pr=None, n_pr=2, vb_l=50.0, width_m=WIDTH_M):
     bare = dict({k: v for k, v in drv.items() if k not in ('ze_k', 'ze_n')}, Le=0.0)       # the coil a plain Re
     box = np.abs(bp.simulate(bare, vb_l, pr, n_pr, F, ql=10.0, volts=2.83)['U'] * F)
     nat = np.where(F < 400, np.minimum(box / box[np.argmin(abs(F - 400))], 1.0), 1.0)
-    extra = math.hypot(LISTEN_M, SPACING_M) - LISTEN_M + WOOFER_BEHIND_M
+    behind = WOOFER_BEHIND_M if drv['name'] == PICK else _layout.acoustic_offset_mm(drv['name']) / 1000.0
+    extra = math.hypot(LISTEN_M, SPACING_M) - LISTEN_M + behind
     return dict(p=p * np.exp(-1j * W * extra / C0), z=r['Z'], xd_per_v=r['xd_mm'] / 2.83, sim=r, nat=nat, half=half,
                 model_shift_db=shift, drv=drv)
 
@@ -284,35 +298,33 @@ def pw_mean(ps):
 
 
 def networks_a(x):
-    """x: woofer series L1 mH, shunt C1 uF, and across the woofer the compensation network Rz ohm + Lz mH (iron core) +
-    Cz uF in series; mid series Rm, C2 uF, shunt L2 mH, series L3 mH, shunt C3 uF; tweeter series Rt, C4 uF, shunt L4 mH,
-    C5 uF. 14 parts (owner's option A, 2026-12-24): the resistor in series with C3 (SICA's own network has one) is
-    gone, as the fit drove it to about 0.5 ohm and taking it out changed nothing measurable (scratch study of
-    2026-12-24: window rms 0.72 dB with it and without). (A 3rd-order woofer low-pass, option B until 2026-12-23,
-    lifted 60 Hz by 4 dB: removed.)"""
-    l1, c1, c2, l2, l3, c3, rm, rt, c4, l4, c5, rz, lz, cz = x
-    w = [series(L(l1 * 1e-3, K_IRON * l1)), shunt(C(c1 * 1e-6)), shunt(ser(R(rz), L(lz * 1e-3, K_IRON * lz), C(cz * 1e-6)))]
+    """x: woofer series L1 mH, shunt C1 uF; mid series Rm, C2 uF, shunt L2 mH, series L3 mH, shunt C3 uF; tweeter series Rt,
+    C4 uF, shunt L4 mH, C5 uF; and Rw ohm, in series after the woofer's L1
+    (in this order the amplifier's + stays at the board's back edge: box/board_layout.py). 12 parts (owner, 2026-12-27; 14
+    with the compensation network across the woofer in place of Rw). (A 3rd-order woofer low-pass, option B until 2026-12-23, lifted
+    60 Hz by 4 dB: removed.)"""
+    l1, c1, c2, l2, l3, c3, rm, rt, c4, l4, c5, rw = x
+    w = [series(L(l1 * 1e-3, K_IRON * l1)), series(R(rw)), shunt(C(c1 * 1e-6))]
     m = [series(R(rm)), series(C(c2 * 1e-6)), shunt(L(l2 * 1e-3, K_AIR * l2)), series(L(l3 * 1e-3, K_AIR * l3)),
          shunt(C(c3 * 1e-6))]
     t = [series(R(rt)), series(C(c4 * 1e-6)), shunt(L(l4 * 1e-3, K_AIR * l4)), series(C(c5 * 1e-6))]
     return w, m, t
 
 
-# Start: textbook LR2 at 220 Hz for a 4 ohm woofer (L = 2R/w, C = 1/(2Rw)), SICA's values in the coax network, and the
-# compensation network the first test found (2026-12-23: 4.8 ohm, 13 mH, 650 uF, tuned to 54 Hz)
-X0 = [5.5, 100.0, 100.0, 6.0, 1.6, 4.7, 1.0, 4.0, 2.2, 0.36, 4.7, 4.8, 13.0, 650.0]
-LO = [1.0, 20, 20, 0.5, 0.2, 0.5, 0.01, 0.01, 0.5, 0.10, 0.5, 0.5, 1.0, 50.0]
+# Start: textbook LR2 at 220 Hz for a 4 ohm woofer (L = 2R/w, C = 1/(2Rw)), SICA's values in the coax network, 1.5 ohm in Rw.
+# Rw to 1.5 ohm: more would damp the bass a little better, but the fit takes it from the level and it all turns to heat
+X0 = [5.5, 200.0, 50.0, 6.0, 1.6, 4.7, 5.0, 5.0, 2.7, 0.15, 15.0, 1.4]
+LO = [1.0, 20, 20, 0.5, 0.2, 0.5, 0.01, 0.01, 0.5, 0.10, 0.5, 0.01]
 # L4 (the tweeter's shunt coil) from 0.10 mH (0.05 until the refit of 2026-12-25): with the head in the model the fit
 # took it to 0.063 mH, a shunt of 3 ohm at 8 kHz, for no gain (window rms 0.77 dB either way); with stocked parts that
 # put 71 W of a 100 W sine in Rt (20 W) at 8 kHz against 28 W, and left the window less flat (worst 2.33 against
 # 2.15 dB). From 0.10 the tweeter's network comes out as before: 4.3 ohm, 2.7 uF, 0.12 mH, 18 uF (scratch study).
-HI = [8.0, 330, 330, 12, 3, 20, 20, 10, 15, 1.5, 20, 30.0, 60.0, 3000.0]     # Rm to 20 ohm (2026-12-23: 10.3 wanted)
+HI = [8.0, 330, 330, 12, 3, 20, 20, 10, 15, 1.5, 20, 1.5]     # Rm to 20 ohm (2026-12-23: 10.3 wanted)
 XO_MIN_HZ = 3000.0        # SICA's minimum crossover for the 5.5's tweeter (product page: "HF recommended crossover 3.0 kHz")
 XO_HI_HZ = 3150.0         # the mid-tweeter pins: a sixteenth of an octave above it, so that rounding to stocked parts
                           # (+-1/50 octave, parts_round) keeps the crossing at XO_MIN_HZ or above (owner, 2026-12-24)
 XO_MARGIN_DB = 0.5        # see fit(): below XO_MIN_HZ the tweeter stays this much under the mid
-Z_MIN = 3.2               # ohm, 80 % of 4 (IEC 60268-5): dips below it are penalised. Since the compensation network
-                          # (2026-12-23) only the dip just below the box's tuning (about 27 Hz) stays under it
+Z_MIN = 3.2               # ohm, 80 % of 4 (IEC 60268-5): dips below it are penalised
 
 
 def transfers(x, drv, net=None, rs=0.1):
@@ -347,10 +359,6 @@ def fit(drv, f_lo=220.0, f_hi=XO_HI_HZ, level=None, net=None, x0=None, lo=None, 
     `level` over the box's own bass roll-off, flat_from (30 Hz since 2026-12-23: the bass must follow the woofer's own
     from there; 40 Hz before) to 16 kHz. No branch may exceed a 12 dB/oct Linkwitz-Riley
     slope (24 dB/oct for the tweeter) by more than 6 dB away from its band, and the load may not dip below Z_MIN.
-    The woofer's filter lifts the woofer by about 0.65 dB at 23 Hz, below the box's tuning: forbidding that (tried
-    2026-12-23, plan rulings) costs a worse bass from 30 to 300 Hz (-1.27 against -0.73 dB), a lower load (2.74 against
-    2.98 ohm) and three times the compensation capacitor (1760 uF), and gains no maximum output (travel per dB does not
-    depend on the filter), so it is allowed.
     Both crossover points are pinned (see pins), and the mid-tweeter one may not fall below f_hi. Every polarity pairing of mid and tweeter is tried; the best
     one is returned. free_level: the system's level may be up to 4 dB below `level` (the woofer's own full-space
     level), never above it: the coax is padded down to the woofer, and no filter may lift the woofer (2026-12-23:
@@ -412,8 +420,7 @@ def summary(best, drv, net=None):
                 z_min_ohm=round(float(np.abs(r['0']['zin']).min()), 2), r=r)
 
 
-NAMES = ['L1 mH', 'C1 uF', 'C2 uF', 'L2 mH', 'L3 mH', 'C3 uF', 'Rm ohm', 'Rt ohm', 'C4 uF', 'L4 mH', 'C5 uF', 'Rz ohm',
-         'Lz mH', 'Cz uF']
+NAMES = ['L1 mH', 'C1 uF', 'C2 uF', 'L2 mH', 'L3 mH', 'C3 uF', 'Rm ohm', 'Rt ohm', 'C4 uF', 'L4 mH', 'C5 uF', 'Rw ohm']
 
 
 if __name__ == '__main__':

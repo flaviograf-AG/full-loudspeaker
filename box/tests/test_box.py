@@ -26,15 +26,17 @@ def test_outer_size_and_air():
     # the Q head's backing blocks (0.12 L; the box height stays, spec 2026-12-24-q-head-design.md, section 6), then 50.15 L
     # with the crossover refit of 2026-12-25 (its parts 0.03 L smaller). Then 774 for the crossover on the floor (spec
     # 2026-12-26-crossover-on-the-floor-design.md, 5.4): the braces' crosses take 0.36 L, the one board and the smaller plate
-    # 0.013 L less than before; at 771 the air would be 49.80 L, 0.10 L from the band's edge, so the box grows 3 mm (50.02 L)
+    # 0.013 L less than before; at 771 the air would be 49.80 L, 0.10 L from the band's edge, so the box grows 3 mm (50.02 L).
+    # Then 49.46 L with the SB23MFCL45-4 flush in the baffle (owner, 2026-12-27): its motor is bigger and 21 mm deeper; the height
+    # stays (box_layout.NET_TOL_L)
     assert (B.T, B.TB) == (19.0, 22.0)
     assert (B.W, B.D, B.H) == (260.0, 360.0, 774.0)
     assert B.gross_air_l() == pytest.approx(222 * 319 * 736 * 1e-6, abs=1e-6)
-    assert B.net_air_l() == pytest.approx(50.017, abs=0.01)
-    assert B.height_for() == pytest.approx(773.76, abs=0.05)
+    assert B.net_air_l() == pytest.approx(49.452, abs=0.005)
+    assert B.height_for() == pytest.approx(781.74, abs=0.05)
     led = {i: v for i, v, _ in B.displacement_ledger()}
     assert led['two cross braces'] == pytest.approx(1.615, abs=0.002)
-    # one 210 x 250 plate, its rim and six feet, two of them 50 long; Rz's plate 140 x 135 x 3 and Rz
+    # one 210 x 250 plate, its rim and six feet, two of them 50 long; Rw's plate 140 x 135 x 3 and Rw
     assert led['crossover board'] == pytest.approx(0.241, abs=0.001)
     assert led['hot resistor on its plate'] == pytest.approx(0.087, abs=0.001)
     # the cuts take only air the blocks already took: per corner the cut's tetrahedron inside the box has legs of 20 mm, all
@@ -96,7 +98,7 @@ def test_drawings_are_the_box():
     assert tables.count('heat sink plate: M4 x 10 insert, set at the refit through the plate (M4 x 20 through a 10 mm spacer)') == 4
     # the right side's 22: M4 x 30 into inserts, on the four sheets they go through and the side's own; the others chipboard
     assert tables.count("The right side's screws through this panel (%s" % B.SIDE_SCREW['size']) == 5
-    assert '- %s: 35 per box.' % B.SCREW['size'] in tables and '- %s: 22 per box' % B.SIDE_SCREW['size'] in tables
+    assert '- %s: 33 per box.' % B.SCREW['size'] in tables and '- %s: 22 per box' % B.SIDE_SCREW['size'] in tables
     assert 'M3 x 8, 6 per box' in tables and 'M4 x 10, about 38 per box' in tables
     assert 'are starting sizes from Accu-Components\' chart for comparable inserts (4.6-4.8 and 6.0-6.2)' in tables
 
@@ -110,7 +112,7 @@ def test_drivers_and_braces():
     # the upper brace stays where it was while the woofer moved 55 mm up: its lowest T-nut flanges now clear it by 57.3 mm (2.34
     # with the woofer 192 under the top; review 2026-12-24 wanted 2)
     assert B.lowest_woofer_tnut_flange_z() - B.braces()[0][1] == pytest.approx(57.34, abs=0.01)
-    assert r['radiators']['gap_between_mm'] == pytest.approx(123.2, abs=0.1)
+    assert r['radiators']['gap_between_mm'] == pytest.approx(110.2, abs=0.1)
     # a "+" in each brace (spec 2026-12-26, 5.4): rails 35 as before, bars 25 on its centre lines, four windows 63.5 x 112 (R6)
     assert B.brace_window() == (63.5, 112.0)
     ws = B.brace_windows()
@@ -193,17 +195,17 @@ def test_corner_ovals_sit_on_the_backing_blocks():
 
 def test_guard_sockets_fit_the_woofer(monkeypatch):
     """ruling R33: the woofer guard's sockets (guards_report.json) stand on the guard's circle round the woofer as placed here, their
-    flanges 0.5 mm off its frame (build_guards ANCHOR_GAP), their holes 17.0 off its cut-out. The report written for the woofer
+    flanges 1.5 mm off its frame (build_guards WOOFER_ANCHOR_GAP), their holes 18.0 off its cut-out. The report written for the woofer
     55 mm lower (sockets at (+-101.98, 262.01) and (0, 66.10)) put the two upper flanges 20.7 mm onto the frame and passed:
     problems() now catches a stale report"""
     g = B.guard_socket_clearances()
-    assert g['frame_mm'] == pytest.approx(0.5, abs=0.01)
-    assert g['cutout_mm'] == pytest.approx(17.0, abs=0.01)
+    assert g['frame_mm'] == pytest.approx(1.5, abs=0.01)
+    assert g['cutout_mm'] == pytest.approx(18.0, abs=0.01)
     assert g['off_circle_mm'] <= 0.01
     stale = dict(B.guards(), woofer=[(-101.984, 262.012), (101.984, 262.012), (0.0, 66.101)])
     monkeypatch.setattr(B, 'guards', lambda: stale)
     g = B.guard_socket_clearances()
-    assert g['frame_mm'] == pytest.approx(-20.70, abs=0.01) and g['off_circle_mm'] == pytest.approx(55.00, abs=0.01)   # the lower one
+    assert g['frame_mm'] == pytest.approx(-20.70, abs=0.01) and g['off_circle_mm'] == pytest.approx(54.00, abs=0.01)   # the lower one
     assert [p for p in B.problems() if p.startswith('the woofer guard')]
 
 
@@ -261,14 +263,15 @@ def test_printed_feet(monkeypatch):
     bottom = [h for h in B.holes() if h.panel == 'bottom' and h.what.startswith('foot:')]
     assert sorted((h.d, h.depth) for h in bottom) == [(6.5, 11.0)] * 4 + [(9.0, 32.0)] * 4 + [(11.0, 20.0)] * 4
     assert B.feet_span() == pytest.approx(296.0)
-    assert B.tilt_front_out() == pytest.approx(10.337, abs=0.001)
-    assert (B.foot_h(False), B.foot_h(True)) == pytest.approx((25.17, 35.507), abs=0.001)
+    assert B.TILT_DEG == 4.0                                          # owner, 2026-12-27 (2 from 2026-12-24)
+    assert B.tilt_front_out() == pytest.approx(20.698, abs=0.001)
+    assert (B.foot_h(False), B.foot_h(True)) == pytest.approx((14.8, 35.498), abs=0.001)
     assert B.FEET['pad_out'] == pytest.approx(B.L.PAD_T - B.FEET['pocket'])
-    assert B.stand_h() == pytest.approx(26.17)
-    assert (B.bolt_past_foot(False), B.bolt_past_foot(True)) == pytest.approx((24.080, 23.743), abs=0.001)
+    assert B.stand_h() == pytest.approx(15.8)
+    assert (B.bolt_past_foot(False), B.bolt_past_foot(True)) == pytest.approx((21.7, 24.002), abs=0.001)
     for front in (False, True):                                       # the E-nut's full 20, the tip inside the bore, past its point
         assert B.FEET['enut_l'] <= B.bolt_past_foot(front) <= B.FEET['bore_depth'] - 0.3 * B.FEET['bore_d']
-    assert B.bolt_head_inside() == pytest.approx(1.023, abs=0.001) and B.bolt_head_inside() >= 1.0
+    assert B.bolt_head_inside() == pytest.approx(1.045, abs=0.001) and B.bolt_head_inside() >= 1.0
     # the beans: their waist 4.5 outboard of the bolt, their outer ends 20 past the side face (x 150: where the speaker tips
     # sideways), their straight sides outward, their ends 15.4 apart
     assert B.pad_offset() == pytest.approx(4.5)
@@ -283,12 +286,17 @@ def test_printed_feet(monkeypatch):
     shap = min(Point(0, 0).distance(Polygon(o).exterior) for o in B.foot_pocket_outlines(B.L.PAD_CLEAR)) - B.FEET['cbore_d'] / 2
     assert B.pocket_wall() == pytest.approx(shap, abs=1e-9)
     # the top face: 60 x 60, counter-clockwise, its edges 2.0 inside the side face and the front or back face
-    top = B.foot_top_outline()
-    assert (np.ptp(top[:, 0]), np.ptp(top[:, 1])) == pytest.approx((60.0, 60.0))
-    assert Polygon(top).exterior.is_ccw
+    # (a back foot, 14.8 tall since 2026-12-27: 75 wide, reaching 10 past the side face, so that its flare prints)
+    for front, wide in ((True, 60.0), (False, 75.0)):
+        top = B.foot_top_outline(front)
+        assert (np.ptp(top[:, 0]), np.ptp(top[:, 1])) == pytest.approx((wide, 60.0))
+        assert Polygon(top).exterior.is_ccw
     for x, y in B.feet_xy():
+        front = B._is_front(y)
+        top = B.foot_top_outline(front)
         X, Y = x + np.sign(x) * top[:, 0], y + top[:, 1]                # the foot's frame: +x outboard, +y towards the back
-        assert min(B.W / 2 - np.abs(X).max(), Y.min() - B.Y0, B.Y0 + B.D - Y.max()) == pytest.approx(2.0)
+        assert min(Y.min() - B.Y0, B.Y0 + B.D - Y.max()) == pytest.approx(2.0)
+        assert B.W / 2 - np.abs(X).max() == pytest.approx(2.0 if front else -10.0)
     assert not [p for p in B.problems() if 'foot' in p or 'feet' in p or 'pin' in p]
     # the checks bite: a foot 31 from the side puts its top 1.0 from the edge; beans' ends 14.5 apart leave 1.1 of wall
     monkeypatch.setattr(B, 'FOOT_FROM_SIDE', 31.0)
@@ -314,7 +322,7 @@ def test_pin_hole_takes_the_drill_point(monkeypatch):
 
 def test_crossover_on_the_floor():
     """spec 2026-12-26, 5.2: one board, 210 across x 250 front to back, centred across, its front edge 36 behind the baffle's inner
-    face (room for Rz) and its back edge 33 in front of the back's (the posts' studs and nuts); its underside on the corner blocks'
+    face (room for Rw) and its back edge 33 in front of the back's (the posts' studs and nuts); its underside on the corner blocks'
     tops plus the grommet feet's standoff. Six feet: four over the blocks, 10 in from its corners, two on the floor at mid-length
     with tubes 38 longer"""
     bb = B.board_box()
@@ -353,7 +361,7 @@ def test_crossover_on_the_floor():
 
 
 def test_floor_parts_follow_the_floor(monkeypatch):
-    """Review Focus 2: the board, its feet and Rz's plate are measured from the inner floor (the old boards were placed from the top),
+    """Review Focus 2: the board, its feet and Rw's plate are measured from the inner floor (the old boards were placed from the top),
     so a change of height leaves them where they are above it"""
     monkeypatch.setattr(B, 'H', 780.0)
     monkeypatch.setattr(B, 'ZB', B.ZT - 780.0)
@@ -366,17 +374,17 @@ def test_floor_parts_follow_the_floor(monkeypatch):
 
 
 def test_rz_plate():
-    """spec 2026-12-26, 5.3: Rz's plate on the baffle's inner face in the bottom compartment, centred, 140 wide x 135 tall x 3, 45 to
+    """spec 2026-12-26, 5.3: Rw's plate on the baffle's inner face in the bottom compartment, centred, 140 wide x 135 tall x 3, 45 to
     180 above the inner floor (over the front blocks, under the lower brace), on four 10 mm spacers whose pilots are drilled at the
-    refit through the plate; Rz on its inner face, length across. Its top 27.8 from the baffle, 8.2 short of the board's front edge.
+    refit through the plate; Rw on its inner face, length across. Its top 27.8 from the baffle, 8.2 short of the board's front edge.
     The right side's plate pilots are gone"""
     (x0, y0, z0), (x1, y1, z1) = B.heat_sink_box()
     floor, yi0 = B.ZB + B.T, B.Y0 + B.TB
     assert (x0, x1) == pytest.approx((-70.0, 70.0))
     assert (y0 - yi0, y1 - y0) == pytest.approx((10.0, 3.0))
     assert (z0 - floor, z1 - floor) == pytest.approx((45.0, 180.0))
-    assert B.rz_size() == pytest.approx(dict(l=72.5, w=29.7, h=14.8))      # analysis/parts_bom.json: the Arcol HS50
-    (rx0, ry0, rz0), (rx1, ry1, rz1) = B.rz_box()
+    assert B.rw_size() == pytest.approx(dict(l=72.5, w=29.7, h=14.8))      # analysis/parts_bom.json: the Arcol HS50
+    (rx0, ry0, rz0), (rx1, ry1, rz1) = B.rw_box()
     assert (rx0, rx1) == pytest.approx((-36.25, 36.25))                       # length across, terminals sideways
     assert ry0 == pytest.approx(y1) and (rz0 + rz1) / 2 == pytest.approx((z0 + z1) / 2)
     assert ry1 - yi0 == pytest.approx(27.8)
@@ -393,7 +401,7 @@ def test_rz_plate():
     assert not [h for h in B.holes() if h.panel == 'side_right' and 'heat sink' in h.what]
     r = B.report()['heatsink']
     assert r['wall'] == 'baffle' and r['box'] == [[round(v, 2) for v in p] for p in B.heat_sink_box()]
-    assert not [p for p in B.problems() if 'plate' in p or 'Rz' in p]
+    assert not [p for p in B.problems() if 'plate' in p or 'Rw' in p]
 
 
 def test_panels_ring_above_the_crossover():
@@ -408,28 +416,29 @@ def test_screws_clamp_every_joint():
     rows = B.screw_rows()
     joints = [r for r in rows if not r[1].startswith('brace')]
     braces = [r for r in rows if r[1].startswith('brace')]
-    assert len(joints) == 12 and len(braces) == 6
+    assert len(joints) == 11 and len(braces) == 6                      # no top-to-baffle row
     for through, into, along, pos in joints:
         assert pos[0] >= B.SCREW['edge'] - 1e-9 and len(pos) >= 2
         assert max(b - a for a, b in zip(pos, pos[1:])) <= B.SCREW['pitch'] + 1e-9
-    # the corner cuts end three joints at the top's front corners: their screws keep 40 mm from where the cut crosses the row on
+    # the corner cuts end three joints at the top's front corners: their screws keep 40 mm (the baffle's sides
+    # 31.5: box_layout.BAFFLE_TOP_KEEP) from where the cut crosses the row on
     # the face they go in from (it ran through the screws at 40 and 220 into the baffle, 62 into the sides, and the baffle's top
     # pair at 693), so the saw meets none
     at = {(r[0], r[1]): r[3] for r in joints}
-    assert at[('top', 'baffle')] == [109.0, 151.0]                  # the cut crosses the row at 69 and 191 from the left
+    assert ('top', 'baffle') not in at                              # they came out in the woofer's cut-out (2026-12-27)
     assert at[('top', 'side_left')] == at[('top', 'side_right')] == [88.5, 183.8, 279.0]          # at 48.5 along the side
     # the vertical rows grow with the inside height (736 since 2026-12-26): the cut crosses them at 684.5
-    assert at[('baffle', 'side_left')] == at[('baffle', 'side_right')] == [40.0, 160.9, 281.8, 402.7, 523.6, 644.5]
+    assert at[('baffle', 'side_left')] == at[('baffle', 'side_right')] == [40.0, 162.6, 285.2, 407.8, 530.4, 653.0]
     assert at[('top', 'back')] == [40.0, 130.0, 220.0]               # no cut: as before
     assert at[('back', 'side_left')][-1] == 696.0
     # the bottom's rows keep clear of the feet (test_bottom_screws_clear_the_feet): 59 before the crossover went to the floor
-    assert sum(len(r[3]) for r in rows) == 57
+    assert sum(len(r[3]) for r in rows) == 55
     assert all(r[0] != 'baffle' for r in braces)                      # the show face: no screws into the braces
     assert sorted(p for r in braces if r[0] == 'back' for p in r[3]) == [40.0, 40.0, 182.0, 182.0]
-    # owner 2026-12-26: the right side's 22 are M4 x 30 countersunk socket screws into M4 x 10 inserts, the other 35 chipboard screws
+    # owner 2026-12-26: the right side's 22 are M4 x 30 countersunk socket screws into M4 x 10 inserts, the other 33 chipboard screws
     count = lambda kind, joint: sum(len(r[3]) for r in rows if B.screw_kind(r[0], r[1]) == kind and r[1].startswith('brace') != joint)
-    assert (count('chipboard', True), count('chipboard', False), count('side', True), count('side', False)) == (27, 8, 18, 4)
-    assert B.report()['screws'] == dict(chipboard=35, right_side=22)
+    assert (count('chipboard', True), count('chipboard', False), count('side', True), count('side', False)) == (25, 8, 18, 4)
+    assert B.report()['screws'] == dict(chipboard=33, right_side=22)
 
 
 def test_right_side_on_inserts():
@@ -464,18 +473,17 @@ def test_bottom_screws_clear_the_feet(monkeypatch):
     socket screws, heads Ø8.96, and both side rows are kept with that head (fix round 1: symmetric, 71.48 from the front and back
     faces, 49.5 / 158 / 266.5 from the baffle's inner face), so the left row's chipboard heads keep 5.5 off the feet"""
     at = {(r[0], r[1]): r[3] for r in B.screw_rows()}
-    assert at[('bottom', 'baffle')] == at[('bottom', 'back')] == [71.0, 189.0]
+    assert at[('bottom', 'baffle')] == at[('bottom', 'back')] == [74.0, 186.0]
     assert at[('bottom', 'side_left')] == at[('bottom', 'side_right')] == [49.5, 158.0, 266.5]  # along the side, from the baffle
     assert (B.bottom_row_head(False), B.bottom_row_head(True)) == (8.0, 8.96)
-    assert B.bottom_screw_keep(False) == 71.0 and B.bottom_screw_keep(True) == pytest.approx(71.48)
-    assert B.report()['feet']['bottom_screw_keep_mm'] == dict(side=71.0, end=71.48)
+    assert B.bottom_screw_keep(False) == 74.0 and B.bottom_screw_keep(True) == pytest.approx(71.48)
+    assert B.report()['feet']['bottom_screw_keep_mm'] == dict(side=74.0, end=71.48)
     screws = B.bottom_screws()
     assert sorted((round(B.from_left(x), 1), round(B.from_front(y), 1), hd) for x, y, hd in screws) == sorted(
-        [(u, v, 8.0) for u in (71.0, 189.0) for v in (11.0, 350.5)] + [(9.5, v, 8.0) for v in (71.5, 180.0, 288.5)]
+        [(u, v, 8.0) for u in (74.0, 186.0) for v in (11.0, 350.5)] + [(9.5, v, 8.0) for v in (71.5, 180.0, 288.5)]
         + [(250.5, v, 8.96) for v in (71.5, 180.0, 288.5)])
     from shapely.geometry import Point, Polygon
-    top = B.foot_top_outline()
-    tops = [Polygon(np.c_[x + np.sign(x) * top[:, 0], y + top[:, 1]]) for x, y in B.feet_xy()]
+    tops = [Polygon(np.c_[x + np.sign(x) * t[:, 0], y + t[:, 1]]) for x, y in B.feet_xy() for t in [B.foot_top_outline(B._is_front(y))]]
     gap = lambda keep: min(Point((x, y)).distance(t) - hd / 2 for x, y, hd in screws if keep(x, hd) for t in tops)
     assert gap(lambda x, hd: True) == pytest.approx(5.0, abs=0.01) and gap(lambda x, hd: True) >= B.FOOT_SCREW_CLEAR - 1e-6
     assert gap(lambda x, hd: hd > 8.0) == pytest.approx(5.02, abs=0.01)                          # the right row's M4 heads
@@ -538,7 +546,11 @@ def test_guide_quotes_the_program():
     for face in ('baffle', 'back'):
         for side in ('side_left', 'side_right'):
             want.append('%s from each side edge, at %s from the bottom edge' % (g(B.T / 2), listed(rows[(face, side)])))
-    want.append('into the baffle: %s from the front edge, at %s from the left edge' % (g(B.TB / 2), listed(rows[('top', 'baffle')])))
+    # the woofer's recess, and its order: the circle jig needs the centre that the cut-out takes away
+    want.append('Radiator recess first: Ø%g, %g deep,' % (B.RAD_RECESS_D, B.RAD_RECESS))
+    want.append('Woofer recess first: Ø%g, %g deep,' % (B.WOOFER_RECESS_D, B.WOOFER_RECESS))
+    want.append('**Nine screw holes**, Ø4.5, countersunk on the outer face, none of them into the baffle')
+    want.append('%.2f L net' % B.net_air_l())
     want.append('into the back: %s from the back edge, at %s from the left edge' % (g(B.T / 2), listed(rows[('top', 'back')])))
     for side in ('side_left', 'side_right'):
         want.append('into the sides: %s from each side edge, at %s from the front edge' % (
@@ -552,7 +564,7 @@ def test_guide_quotes_the_program():
                     listed([p + B.TB for p in rows[('bottom', 'side_right')]]), g(B.SIDE_SCREW['head_d']), B.SCREW['head_d']))
     want.append('into the baffle %s from the front edge and into the' % g(B.TB / 2))
     assert rows[('bottom', 'baffle')] == rows[('bottom', 'back')]        # the guide's "each at"
-    want.append('screw through it into all four walls (%d screws)' % sum(len(r) for (a, _), r in rows.items() if a == 'top'))
+    want.append('screw through it into the back and the two sides (%d screws)' % sum(len(r) for (a, _), r in rows.items() if a == 'top'))
     for side_h in [h for h in B.holes() if h.panel == 'side_right' and 'T-nut' in h.what]:
         want.append('(%s, %s)' % (g(side_h.y - B.Y0 - B.TB), g(B.from_bottom(side_h.z) - B.T)))
     for baffle_h in [h for h in B.holes() if h.panel == 'baffle' and ('T-nut' in h.what or 'woofer guard' in h.what)]:
@@ -570,7 +582,7 @@ def test_guide_quotes_the_program():
 
 def test_guide_quotes_the_crossover_on_the_floor():
     """docs/box-build.md as rewritten for spec 2026-12-26 (plan Task 8): the air budget row by row from the ledger, the cut
-    list, the right side's screws, the board, its feet and Rz's plate measured from the inner floor, the braces' cross and its
+    list, the right side's screws, the board, its feet and Rw's plate measured from the inner floor, the braces' cross and its
     router guide, the wires from board_wiring's modelled runs, the feet 32 in with their pads past the sides, the woofer's
     terminals and the lining's height, all against the program and its reports"""
     import board_wiring as BW
@@ -610,7 +622,7 @@ def test_guide_quotes_the_crossover_on_the_floor():
     # the floor's felt goes in after the lower brace, whose spacers stand on the bare floor as in the dry fit (review, I2)
     steps = guide.split('## 7. Glue-up')[1].split('## 8. ')[0]
     assert steps.index('glue the floor\'s felt') > steps.index('11. **The right side off.**')
-    # the board, its six feet and Rz's plate, all measured from the inner floor (spec 5.2, 5.3)
+    # the board, its six feet and Rw's plate, all measured from the inner floor (spec 5.2, 5.3)
     want.append("its front edge %g behind the baffle's inner face and its back edge %g in front of the back's" % (
         bb['y0'] - yi0, B.Y0 + B.D - B.T - bb['y1']))
     want.append('its underside %.1f above the inner floor, its parts up to %.1f' % (bb['z_under'] - floor, bb['z_parts'] - floor))
@@ -637,8 +649,8 @@ def test_guide_quotes_the_crossover_on_the_floor():
         t['plate_t'], t['lip']['depth'], t['lip']['width'], t['lip']['clear'], *t['size_mm'][:2], round(t['parts']['grams'])))
     # the wires: each modelled run + 0.1 m, rounded up to 0.05 m (board_wiring); the woofer's two wires each their own
     m, cut = BW.wire_lengths_m(), BW.wire_cuts_m()
-    want.append('the post pair %.2f m each, the woofer pair (red %.2f m, black %.2f m), the Rz pair %.2f m each' % (
-        m['post_pair'], cut['WOOF+'], cut['WOOF-'], m['rz_pair']))
+    want.append('the post pair %.2f m each, the woofer pair (red %.2f m, black %.2f m), the Rw pair %.2f m each' % (
+        m['post_pair'], cut['WOOF+'], cut['WOOF-'], m['rw_pair']))
     want.append("the coax's two cords take %.2f m each inside the box" % m['coax_cords'])
     # the feet: 32 in from every face, the pins towards the box's middle, the pads past the sides (spec 5.5 and 8.2)
     fx = sorted({B.from_left(x) for x, _ in B.feet_xy()})
@@ -717,7 +729,7 @@ def test_guide_quotes_the_final_review():
 
 
 def test_guide_quotes_the_inserts():
-    """owner 2026-12-26: threaded inserts wherever a screw went straight into the MDF (the board's six feet, Rz's plate, the tie
+    """owner 2026-12-26: threaded inserts wherever a screw went straight into the MDF (the board's six feet, Rw's plate, the tie
     mounts and the right side's 22). The guide's materials, starting holes, depths, screws and counts against box_layout; the
     hole sizes a start from Accu-Components' chart, the off-cut test the rule, as for the M8 E-nut"""
     guide = ' '.join(open(os.path.join(HERE, '..', 'docs', 'box-build.md'), encoding='utf-8').read().split())
@@ -735,7 +747,7 @@ def test_guide_quotes_the_inserts():
             m3['l'], c['M3']['total'], 2 * c['M3']['total']),
         '| threaded insert for wood, M4 x %g, the same | about %d (about %d for the pair) |' % (
             m4['l'], c['M4']['total'], 2 * c['M4']['total']),
-        "the right side's %d (section 6), Rz's plate %d and the cable-tie mounts about %d (10.1)" % (
+        "the right side's %d (section 6), Rw's plate %d and the cable-tie mounts about %d (10.1)" % (
             c['M4']['right_side'], c['M4']['plate'], c['M4']['tie_mounts']),
         '| pan-head machine screw M3 x %g (ISO 7045, cross recess PH1) + M3 washer (ISO 7089, %g thick, Ø%g) | 6 each |' % (
             B.BOARD_SCREW['l'], B.BOARD_SCREW['washer_t'], B.BOARD_SCREW['washer_d']),
@@ -767,7 +779,7 @@ def test_guide_quotes_the_inserts():
         "the screw then reaches %g mm into the insert's %g, its tip inside it" % (B.board_screw_reach(), m3['l']),
         # fix round 1 (2026-12-26): each figure is the screw's reach; the builder checks the inserts' threaded length
         '**Check the threaded length.** The guide gives each screw\'s reach into its insert',
-        "%g of the M3's %g under the board's feet, %g of the M4's %g under Rz's plate, all %g for the right side's screws through "
+        "%g of the M3's %g under the board's feet, %g of the M4's %g under Rw's plate, all %g for the right side's screws through "
         "a 19 mm panel and %g through the baffle, %g to %g for the tie mounts'" % (
             B.board_screw_reach(), m3['l'], B.plate_screw_reach(), m4['l'],
             min(s['reach'] for s in B.side_inserts() if s['through'] != 'baffle'),
@@ -813,7 +825,7 @@ def test_guide_quotes_the_inserts():
     ]
     missing = [w for w in want if ' '.join(w.split()) not in guide]
     assert not missing, missing
-    # the deepest unthreaded socket these lengths allow: Rz's plate screw's 7 less an M4 nut's 3.2 (calibrated 2026-12-26)
+    # the deepest unthreaded socket these lengths allow: Rw's plate screw's 7 less an M4 nut's 3.2 (calibrated 2026-12-26)
     assert B.insert_socket_max() == pytest.approx(B.plate_screw_reach() - B.NUT_H['M4']) == pytest.approx(3.8)
     # every M4 tip inside its insert's hole, every reach above half the insert (box_layout.problems() checks the same)
     assert all(s['reach'] > m4['l'] / 2 and s['tip'] + B.INSERT_PAST <= B.side_insert_depth() for s in B.side_inserts())
@@ -854,9 +866,10 @@ def test_docs_name_only_files_that_exist():
 
 
 def test_the_tweeter_on_the_printed_feet():
-    """owner, 2026-12-24: the tweeter stays at 906 mm. Since 2026-12-26 the box is 774 tall and the back feet 17 mm further back, so
-    the back feet stand 26.17 (h_back 25.17) to keep it there (spec 2026-12-26, 5.5)"""
-    assert B.tweeter_above_floor() == pytest.approx(906.000, abs=0.005)
+    """owner, 2026-12-24: the tweeter stays at 906 mm; 2026-12-27: "if possible 4 degrees tilted backwards", built by
+    shortening the back feet ("shorten the rear ones"), the front ones as tall as at 2 degrees (35.51): 0.6 mm under the 906"""
+    assert B.foot_h(True) <= 35.51
+    assert B.tweeter_above_floor() == pytest.approx(905.381, abs=0.005)
     assert B.height_for_tweeter() == pytest.approx(774.0, abs=0.01)
     assert abs(B.H - B.height_for_tweeter()) < 0.5                     # H stays the whole millimetre nearest
     # height_for_tweeter inverts tweeter_above_floor, and each mm the box stands higher is a mm off its height (restored from the
@@ -870,12 +883,12 @@ def test_pocket_half_a_millimetre(monkeypatch):
     h_back only: box_layout derives pad_out from pocket on import, so here it is set as box_layout derives it. The holes, bolts and pins
     stay. The guide quotes the recipe's values and the feet's heights and stand-out that follow (final review, C1 and C2)"""
     pocket, h_back = B.FEET['pocket'] - 0.5, B.FEET['h_back'] - 0.5
-    assert (pocket, h_back) == pytest.approx((0.5, 24.67))
+    assert (pocket, h_back) == pytest.approx((0.5, 14.3))
     monkeypatch.setitem(B.FEET, 'pocket', pocket)
     monkeypatch.setitem(B.FEET, 'h_back', h_back)
     monkeypatch.setitem(B.FEET, 'pad_out', B.L.PAD_T - B.FEET['pocket'])
-    assert B.stand_h() == pytest.approx(26.17)
-    assert B.tweeter_above_floor() == pytest.approx(906.000, abs=0.005)
+    assert B.stand_h() == pytest.approx(15.8)
+    assert B.tweeter_above_floor() == pytest.approx(905.381, abs=0.005)
     assert B.bolt_head_inside() >= 1.0 and B.pocket_wall() >= 1.5 - 1e-6
     for front in (False, True):
         assert B.FEET['enut_l'] <= B.bolt_past_foot(front) <= B.FEET['bore_depth'] - 0.3 * B.FEET['bore_d']

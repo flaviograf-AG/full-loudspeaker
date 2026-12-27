@@ -2,21 +2,21 @@
 
 The crossover in this repository is fitted to the makers' published curves. Two things in it are guesses: what the
 printed head does to the coax's sound (simulated, and in the fit since 2026-12-25, but not measured), and the tweeter's
-timing against the mid (SICA's files carry no phase). With the refit's parts, a tweeter 50-100 µs earlier than modelled,
-which the driver's construction suggests, opens a 1.4-7.5 dB dip near 5 kHz; one 40-65 µs later, a 6-16 dB dip near
+timing against the mid (SICA's files carry no phase). With the parts as listed, a tweeter 50-100 µs earlier than modelled,
+which the driver's construction suggests, opens a 2-8 dB dip between 5 and 7 kHz; one 40-65 µs later, a 5-14 dB dip near
 4 kHz (`docs/sound-design.md`, section 6). This page says how to measure the built
 speaker, without its crossover, so that the crossover can be refitted to the real thing. Buy the crossover parts and
 print the board only after that refit.
 
 What you send back: one folder of files (named below) and a short notes file. The refit is done in this project's own
-model, as before (no VituixCAD). It keeps the mid-to-tweeter crossing at 3 kHz or above and the bass network's load at
-about 4 Ω (the owner's decisions of 2026-12-24).
+model, as before (no VituixCAD). It keeps the mid-to-tweeter crossing at 3 kHz or above (the owner's decision of 2026-12-24),
+the woofer's single series resistor (2026-12-27), and the load above 3.2 Ω, the least a 4 Ω speaker may show.
 
 ## 1. What has to be built first
 
 Everything except the crossover board (build guide, the order at its start, steps 1 to 6): the box glued up round
 its dry right side, sealed and lined, its corners cut; the radiators with their 35 g weights; the woofer; the head on the box with the coax in it;
-the coax's two cords through the cable guides into the top compartment; the feet on and the 2° tilt set. The board
+the coax's two cords through the cable guides into the top compartment; the feet on and the 4° tilt set. The board
 goes in after the refit, through the open right side.
 
 **The right side is not glued yet.** It is screwed on with the 16 of its screws that the feet and the head leave
@@ -24,7 +24,7 @@ reachable, M4 machine screws turned by hand into threaded inserts set after the 
 taped on the outside (build guide, 10.4, which says why the top's and the bottom's three stay out). It goes on once
 and stays on for the whole session. Before measuring, check that it is tight (build guide, section 8, which also says
 what to do if it is not): an impedance sweep, the side taken off and screwed and taped on again, a second sweep; the
-two must agree within 0.5 Hz at both peaks (near 19 and 45 Hz) and within 5 % in their height. A loose or leaking side
+two must agree within 0.5 Hz at both peaks (near 21.5 and 41 Hz) and within 5 % in their height. A loose or leaking side
 shifts the radiators' tuning, and the files would not show the speaker that will be glued.
 
 **The temporary pair.** A pair of wires, red and black, runs from the binding posts up through both braces' wire holes
@@ -69,10 +69,10 @@ Stand the speaker on its feet, tilted as built, at least 1.5 m from every wall, 
 floor in front of it helps.
 
 **The main position (M0):** on the coax's axis, 1.00 m from the centre of the tweeter's dome. Because the speaker leans
-back 2°, the axis rises: the microphone's tip is 941 mm above the floor (the dome is at 906) and 999 mm in front of the
+back 4°, the axis rises: the microphone's tip is 975 mm above the floor (the dome is at 905) and 998 mm in front of the
 dome. Point the microphone at the dome.
 
-At 1 m the floor's reflection arrives 3.2 ms after the direct sound, so a far-field measurement is clean above about
+At 1 m the floor's reflection arrives 3.3 ms after the direct sound, so a far-field measurement is clean above about
 300 Hz. The woofer-to-mid crossing is at 219 Hz, below that: hence the near-field measurements, which cover the bass.
 The two overlap between about 300 and 600 Hz and are joined there in the refit (Keele's near-field method, 1974; the
 same merge that REW and the crossover programs do).
@@ -97,8 +97,8 @@ it, without touching.
 | 11 | woofer | near field: the centre of each radiator's cone | `NF_radiator_left`, `NF_radiator_right` |
 
 Measure the impedance at a low level, as REW's help sets it up. `Z_woofer` doubles as the tuning check
-of the build guide's section 13: with no crossover connected, it shows the woofer-alone shape, two peaks near 19 and
-45 Hz (26 to 30 Ω) with the dip between them at 29.6 Hz, the box's tuning.
+of the build guide's section 13: with no crossover connected, it shows the woofer-alone shape, two peaks near 21.5 and
+41 Hz (32 to 36 Ω) with the dip between them at 29.4 Hz, the box's tuning.
 
 For the second speaker, measure `Z_woofer`, `Z_mid`, `Z_tweeter` and the three `FF_..._0` only, to show that the pair
 matches.
@@ -107,15 +107,15 @@ matches.
 
 Move the microphone, not the speaker. Keep the string taut from the dome's centre to the microphone's tip, 1.00 m.
 
-**Horizontal**, to the right seen from the front, the microphone at 941 mm (the same as M0). Measured on the floor
+**Horizontal**, to the right seen from the front, the microphone at 975 mm (the same as M0). Measured on the floor
 from the point under the dome:
 
 | Angle | `h10` | `h20` | `h30` | `h45` | `h60` | `h90` |
 |-------|-------|-------|-------|-------|-------|-------|
-| sideways from the axis line | 174 | 342 | 500 | 707 | 866 | 1000 |
-| forward along the axis line | 985 | 940 | 866 | 707 | 500 | 0 |
+| sideways from the axis line | 173 | 341 | 499 | 705 | 864 | 998 |
+| forward along the axis line | 982 | 937 | 864 | 705 | 499 | 0 |
 
-Then one check of the other side: `h-45`, 707 to the left. If it matches `h45` within about 1 dB, the head is
+Then one check of the other side: `h-45`, 705 to the left. If it matches `h45` within about 1 dB, the head is
 symmetric and one side is enough.
 
 **Vertical**, straight in front, the microphone raised or lowered on the arc. The angles count from the tilted axis,
@@ -123,8 +123,8 @@ upward positive:
 
 | Angle | `v30` | `v20` | `v10` | `v-10` | `v-20` | `v-30` |
 |-------|-------|-------|-------|--------|--------|--------|
-| microphone height above the floor | 1436 | 1281 | 1114 | 767 | 597 | 437 |
-| forward from the dome | 848 | 927 | 978 | 990 | 951 | 883 |
+| microphone height above the floor | 1465 | 1312 | 1147 | 801 | 630 | 467 |
+| forward from the dome | 829 | 914 | 970 | 995 | 961 | 899 |
 
 ## 7. What to send
 
@@ -144,7 +144,7 @@ done on this side, from the impulse responses.
 The refit gives the final parts list and the board. Then (build guide, sections 10.1 to 10.6):
 
 1. Buy the parts (build guide, section 2), and print and wire the board.
-2. Take the right side off, put the board in through the open side on its six feet, with Rz's plate and the wiring.
+2. Take the right side off, put the board in through the open side on its six feet, with Rw's plate and the wiring.
 3. Screw the side on dry again, its seams taped, and check the finished speaker before anything is glued: the battery
    check, the impedance at the posts (`Z_speaker`) and a sweep at M0 (`FF_speaker_0`) with the crossover in place, the
    polarity, and a short listen. The refit's prediction for these comes with it, so the two can be laid over each
@@ -155,8 +155,8 @@ Keep test tones short, and never above the ceiling for test tones and sweeps: **
 60 W sine into 4 ohm**, for any sweep or tone (the multimeter, AC volts, tells). The speaker's 120 W rating is for pink
 noise, whose power the crossover spreads over the three drivers; a steady sine puts all of it into one frequency. Up
 to 15.5 V every crossover part stays inside its rating, even under a steady sine; above it the tweeter's 20 W series
-resistor is overloaded first (100 W, 20 V, puts 28 W into it near 10 kHz), and the compensation resistor near 50 Hz
-heats most (README, open points). The sweeps above, at about 2 V, are far below it.
+resistor is overloaded first (100 W, 20 V, puts 22 W into it near 13 kHz), and then the woofer's 50 W series resistor Rw, which
+heats most near 73 Hz (30 W at the ceiling; README, open points). The sweeps above, at about 2 V, are far below it.
 
 ## Sources
 

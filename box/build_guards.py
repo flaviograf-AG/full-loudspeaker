@@ -29,9 +29,9 @@ import layout                                                         # noqa: E4
 import build_closed_head as bh                                        # noqa: E402
 
 # ---- the drivers (data sheets in datasheets/)
-WOOFER_FRAME_R, WOOFER_FLANGE_T, WOOFER_PROUD = 117.0, 8.5, 92.4 - 80.7   # SB23NBACS45-4 / CACS45-4: surround 11.7 mm proud of the baffle
-WOOFER_TRAVEL = 15.0                 # my bound: SB gives only 13 mm linear p-p (coil 19 mm in a 6 mm gap)
-RAD_FRAME_R, RAD_FLANGE_T, RAD_PROUD = 109.0, 6.5, 62.7 - 47.4            # SB20PFCR-00: 15.3 mm proud of the panel
+WOOFER_FRAME_R, WOOFER_PROUD = 117.0, B.WOOFER_SURROUND_H - B.WOOFER_INSET   # SB23MFCL45-4 flush in its recess: surround 7.1 mm proud
+WOOFER_TRAVEL = 18.0                 # my bound, 1.5 x Xmax: SB gives only 24 mm linear p-p (coil 32 mm in an 8 mm gap)
+RAD_FRAME_R, RAD_FLANGE_T, RAD_PROUD = 109.0, B.RAD_FLANGE_T, B.RAD_SURROUND_H - B.RAD_INSET   # SB20PFCR-00, flush: surround 8.8 mm proud
 RAD_TRAVEL = 11.0                    # Xmech, data sheet; the added mass bolts on the back (M6 at the rear)
 
 # ---- guards
@@ -40,7 +40,10 @@ CLEAR = 31.0                         # the arms' back face in front of the MDF f
 MDF_Z = ARM_H + CLEAR                # the MDF face, in print
 FOOT_R = 5.5
 FLANGE_D, FLANGE_T = 14.0, 1.2       # socket flange, on the MDF face
-ANCHOR_GAP = 0.5                     # flange edge to the driver's frame edge
+WOOFER_ANCHOR_GAP = 1.5              # flange edge to the woofer's frame edge: the frame lies in a Ø235 recess 10 deep (owner, 2026-12-27: flush),
+#                                      and this leaves 3 mm of MDF between the recess and a socket's Ø10 hole (WOOFER_WEB_MIN)
+RAD_ANCHOR_GAP = 1.5                 # the radiators', flush since the same day: 3 mm to their Ø219 recesses as well
+WOOFER_WEB_MIN = 3.0
 # degrees from straight up, positive towards +x: a T whose arms rise 26 degrees. 64, not 55 (ruling R33, 2026-12-25): with the woofer
 # 232 mm under the coax, at 55 the upper sockets came 2.6 mm off the upper front corner cuts and left 5.7 mm of MDF behind the cut face
 WOOFER_AZ = (-64.0, 64.0, 180.0)
@@ -58,14 +61,18 @@ HOLE_D, HOLE_DEPTH = 10.0, 13.0
 PETG = bh.PETG                       # kg per mm3
 
 # ---- templates
-TPL_RING_W, TPL_RING_H, TPL_BUSH_R, TPL_BUSH_H, TPL_BORE_R = 5.0, 5.0, 8.0, 12.0, 5.1
+# The drivers lie flush, so no frame stands out for a ring to hug (it did until 2026-12-27): a lip under the ring drops into the empty
+# recess, before the driver goes in. Printed face down, the lip up.
+TPL_RING_W, TPL_H, TPL_BUSH_R, TPL_BORE_R = 5.0, 12.0, 8.0, 5.1
+TPL_LIP_W, TPL_LIP_H, TPL_LIP_CLEAR = 4.0, 5.0, 0.2       # the lip's wall and depth; its play in the recess, on the radius
 TPL_POINTER, TPL_NOTCH = 6.0, 2.0      # index marks (final review 2026-12-19): a pointer out at straight up, notches in at 90/270
 SIDE_HOLE_MIN, FLANGE_EDGE_MIN = 5.0, 10.0   # the T's upper holes off the side panels' inner faces; flanges off the box edge
 # The T's flanges off the corner cuts' edges on the baffle face (ruling R33). Less than FLANGE_EDGE_MIN on purpose: that rule was
 # written for the square side edge; the cut's edge is an obtuse MDF edge (about 125 degrees between the baffle and the cut face),
 # backed by the glued backing block, so 10.39 mm of MDF stands behind the cut face there (set by the block, box_layout
-# mdf_behind_cut). No arm angle keeps 10 from both edges: 64 degrees gives 11.1 from the side edge and 7.5 from the cut's edge
-FLANGE_CUT_EDGE_MIN = 7.0
+# mdf_behind_cut). No arm angle keeps 10 from both edges: 64 degrees gives 10.2 from the side edge and 6.6 from the cut's edge
+# (11.1 and 7.5, rule 7, until the sockets moved 1 mm out for the woofer's recess, 2026-12-27)
+FLANGE_CUT_EDGE_MIN = 6.5
 # The 5 mm rule guards a baffle that sits between the sides (design §3: the hole would meet the side's joint). The box
 # (box/box_layout.py, 2026-12-23) has the baffle over the sides' front edges: the 13 mm hole in the 22 mm baffle never
 # reaches a side, so there the clearance is reported and not enforced.
@@ -244,29 +251,33 @@ def index_marks(t, r_out):
     bm = bmesh.new(); bm.from_mesh(t.data); tree = BVHTree.FromBMesh(bm); bm.free()
 
     def edge(az):
-        o = Vector(radial(az, r_out + 20.0, 0.0) + (TPL_RING_H / 2,))
+        o = Vector(radial(az, r_out + 20.0, 0.0) + (TPL_H / 2,))
         hit = tree.ray_cast(o, -Vector((o.x, o.y, 0.0)).normalized())
         return r_out + 20.0 - hit[3]
     return dict(pointer_deg=0.0, pointer_out_mm=round(edge(0.0) - r_out, 3), notches_deg=[90.0, 270.0],
                 notch_depth_mm=[round(r_out - edge(a), 3) for a in (90.0, 270.0)], plain_edge_mm=round(edge(20.0) - r_out, 3),
-                use='draw a plumb line and a level line through the driver centre on the MDF, outside the frame; '
+                use='draw a plumb line and a level line through the driver centre on the MDF, outside the recess; '
                     'pointer on the plumb line above, notches on the level line')
 
 
-def build_template(name, frame_r, pts):
-    r_in = frame_r + 0.2
-    r_out = r_in + TPL_RING_W
-    t = rings(name, (0.0, 0.0), [(0.0, r_out), (TPL_RING_H, r_out)], n=256)
+def build_template(name, recess_r, pts):
+    """printed with its outer face on the bed (z 0), the face on the MDF at TPL_H and the lip above it. The anchors are symmetric left to
+    right, so turning it over changes nothing"""
+    r_lip = recess_r - TPL_LIP_CLEAR
+    r_in, r_out = r_lip - TPL_LIP_W, recess_r + TPL_RING_W
+    if {(round(-x, 3), round(y, 3)) for x, y in pts} != {(round(x, 3), round(y, 3)) for x, y in pts}:
+        raise RuntimeError('%s: the bores are not symmetric left to right' % name)
+    t = rings(name, (0.0, 0.0), [(0.0, r_out), (TPL_H, r_out), (TPL_H, r_lip), (TPL_H + TPL_LIP_H, r_lip)], n=256)
     bh.boolean(t, prism(name + '_pointer', [radial(0.0, r_out - 1.0, -4.0), radial(0.0, r_out - 1.0, 4.0),
-                                            radial(0.0, r_out + TPL_POINTER, 0.0)], 0.0, TPL_RING_H), 'UNION')
-    for i, p in enumerate(pts):                                        # bushes first, then ONE cut for the frame: two cuts at
-        bh.boolean(t, cyl('%s_bush%d' % (name, i), p, TPL_BUSH_R, 0.0, TPL_BUSH_H, n=64), 'UNION')   # the same radius leave slivers
-    bh.boolean(t, rings(name + '_frame', (0.0, 0.0), [(-1.0, r_in), (TPL_BUSH_H + 1.0, r_in)], n=256), 'DIFFERENCE')
+                                            radial(0.0, r_out + TPL_POINTER, 0.0)], 0.0, TPL_H), 'UNION')
+    for i, p in enumerate(pts):                                        # bushes first, then ONE cut for the inside
+        bh.boolean(t, cyl('%s_bush%d' % (name, i), p, TPL_BUSH_R, 0.0, TPL_H, n=64), 'UNION')
+    bh.boolean(t, rings(name + '_inside', (0.0, 0.0), [(-1.0, r_in), (TPL_H + TPL_LIP_H + 1.0, r_in)], n=256), 'DIFFERENCE')
     for i, p in enumerate(pts):
-        bh.boolean(t, cyl('%s_hole%d' % (name, i), p, TPL_BORE_R, -1.0, TPL_BUSH_H + 1.0, n=64), 'DIFFERENCE')
+        bh.boolean(t, cyl('%s_hole%d' % (name, i), p, TPL_BORE_R, -1.0, TPL_H + 1.0, n=64), 'DIFFERENCE')
     for az in (90.0, 270.0):
         bh.boolean(t, prism('%s_notch%d' % (name, az), [radial(az, r_out - TPL_NOTCH, 0.0), radial(az, r_out + 1.0, 2.0),
-                                                       radial(az, r_out + 1.0, -2.0)], -1.0, TPL_RING_H + 1.0), 'DIFFERENCE')
+                                                       radial(az, r_out + 1.0, -2.0)], -1.0, TPL_H + 1.0), 'DIFFERENCE')
     errs = []
     for p in pts:                                                       # Kasa least-squares circle through each bore's rim
         vs = [v.co for v in t.data.vertices if abs(math.hypot(v.co.x - p[0], v.co.y - p[1]) - TPL_BORE_R) < 0.05]
@@ -275,7 +286,8 @@ def build_template(name, frame_r, pts):
         sol = np.linalg.lstsq(np.array(A), np.array(b), rcond=None)[0]
         cx, cy = -sol[0] / 2, -sol[1] / 2
         errs.append(round(math.hypot(cx - p[0], cy - p[1]), 4))
-    return t, dict(frame_r=frame_r, ring_inner_r=r_in, index_marks=index_marks(t, r_out), bores=[[round(p[0], 2), round(p[1], 2)] for p in pts], bore_d=2 * TPL_BORE_R,
+    over = [math.hypot(v.co.x, v.co.y) for v in t.data.vertices if v.co.z > TPL_H + 1.0]
+    return t, dict(recess_r=recess_r, lip_r=round(max(over), 3), lip_h=round(max(v.co.z for v in t.data.vertices) - TPL_H, 3), index_marks=index_marks(t, r_out), bores=[[round(p[0], 2), round(p[1], 2)] for p in pts], bore_d=2 * TPL_BORE_R,
                    bore_error_mm=errs)
 
 
@@ -477,7 +489,7 @@ def render_pictures(head, wg, rg, sk, wpts_front, rpts, wg_pts_print):
         mid = (tri[0] + tri[1] + tri[2]) / 3.0
         bh.boolean(gbox, bh.hull_object('g_cut', [p + (p - mid).normalized() * 5.0 for p in tri] +
                                        [corner + Vector(tuple(float(v) for v in n)) * 20.0]), 'DIFFERENCE')
-    made.append(frame('g_wframe', (0.0, layout.WOOFER_Z), WOOFER_FRAME_R, 102.5, B - WOOFER_FLANGE_T, B + 0.5, (0.25, 0.25, 0.28, 1)))
+    made.append(frame('g_wframe', (0.0, layout.WOOFER_Z), WOOFER_FRAME_R, 102.5, B - 0.3, B + 8.5, (0.25, 0.25, 0.28, 1)))   # flush; 0.3 proud here, so that it shows
     made.append(frame('g_wcone', (0.0, layout.WOOFER_Z), 102.5, 0.01, B - 4.0, B + 0.5, (0.45, 0.45, 0.5, 1)))
     Mg = Matrix(((-1, 0, 0, 0), (0, 0, 1, B - MDF_Z), (0, 1, 0, layout.WOOFER_Z), (0, 0, 0, 1)))
     made.append(place(wg, Mg, 'g_wguard', (0.95, 0.5, 0.1, 1)))
@@ -495,7 +507,7 @@ def render_pictures(head, wg, rg, sk, wpts_front, rpts, wg_pts_print):
     bm = bmesh.new()
     n = 96
     rs = [[bm.verts.new((x, r * cos(2 * pi * k / n), r * sin(2 * pi * k / n))) for k in range(n)]
-          for (r, x) in ((RAD_FRAME_R, 0.0), (RAD_FRAME_R, -RAD_FLANGE_T), (93.5, -RAD_FLANGE_T), (93.5, 0.0))]
+          for (r, x) in ((RAD_FRAME_R, RAD_FLANGE_T), (RAD_FRAME_R, -0.3), (93.5, -0.3), (93.5, RAD_FLANGE_T))]   # flush; 0.3 proud here, so that it shows
     for a_ in range(4):
         for k in range(n):
             bm.faces.new((rs[a_][k], rs[a_][(k + 1) % n], rs[(a_ + 1) % 4][(k + 1) % n], rs[(a_ + 1) % 4][k]))
@@ -554,7 +566,8 @@ def width_problems():
     """before anything is built: the box width rule, then the T's upper holes against the side panels (final review), its flanges
     against the box edge and the corner cuts (ruling R33)"""
     out = layout.box_width_problems(layout.BOX_W)
-    r_w = WOOFER_FRAME_R + ANCHOR_GAP + FLANGE_D / 2
+    r_w = WOOFER_FRAME_R + WOOFER_ANCHOR_GAP + FLANGE_D / 2
+    web = r_w - HOLE_D / 2 - B.WOOFER_RECESS_D / 2
     x = max(abs(px) for px, _ in woofer_anchors_xz(r_w))
     side = layout.BOX_W / 2 - layout.MDF_T - x - HOLE_D / 2
     edge = layout.BOX_W / 2 - x - FLANGE_D / 2
@@ -562,6 +575,8 @@ def width_problems():
     if BAFFLE_BETWEEN_SIDES and side < SIDE_HOLE_MIN:
         out.append('at W %.0f the woofer T\'s upper holes come %.2f mm from the side panel inner face (%.0f wanted): '
                    'lower the side arms (WOOFER_AZ) for this width' % (layout.BOX_W, side, SIDE_HOLE_MIN))
+    if web < WOOFER_WEB_MIN - 1e-9:
+        out.append('%.2f mm of MDF between the woofer\'s recess and its sockets\' holes (%.0f wanted)' % (web, WOOFER_WEB_MIN))
     if edge < FLANGE_EDGE_MIN:
         out.append('at W %.0f the woofer T\'s socket flanges come %.2f mm from the box edge (%.0f wanted)' % (layout.BOX_W, edge, FLANGE_EDGE_MIN))
     if cut < FLANGE_CUT_EDGE_MIN:
@@ -581,7 +596,7 @@ def main():
         raise RuntimeError('bulb and socket do not seat as designed: %s' % snap)
     parts = {}
     # woofer
-    r_w = WOOFER_FRAME_R + ANCHOR_GAP + FLANGE_D / 2
+    r_w = WOOFER_FRAME_R + WOOFER_ANCHOR_GAP + FLANGE_D / 2
     wg, wpts = build_guard('BX_WooferGuard', WOOFER_AZ, r_w)
     placed = to_head(wg)
     hb, pb = bh.part_bvh(head), bh.part_bvh(placed)
@@ -593,27 +608,29 @@ def main():
     REPORT['woofer'] = dict(shape='T', azimuths_deg=list(WOOFER_AZ), anchor_r=r_w, anchors_xz=xz,
                             moving_front_mm=round(WOOFER_PROUD + WOOFER_TRAVEL, 2), arm_back_from_mdf_mm=CLEAR,
                             measured_nearest_to_mdf_in_cone_area_mm=measure_guard(wg, WOOFER_FRAME_R),
-                            foot_to_frame_mm=round(r_w - FOOT_R - WOOFER_FRAME_R, 2), flange_to_frame_mm=ANCHOR_GAP,
+                            foot_to_frame_mm=round(r_w - FOOT_R - WOOFER_FRAME_R, 2), flange_to_frame_mm=WOOFER_ANCHOR_GAP,
+                            socket_hole_to_recess_mm=round(r_w - HOLE_D / 2 - B.WOOFER_RECESS_D / 2, 2),
                             to_head_mm=round(near, 2), overlaps_head=overlaps,
                             hole_edge_to_side_panel_inner_face_mm=round(side_inner - max(abs(x) for x, _ in xz) - HOLE_D / 2, 2),
                             flange_to_box_edge_mm=round(layout.BOX_W / 2 - max(abs(x) for x, _ in xz) - FLANGE_D / 2, 2),
                             flange_to_cut_edge_mm=round(flange_to_cut_edge(woofer_anchors_xz(r_w)), 2))
     parts['woofer_guard'] = print_checks(wg)
     # radiators
-    r_r = RAD_FRAME_R + ANCHOR_GAP + FLANGE_D / 2
+    r_r = RAD_FRAME_R + RAD_ANCHOR_GAP + FLANGE_D / 2
     rg, rpts = build_guard('BX_RadiatorGuard', RAD_AZ, r_r)
     REPORT['radiator'] = dict(shape='X', azimuths_deg=list(RAD_AZ), anchor_r=r_r, anchors_xy=[[round(x, 3), round(y, 3)] for x, y in anchors(RAD_AZ, r_r)],
                               moving_front_mm=round(RAD_PROUD + RAD_TRAVEL, 2), arm_back_from_mdf_mm=CLEAR,
                               measured_nearest_to_mdf_in_cone_area_mm=measure_guard(rg, RAD_FRAME_R),
-                              foot_to_frame_mm=round(r_r - FOOT_R - RAD_FRAME_R, 2), flange_to_frame_mm=ANCHOR_GAP)
+                              foot_to_frame_mm=round(r_r - FOOT_R - RAD_FRAME_R, 2), flange_to_frame_mm=RAD_ANCHOR_GAP,
+                              socket_hole_to_recess_mm=round(r_r - HOLE_D / 2 - B.RAD_RECESS_D / 2, 2))
     parts['radiator_guard'] = print_checks(rg)
     # sockets and templates
     sk = build_socket()
     parts['socket'] = print_checks(sk)
     REPORT['socket'] = dict(hole_d=HOLE_D, hole_depth=HOLE_DEPTH, body_d=2 * BODY_R, rib_d=2 * RIB_R, ribs=RIBS, body_length=BODY_L,
                             flange_d=FLANGE_D, flange_t=FLANGE_T, per_guard=dict(woofer=len(WOOFER_AZ), radiator=len(RAD_AZ)))
-    wt, REPORT['woofer_template'] = build_template('BX_WooferTemplate', WOOFER_FRAME_R, [(x, y) for (x, y) in anchors(WOOFER_AZ, r_w)])
-    rt, REPORT['radiator_template'] = build_template('BX_RadiatorTemplate', RAD_FRAME_R, anchors(RAD_AZ, r_r))
+    wt, REPORT['woofer_template'] = build_template('BX_WooferTemplate', B.WOOFER_RECESS_D / 2, [(x, y) for (x, y) in anchors(WOOFER_AZ, r_w)])
+    rt, REPORT['radiator_template'] = build_template('BX_RadiatorTemplate', B.RAD_RECESS_D / 2, anchors(RAD_AZ, r_r))
     parts['woofer_template'] = print_checks(wt)
     parts['radiator_template'] = print_checks(rt)
     bt, REPORT['brace_template'] = build_brace_template()

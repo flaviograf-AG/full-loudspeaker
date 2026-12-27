@@ -15,8 +15,8 @@
   "bottom_face_z": -391.3986886806843
  },
  "gross_air_l": 52.122,
- "net_air_l": 50.017,
- "height_for_50l_mm": 773.8,
+ "net_air_l": 49.452,
+ "height_for_50l_mm": 781.7,
  "ledger": [
   {
    "item": "two cross braces",
@@ -25,12 +25,12 @@
   },
   {
    "item": "woofer",
-   "litres": -0.179,
+   "litres": 0.572,
    "basis": "SB's 3D model and data sheet; its cut-out's air counts for the box"
   },
   {
    "item": "two radiators",
-   "litres": -0.838,
+   "litres": -0.826,
    "basis": "drawing; their cut-outs' air counts for the box (cone level with the flange)"
   },
   {
@@ -40,7 +40,7 @@
   },
   {
    "item": "crossover parts",
-   "litres": 0.456,
+   "litres": 0.258,
    "basis": "analysis/parts_bom.json (each stocked part's own size; the 50 W resistor below)"
   },
   {
@@ -79,12 +79,12 @@
   "centre_from_bottom": 637.0,
   "cutout_d": 205.0,
   "displacement": {
-   "motor_l": 0.314,
+   "motor_l": 0.744,
    "arms_l": 0.04,
-   "cutout_l": 0.726,
-   "cone_dish_l": 0.153,
+   "cutout_l": 0.446,
+   "cone_dish_l": 0.194,
    "rim_l": 0.04,
-   "net_l": -0.179
+   "net_l": 0.572
   }
  },
  "radiators": {
@@ -92,12 +92,12 @@
   "centre_from_bottom": 340.5,
   "centre_from_front": 181.5,
   "cutout_d": 190.0,
-  "reach_in_mm": 49.4,
-  "gap_between_mm": 123.2,
+  "reach_in_mm": 55.9,
+  "gap_between_mm": 110.2,
   "displacement": {
-   "cutout_l": 0.539,
+   "cutout_l": 0.533,
    "parts_l": 0.12,
-   "net_l": -0.419
+   "net_l": -0.413
   }
  },
  "braces": [
@@ -283,12 +283,12 @@
     -192.4
    ]
   ],
-  "rz_size": {
+  "rw_size": {
    "l": 72.5,
    "w": 29.7,
    "h": 14.8
   },
-  "rz_box": [
+  "rw_box": [
    [
     -36.25,
     -81.52,
@@ -310,20 +310,25 @@
   "pad_gap_ends": 15.4,
   "reach": 20.0,
   "pocket": 1.0,
-  "h_back": 25.17,
+  "h_back": 14.8,
   "top_side": 60.0,
   "top_r": 6.0,
+  "top_in_back": 33.0,
+  "top_out_back": 42.0,
   "wall": 2.0,
   "cbore_d": 25.0,
-  "cbore_depth": 11.25,
+  "cbore_front": 11.5,
+  "cbore_back": 8.5,
   "hole_d": 8.5,
-  "bolt": "ISO 4762 M8",
+  "bolt_front": "ISO 4762 M8",
+  "bolt_back": "DIN 7984 M8",
   "bolt_head_d": 13.0,
-  "bolt_head_h": 8.0,
+  "head_h_front": 8.0,
+  "head_h_back": 5.0,
   "washer": "DIN 9021 M8",
   "washer_d": 24.0,
   "washer_t": 2.0,
-  "bolt_back_l": 40.0,
+  "bolt_back_l": 30.0,
   "bolt_front_l": 50.0,
   "torque_nm": 1.5,
   "core_d": 29.0,
@@ -383,14 +388,14 @@
    -20.0
   ],
   "span_front_back": 296.0,
-  "tilt_deg": 2.0,
-  "front_taller_mm": 10.337,
-  "back_h_mm": 25.17,
-  "front_h_mm": 35.507,
-  "stand_mm": 26.17,
+  "tilt_deg": 4.0,
+  "front_taller_mm": 20.698,
+  "back_h_mm": 14.8,
+  "front_h_mm": 35.498,
+  "stand_mm": 15.8,
   "past_foot_mm": {
-   "back": 24.08,
-   "front": 23.743
+   "back": 21.7,
+   "front": 24.002
   },
   "from_side_mm": 32.0,
   "from_end_mm": 32.0,
@@ -398,7 +403,7 @@
   "tip_x_mm": 150.0,
   "pocket_wall_mm": 1.514,
   "bottom_screw_keep_mm": {
-   "side": 71.0,
+   "side": 74.0,
    "end": 71.48
   },
   "bottom_row_head_mm": {
@@ -406,8 +411,8 @@
    "end": 8.96
   },
   "bottom_screws_clear_mm": 5.0,
-  "bolt_head_inside_mm": 1.023,
-  "tweeter_above_floor_mm": 906.0,
+  "bolt_head_inside_mm": 1.045,
+  "tweeter_above_floor_mm": 905.38,
   "box_height_for_906_mm": 774.0,
   "note": "printed feet: box/build_feet.py, feet_report.json"
  },
@@ -509,11 +514,11 @@
     "through": "baffle",
     "positions": [
      40.0,
-     160.9,
-     281.8,
-     402.7,
-     523.6,
-     644.5
+     162.6,
+     285.2,
+     407.8,
+     530.4,
+     653.0
     ],
     "tip": 8.0,
     "reach": 8.0
@@ -564,7 +569,7 @@
   "note": "hole_d a start (Accu-Components' chart for comparable inserts), settled by a test insert in an off-cut"
  },
  "screws": {
-  "chipboard": 35,
+  "chipboard": 33,
   "right_side": 22
  },
  "holes": [
@@ -638,6 +643,19 @@
    "what": "woofer cut-out",
    "d": 205.0,
    "depth": 0.0,
+   "x": 0.0,
+   "y": -116.51946639158179,
+   "z": 245.6013113193157,
+   "face": "outer",
+   "from_left": 130.0,
+   "from_front": 0.0,
+   "from_bottom": 637.0
+  },
+  {
+   "panel": "baffle",
+   "what": "woofer recess, for its frame to lie flush: rout it before the cut-out",
+   "d": 235.0,
+   "depth": 10.0,
    "x": 0.0,
    "y": -116.51946639158179,
    "z": 245.6013113193157,
@@ -755,26 +773,26 @@
    "what": "socket for the woofer guard (drill through BX_WooferTemplate)",
    "d": 10.0,
    "depth": 13.0,
-   "x": -111.9,
+   "x": -112.799,
    "y": -116.51946639158179,
-   "z": 300.179,
+   "z": 300.617,
    "face": "outer",
-   "from_left": 18.1,
+   "from_left": 17.2,
    "from_front": 0.0,
-   "from_bottom": 691.58
+   "from_bottom": 692.02
   },
   {
    "panel": "baffle",
    "what": "socket for the woofer guard (drill through BX_WooferTemplate)",
    "d": 10.0,
    "depth": 13.0,
-   "x": 111.9,
+   "x": 112.799,
    "y": -116.51946639158179,
-   "z": 300.179,
+   "z": 300.617,
    "face": "outer",
-   "from_left": 241.9,
+   "from_left": 242.8,
    "from_front": 0.0,
-   "from_bottom": 691.58
+   "from_bottom": 692.02
   },
   {
    "panel": "baffle",
@@ -783,17 +801,30 @@
    "depth": 13.0,
    "x": 0.0,
    "y": -116.51946639158179,
-   "z": 121.101,
+   "z": 120.101,
    "face": "outer",
    "from_left": 130.0,
    "from_front": 0.0,
-   "from_bottom": 512.5
+   "from_bottom": 511.5
   },
   {
    "panel": "side_left",
    "what": "radiator cut-out",
    "d": 190.0,
    "depth": 0.0,
+   "x": -130.0,
+   "y": 64.98053360841821,
+   "z": -50.8986886806843,
+   "face": "outer",
+   "from_left": 0.0,
+   "from_front": 181.5,
+   "from_bottom": 340.5
+  },
+  {
+   "panel": "side_left",
+   "what": "radiator recess, for its frame to lie flush: rout it before the cut-out",
+   "d": 219.0,
+   "depth": 8.0,
    "x": -130.0,
    "y": 64.98053360841821,
    "z": -50.8986886806843,
@@ -912,12 +943,12 @@
    "d": 10.0,
    "depth": 13.0,
    "x": -130.0,
-   "y": 147.3585336084182,
-   "z": 31.4793113193157,
+   "y": 148.0655336084182,
+   "z": 32.18631131931569,
    "face": "outer",
    "from_left": 0.0,
-   "from_front": 263.88,
-   "from_bottom": 422.88
+   "from_front": 264.58,
+   "from_bottom": 423.58
   },
   {
    "panel": "side_left",
@@ -925,12 +956,12 @@
    "d": 10.0,
    "depth": 13.0,
    "x": -130.0,
-   "y": 147.3585336084182,
-   "z": -133.2766886806843,
+   "y": 148.0655336084182,
+   "z": -133.98368868068428,
    "face": "outer",
    "from_left": 0.0,
-   "from_front": 263.88,
-   "from_bottom": 258.12
+   "from_front": 264.58,
+   "from_bottom": 257.42
   },
   {
    "panel": "side_left",
@@ -938,12 +969,12 @@
    "d": 10.0,
    "depth": 13.0,
    "x": -130.0,
-   "y": -17.397466391581787,
-   "z": -133.2766886806843,
+   "y": -18.10446639158178,
+   "z": -133.98368868068428,
    "face": "outer",
    "from_left": 0.0,
-   "from_front": 99.12,
-   "from_bottom": 258.12
+   "from_front": 98.42,
+   "from_bottom": 257.42
   },
   {
    "panel": "side_left",
@@ -951,18 +982,31 @@
    "d": 10.0,
    "depth": 13.0,
    "x": -130.0,
-   "y": -17.397466391581787,
-   "z": 31.4793113193157,
+   "y": -18.10446639158178,
+   "z": 32.18631131931569,
    "face": "outer",
    "from_left": 0.0,
-   "from_front": 99.12,
-   "from_bottom": 422.88
+   "from_front": 98.42,
+   "from_bottom": 423.58
   },
   {
    "panel": "side_right",
    "what": "radiator cut-out",
    "d": 190.0,
    "depth": 0.0,
+   "x": 130.0,
+   "y": 64.98053360841821,
+   "z": -50.8986886806843,
+   "face": "outer",
+   "from_left": 260.0,
+   "from_front": 181.5,
+   "from_bottom": 340.5
+  },
+  {
+   "panel": "side_right",
+   "what": "radiator recess, for its frame to lie flush: rout it before the cut-out",
+   "d": 219.0,
+   "depth": 8.0,
    "x": 130.0,
    "y": 64.98053360841821,
    "z": -50.8986886806843,
@@ -1081,12 +1125,12 @@
    "d": 10.0,
    "depth": 13.0,
    "x": 130.0,
-   "y": 147.3585336084182,
-   "z": 31.4793113193157,
+   "y": 148.0655336084182,
+   "z": 32.18631131931569,
    "face": "outer",
    "from_left": 260.0,
-   "from_front": 263.88,
-   "from_bottom": 422.88
+   "from_front": 264.58,
+   "from_bottom": 423.58
   },
   {
    "panel": "side_right",
@@ -1094,12 +1138,12 @@
    "d": 10.0,
    "depth": 13.0,
    "x": 130.0,
-   "y": 147.3585336084182,
-   "z": -133.2766886806843,
+   "y": 148.0655336084182,
+   "z": -133.98368868068428,
    "face": "outer",
    "from_left": 260.0,
-   "from_front": 263.88,
-   "from_bottom": 258.12
+   "from_front": 264.58,
+   "from_bottom": 257.42
   },
   {
    "panel": "side_right",
@@ -1107,12 +1151,12 @@
    "d": 10.0,
    "depth": 13.0,
    "x": 130.0,
-   "y": -17.397466391581787,
-   "z": -133.2766886806843,
+   "y": -18.10446639158178,
+   "z": -133.98368868068428,
    "face": "outer",
    "from_left": 260.0,
-   "from_front": 99.12,
-   "from_bottom": 258.12
+   "from_front": 98.42,
+   "from_bottom": 257.42
   },
   {
    "panel": "side_right",
@@ -1120,12 +1164,12 @@
    "d": 10.0,
    "depth": 13.0,
    "x": 130.0,
-   "y": -17.397466391581787,
-   "z": 31.4793113193157,
+   "y": -18.10446639158178,
+   "z": 32.18631131931569,
    "face": "outer",
    "from_left": 260.0,
-   "from_front": 99.12,
-   "from_bottom": 422.88
+   "from_front": 98.42,
+   "from_bottom": 423.58
   },
   {
    "panel": "back",

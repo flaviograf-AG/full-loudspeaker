@@ -223,7 +223,7 @@ def render(boards):
         ob.color = (0.86, 0.86, 0.82, 1)
         verts = [ob.matrix_world @ v.co for v in ob.data.vertices]
         # the face from straight below the bed; the back from above, tilted 30 degrees towards the front so that the feet show
-        # and the front rim (8 high) hides nothing past 7.6 mm in (Rz's pair's holes are 8 in).
+        # and the front rim (8 high) hides nothing past 7.6 mm in (Rw's pair's holes are 8 in).
         # Both with the image's up along +y (the board's front edge, v = 0, at the bottom): from below, the image's right is
         # -x = +u and the marks read right; from above it is +x = -u, the board turned over left to right as on the sheets
         for name, tilt in (('face', 180.0), ('back', 30.0)):

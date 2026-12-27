@@ -6,31 +6,32 @@
    64.0,
    180.0
   ],
-  "anchor_r": 124.5,
+  "anchor_r": 125.5,
   "anchors_xz": [
    [
-    -111.9,
-    300.179
+    -112.799,
+    300.617
    ],
    [
-    111.9,
-    300.179
+    112.799,
+    300.617
    ],
    [
     0.0,
-    121.101
+    120.101
    ]
   ],
-  "moving_front_mm": 26.7,
+  "moving_front_mm": 25.1,
   "arm_back_from_mdf_mm": 31.0,
   "measured_nearest_to_mdf_in_cone_area_mm": 31.0,
-  "foot_to_frame_mm": 2.0,
-  "flange_to_frame_mm": 0.5,
-  "to_head_mm": 79.49,
+  "foot_to_frame_mm": 3.0,
+  "flange_to_frame_mm": 1.5,
+  "socket_hole_to_recess_mm": 3.0,
+  "to_head_mm": 79.44,
   "overlaps_head": false,
-  "hole_edge_to_side_panel_inner_face_mm": -5.9,
-  "flange_to_box_edge_mm": 11.1,
-  "flange_to_cut_edge_mm": 7.51
+  "hole_edge_to_side_panel_inner_face_mm": -6.8,
+  "flange_to_box_edge_mm": 10.2,
+  "flange_to_cut_edge_mm": 6.57
  },
  "radiator": {
   "shape": "X",
@@ -40,30 +41,31 @@
    225.0,
    315.0
   ],
-  "anchor_r": 116.5,
+  "anchor_r": 117.5,
   "anchors_xy": [
    [
-    82.378,
-    82.378
+    83.085,
+    83.085
    ],
    [
-    82.378,
-    -82.378
+    83.085,
+    -83.085
    ],
    [
-    -82.378,
-    -82.378
+    -83.085,
+    -83.085
    ],
    [
-    -82.378,
-    82.378
+    -83.085,
+    83.085
    ]
   ],
-  "moving_front_mm": 26.3,
+  "moving_front_mm": 19.8,
   "arm_back_from_mdf_mm": 31.0,
   "measured_nearest_to_mdf_in_cone_area_mm": 31.0,
-  "foot_to_frame_mm": 2.0,
-  "flange_to_frame_mm": 0.5
+  "foot_to_frame_mm": 3.0,
+  "flange_to_frame_mm": 1.5,
+  "socket_hole_to_recess_mm": 3.0
  },
  "socket": {
   "hole_d": 10.0,
@@ -80,8 +82,9 @@
   }
  },
  "woofer_template": {
-  "frame_r": 117.0,
-  "ring_inner_r": 117.2,
+  "recess_r": 117.5,
+  "lip_r": 117.3,
+  "lip_h": 5.0,
   "index_marks": {
    "pointer_deg": 0.0,
    "pointer_out_mm": 6.0,
@@ -94,32 +97,33 @@
     2.0
    ],
    "plain_edge_mm": -0.006,
-   "use": "draw a plumb line and a level line through the driver centre on the MDF, outside the frame; pointer on the plumb line above, notches on the level line"
+   "use": "draw a plumb line and a level line through the driver centre on the MDF, outside the recess; pointer on the plumb line above, notches on the level line"
   },
   "bores": [
    [
-    -111.9,
-    54.58
+    -112.8,
+    55.02
    ],
    [
-    111.9,
-    54.58
+    112.8,
+    55.02
    ],
    [
     0.0,
-    -124.5
+    -125.5
    ]
   ],
   "bore_d": 10.2,
   "bore_error_mm": [
-   0.0,
    0.0002,
+   0.0001,
    0.0003
   ]
  },
  "radiator_template": {
-  "frame_r": 109.0,
-  "ring_inner_r": 109.2,
+  "recess_r": 109.5,
+  "lip_r": 109.3,
+  "lip_h": 5.0,
   "index_marks": {
    "pointer_deg": 0.0,
    "pointer_out_mm": 6.0,
@@ -132,32 +136,32 @@
     2.0
    ],
    "plain_edge_mm": -0.006,
-   "use": "draw a plumb line and a level line through the driver centre on the MDF, outside the frame; pointer on the plumb line above, notches on the level line"
+   "use": "draw a plumb line and a level line through the driver centre on the MDF, outside the recess; pointer on the plumb line above, notches on the level line"
   },
   "bores": [
    [
-    82.38,
-    82.38
+    83.09,
+    83.09
    ],
    [
-    82.38,
-    -82.38
+    83.09,
+    -83.09
    ],
    [
-    -82.38,
-    -82.38
+    -83.09,
+    -83.09
    ],
    [
-    -82.38,
-    82.38
+    -83.09,
+    83.09
    ]
   ],
   "bore_d": 10.2,
   "bore_error_mm": [
    0.0002,
+   0.0001,
    0.0002,
-   0.0003,
-   0.0001
+   0.0002
   ]
  },
  "brace_template": {
@@ -266,12 +270,12 @@
    "starts_in_air": 0,
    "starts_in_air_at": [],
    "size_mm": [
-    234.8,
-    190.1,
+    236.6,
+    191.5,
     49.1
    ],
-   "cm3": 36.7,
-   "grams": 46.5
+   "cm3": 36.9,
+   "grams": 46.8
   },
   "radiator_guard": {
    "nonmanifold": 0,
@@ -279,12 +283,12 @@
    "starts_in_air": 0,
    "starts_in_air_at": [],
    "size_mm": [
-    175.8,
-    175.8,
+    177.2,
+    177.2,
     49.1
    ],
-   "cm3": 45.8,
-   "grams": 58.2
+   "cm3": 46.1,
+   "grams": 58.5
   },
   "socket": {
    "nonmanifold": 0,
@@ -305,12 +309,12 @@
    "starts_in_air": 0,
    "starts_in_air_at": [],
    "size_mm": [
-    244.4,
-    260.7,
-    12.0
+    245.0,
+    262.0,
+    17.0
    ],
-   "cm3": 22.2,
-   "grams": 28.1
+   "cm3": 98.9,
+   "grams": 125.5
   },
   "radiator_template": {
    "nonmanifold": 0,
@@ -318,12 +322,12 @@
    "starts_in_air": 0,
    "starts_in_air_at": [],
    "size_mm": [
-    228.4,
-    234.4,
-    12.0
+    229.0,
+    235.0,
+    17.0
    ],
-   "cm3": 22.0,
-   "grams": 27.9
+   "cm3": 93.1,
+   "grams": 118.2
   }
  }
 }

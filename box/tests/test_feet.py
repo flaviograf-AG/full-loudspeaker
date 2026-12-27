@@ -28,7 +28,9 @@ def test_foot(rep, kind):
     front, left = kind.startswith('front'), kind.endswith('_left')
     f = rep[kind]
     assert f['h_axis_mm'] == pytest.approx(B.foot_h(front), abs=0.01)
-    assert f['top_mm'] == [60.0, 60.0] and f['top_r_mm'] == 6.0      # the square top, R6 (spec 8.2)
+    # the front feet's 60 square, R6 (spec 8.2); the back feet's 33 inboard and 42 outboard of the bolt (2026-12-27: 14.8 tall)
+    lo, hi = (-30.0, 30.0) if front else (-33.0, 42.0)
+    assert f['top_x_mm'] == ([lo, hi] if left else [-hi, -lo]) and f['top_mm'][1] == 60.0 and f['top_r_mm'] == 6.0
     assert f['outline_mm'] == pytest.approx([99.5, 67.9], abs=0.1)
     # the beans' waist in the print frame (x mirrored against the box): +4.5 on a left foot, -4.5 on a right one (Review Focus 1).
     # build_box.placed() maps print x to box x = bolt x - print x, so on the box they lie 4.5 outboard of the bolt, on its own side
@@ -38,7 +40,7 @@ def test_foot(rep, kind):
     assert f['pocket_depth_mm'] == pytest.approx(B.FEET['pocket'], abs=0.01)
     assert f['pocket_wall_mm'] >= 1.5 - 0.01
     assert f['bolt_head_inside_mm'] >= 1.0
-    assert f['tilt_deg'] == pytest.approx(2.0, abs=0.01)
+    assert f['tilt_deg'] == pytest.approx(4.0, abs=0.01)           # owner, 2026-12-27 (2 until then)
     assert f['bottom_z_front_edge'] > f['bottom_z_back_edge']          # taller at the box's front
     assert f['bolt_past_foot_mm'] == pytest.approx(B.bolt_past_foot(front), abs=0.01)
     # the pin's offset is signed, +y towards the box's back in the print frame: behind the bolt on the front feet, in front of it on
@@ -48,9 +50,9 @@ def test_foot(rep, kind):
     assert {k: v for k, v in f['pin'].items() if k != 'offset'} == {'hole_d': 6.1, 'depth': 8.0, 'tip': 'cone 90 deg'}
     p = f['parts']
     assert p['nonmanifold'] == 0 and p['starts_in_air'] == 0 and p['flattest_face_deg'] >= 44.5
-    # spec 8.2's flattest faces are the body's flare: 45.3 on the back feet, 55.1 on the front ones (calibrated). The flattest face
+    # spec 8.2's flattest faces are the body's flare: 47.5 on the back feet, 54.6 on the front ones (calibrated 2026-12-27). The flattest face
     # of all is the pin hole's 90 degree cone, faceted, on every foot (45.1, as on the two parts of 2026-12-25)
-    assert p['flattest_side_deg'] == pytest.approx(55.1 if front else 45.3, abs=0.3)
+    assert p['flattest_side_deg'] == pytest.approx(54.6 if front else 47.5, abs=0.3)
     assert p['flattest_face_deg'] == pytest.approx(45.1, abs=0.3)
     # the narrowing of build_feet.print_checks may drop only the low corners of a pocket's floor (as built: the front pocket's two
     # end tips): before it, exactly two points start in the air, both on a pocket's floor, a pocket's depth inside the bottom face,
@@ -69,7 +71,7 @@ def test_foot(rep, kind):
     # letters' depth, so the exclusion hides nothing else
     assert p['engraved_roofs'] > 0
     assert p['engraved_roofs_z'] and all(z == pytest.approx(f['letters_depth_mm'], abs=0.02) for z in p['engraved_roofs_z'])
-    assert p['grams'] == pytest.approx(213.1 if front else 147.8, abs=1.0)   # solid PETG (calibrated; 210.3 and 157.6 until 2026-12-26)
+    assert p['grams'] == pytest.approx(213.2 if front else 92.7, abs=1.0)   # solid PETG (calibrated; 213.1 and 147.8 at the 2 degree tilt)
 
 
 @pytest.mark.parametrize('end', ('front', 'back'))

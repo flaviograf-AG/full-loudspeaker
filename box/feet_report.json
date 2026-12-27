@@ -1,9 +1,13 @@
 {
  "front_left": {
-  "h_axis_mm": 35.507,
+  "h_axis_mm": 35.498,
   "top_mm": [
    60.0,
    60.0
+  ],
+  "top_x_mm": [
+   -30.0,
+   30.0
   ],
   "top_r_mm": 6.0,
   "outline_mm": [
@@ -16,18 +20,18 @@
    -33.95,
    33.95,
    0.0,
-   36.692
+   37.872
   ],
   "beans_x_mm": 4.5,
   "pocket_depth_mm": 1.0,
   "pocket_wall_mm": 1.514,
-  "bolt_head_inside_mm": 1.023,
-  "seat_z": 24.257,
-  "tilt_deg": 2.0,
-  "bottom_z_front_edge": 36.554,
-  "bottom_z_back_edge": 34.459,
+  "bolt_head_inside_mm": 1.045,
+  "seat_z": 23.998,
+  "tilt_deg": 4.0,
+  "bottom_z_front_edge": 37.596,
+  "bottom_z_back_edge": 33.401,
   "bolt_l": 50.0,
-  "bolt_past_foot_mm": 23.743,
+  "bolt_past_foot_mm": 24.002,
   "pin": {
    "offset": 20.0,
    "hole_d": 6.1,
@@ -52,10 +56,10 @@
    "size_mm": [
     99.5,
     67.9,
-    36.7
+    37.9
    ],
-   "cm3": 167.8,
-   "grams": 213.1,
+   "cm3": 167.9,
+   "grams": 213.2,
    "engraved_roofs": 12,
    "engraved_roofs_z": [
     0.6
@@ -65,22 +69,26 @@
     [
      -31.0,
      -7.5,
-     34.77
+     35.02
     ],
     [
      40.0,
      -7.5,
-     34.77
+     35.02
     ]
    ],
-   "flattest_side_deg": 55.1
+   "flattest_side_deg": 54.6
   }
  },
  "front_right": {
-  "h_axis_mm": 35.507,
+  "h_axis_mm": 35.498,
   "top_mm": [
    60.0,
    60.0
+  ],
+  "top_x_mm": [
+   -30.0,
+   30.0
   ],
   "top_r_mm": 6.0,
   "outline_mm": [
@@ -93,18 +101,18 @@
    -33.95,
    33.95,
    0.0,
-   36.692
+   37.872
   ],
   "beans_x_mm": -4.5,
   "pocket_depth_mm": 1.0,
   "pocket_wall_mm": 1.514,
-  "bolt_head_inside_mm": 1.023,
-  "seat_z": 24.257,
-  "tilt_deg": 2.0,
-  "bottom_z_front_edge": 36.554,
-  "bottom_z_back_edge": 34.459,
+  "bolt_head_inside_mm": 1.045,
+  "seat_z": 23.998,
+  "tilt_deg": 4.0,
+  "bottom_z_front_edge": 37.596,
+  "bottom_z_back_edge": 33.401,
   "bolt_l": 50.0,
-  "bolt_past_foot_mm": 23.743,
+  "bolt_past_foot_mm": 24.002,
   "pin": {
    "offset": 20.0,
    "hole_d": 6.1,
@@ -129,10 +137,10 @@
    "size_mm": [
     99.5,
     67.9,
-    36.7
+    37.9
    ],
-   "cm3": 167.8,
-   "grams": 213.1,
+   "cm3": 167.9,
+   "grams": 213.2,
    "engraved_roofs": 102,
    "engraved_roofs_z": [
     0.6
@@ -142,22 +150,26 @@
     [
      -40.0,
      -7.5,
-     34.77
+     35.02
     ],
     [
      31.0,
      -7.5,
-     34.77
+     35.02
     ]
    ],
-   "flattest_side_deg": 55.1
+   "flattest_side_deg": 54.6
   }
  },
  "back_left": {
-  "h_axis_mm": 25.17,
+  "h_axis_mm": 14.8,
   "top_mm": [
-   60.0,
+   75.0,
    60.0
+  ],
+  "top_x_mm": [
+   -33.0,
+   42.0
   ],
   "top_r_mm": 6.0,
   "outline_mm": [
@@ -170,18 +182,18 @@
    -33.95,
    33.95,
    0.0,
-   26.356
+   17.174
   ],
   "beans_x_mm": 4.5,
   "pocket_depth_mm": 1.0,
   "pocket_wall_mm": 1.514,
-  "bolt_head_inside_mm": 1.023,
-  "seat_z": 13.92,
-  "tilt_deg": 2.0,
-  "bottom_z_front_edge": 26.218,
-  "bottom_z_back_edge": 24.122,
-  "bolt_l": 40.0,
-  "bolt_past_foot_mm": 24.08,
+  "bolt_head_inside_mm": 1.045,
+  "seat_z": 6.3,
+  "tilt_deg": 4.0,
+  "bottom_z_front_edge": 16.898,
+  "bottom_z_back_edge": 12.702,
+  "bolt_l": 30.0,
+  "bolt_past_foot_mm": 21.7,
   "pin": {
    "offset": -20.0,
    "hole_d": 6.1,
@@ -206,10 +218,10 @@
    "size_mm": [
     99.5,
     67.9,
-    26.4
+    17.2
    ],
-   "cm3": 116.4,
-   "grams": 147.8,
+   "cm3": 73.0,
+   "grams": 92.7,
    "engraved_roofs": 111,
    "engraved_roofs_z": [
     0.6
@@ -219,22 +231,26 @@
     [
      -31.0,
      -7.5,
-     24.43
+     14.32
     ],
     [
      40.0,
      -7.5,
-     24.43
+     14.32
     ]
    ],
-   "flattest_side_deg": 45.3
+   "flattest_side_deg": 47.5
   }
  },
  "back_right": {
-  "h_axis_mm": 25.17,
+  "h_axis_mm": 14.8,
   "top_mm": [
-   60.0,
+   75.0,
    60.0
+  ],
+  "top_x_mm": [
+   -42.0,
+   33.0
   ],
   "top_r_mm": 6.0,
   "outline_mm": [
@@ -247,18 +263,18 @@
    -33.95,
    33.95,
    0.0,
-   26.356
+   17.174
   ],
   "beans_x_mm": -4.5,
   "pocket_depth_mm": 1.0,
   "pocket_wall_mm": 1.514,
-  "bolt_head_inside_mm": 1.023,
-  "seat_z": 13.92,
-  "tilt_deg": 2.0,
-  "bottom_z_front_edge": 26.218,
-  "bottom_z_back_edge": 24.122,
-  "bolt_l": 40.0,
-  "bolt_past_foot_mm": 24.08,
+  "bolt_head_inside_mm": 1.045,
+  "seat_z": 6.3,
+  "tilt_deg": 4.0,
+  "bottom_z_front_edge": 16.898,
+  "bottom_z_back_edge": 12.702,
+  "bolt_l": 30.0,
+  "bolt_past_foot_mm": 21.7,
   "pin": {
    "offset": -20.0,
    "hole_d": 6.1,
@@ -283,10 +299,10 @@
    "size_mm": [
     99.5,
     67.9,
-    26.4
+    17.2
    ],
-   "cm3": 116.4,
-   "grams": 147.8,
+   "cm3": 73.0,
+   "grams": 92.7,
    "engraved_roofs": 201,
    "engraved_roofs_z": [
     0.6
@@ -296,15 +312,15 @@
     [
      -40.0,
      -7.5,
-     24.43
+     14.32
     ],
     [
      31.0,
      -7.5,
-     24.43
+     14.32
     ]
    ],
-   "flattest_side_deg": 45.3
+   "flattest_side_deg": 47.5
   }
  },
  "core_d": 29.0,

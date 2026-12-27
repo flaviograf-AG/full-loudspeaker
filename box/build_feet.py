@@ -80,6 +80,12 @@ def to_print(xy, kind: str) -> np.ndarray:
     return xy.copy() if is_left(kind) else np.c_[-xy[:, 0], xy[:, 1]][::-1]
 
 
+def top_x(kind: str) -> tuple:
+    """the top face's extent along the print's x: box_layout.foot_top_x(), mirrored on a right foot"""
+    lo, hi = B.foot_top_x(is_front(kind))
+    return (lo, hi) if is_left(kind) else (-hi, -lo)
+
+
 def bottom_z(kind: str, y):
     """the bottom face's z at y, in the print frame"""
     return B.foot_h(is_front(kind)) - y * TAN
@@ -121,12 +127,12 @@ def build_foot(kind: str):
     counterbore, the bolt's hole, the pin's hole and the corner's letters"""
     front = is_front(kind)
     name, h = NAMES[kind], B.foot_h(front)
-    top = [(float(x), float(y), 0.0) for x, y in to_print(B.foot_top_outline(), kind)]
+    top = [(float(x), float(y), 0.0) for x, y in to_print(B.foot_top_outline(front), kind)]
     pts = np.vstack(pockets(kind, L.PAD_CLEAR + F['wall']))
     rim = [(float(pts[i, 0]), float(pts[i, 1]), float(bottom_z(kind, pts[i, 1]))) for i in convex_hull_2d([tuple(p) for p in pts])]
     foot = bh.hull_object(name, top + rim)
     bh.boolean(foot, lifted_prisms(name + '_pockets', pockets(kind, L.PAD_CLEAR), kind, -F['pocket'], OUT), 'DIFFERENCE')
-    seat = h - F['cbore_depth']
+    seat = h - B.foot_cbore(front)
     bh.boolean(foot, bg.cyl(name + '_cbore', (0.0, 0.0), F['cbore_d'] / 2, seat, h + OUT, n=TOP_N), 'DIFFERENCE')
     bh.boolean(foot, bg.cyl(name + '_hole', (0.0, 0.0), F['hole_d'] / 2, -OUT, seat + 1.0), 'DIFFERENCE')
     pr, pd = F['pin_hole_foot_d'] / 2, F['pin_in_foot']
@@ -222,7 +228,9 @@ def measure(foot, kind):
     top_vs = {v for f in top for v in f.verts}
     tx, ty = [v.co.x for v in top_vs], [v.co.y for v in top_vs]
     edge = F['top_side'] / 2 - F['top_r'] - 1e-3
-    corner_r = [circle_fit([v.co for v in top_vs if sx * v.co.x >= edge and sy * v.co.y >= edge])[2] for sx in (-1, 1) for sy in (-1, 1)]
+    lo, hi = top_x(kind)
+    corner_r = [circle_fit([v.co for v in top_vs if (v.co.x >= hi - F['top_r'] - 1e-3 if sx > 0 else v.co.x <= lo + F['top_r'] + 1e-3)
+                            and sy * v.co.y >= edge])[2] for sx in (-1, 1) for sy in (-1, 1)]
     # the pin's hole: the vertices within 1 mm of its nominal rim, on the bed and above; its opening on the bed fitted with a circle
     # (the top face's triangles add points on the hole's edges, between its corners, so a plain mean would be off)
     pin_y = B.pin_offset_y(front)
@@ -243,8 +251,8 @@ def measure(foot, kind):
     bm.free()
     bb = bh.bbox(foot)
     bolt_l = F['bolt_front_l'] if front else F['bolt_back_l']
-    head_top = seat_z + F['washer_t'] + F['bolt_head_h']               # the bolt head's top face, on its washer on the seat
-    return dict(h_axis_mm=round(a, 3), top_mm=[round(max(tx) - min(tx), 2), round(max(ty) - min(ty), 2)],
+    head_top = seat_z + F['washer_t'] + B.foot_head_h(front)               # the bolt head's top face, on its washer on the seat
+    return dict(h_axis_mm=round(a, 3), top_mm=[round(max(tx) - min(tx), 2), round(max(ty) - min(ty), 2)], top_x_mm=[round(min(tx), 2), round(max(tx), 2)],
                 top_r_mm=round(sum(corner_r) / len(corner_r), 2),
                 outline_mm=[round(bb[1] - bb[0], 2), round(bb[3] - bb[2], 2)],
                 bbox_mm=[round(q, 3) for q in bb],                     # print frame: x0, x1, y0, y1, z0, z1
@@ -269,10 +277,10 @@ def problems(f, kind):
     p, out = f['parts'], []
     if abs(f['h_axis_mm'] - B.foot_h(front)) > 0.01:
         out.append('height %.3f on the axis, %.3f wanted' % (f['h_axis_mm'], B.foot_h(front)))
-    if (f['top_mm'] != [F['top_side'], F['top_side']] or abs(f['top_r_mm'] - F['top_r']) > 0.05
+    if (f['top_x_mm'] != list(top_x(kind)) or f['top_mm'][1] != F['top_side'] or abs(f['top_r_mm'] - F['top_r']) > 0.05
             or any(abs(g - w) > 0.1 for g, w in zip(f['outline_mm'], want_outline))):
-        out.append('top %s R%g and outline %s, %g square R%g and %s wanted' % (
-            f['top_mm'], f['top_r_mm'], f['outline_mm'], F['top_side'], F['top_r'], want_outline))
+        out.append('top %s from %s R%g and outline %s, %s across, %g deep, R%g and %s wanted' % (
+            f['top_mm'], f['top_x_mm'], f['top_r_mm'], f['outline_mm'], top_x(kind), F['top_side'], F['top_r'], want_outline))
     beans_x = B.pad_offset() if left else -B.pad_offset()
     if abs(f['beans_x_mm'] - beans_x) > 0.05:
         out.append('the beans\' waist at print x %.3f, %.3f wanted (outboard on the box)' % (f['beans_x_mm'], beans_x))

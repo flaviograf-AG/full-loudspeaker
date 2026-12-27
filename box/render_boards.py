@@ -9,7 +9,7 @@ sizes: coils as copper cylinders (an H-core's iron discs, an air coil's bobbin),
 20 W resistors as ceramic blocks raised RESISTOR_RAISE on their leads; the runs under the board as wires sleeved in the
 colour of their joint on the wiring sheet (B10), each joint's name under it where the sheets put it; a solder dome
 at every lead and wire hole and at every tap (a run soldered onto another of its joint); the wires that leave through
-the holes, in their colours: over the back edge towards the posts and the back wall, Rz's pair over the front edge towards
+the holes, in their colours: over the back edge towards the posts and the back wall, Rw's pair over the front edge towards
 its plate on the baffle; each foot's grommet at the end of its tube (box_layout.board_foot_tube: 12 on the corner blocks,
 50 on the floor). The colours tell kinds apart; they are not the parts' real colours. Every colour, size
 and name comes from board_layout.json.
@@ -36,7 +36,7 @@ PLATE_T = LAY['plate_t']
 RAISE = LAY['resistor_raise']
 Z_RUN = -PLATE_T - 1.2                         # the runs, just under the board's back
 _KIND = {j['kind']: j['colour'] for d_ in LAY['boards'].values() for j in d_['joints']}
-WIRE_COL = {'IN+': _KIND['plus'], 'IN-': _KIND['gnd'], 'WOOF+': _KIND['plus'], 'WOOF-': _KIND['gnd'], 'RZ': '#8a8a8a',
+WIRE_COL = {'IN+': _KIND['plus'], 'IN-': _KIND['gnd'], 'WOOF+': _KIND['plus'], 'WOOF-': _KIND['gnd'], 'RW': '#8a8a8a',
             'W+': '#7a4b2a', 'W-': '#7a4b2a', 'T+': '#7a4b2a', 'T-': '#7a4b2a'}     # as board_wiring.HOLE_TEXT
 FONTS = ['C:/Windows/Fonts/arialbd.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
          '/Library/Fonts/Arial Bold.ttf']
@@ -151,7 +151,7 @@ def hopped(run, hops):
     return out
 
 
-def build(b, d, coll):
+def build(b, d, coll, stubs=True):
     """the board in the display frame: x = u, y = v, the face at z = 0 facing +z (the parts up), its back at -PLATE_T"""
     w, h = d['w'], d['h']
     before = set(bpy.data.objects)
@@ -265,8 +265,8 @@ def build(b, d, coll):
     for o in under_only:
         o['solder_side_only'] = True
     # the wires through their holes: soldered under the board, out on the face side and away over the nearer edge (the back
-    # edge towards the posts and the back wall; Rz's pair over the front edge towards its plate)
-    for wv in d['wires']:
+    # edge towards the posts and the back wall; Rw's pair over the front edge towards its plate)
+    for wv in d['wires'] if stubs else ():        # (not in the whole speaker, which draws each wire's whole run)
         ins = mat('ins_' + WIRE_COL[wv['label']], WIRE_COL[wv['label']], 0.0, 0.4)
         u, v = wv['u'], wv['v']
         s_ = 1.0 if wv['v'] > h / 2 else -1.0
@@ -358,7 +358,41 @@ def main():
                 if o.get('solder_side_only'):
                     o.hide_render = side != 'solder'
             shoot(sc, cam, sun, d, side, os.path.join(out, 'board_%s_%s.png' % (b, side)))
+    for b in LAY['boards']:
+        export_board(bpy.data.collections['board_' + b], os.path.join(HERE, 'board_%s.glb' % b))
     print('RENDERED', sorted(f for f in os.listdir(out) if f.endswith(('_parts.png', '_solder.png'))))
 
 
-main()
+def finished(coll):
+    """what a 3D file or the whole speaker takes from build()'s collection: the wires and names as plain meshes, without the solder
+    side's tags; returns the mesh objects"""
+    out = []
+    dg = bpy.context.evaluated_depsgraph_get()
+    for o in list(coll.objects):
+        if o.get('solder_side_only'):
+            bpy.data.objects.remove(o)
+            continue
+        if o.type != 'MESH':
+            me = bpy.data.meshes.new_from_object(o.evaluated_get(dg))
+            m = bpy.data.objects.new(o.name, me)
+            m.matrix_world = o.matrix_world.copy()
+            coll.objects.link(m)
+            bpy.data.objects.remove(o)
+            o = m
+        out.append(o)
+    return out
+
+
+def export_board(coll, path):
+    """the board with its parts, joints and names as one GLB in metres, to turn on the screen beside sheet B10"""
+    objs = finished(coll)
+    for o in bpy.data.objects:
+        o.select_set(o in objs)
+    for o in objs:
+        o.matrix_world = Matrix.Scale(0.001, 4) @ o.matrix_world
+    bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_apply=True, export_texcoords=False,
+                              export_materials='EXPORT', export_cameras=False, export_lights=False, export_extras=False, export_yup=True)
+
+
+if __name__ == '__main__':
+    main()

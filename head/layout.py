@@ -466,17 +466,27 @@ def stud_problems(w: float = BOX_W, stud_xy=None) -> list:
     return out
 
 
-def _woofer_depths() -> dict:
-    """flange thickness and acoustic centre of the woofer, measured on its drawing (analysis/driver_depths.json). Option A's
-    SB23NBACS45-4 and SB23CACS45-4 share the plan woofer's frame and motor on their sheets."""
-    d = json.load(open(os.path.join(HERE, '..', 'analysis', 'driver_depths.json'), encoding='utf-8'))['SB23NRXS45-4']
+WOOFER = 'SB23MFCL45-4'                        # the owner's since 2026-12-27 (SB23CACS45-4 until then)
+
+
+def _woofer_depths(name: str = WOOFER) -> dict:
+    """flange thickness and acoustic centre of a woofer (analysis/driver_depths.json). The SB23NBACS45-4 and SB23CACS45-4 share
+    the plan woofer's frame and motor on their sheets, so they take the SB23NRXS45-4's."""
+    d = json.load(open(os.path.join(HERE, '..', 'analysis', 'driver_depths.json'), encoding='utf-8'))
+    d = d.get(name, d['SB23NRXS45-4'])
     return dict(flange_t=d['flange_thickness_mm'], ac_behind_front=d['acoustic_centre_mm_behind_flange_front'])
 
 
-def acoustic_offset_mm() -> float:
-    """woofer's acoustic centre behind the coax's, mm (+ = behind): its flange's back on the baffle face (§2)"""
-    d = _woofer_depths()
-    return (BAFFLE_Y - d['flange_t'] + d['ac_behind_front']) - COAX_AC_Y
+WOOFER_INSET = _woofer_depths()['flange_t']     # its flange's back behind the baffle face: the frame lies flush in a recess
+#                                                 (owner, 2026-12-27: "I need the woofer mounted flush to baffle"; 0 until then)
+
+
+def acoustic_offset_mm(name: str = WOOFER) -> float:
+    """woofer's acoustic centre behind the coax's, mm (+ = behind): the owner's woofer flush in the baffle (WOOFER_INSET), any
+    other as it was fitted, its flange's back on the baffle face (§2)"""
+    d = _woofer_depths(name)
+    inset = WOOFER_INSET if name == WOOFER else 0.0
+    return (BAFFLE_Y + inset - d['flange_t'] + d['ac_behind_front']) - COAX_AC_Y
 
 
 def phase_deg(f_hz: float = 220.0) -> float:

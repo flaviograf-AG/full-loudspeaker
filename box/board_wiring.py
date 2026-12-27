@@ -8,7 +8,7 @@ Owner (2026-12-25): "make evident (like for dummies) how things should be connec
 polarity in each part, making evident too where is the amplifier cable coming".
 
 Reads box/board_layout.json (board_layout.py: the parts, holes, joints and their runs under the board) and box_layout.py
-(where the board, the posts, the braces and their wire hole, Rz's plate, the woofer and the top's cable hole sit). Writes
+(where the board, the posts, the braces and their wire hole, Rw's plate, the woofer and the top's cable hole sit). Writes
 box/drawings/B10_wiring_board.png and B11_wiring_overview.png. wire_runs() models each wire that leaves the board, from its
 hole to its far end; wire_lengths_m() gives the four runs' lengths from it (spec 5.2: "lengths from the model"), and B11
 quotes them; wire_cuts_m() gives each wire's own (the build guide cuts the woofer's red and black wires to theirs), and
@@ -60,7 +60,7 @@ HOLE_TEXT = {      # label: (the wire, where it goes or comes from, its colour, 
     'IN-': ('black wire', 'from the black (-) post', BLACK, 'from the black post (-)'),
     'WOOF+': ('red wire', 'to the woofer\'s + terminal', RED, 'to the woofer + (red)'),
     'WOOF-': ('black wire', 'to the woofer\'s - terminal', BLACK, 'to the woofer - (black)'),
-    'RZ': ('wire', 'to Rz on its plate on the baffle, either tag', GREY, 'to Rz'),
+    'RW': ('wire', 'to Rw on its plate on the baffle, either tag', GREY, 'to Rw'),
     'W+': ('W cord, marked conductor', 'to the coax\'s W (cone) + terminal', CORD, 'to the coax W+ (marked)'),
     'W-': ('W cord, plain conductor', 'to the coax\'s W (cone) - terminal', CORD, 'to the coax W- (plain)'),
     'T+': ('T cord, marked conductor', 'to the coax\'s T (tweeter) + terminal', CORD, 'to the coax T+ (marked)'),
@@ -197,7 +197,7 @@ def wire_line(ax, pts, col, lw=3.2, z=4.0):
 
 
 def board_frame(ax, d):
-    """both board views on one scale: the board, the wires' tags past its back edge, Rz's pair past its front edge"""
+    """both board views on one scale: the board, the wires' tags past its back edge, Rw's pair past its front edge"""
     ax.set_xlim(-8, d['w'] + 8)
     ax.set_ylim(-24, d['h'] + 80)
     ax.set_aspect('equal')
@@ -231,7 +231,7 @@ def panel_parts(ax, d):
         ax.plot([f[0], f[0]], [f[1] - 2.2, f[1] + 2.2], color='#444', lw=0.9, zorder=3.1)
     for p in d['parts']:
         draw_part(ax, p)
-    # the wires, up through their holes: the drivers' over the back edge to their tags, Rz's over the front edge
+    # the wires, up through their holes: the drivers' over the back edge to their tags, Rw's over the front edge
     for wv in d['wires']:
         lab, u, v = wv['label'], wv['u'], wv['v']
         back = v > h / 2
@@ -257,11 +257,11 @@ def panel_parts(ax, d):
     ax.text(u_mid, vp + 7, 'the binding posts\n(back wall): red +\non the LEFT' + (',\nso the pair\ncrosses once,\nin the air'
                                                                                 if crosses else ''),
             ha='center', va='bottom', fontsize=FS - 1, fontweight='bold', linespacing=1.1, zorder=6)
-    rz = sorted(w_['u'] for w_ in d['wires'] if w_['label'] == 'RZ')
-    v_rz = next(w_['v'] for w_ in d['wires'] if w_['label'] == 'RZ')
+    rz = sorted(w_['u'] for w_ in d['wires'] if w_['label'] == 'RW')
+    v_rz = next(w_['v'] for w_ in d['wires'] if w_['label'] == 'RW')
     for u in rz:
         wire_line(ax, [(u, v_rz), (u, -9)], GREY)
-    ax.text(sum(rz) / len(rz), -11, 'both to Rz\'s two tags, on its plate on the baffle\n(in front of the board): either way round',
+    ax.text(sum(rz) / len(rz), -11, 'both to Rw\'s two tags, on its plate on the baffle\n(in front of the board): either way round',
             ha='center', va='top', fontsize=FS, fontweight='bold', zorder=6)
     ax.text(-6, -11, 'FRONT\n(baffle)', ha='left', va='top', fontsize=FS - 1, color='#555')
     ax.text(-6, h + 3, 'BACK', ha='left', va='bottom', fontsize=FS - 1, color='#555')
@@ -313,9 +313,9 @@ def panel_solder(ax, d):
     for x in d['crossings']:
         c = mx((x['u'], x['v']))
         ax.add_patch(Circle(c, 4.2, facecolor='none', edgecolor='#555', lw=0.9, ls=(0, (2, 1.5)), zorder=7))
-    # the wires through their holes, off the edge they leave over; the back strip's names under their holes, Rz's pair's
+    # the wires through their holes, off the edge they leave over; the back strip's names under their holes, Rw's pair's
     # beside them, outwards (their joints' runs come to them from behind)
-    rz_mid = sum(w_['u'] for w_ in d['wires'] if w_['label'] == 'RZ') / 2
+    rz_mid = sum(w_['u'] for w_ in d['wires'] if w_['label'] == 'RW') / 2
     for wv in d['wires']:
         lab = wv['label']
         c = mx((wv['u'], wv['v']))
@@ -382,8 +382,8 @@ def panel_notes(ax, d):
                      'left, seen from the front. Red to IN+, black to IN-, whatever it looks like.')
     notes += ['THE COAX IS WIRED REVERSED ON PURPOSE: its sections\' hot sides (%s) go to its - terminals (holes W-, T-). '
               'The crossover was designed that way; "correcting" it cancels the sound near 220 Hz.' % ', '.join(hot),
-              'Rz (50 W) is not on the board: it sits on the aluminium plate on the baffle\'s inner face, in front of the '
-              'board. Its two wires come back to the RZ holes.',
+              'Rw (50 W) is not on the board: it sits on the aluminium plate on the baffle\'s inner face, in front of the '
+              'board. Its two wires come back to the RW holes.',
               'Where each wire goes in the box, and how long it is: sheet B11.']
     y -= 0.02
     for n in notes:
@@ -406,26 +406,26 @@ def sheet_board(path):
 
 
 # ------------------------------------------------------------------ the wires that leave the board, modelled
-RUN_KEYS = ('post_pair', 'woofer_pair', 'rz_pair', 'coax_cords')
-# The woofer's terminals, from SB's own 3D model (SB23CACS45.step, read with gmsh, 2026-12-26): two tags 180 degrees apart,
-# not one block. Each is a plate with a Ø10.5 boss; the bosses' centres lie 73.5 off the axis and 25.4 behind the flange's
-# back (the tags 23.7 to 27.9 behind it), each on a bolt hole's angle (SB's model has the holes and the tags at 0, 45, 90 ...
-# deg). The data sheet's side view and photograph show the same pair, the + one marked red. In the box the woofer is turned
-# WOOFER_BOLT_ROT (22.5 deg), so the pair can sit 22.5 deg off the vertical (67.9 under and over the axis) or off the level
-# line (28.1). Off the vertical, the lower tag is just over the upper brace and the upper one just under the top, each wire's
+RUN_KEYS = ('post_pair', 'woofer_pair', 'rw_pair', 'coax_cords')
+# The woofer's terminals (SB23MFCL45-4, 2026-12-27): two tags 180 degrees apart, the + one marked red, as the data sheet's
+# photograph from the side shows them. SB's 3D model leaves the tags out; the photograph, scaled on the Ø234 frame, puts them
+# about 40 behind the flange's back and 86 off the axis, and the model has the basket's arms' shoulders there (41.5 behind, r 85
+# to 87, on the bolt holes' angles): good to about 3 mm, to be checked on the woofer in hand. In the box the woofer is turned
+# WOOFER_BOLT_ROT (22.5 deg), so the pair can sit 22.5 deg off the vertical (79.5 under and over the axis) or off the level
+# line (32.9). Off the vertical, the lower tag is just over the upper brace and the upper one just under the top, each wire's
 # route ending 31 mm from the cut-out's edge; off the level line the upper tag sits beside the cut-out, where the T-nuts'
 # flanges leave 1.8 mm to the side wall, and its route's last leg would be 49 mm. So: the + tag at the bolt hole 22.5 deg
 # left of straight down seen from the front (on the left, as the red post), the - tag opposite, 22.5 deg right of straight
 # up. The mirror image is as good and gives the same lengths.
-WOOFER_TERM_BEHIND, WOOFER_TERM_R = 25.4, 73.5
+WOOFER_TERM_BEHIND, WOOFER_TERM_R = 41.5, 86.0
 
 
 def woofer_terminals() -> dict:
     """the woofer's + and - terminals (their bosses' centres), head coordinates: WOOFER_TERM_BEHIND behind the flange's back
-    (the baffle's face) and WOOFER_TERM_R off the axis; the + one WOOFER_BOLT_ROT left of straight down seen from the front,
+    (WOOFER_INSET behind the baffle's face) and WOOFER_TERM_R off the axis; the + one WOOFER_BOLT_ROT left of straight down seen from the front,
     the - one opposite"""
     a = math.radians(B.WOOFER_BOLT_ROT)
-    dx, dz, y = WOOFER_TERM_R * math.sin(a), WOOFER_TERM_R * math.cos(a), B.Y0 + WOOFER_TERM_BEHIND
+    dx, dz, y = WOOFER_TERM_R * math.sin(a), WOOFER_TERM_R * math.cos(a), B.Y0 + B.WOOFER_INSET + WOOFER_TERM_BEHIND
     return {'+': (B.WOOFER_X - dx, y, B.WOOFER_Z - dz), '-': (B.WOOFER_X + dx, y, B.WOOFER_Z + dz)}
 
 
@@ -451,7 +451,7 @@ def wire_runs() -> dict:
     baffle, along it to over its terminal and down the baffle to the cut-out's edge; from the edge each straight to its
     terminal (31 mm, over the basket). That is where each wire lies; the ties stop WOOFER_TIES_STOP short of the terminal,
     and the wire is left as cut, its service loop (woofer_loops).
-    rz_pair: each RZ hole straight to the nearer of Rz's tags (the ends of its body, on its middle; either way round).
+    rw_pair: each RW hole straight to the nearer of Rw's tags (the ends of its body, on its middle; either way round).
     coax_cords: W+, W-, T+, T- as the woofer's pair up to the upper brace's top face, then straight to the top's cable hole
     on the top's outer face (the head's part of each cord beyond it comes with the head).
     The bends round each lead-out and the strip at each end are in the 0.1 m that cut_m adds; on the woofer's pair that
@@ -462,7 +462,7 @@ def wire_runs() -> dict:
     wx, wy = B.wire_hole_xy()
     braces = B.braces()
     up_from, up_to = (wx, wy, min(b for _, _, b in braces)), (wx, wy, max(t for _, t, _ in braces))
-    (rx0, ry0, rz0), (rx1, ry1, rz1) = B.rz_box()
+    (rx0, ry0, rz0), (rx1, ry1, rz1) = B.rw_box()
     tags = [(x, (ry0 + ry1) / 2, (rz0 + rz1) / 2) for x in (rx0, rx1)]
     cable = next(h for h in B.holes() if h.panel == 'top' and h.what.startswith('cable hole'))
     yb, z_top, term = B.Y0 + B.TB, B.ZT - B.T, woofer_terminals()
@@ -477,8 +477,8 @@ def wire_runs() -> dict:
         p = (bb['x0'] + wv['u'], bb['y0'] + wv['v'], bb['z_face'])
         if lab in stud:
             out['post_pair'].append((lab, [p, stud[lab]]))
-        elif lab == 'RZ':
-            out['rz_pair'].append((lab, [p, min(tags, key=lambda t: math.dist(t, p))]))
+        elif lab == 'RW':
+            out['rw_pair'].append((lab, [p, min(tags, key=lambda t: math.dist(t, p))]))
         elif lab.startswith('WOOF'):
             out['woofer_pair'].append((lab, [p, up_from] + tied[lab]))
         else:
@@ -504,7 +504,7 @@ def wire_lengths_m() -> dict:
 def wire_cuts_m() -> dict:
     """m of wire to cut for each wire that leaves the board, by its hole's label: its own modelled run (wire_runs), cut as
     cut_m. The guide gives the woofer's red and black wires their own lengths, since they run different ways to its two
-    terminals; the two RZ wires share a label, and the longer of them counts"""
+    terminals; the two RW wires share a label, and the longer of them counts"""
     out = {}
     for runs in wire_runs().values():
         for lab, pts in runs:
@@ -547,7 +547,8 @@ def run_rows() -> list:
     m, cut = wire_lengths_m(), wire_cuts_m()
     text = {
         'post_pair': ('The post pair: 1.5 mm\u00b2, red and black',
-                      'the red (+) post > IN+, the black (-) post > IN-. The pair crosses once, in the air.'),
+                      'the red (+) post > IN+, the black (-) post > IN-.' + (' The pair crosses once, in the air.'
+                                                                                     if crossing_pair(D_X)[1] else '')),
         'woofer_pair': ('The woofer pair: 1.5 mm\u00b2, red and black',
                         'WOOF+ > the woofer\'s + terminal (red), WOOF- > its - terminal (black): up the back wall, through '
                         'each brace\'s Ø16 hole. Its two terminals sit opposite each other: the red wire forward along the '
@@ -555,8 +556,8 @@ def run_rows() -> list:
                         'baffle to the upper one (-). Red %.2f m, black %.2f m. Tie both down to %g mm short of each terminal '
                         'and do not trim them: the rest is the woofer\'s service loop (docs/box-build.md, 10.1).'
                         % (cut['WOOF+'], cut['WOOF-'], WOOFER_TIES_STOP)),
-        'rz_pair': ('The Rz pair: 1.5 mm\u00b2',
-                    'the two RZ holes > Rz\'s two tags on its plate on the baffle, either way round.'),
+        'rw_pair': ('The Rw pair: 1.5 mm\u00b2',
+                    'the two RW holes > Rw\'s two tags on its plate on the baffle, either way round.'),
         'coax_cords': ('The coax\'s two flat cords, W and T',
                        'W+ / W- and T+ / T- > up the back wall through both braces\' holes, out through the top\'s cable hole '
                        'into the head (this is the length in the box).'),
@@ -567,7 +568,7 @@ def run_rows() -> list:
 
 
 # ------------------------------------------------------------------ B11, the whole speaker
-RUN_COL = {'IN+': RED, 'IN-': BLACK, 'WOOF+': RED, 'WOOF-': BLACK, 'RZ': GREY, 'W+': CORD, 'W-': CORD, 'T+': CORD, 'T-': CORD}
+RUN_COL = {'IN+': RED, 'IN-': BLACK, 'WOOF+': RED, 'WOOF-': BLACK, 'RW': GREY, 'W+': CORD, 'W-': CORD, 'T+': CORD, 'T-': CORD}
 BUNDLE = {'WOOF+': -6.0, 'WOOF-': -3.0, 'W+': 1.0, 'T+': 4.5}      # the side section: the bundle up the back wall, spread out
 
 
@@ -592,12 +593,12 @@ def panel_section(ax, runs, lengths):
     # the woofer: on the baffle, its cut-out, its basket and motor behind, its two terminals opposite each other
     wz, r_c = B.WOOFER_Z, B.WOOFER_CUTOUT_D / 2
     ax.add_patch(Rectangle((Y0 - 0.4, wz - r_c), TB + 0.8, 2 * r_c, facecolor='white', edgecolor='none', zorder=2.2))
-    ax.add_patch(Rectangle((Y0 - B.WOOFER_FLANGE_T, wz - B.WOOFER_FRAME_D / 2), B.WOOFER_FLANGE_T, B.WOOFER_FRAME_D,
+    ax.add_patch(Rectangle((Y0 + B.WOOFER_INSET - B.WOOFER_FLANGE_T, wz - B.WOOFER_FRAME_D / 2), B.WOOFER_FLANGE_T, B.WOOFER_FRAME_D,
                            facecolor='#9a9a9a', edgecolor='#555', lw=0.7, zorder=3))
-    back = Y0 + B.WOOFER_BEHIND_FLANGE
+    back = Y0 + B.WOOFER_INSET + B.WOOFER_BEHIND_FLANGE
     motor = sum(l for _, l in B.WOOFER_MOTOR)
     r_b, r_m = B.WOOFER_BASKET_R, max(r for r, _ in B.WOOFER_MOTOR)
-    ax.add_patch(MPoly([(Y0, wz + r_b), (back - motor, wz + r_m), (back - motor, wz - r_m), (Y0, wz - r_b)], closed=True,
+    ax.add_patch(MPoly([(Y0 + B.WOOFER_INSET, wz + r_b), (back - motor, wz + r_m), (back - motor, wz - r_m), (Y0 + B.WOOFER_INSET, wz - r_b)], closed=True,
                        facecolor='#ededed', edgecolor='#777', lw=0.8, zorder=3))
     ax.add_patch(Rectangle((back - motor, wz - r_m), motor, 2 * r_m, facecolor='#8c8c8c', edgecolor='#555', lw=0.8, zorder=3))
     term = woofer_terminals()
@@ -611,14 +612,14 @@ def panel_section(ax, runs, lengths):
             'The black wire, under the\ntop beside the cable guide.', ha='left', va='top', fontsize=FS - 0.5, zorder=6, linespacing=1.15)
     ax.plot([back + 5, yt + 4], [zm_ - 10, zm_], color='#555', lw=0.6, zorder=5.8)
     ax.text(back - motor / 2, wz, 'woofer', ha='center', va='center', fontsize=FS - 0.5, color='white', rotation=90, zorder=4)
-    # Rz's plate on the baffle, on its spacers, Rz on it
+    # Rw's plate on the baffle, on its spacers, Rw on it
     (_, hy0, hz0), (_, hy1, hz1) = B.heat_sink_box()
     ax.add_patch(Rectangle((hy0, hz0), hy1 - hy0, hz1 - hz0, facecolor='#9aa7b4', edgecolor='#555', lw=0.6, zorder=3))
     for z in (hz0 + 10, hz1 - 10):
         ax.add_patch(Rectangle((yi0, z - 3), hy0 - yi0, 6, facecolor='#c9c9c9', edgecolor='#666', lw=0.5, zorder=3))
-    (_, ry0, rz0), (_, ry1, rz1) = B.rz_box()
+    (_, ry0, rz0), (_, ry1, rz1) = B.rw_box()
     ax.add_patch(Rectangle((ry0, rz0), ry1 - ry0, rz1 - rz0, facecolor='#55606b', edgecolor='#333', lw=0.6, zorder=3.5))
-    ax.text((ry0 + ry1) / 2, (rz0 + rz1) / 2, 'Rz', ha='center', va='center', fontsize=FS - 1, color='white', fontweight='bold',
+    ax.text((ry0 + ry1) / 2, (rz0 + rz1) / 2, 'Rw', ha='center', va='center', fontsize=FS - 1, color='white', fontweight='bold',
             rotation=90, zorder=4)
     # the board on its feet, the room its parts take
     bb = B.board_box()
@@ -669,7 +670,7 @@ def panel_section(ax, runs, lengths):
     ax.text(y_l, z_l, 'THE WIRES THAT LEAVE THE BOARD', fontsize=FS, fontweight='bold', va='top', zorder=6)
     z_l -= 16
     legend = [((RED, BLACK), 'IN+ / IN-: from the posts, %.2f m each' % lengths['post_pair']),
-              ((GREY,), 'RZ, RZ: to Rz on its plate, %.2f m each' % lengths['rz_pair']),
+              ((GREY,), 'RW, RW: to Rw on its plate, %.2f m each' % lengths['rw_pair']),
               ((RED, BLACK), 'WOOF+ / WOOF-: up the back wall through\nboth braces\' Ø16 hole; the red one along\n'
                              'the upper brace and up the baffle to the\nwoofer\'s + terminal, the black one on up,\n'
                              'under the top and down the baffle to its\n- terminal; tied down to %g mm short\n'
@@ -714,14 +715,14 @@ def panel_plan(ax, runs, lengths):
     for (fx, fy, on) in B.board_feet():
         ax.add_patch(Circle((fx, fy), B.FOOT['tube_od'] / 2, facecolor='none', edgecolor='#2e7d32', lw=0.9,
                             ls='--' if on == 'block' else '-', zorder=3.3))
-    # Rz's plate on the baffle (edge-on from above), its spacers, Rz on it with its tags at its ends
+    # Rw's plate on the baffle (edge-on from above), its spacers, Rw on it with its tags at its ends
     (hx0, hy0, _), (hx1, hy1, _) = B.heat_sink_box()
     ax.add_patch(Rectangle((hx0, hy0), hx1 - hx0, hy1 - hy0, facecolor='#9aa7b4', edgecolor='#555', lw=0.6, zorder=3))
     for x in (hx0 + 10, hx1 - 10):
         ax.add_patch(Rectangle((x - 3, yi0), 6, hy0 - yi0, facecolor='#c9c9c9', edgecolor='#666', lw=0.5, zorder=3))
-    (rx0, ry0, _), (rx1, ry1, _) = B.rz_box()
+    (rx0, ry0, _), (rx1, ry1, _) = B.rw_box()
     ax.add_patch(Rectangle((rx0, ry0), rx1 - rx0, ry1 - ry0, facecolor='#55606b', edgecolor='#333', lw=0.6, zorder=3.5))
-    ax.text((rx0 + rx1) / 2, (ry0 + ry1) / 2, 'Rz', ha='center', va='center', fontsize=FS - 1, color='white', fontweight='bold',
+    ax.text((rx0 + rx1) / 2, (ry0 + ry1) / 2, 'Rw', ha='center', va='center', fontsize=FS - 1, color='white', fontweight='bold',
             zorder=4)
     for x in (rx0, rx1):
         ax.add_patch(Rectangle((x - 2.5 if x < 0 else x - 0.5, (ry0 + ry1) / 2 - 2.5), 3, 5, facecolor='#c0c4c8',
@@ -734,8 +735,8 @@ def panel_plan(ax, runs, lengths):
         ax.text(h_.x, h_.y + 9, s_, color='white', ha='center', va='center', fontsize=FS, fontweight='bold', zorder=5)
     wx, wy = B.wire_hole_xy()
     ax.add_patch(Circle((wx, wy), B.WIRE_HOLE_D / 2, facecolor='none', edgecolor='#333', lw=0.9, ls='--', zorder=5.5))
-    # the runs from above: the post pair to the studs, the RZ pair to Rz, the rest to the wire hole and up
-    for key in ('woofer_pair', 'coax_cords', 'rz_pair', 'post_pair'):
+    # the runs from above: the post pair to the studs, the RW pair to Rw, the rest to the wire hole and up
+    for key in ('woofer_pair', 'coax_cords', 'rw_pair', 'post_pair'):
         for lab, pts in runs[key]:
             if key == 'post_pair' and lab == 'IN-':
                 continue
@@ -763,8 +764,8 @@ def panel_plan(ax, runs, lengths):
     ax.plot([x_r - 1, wx + B.WIRE_HOLE_D / 2], [wy - 2, wy], **lead)
     ax.text(x_l, (bb['y0'] + bb['y1']) / 2 - 30, textwrap.fill('the board, face up on six feet (green): four on the corner '
                                                               'blocks (dashed), two on the floor', 21), ha='right', **note)
-    ax.text(x_r, yi0 + 40, textwrap.fill('Rz on its plate on the baffle: the RZ pair to its two tags, either way round. '
-                                         '%.2f m each' % lengths['rz_pair'], 21), ha='left', **note)
+    ax.text(x_r, yi0 + 40, textwrap.fill('Rw on its plate on the baffle: the RW pair to its two tags, either way round. '
+                                         '%.2f m each' % lengths['rw_pair'], 21), ha='left', **note)
     ax.plot([x_r - 1, rx1 + 3], [yi0 + 40, (ry0 + ry1) / 2], **lead)
     ax.text(0, Y0 - 6, 'FRONT (the baffle)', ha='center', va='top', fontsize=FS - 0.5, color='#555')
     ax.text(0, Y0 + D + 25, 'BACK', ha='center', va='bottom', fontsize=FS - 0.5, color='#555')
@@ -870,6 +871,9 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     sheet_board(os.path.join(OUT, 'B10_wiring_board.png'))
     overview(os.path.join(OUT, 'B11_wiring_overview.png'))
+    with open(os.path.join(HERE, 'wire_runs.json'), 'w', encoding='utf-8', newline='\n') as fh:      # for build_box.py: Blender has no matplotlib
+        json.dump({k: [(lab, [[round(float(c), 2) for c in p] for p in pts]) for lab, pts in v] for k, v in wire_runs().items()}, fh, indent=1)
+        fh.write('\n')
 
 
 if __name__ == '__main__':

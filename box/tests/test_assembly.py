@@ -56,12 +56,12 @@ def test_every_part_is_there(rep):
     names = set(rep['parts'])
     for n in ('MDF_top', 'MDF_bottom', 'MDF_baffle', 'MDF_back', 'MDF_side_left', 'MDF_side_right', 'Brace_upper', 'Brace_lower',
               'Woofer', 'W_cone', 'Coax', 'Coax_cone', 'Radiator_left', 'Radiator_right', 'Guard_woofer', 'Guard_radiator_left', 'Guard_radiator_right',
-              'Board_X', 'HeatsinkPlate', 'Rz_HS50', 'Post_plus', 'Post_minus',
+              'Board_X', 'HeatsinkPlate', 'Rw_HS50', 'Post_plus', 'Post_minus',
               'CH_Head', 'CH_Tail', 'CH_Ring', 'CH_Guard', 'CH_CableGuide', 'CH_CableGuide_inner'):
         assert n in names, n
     assert not [n for n in names if n.startswith('Board_') and n != 'Board_X']   # one board since 2026-12-26 (spec 5.2)
-    assert sum(1 for n in names if n.startswith('Part_X_')) == 13   # option A's 14 parts, less Rz on the heat-sink plate
-    assert sum(1 for n in names if n.startswith('Part_')) == 13
+    assert sum(1 for n in names if n.startswith('Part_X_')) == 11   # the 12 parts, less Rw on the heat-sink plate
+    assert sum(1 for n in names if n.startswith('Part_')) == 11
     assert sum(1 for n in names if n.startswith('Foot_')) == 4 and sum(1 for n in names if n.startswith('CornerBlock_')) == 4
     assert sum(1 for n in names if n.startswith('CutBlock_')) == 2
 
@@ -144,7 +144,7 @@ def test_board_placed(rep, board):
 
 def test_floor_pairs_checked(rep):
     """the floor's parts are checked against what is round them (spec 2026-12-26, 5.2-5.3): the board and its parts 2 mm off the
-    corner blocks and the floor, 10 off the binding posts; Rz and its plate 7.5 off the board and its parts; the plate 5 off the
+    corner blocks and the floor, 10 off the binding posts; Rw and its plate 7.5 off the board and its parts; the plate 5 off the
     corner blocks"""
     want = {}
     board = ['Board_X'] + [n for n in rep['parts'] if n.startswith('Part_')]
@@ -154,11 +154,11 @@ def test_floor_pairs_checked(rep):
             want[(a, b)] = 2.0
         for b in ('Post_plus', 'Post_minus'):
             want[(a, b)] = 10.0
-    for a in ('HeatsinkPlate', 'Rz_HS50'):
+    for a in ('HeatsinkPlate', 'Rw_HS50'):
         for b in board:
             want[(a, b)] = 7.5
     for b in blocks:
         want[('HeatsinkPlate', b)] = 5.0
     got = {(c['a'], c['b']): c['wanted_mm'] for c in rep['clearances']}
     assert {k: got.get(k) for k in want} == want
-    assert len(blocks) == 4 and len(board) == 14
+    assert len(blocks) == 4 and len(board) == 12              # the board and its 11 parts

@@ -1,6 +1,9 @@
 # Passive 3-Way Speaker Build Plan
 **3D-Printed Flower Coaxial Head + 50L MDF Dual-Passive-Radiator Woofer Cabinet**
 
+> **The first plan, kept as history. Do not build from it:** woofer, radiators, crossover and sizes have changed since. Build from the
+> [easy guide](docs/easy-guide.md) and the [full guide](docs/box-build.md).
+
 ---
 
 ## 1. System Overview & Workshop Constraints

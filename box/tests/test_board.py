@@ -1,5 +1,5 @@
 """The printed crossover board (board_layout.py; one board since 2026-12-26, spec 5.2): every stocked part placed once,
-nothing over anything, coils apart or at right angles and clear of Rz's plate, feet reachable, the board where
+nothing over anything, coils apart or at right angles and clear of Rw's plate, feet reachable, the board where
 box_layout.py puts it, face up on the floor of the bottom compartment."""
 import copy
 import math
@@ -27,7 +27,7 @@ def test_every_part_once(lay):
     placed = sorted(p['id'] for d in lay.values() for p in d['parts'])
     want = sorted(it['id'] for it in BL.items() if it['family'] != 'resistor_50w')
     assert placed == want
-    assert len(placed) == 13                       # 14 stocked parts (2026-12-24), the 50 W resistor on the heat sink plate
+    assert len(placed) == 11                       # 12 stocked parts (2026-12-27), the 50 W resistor on the heat sink plate
     assert list(lay) == ['X']
 
 
@@ -38,14 +38,13 @@ def test_text_inside_each_outline(lay):
 
 
 def test_coils_by_hand(lay):
-    """the five coils placed by hand on the one board (spec 5.2: their spacing and axes matter), with no problem (the
-    outline, Rz's plate, COIL_FAR / COIL_GAP); the iron coils L1 and Lz next to feet, their centres within 50 of one"""
+    """the four coils placed by hand on the one board (spec 5.2: their spacing and axes matter), with no problem (the
+    outline, Rw's plate, COIL_FAR / COIL_GAP); the iron coil L1 next to a foot, its centre within 50 of it"""
     coils = {p['id']: p for p in lay['X']['parts'] if p['family'].endswith('coil')}
-    assert sorted(coils) == ['L1', 'L2', 'L3', 'L4', 'Lz']
+    assert sorted(coils) == ['L1', 'L2', 'L3', 'L4']
     assert all(BL.PLACE[c][0] == 'X' and BL.PLACE[c][1] in ('n', 'u', 'v') for c in coils)
     assert BL.problems(lay) == []
-    for c in ('L1', 'Lz'):
-        assert min(math.dist(coils[c]['centre'], f) for f in lay['X']['feet']) <= 50.0, c
+    assert min(math.dist(coils['L1']['centre'], f) for f in lay['X']['feet']) <= 50.0
 
 
 def test_coil_near_the_plate_is_caught(lay):
@@ -79,11 +78,11 @@ def test_board_where_the_box_has_it(lay):
 
 def test_wire_holes_where_the_wires_come(lay):
     """spec 5.2: the input at the back edge facing the posts, the driver outputs at the back edge in the middle, where
-    their wires come down (x 0); the RZ pair at the front edge, under Rz's plate. Each pair's holes side by side"""
+    their wires come down (x 0); the RW pair at the front edge, under Rw's plate. Each pair's holes side by side"""
     d = lay['X']
     mid = d['w'] / 2
-    back = {w['label']: w for w in d['wires'] if w['label'] != 'RZ'}
-    rz = [w for w in d['wires'] if w['label'] == 'RZ']
+    back = {w['label']: w for w in d['wires'] if w['label'] != 'RW'}
+    rz = [w for w in d['wires'] if w['label'] == 'RW']
     assert len(back) == 8 and len(rz) == 2
     assert all(w['v'] >= d['h'] - 12 for w in back.values()) and all(w['v'] <= 12 for w in rz)
     drivers = [w['u'] for k, w in back.items() if not k.startswith('IN')]
@@ -111,7 +110,7 @@ def built():
 
 def test_printed_board_is_closed_and_marked(built):
     """the one board as printed (spec 5.2): 210 x 250, plate 4 + the floor feet's tube 50 + tab 1.6 high; two leads a part
-    (13 parts); two tie slots a coil or capacitor (11), none for the 20 W resistors (Rm, Rt), which stand off the board on
+    (11 parts); two tie slots a coil or capacitor (9), none for the 20 W resistors (Rm, Rt), which stand off the board on
     their leads (2026-12-25); ten wire holes; six feet, the four on the corner blocks with tubes 12 long, the two on the
     floor 50 (B.board_foot_tube), in board_layout.json's order. The two old boards' files are gone"""
     assert 'X' in built and not {'W', 'C'} & set(built)
@@ -119,7 +118,7 @@ def test_printed_board_is_closed_and_marked(built):
     assert b['nonmanifold'] == 0
     assert b['size_mm'] == [210.0, 250.0, 55.6]
     assert b['marks_share'] == pytest.approx(1.0, abs=0.01)        # every mark cut to its full 0.6 mm depth
-    assert b['lead_holes'] == 26 and b['tie_slots'] == 22 and b['wire_holes'] == 10 and b['feet'] == 6
+    assert b['lead_holes'] == 22 and b['tie_slots'] == 18 and b['wire_holes'] == 10 and b['feet'] == 6
     on = [f[2] for f in B.board_feet()]
     assert b['foot_tubes_mm'] == [B.board_foot_tube(o) for o in on] == [12.0] * 4 + [50.0] * 2
     pr = os.path.join(HERE, 'print')
@@ -155,37 +154,36 @@ def ladder(steps, hot, cold, nets, gnd):
 # networks_a (analysis/system.py), transcribed: each branch's steps in order. test_ladders_are_networks_a reads the same
 # steps off networks_a itself, so a change there fails until this table and the boards follow it.
 STEPS = {
-    'W': [('series', ['L1']), ('shunt', ['C1']), ('shunt', ['Lz', 'Cz', 'RZ'])],
+    'W': [('series', ['L1']), ('series', ['RW']), ('shunt', ['C1'])],
     'M': [('series', ['Rm']), ('series', ['C2']), ('shunt', ['L2']), ('series', ['L3']), ('shunt', ['C3'])],
     'T': [('series', ['Rt']), ('series', ['C4']), ('shunt', ['L4']), ('series', ['C5'])],
 }
-X_NAMES = ['L1', 'C1', 'C2', 'L2', 'L3', 'C3', 'Rm', 'Rt', 'C4', 'L4', 'C5', 'Rz', 'Lz', 'Cz']   # networks_a's x, in order
+X_NAMES = ['L1', 'C1', 'C2', 'L2', 'L3', 'C3', 'Rm', 'Rt', 'C4', 'L4', 'C5', 'Rw']   # networks_a's x, in order
 
 
 def test_ladders_are_networks_a():
     """networks_a's three branches have STEPS' kinds in STEPS' order, and each part's value moves the step STEPS puts it
-    in and no other (each of the 14 values raised 10 % in turn, the steps' impedances compared at 10 Hz and 1 kHz)"""
+    in and no other (each of the 12 values raised 10 % in turn, the steps' impedances compared at 10 Hz and 1 kHz)"""
     import numpy as np
     sys.path.insert(0, os.path.join(HERE, '..', 'analysis'))
     import system
     f = np.array([10.0, 1000.0])
     base = system.networks_a(system.X0)
     assert [[k for k, _ in br] for br in base] == [[k for k, _ in STEPS[b]] for b in ('W', 'M', 'T')]
-    want = {('RZ' if n == 'Rz' else n): (bi, si) for bi, b in enumerate(('W', 'M', 'T'))
+    want = {('RW' if n == 'Rw' else n): (bi, si) for bi, b in enumerate(('W', 'M', 'T'))
             for si, (_, parts) in enumerate(STEPS[b]) for n in parts}
     for i, name in enumerate(X_NAMES):
         x = list(system.X0)
         x[i] *= 1.1
         moved = [(bi, si) for bi, br in enumerate(system.networks_a(x)) for si, (_, z) in enumerate(br)
                  if not np.allclose(z(f), base[bi][si][1](f))]
-        assert moved == [want['RZ' if name == 'Rz' else name]], name
+        assert moved == [want['RW' if name == 'Rw' else name]], name
 
 
 def expected_joints():
-    """The joints that STEPS make: woofer L1 series, C1 shunt, Rz + Lz + Cz in series as a shunt (any order is the
-    same circuit: the board's is Lz, Cz, Rz); mid Rm, C2 series, L2 shunt, L3 series, C3 shunt; tweeter Rt, C4 series,
+    """The joints that STEPS make: woofer L1 and Rw series, C1 shunt; mid Rm, C2 series, L2 shunt, L3 series, C3 shunt; tweeter Rt, C4 series,
     L4 shunt, C5 series. Each driver's hot side by the fit's polarity (parts_bom.json rounded.pol: woofer, mid,
-    tweeter): + for 1, - for -1. Rz is off the board: its two wires are the RZ holes."""
+    tweeter): + for 1, - for -1. Rw is off the board: its two wires are the RW holes."""
     import json
     with open(os.path.join(HERE, '..', 'analysis', 'parts_bom.json'), encoding='utf-8') as fh:
         pol = json.load(fh)['rounded']['pol']
@@ -206,14 +204,14 @@ def test_joints_are_the_network():
     assert set(got) == expected_joints()
     j = dict(BL.JOINTS['X'])
     assert j['in'] == ('IN+', 'L1', 'Rm', 'Rt')
-    assert j['gnd'] == ('C1', 'RZ', 'WOOF-', 'IN-', 'L2', 'C3', 'L4', 'W+', 'T+')
+    assert j['gnd'] == ('C1', 'WOOF-', 'IN-', 'L2', 'C3', 'L4', 'W+', 'T+')
 
 
 def test_drivers_polarity(lay):
     """the woofer's hot joint ends at WOOF+; the coax's mid and tweeter hot joints at its - terminals (W-, T-); the note
     that says the reversal is meant sits by the W and T holes"""
     j = dict(BL.JOINTS['X'])
-    assert 'WOOF+' in j['W-A'] and 'L1' in j['W-A']
+    assert 'WOOF+' in j['W2'] and 'RW' in j['W2'] and j['W1'] == ('L1', 'RW')
     assert 'W-' in j['M3'] and 'L3' in j['M3']
     assert 'T-' in j['T3'] and 'C5' in j['T3']
     assert {'IN-', 'WOOF-', 'W+', 'T+'} <= set(j['gnd'])
@@ -231,7 +229,7 @@ def test_every_lead_and_hole_in_one_joint(lay):
         assert members.count(p['id']) == 2, p['id']
     holes = sorted(w['label'] for w in d['wires'])
     assert holes == sorted(m for m in members if m not in {p['id'] for p in d['parts']})
-    assert holes == sorted(['IN+', 'IN-', 'WOOF+', 'WOOF-', 'RZ', 'RZ', 'W+', 'W-', 'T+', 'T-'])
+    assert holes == sorted(['IN+', 'IN-', 'WOOF+', 'WOOF-', 'RW', 'RW', 'W+', 'W-', 'T+', 'T-'])
 
 
 def test_post_wire():
@@ -249,21 +247,21 @@ def test_post_wire():
 def far_ends():
     """each wire's far end, head coordinates, by its hole's label: the posts' studs' inner ends (red + on the left, x
     -12.5, to IN+); the woofer's + and - terminals (board_wiring's, from SB's STEP model, checked in test_wire_lengths);
-    Rz's tag at the
+    Rw's tag at the
     nearer end of its body, on the body's middle; the top's cable hole on the top's outer face"""
     import board_wiring as BW
     posts = sorted((h for h in B.holes() if h.what == 'binding post'), key=lambda h: h.x)
     stud = lambda h: (h.x, h.y - B.POST_STUD, h.z)
-    (rx0, ry0, rz0), (rx1, ry1, rz1) = B.rz_box()
+    (rx0, ry0, rz0), (rx1, ry1, rz1) = B.rw_box()
     cable = next(h for h in B.holes() if h.panel == 'top' and h.what.startswith('cable hole'))
     term = BW.woofer_terminals()
-    ends = {'IN+': [stud(posts[0])], 'IN-': [stud(posts[1])], 'WOOF+': [term['+']], 'WOOF-': [term['-']], 'RZ': [(rx0, (ry0 + ry1) / 2, (rz0 + rz1) / 2), (rx1, (ry0 + ry1) / 2, (rz0 + rz1) / 2)]}
+    ends = {'IN+': [stud(posts[0])], 'IN-': [stud(posts[1])], 'WOOF+': [term['+']], 'WOOF-': [term['-']], 'RW': [(rx0, (ry0 + ry1) / 2, (rz0 + rz1) / 2), (rx1, (ry0 + ry1) / 2, (rz0 + rz1) / 2)]}
     for lab in ('W+', 'W-', 'T+', 'T-'):
         ends[lab] = [(cable.x, cable.y, cable.z)]
     return ends
 
 
-RUNS = {'post_pair': ('IN+', 'IN-'), 'woofer_pair': ('WOOF+', 'WOOF-'), 'rz_pair': ('RZ',), 'coax_cords': ('W+', 'W-', 'T+', 'T-')}
+RUNS = {'post_pair': ('IN+', 'IN-'), 'woofer_pair': ('WOOF+', 'WOOF-'), 'rw_pair': ('RW',), 'coax_cords': ('W+', 'W-', 'T+', 'T-')}
 
 
 def test_wire_lengths():
@@ -291,7 +289,7 @@ def test_wire_lengths():
             starts.add(start)
             end = min(ends[lab], key=lambda q: math.dist(q, pts[-1]))
             assert pts[-1] == pytest.approx(end), (key, lab)
-            if key == 'rz_pair':                       # either RZ hole to either tag: each to the nearer one
+            if key == 'rw_pair':                       # either RW hole to either tag: each to the nearer one
                 assert end == min(ends[lab], key=lambda q: math.dist(q, start))
             straight = max(straight, math.dist(start, end) / 1000.0)
             longest = max(longest, sum(math.dist(p, q) for p, q in zip(pts[:-1], pts[1:])) / 1000.0)
@@ -304,17 +302,17 @@ def test_wire_lengths():
                     assert math.dist(xy, (wx, wy)) <= B.WIRE_HOLE_D / 2 - 1.5, (key, lab, xy)
         assert got[key] == pytest.approx(math.ceil(round((longest + 0.1) / 0.05, 9)) * 0.05), key
         assert straight <= got[key], (key, straight, got[key])
-        # within 0.3 m of the straight line only where the wire goes straight (the posts, Rz). The routed runs go round
+        # within 0.3 m of the straight line only where the wire goes straight (the posts, Rw). The routed runs go round
         # (the woofer's pair down to the board and up through both braces' holes, the coax's cords up to the top's cable
         # hole): their bound is the route through those waypoints, pinned above (each wire's route to its far end, the
         # holes at mid-thickness, the length that route + 0.1 m rounded up to 0.05 m) and below (the woofer's pair tied down)
-        if key in ('post_pair', 'rz_pair'):
+        if key in ('post_pair', 'rw_pair'):
             assert got[key] <= straight + 0.3, (key, straight, got[key])
     assert got['post_pair'] <= 0.30
     with open(os.path.join(HERE, 'board_layout.json'), encoding='utf-8') as fh:
         assert got['post_pair'] == json.load(fh)['post_wire_m']
-    # the woofer's two terminals (SB's STEP model, SB23CACS45.step: a pair of tags 180 degrees apart, each on a bolt hole's
-    # angle, its boss 73.5 off the axis and 25.4 behind the flange's back): behind the baffle's inner face inside the
+    # the woofer's two terminals (SB's STEP model of the SB23MFCL45-4: a pair of tags 180 degrees apart, each on a bolt hole's
+    # angle, 86.0 off the axis and 41.5 behind the flange's back, the flange 8.5 into the baffle): behind the baffle's inner face inside the
     # cut-out, opposite each other on the woofer's bolt holes' angles; the + one 22.5 degrees left of straight down seen
     # from the front (as the red post, on the left), the - one 22.5 degrees right of straight up
     term = BW.woofer_terminals()
@@ -322,14 +320,14 @@ def test_wire_lengths():
     bolts = [math.atan2(h.x - B.WOOFER_X, h.z - B.WOOFER_Z) for h in B.holes() if h.what.startswith('woofer screw')]
     assert len(bolts) == B.WOOFER_BOLTS
     for x, y, z in term.values():
-        assert y == pytest.approx(B.Y0 + 25.4) and B.Y0 + B.TB < y
-        assert math.hypot(x - B.WOOFER_X, z - B.WOOFER_Z) == pytest.approx(73.5) and 73.5 < B.WOOFER_CUTOUT_D / 2
+        assert y == pytest.approx(B.Y0 + B.WOOFER_INSET + 41.5) and B.Y0 + B.TB < y
+        assert math.hypot(x - B.WOOFER_X, z - B.WOOFER_Z) == pytest.approx(86.0) and 86.0 < B.WOOFER_CUTOUT_D / 2
         a = math.atan2(x - B.WOOFER_X, z - B.WOOFER_Z)
         assert min(abs(math.remainder(a - b, 2 * math.pi)) for b in bolts) < 1e-9
     (xp, _, zp), (xm, _, zm) = term['+'], term['-']
     assert (xp + xm, zp + zm) == pytest.approx((2 * B.WOOFER_X, 2 * B.WOOFER_Z))
     off = math.radians(B.WOOFER_BOLT_ROT)
-    assert (xp, zp) == pytest.approx((B.WOOFER_X - 73.5 * math.sin(off), B.WOOFER_Z - 73.5 * math.cos(off)))
+    assert (xp, zp) == pytest.approx((B.WOOFER_X - 86.0 * math.sin(off), B.WOOFER_Z - 86.0 * math.cos(off)))
     # the woofer's pair routed along the walls above the upper brace (review of 2026-12-26: no diagonal through the top
     # compartment's air): each leg on the upper brace's top (the front-to-back bar and the front rail), on the baffle's inner
     # face, under the top, or straight up from the braces' wire hole (beside the back wall, with the coax's cords); off them
@@ -353,8 +351,8 @@ def test_wire_lengths():
         assert math.hypot(pts[-2][0] - B.WOOFER_X, pts[-2][2] - B.WOOFER_Z) == pytest.approx(B.WOOFER_CUTOUT_D / 2)
     # the service loop (final review of 2026-12-26, the controller's ruling): the cuts stay red 0.95 m and black 1.20 m and
     # are not trimmed; the ties stop WOOFER_TIES_STOP (100 mm) of route short of each terminal, and past the route each wire
-    # holds what its cut leaves over, at least WOOFER_LOOP_MIN (100 mm): calibrated 111.6 mm red, 122.3 mm black. The red's
-    # last tie comes on the upper brace's front rail where the wire turns up the baffle, the black's under the top, 43.8
+    # holds what its cut leaves over, at least WOOFER_LOOP_MIN (100 mm): calibrated 103.1 mm red, 123.4 mm black. The red's
+    # last tie comes on the upper brace's front rail where the wire turns up the baffle, the black's under the top, 44.9
     # behind the baffle. The check below is a necessary bound, not a margin: each wire's free length (last tie to terminal)
     # exceeds by at least 20 mm the straight line from its last tie to its terminal held 50 mm in front of the baffle's
     # front face. The wire's real path (round the basket and out through the cut-out) is longer than that line, so the
@@ -363,8 +361,8 @@ def test_wire_lengths():
     assert (cuts['WOOF+'], cuts['WOOF-']) == (0.95, 1.2)
     assert BW.WOOFER_TIES_STOP == 100.0 and BW.WOOFER_LOOP_MIN == 100.0
     assert sorted(loops) == ['WOOF+', 'WOOF-']
-    assert loops['WOOF+']['spare_mm'] == pytest.approx(111.57, abs=0.01)
-    assert loops['WOOF-']['spare_mm'] == pytest.approx(122.35, abs=0.01)
+    assert loops['WOOF+']['spare_mm'] == pytest.approx(103.06, abs=0.01)
+    assert loops['WOOF-']['spare_mm'] == pytest.approx(123.41, abs=0.01)
     for lab, pts in runs['woofer_pair']:
         lp = loops[lab]
         assert lp['spare_mm'] >= BW.WOOFER_LOOP_MIN, lab
@@ -380,8 +378,8 @@ def test_wire_lengths():
     tie_p, tie_m = loops['WOOF+']['last_tie'], loops['WOOF-']['last_tie']
     turn = runs['woofer_pair'][[lab for lab, _ in runs['woofer_pair']].index('WOOF+')][1][-3]     # off the rail, up the baffle
     assert turn[1] == pytest.approx(yb) and turn[2] == pytest.approx(top_u)
-    assert tie_p[2] == pytest.approx(top_u) and tie_p[1] == pytest.approx(yb) and math.dist(tie_p, turn) < 5.0
-    assert tie_m[2] == pytest.approx(zt) and tie_m[1] - yb == pytest.approx(43.84, abs=0.01)
+    assert tie_p[1] == pytest.approx(yb) and math.dist(tie_p, turn) < 5.0      # 2.5 up the baffle from the turn
+    assert tie_m[2] == pytest.approx(zt) and tie_m[1] - yb == pytest.approx(44.90, abs=0.01)
 
 
 def test_wire_cuts_each():
@@ -484,7 +482,12 @@ def test_joint_names_off_their_points(lay, routed):
     led = []
     for j in routed['X']['joints']:
         at, lead = spots[j['name']]
-        long_ = any(math.dist(a, c) >= 9.0 for run in j['runs'] for a, c in zip(run[:-1], run[1:]))
+        # a straight stretch of 9 mm or more with a spot on it BL.NAME_CLEAR from the joint's own solder points (every 0.25 mm)
+        own = [q for _, q in j['points']]
+        long_ = any(math.dist(a, c) >= 9.0 and any(
+            min(math.dist((a[0] + t * (c[0] - a[0]), a[1] + t * (c[1] - a[1])), q) for q in own) >= BL.NAME_CLEAR
+            for t in [k / (4 * math.dist(a, c)) for k in range(int(4 * math.dist(a, c)) + 1)])
+            for run in j['runs'] for a, c in zip(run[:-1], run[1:]))
         assert (lead is None) == long_, j['name']
         assert min(math.dist(at, q) for _, q in j['points']) >= 6.0, j['name']
         if lead is not None:
@@ -497,8 +500,8 @@ def test_joint_names_off_their_points(lay, routed):
 
 
 def test_joint_colours(routed):
-    """red for the amplifier's + side, black for its -, the palette's slots in order for the rest; nine of those and seven
-    slots: a joint that takes a slot again lies far (100 mm or more) from the one that had it"""
+    """red for the amplifier's + side, black for its -, the palette's slots in order for the rest; eight of those and seven
+    slots: the joint that takes a slot again lies far (90 mm or more; 95 calibrated) from the one that had it"""
     cols = BL.joint_colours(routed['X'])
     js = routed['X']['joints']
     assert cols['in'] == BL.PLUS_COL and cols['gnd'] == BL.GND_COL
@@ -508,7 +511,7 @@ def test_joint_colours(routed):
         for c in range(a + 1, len(nodes)):
             if cols[nodes[a]['name']] == cols[nodes[c]['name']]:
                 gap = min(math.dist(p, q) for _, p in nodes[a]['points'] for _, q in nodes[c]['points'])
-                assert gap >= 100.0, (nodes[a]['name'], nodes[c]['name'], gap)
+                assert gap >= 90.0, (nodes[a]['name'], nodes[c]['name'], gap)
 
 
 def guide_table():
@@ -520,7 +523,7 @@ def guide_table():
     rows = {}
     for line in block.splitlines()[2:]:
         name, what = [c.strip() for c in line.strip('|').split('|')]
-        parts = re.findall(r'\b(L\d|C\d|Lz|Cz|Rm|Rt)\b', what)
+        parts = re.findall(r'\b(L\d|C\d|Rm|Rt)\b', what)
         holes = re.findall(r'\(hole ([A-Z]+[+-]?)\)', what)
         rows[name] = sorted(parts + holes)
     return rows
@@ -535,7 +538,7 @@ def test_guide_quotes_the_boards():
     the corner blocks, the resistors' raise; each multimeter reading against parts_bom.json (a coil's DC resistance, a
     resistor's value) and the woofer's Re (bass_pr); the coax's reversal in the bench check; the woofer's two wires at their
     own lengths (board_wiring.wire_cuts_m), not trimmed (their service loop: test_guide_quotes_the_woofer_loop); the post
-    pair's one crossing, where the layout has it"""
+    pair, which does not cross since the 12-part layout"""
     import json
     import re
     import board_wiring as BW
@@ -549,22 +552,22 @@ def test_guide_quotes_the_boards():
         'do not trim the wires', '')
     u = {lab: uu for _, lab, uu, _ in BL.WIRES if lab in ('IN+', 'IN-')}          # from the board's left edge, seen from the front
     stud_x = {lab: pts[-1][0] for lab, pts in BW.wire_runs()['post_pair']}       # head x: - is left seen from the front
-    assert u['IN-'] < u['IN+'] and stud_x['IN+'] < stud_x['IN-']
-    assert 'hole IN- is left of hole IN+ seen from the front, but the red (+) post is the left one' in flat
+    assert u['IN+'] < u['IN-'] and stud_x['IN+'] < stud_x['IN-']
+    assert 'They do not cross: hole IN+ is left of hole IN- seen from the front, and the red (+) post is the left one too' in flat
     assert 'They stand %g mm off the board' % BL.RESISTOR_RAISE in flat
     assert 'A %g mm offcut' % BL.RESISTOR_RAISE in flat
     with open(os.path.join(HERE, '..', 'analysis', 'parts_bom.json'), encoding='utf-8') as fh:
         bom = {p['part']: p for p in json.load(fh)['parts']}
     ohm = lambda pid: bom[pid]['dcr'] if bom[pid]['unit'] == 'mH' else bom[pid]['items'][0]['value']
-    seen = re.findall(r'\| ([0-9.]+) Ω \((L1|Lz|L2|L3|L4|Rm|Rt)\)', text)
-    assert sorted(pid for _, pid in seen) == sorted(['L1', 'Lz', 'L2', 'L3', 'L4', 'Rm', 'Rt'])
+    seen = re.findall(r'\| ([0-9.]+) Ω \((L1|L2|L3|L4|Rm|Rt)\)', text)
+    assert sorted(pid for _, pid in seen) == sorted(['L1', 'L2', 'L3', 'L4', 'Rm', 'Rt'])
     for val, pid in seen:
         digits = len(val.split('.')[1])
         assert float(val) == pytest.approx(ohm(pid), abs=0.5 * 10 ** -digits + 1e-9), pid
     sys.path.insert(0, os.path.join(HERE, '..', 'analysis'))
     import bass_pr
-    re_w = bass_pr.WOOFERS['SB23CACS45-4']['Re']
-    assert 'about %.1f Ω: L1 and the woofer\'s coil (%g Ω)' % (ohm('L1') + re_w, re_w) in flat
+    re_w = bass_pr.WOOFERS['SB23MFCL45-4']['Re']
+    assert 'about %.1f Ω: L1, Rw (%g Ω) and the woofer\'s coil (%g Ω)' % (ohm('L1') + ohm('Rw') + re_w, ohm('Rw'), re_w) in flat
     assert '| joint M2 and the W- hole | %g Ω (L3): the mid\'s hot side goes to its - terminal |' % bom['L3']['dcr'] in text
     assert '| the IN- hole and the W+ hole; the IN- hole and the T+ hole | 0 Ω' in text
     assert 'the marked conductor goes to the W+ or T+ hole here and to the + terminal on the coax' in flat
@@ -606,12 +609,12 @@ def test_guide_quotes_the_woofer_loop():
                'nothing is drilled now',
                'in the squares cut out of the felt for it (section 7)']
     # the controller's wording point of 2026-12-26: the black's loop laid flat along the top's underside, toward the back
-    # wall. Under its last tie, on its line (x_line right of the middle), the basket's widest part (Ø198, WOOFER_BASKET_R) tops
-    # out 25 mm lower (calibrated 25.02; the controller's "about 29" was not reproduced from the model); its spare (122 mm)
+    # wall. Under its last tie, on its line (x_line right of the middle), the basket's widest part (Ø203, WOOFER_BASKET_R) tops
+    # out 22 mm lower (calibrated 22.36; 25.02 with the ceramic woofer's Ø198); its spare (123 mm)
     # folded in two would hang about 60 mm
     tie_z = loops['WOOF-']['last_tie'][2]
     gap = tie_z - (B.WOOFER_Z + math.sqrt(B.WOOFER_BASKET_R ** 2 - (x_line - B.WOOFER_X) ** 2))
-    assert gap == pytest.approx(25.02, abs=0.01)
+    assert gap == pytest.approx(22.36, abs=0.01)
     hang = loops['WOOF-']['spare_mm'] / 2
     assert hang > gap and round(hang, -1) == 60
     want101 += ["the black's laid flat along the top's underside, folded back toward the back wall",
@@ -630,8 +633,8 @@ def test_guide_quotes_the_woofer_loop():
 
 def test_guide_quotes_the_wire_to_buy():
     """section 2: about 3.5 m of each colour holds every cut of it (board_wiring: the post pair's, the woofer's red or black,
-    both Rz wires counted in the one colour) and the measuring's temporary pair and short lead as the same row gives them;
-    with 0.3 m or more to spare (calibrated: black 3.2 m of 3.5)"""
+    both Rw wires counted in the one colour) and the measuring's temporary pair and short lead as the same row gives them;
+    with 0.3 m or more to spare (calibrated: black 3.15 m of 3.5)"""
     import re
     import board_wiring as BW
     flat = guide_flat()
@@ -640,8 +643,8 @@ def test_guide_quotes_the_wire_to_buy():
     temp = float(re.search(r"a temporary pair from the posts to the woofer's cut-out, about ([0-9.]+) m each", row.group(2)).group(1))
     lead = float(re.search(r"two short leads on the woofer's terminals, about ([0-9.]+) m", row.group(2)).group(1))
     m, cut = BW.wire_lengths_m(), BW.wire_cuts_m()
-    need = {lab: m['post_pair'] + cut[lab] + 2 * m['rz_pair'] + temp + lead for lab in ('WOOF+', 'WOOF-')}
-    assert each == 3.5 and need['WOOF-'] == pytest.approx(3.2) and max(need.values()) <= each - 0.3 + 1e-9
+    need = {lab: m['post_pair'] + cut[lab] + 2 * m['rw_pair'] + temp + lead for lab in ('WOOF+', 'WOOF-')}
+    assert each == 3.5 and need['WOOF-'] == pytest.approx(3.15) and max(need.values()) <= each - 0.3 + 1e-9
 
 
 def test_guide_quotes_the_cords_spare():

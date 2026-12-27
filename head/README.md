@@ -34,8 +34,8 @@ basket is Ø112 on the drawing), six holes every 60° on Ø138 (the sheet and th
 driver's centre of gravity taken from the drawing, 44.5 mm behind the seat face (the Ø102 × 34 motor with its 515 g
 magnet). The drawing also shows a 0.5 mm layer over the whole flange front, probably a gasket. It sits in front of the
 recess, so the driver stands 0.5 mm proud unless it is peeled off: check it at the seat test print. The crossover was
-refitted to the Q head on 2026-12-25, on the makers' measured driver files, with the woofer 232 mm under the coax and
-1.55 mm behind it and the head's simulated effect (287 mm and 2.8 mm with the flower head;
+refitted on 2026-12-27 for the SB23MFCL45-4 mounted flush, with the woofer 232 mm under the coax and 31.4 mm behind it and
+the Q head's simulated effect (1.55 mm behind with the ceramic woofer before it;
 `../docs/sound-design.md`).
 
 ## The parts (`print/`, each turned as it prints)

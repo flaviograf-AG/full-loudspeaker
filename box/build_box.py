@@ -35,6 +35,7 @@ import build_closed_head as bh                                        # noqa: E4
 import build_feet as bf                                               # noqa: E402
 import build_guards as bg                                             # noqa: E402
 import es_profile as es                                               # noqa: E402
+import render_boards as rb                                            # noqa: E402
 import layout as L                                                    # noqa: E402
 
 LAY = json.load(open(os.path.join(HERE, 'board_layout.json'), encoding='utf-8'))
@@ -158,6 +159,18 @@ def corner_cutter(side, name='cornercut'):
     return bh.hull_object(name, [p + (p - c).normalized() * 5.0 for p in tri] + [apex])
 
 
+def least_cut(p):
+    """what the panel's largest hole takes from it, mm3: its circle over its span inside the panel (panels() checks the cut against it)"""
+    k = B.PANEL_AXIS[p.name]
+    lo, hi = (p.x0, p.y0, p.z0)[k], (p.x0 + p.dx, p.y0 + p.dy, p.z0 + p.dz)[k]
+    took = [0.0]
+    for h in B.holes():
+        if h.panel == p.name and h.d >= 4.5 and not h.what.startswith(NOT_CUT):
+            a0, a1 = B.hole_span(h, 0.0)
+            took.append(math.pi * h.d ** 2 / 4 * (min(a1, hi) - max(a0, lo)))
+    return max(took)
+
+
 def panels():
     out = {}
     for p in B.panels():
@@ -172,8 +185,11 @@ def panels():
             centre['xyz'.index(axis)] = 0.0
             cutters.append(cylinder('cut', centre, axis, h.d / 2, a0, a1, 64 if h.d > 50 else 24))
         cutters += [corner_cutter(s) for s in CUT_SIDES.get(p.name, ())]
-        if cutters:
-            bh.boolean(ob, join(cutters, 'cuts_' + p.name), 'DIFFERENCE')
+        for c in cutters:                                             # one at a time: joined, the woofer's recess and its cut-out
+            bh.boolean(ob, c, 'DIFFERENCE')                           # overlap, and the solver added them to the baffle (2026-12-27)
+        cut, least = p.dx * p.dy * p.dz - bh.volume(ob), least_cut(p)
+        if cut < 0.99 * least:
+            raise RuntimeError('MDF_%s: the holes took %.0f mm3, its largest alone takes %.0f' % (p.name, cut, least))
         out[p.name] = link(ob, COL['mdf'], 'box')
     return out
 
@@ -261,8 +277,8 @@ def feet():
         outer = min(xs) if x < 0 else max(xs)
         # the bolt: its head and washer in the counterbore (the washer on the seat, the head below it), the shank up through the
         # foot and the bottom panel to bolt_past_foot above the box's bottom face; the pin Ø6 x 16, half in the foot, half in the panel
-        seat = B.ZB - (B.foot_h(front) - F['cbore_depth'])
-        head = cylinder('bolt_head', (x, y, 0.0), 'z', F['bolt_head_d'] / 2, seat - F['washer_t'] - F['bolt_head_h'], seat - F['washer_t'], 24)
+        seat = B.ZB - (B.foot_h(front) - B.foot_cbore(front))
+        head = cylinder('bolt_head', (x, y, 0.0), 'z', F['bolt_head_d'] / 2, seat - F['washer_t'] - B.foot_head_h(front), seat - F['washer_t'], 24)
         washer = cylinder('washer', (x, y, 0.0), 'z', F['washer_d'] / 2, seat - F['washer_t'], seat, 48)
         shank = cylinder('shank', (x, y, 0.0), 'z', BOLT_D / 2, seat - F['washer_t'], B.ZB + B.bolt_past_foot(front), 24)
         py = y + B.pin_offset_y(front)
@@ -277,20 +293,20 @@ def feet():
 
 # ------------------------------------------------------------------ drivers (envelopes)
 def woofer():
-    y0, c = B.Y0, (B.WOOFER_X, 0.0, B.WOOFER_Z)
+    y0, c = B.Y0 + B.WOOFER_INSET, (B.WOOFER_X, 0.0, B.WOOFER_Z)      # the flange's back, in the baffle's recess
     parts = []
     parts.append(tube('W_flange', c, 'y', B.WOOFER_FRAME_D / 2, 102.5, y0 - B.WOOFER_FLANGE_T, y0))
     k = B.WOOFER_CONE
     slope = k['dustcap_behind_face'] / (k['r_at_face'] - k['r_dustcap'])
     prof = [(0.0, y0 + k['dustcap_behind_face'] - 12.0), (k['r_dustcap'], y0 + k['dustcap_behind_face']), (k['r_at_face'], y0),
-            (90.0, y0 - (90.0 - k['r_at_face']) * slope), (96.0, y0 - bg.WOOFER_PROUD), (102.5, y0 - B.WOOFER_FLANGE_T),
-            (102.5, y0 - B.WOOFER_FLANGE_T + 2.0), (96.0, y0 - bg.WOOFER_PROUD + 2.0), (90.0, y0 - (90.0 - k['r_at_face']) * slope + 2.0),
+            (90.0, y0 - (90.0 - k['r_at_face']) * slope), (96.0, y0 - B.WOOFER_SURROUND_H), (102.5, y0 - B.WOOFER_FLANGE_T),
+            (102.5, y0 - B.WOOFER_FLANGE_T + 2.0), (96.0, y0 - B.WOOFER_SURROUND_H + 2.0), (90.0, y0 - (90.0 - k['r_at_face']) * slope + 2.0),
             (k['r_at_face'], y0 + 2.0), (k['r_dustcap'], y0 + k['dustcap_behind_face'] + 2.0), (0.0, y0 + k['dustcap_behind_face'] + 2.0)]
     parts.append(link(lathe('W_cone', prof, 'y', c), COL['cone'], 'woofer'))
     motor_len = sum(l for _, l in B.WOOFER_MOTOR)
     yb = y0 + B.WOOFER_BEHIND_FLANGE
-    parts.append(lathe('W_basket', [(B.WOOFER_BASKET_R, y0), (B.WOOFER_BASKET_R + 2.5, y0), (47.0, yb - motor_len),
-                                    (44.5, yb - motor_len)], 'y', c))
+    parts.append(lathe('W_basket', [(B.WOOFER_BASKET_R, y0), (B.WOOFER_BASKET_R + 2.5, y0), (B.WOOFER_MOTOR[-1][0], yb - motor_len),
+                                    (B.WOOFER_MOTOR[-1][0] - 2.5, yb - motor_len)], 'y', c))
     a = yb
     for r, l in B.WOOFER_MOTOR:                                       # from the back
         parts.append(cylinder('W_motor', c, 'y', r, a - l, a))
@@ -329,27 +345,27 @@ def radiator(side):
     xo = s * B.W / 2                                                  # outer face
     xi = s * B.IW / 2                                                 # inner face
     c = (0.0, B.RADIATOR_Y, B.radiator_z())
-    xs = lambda d: xo + s * d                                         # noqa: E731  d > 0 outwards
+    xs = lambda d: xo + s * (d - B.RAD_INSET)                         # noqa: E731  d > 0 outwards from the flange's back, in its recess
     frame = tube('R_frame', c, 'x', B.RAD_FRAME_D / 2, 93.5, min(xs(0), xs(bg.RAD_FLANGE_T)), max(xs(0), xs(bg.RAD_FLANGE_T)))
     inside_depth = B.RAD_BEHIND_OUTER - B.T
     basket = lathe('R_basket', [(0.0, xi), (B.RAD_BASKET_D / 2, xi), (70.0, xi - s * inside_depth), (0.0, xi - s * inside_depth)], 'x', c)
     mass = cylinder('R_mass', c, 'x', 20.0, min(xi - s * inside_depth, xi - s * (inside_depth + B.RAD_MASS_DEPTH)),
                     max(xi - s * inside_depth, xi - s * (inside_depth + B.RAD_MASS_DEPTH)))
-    dia = cylinder('R_diaphragm_' + side, c, 'x', 85.0, min(xs(bg.RAD_PROUD - 3.0), xs(bg.RAD_PROUD)), max(xs(bg.RAD_PROUD - 3.0), xs(bg.RAD_PROUD)))
-    sur = tube('R_surround', c, 'x', 95.0, 85.0, min(xs(bg.RAD_FLANGE_T), xs(bg.RAD_PROUD)), max(xs(bg.RAD_FLANGE_T), xs(bg.RAD_PROUD)))
+    dia = cylinder('R_diaphragm_' + side, c, 'x', 85.0, min(xs(B.RAD_SURROUND_H - 3.0), xs(B.RAD_SURROUND_H)), max(xs(B.RAD_SURROUND_H - 3.0), xs(B.RAD_SURROUND_H)))
+    sur = tube('R_surround', c, 'x', 95.0, 85.0, min(xs(bg.RAD_FLANGE_T), xs(B.RAD_SURROUND_H)), max(xs(bg.RAD_FLANGE_T), xs(B.RAD_SURROUND_H)))
     body = join([frame, basket, mass, sur], 'Radiator_' + side)
     return [link(body, COL['driver'], 'radiator'), link(dia, COL['cone'], 'radiator')]
 
 
 def guards():
     out = []
-    r_w = bg.WOOFER_FRAME_R + bg.ANCHOR_GAP + bg.FLANGE_D / 2
+    r_w = bg.WOOFER_FRAME_R + bg.WOOFER_ANCHOR_GAP + bg.FLANGE_D / 2
     wg, _ = bg.build_guard('BX_WooferGuard', bg.WOOFER_AZ, r_w)
     placed = bg.to_head(wg)
     bpy.data.objects.remove(wg)
     placed.name = 'Guard_woofer'
     out.append(link(placed, COL['guard'], 'guard'))
-    r_r = bg.RAD_FRAME_R + bg.ANCHOR_GAP + bg.FLANGE_D / 2
+    r_r = bg.RAD_FRAME_R + bg.RAD_ANCHOR_GAP + bg.FLANGE_D / 2
     rg, _ = bg.build_guard('BX_RadiatorGuard', bg.RAD_AZ, r_r)
     zc, yc = B.radiator_z(), B.RADIATOR_Y
     # print frame: the arms at z = 0, the MDF face at z = MDF_Z; (x, y) in the panel's plane. Proper rotations (det +1).
@@ -400,12 +416,12 @@ def boards():
 
 
 def hot_resistor():
-    """Rz's aluminium plate on the baffle's inner face (box_layout.heat_sink_box()), on four Ø7 spacers along y at its 'heat sink'
-    holes, and Rz on the plate's inner face, its length across (rz_box())"""
+    """Rw's aluminium plate on the baffle's inner face (box_layout.heat_sink_box()), on four Ø7 spacers along y at its 'heat sink'
+    holes, and Rw on the plate's inner face, its length across (rw_box())"""
     lo, hi = B.heat_sink_box()
     plate = block('HeatsinkPlate', lo, hi)
     spacers = [cylinder('spacer', (h.x, 0.0, h.z), 'y', 3.5, h.y, lo[1], 16) for h in B.holes() if 'heat sink' in h.what]
-    r = block('Rz_HS50', *B.rz_box())
+    r = block('Rw_HS50', *B.rw_box())
     return [link(join([plate] + spacers, 'HeatsinkPlate'), COL['alu'], 'crossover'), link(r, COL['res'], 'crossover')]
 
 
@@ -476,14 +492,14 @@ def checks(objs):
             pairs.append((a, b_, 20.0))
     pairs.append((by['Radiator_left'], by['Radiator_right'], 100.0))
     # the floor (spec 2026-12-26, 5.2-5.3): the board and its parts off the corner blocks and the floor (the grommets' room under
-    # the feet's tabs) and off the binding posts' studs; Rz and its plate off the board and its parts; the plate off the blocks
+    # the feet's tabs) and off the binding posts' studs; Rw and its plate off the board and its parts; the plate off the blocks
     board_ = [o for o in xo if o.name.startswith(('Board_', 'Part_'))]
     for a in board_:
         for b_ in blocks_ + [by['MDF_bottom']]:
             pairs.append((a, b_, 2.0))
         for b_ in (by['Post_plus'], by['Post_minus']):
             pairs.append((a, b_, 10.0))
-    for a in (by['HeatsinkPlate'], by['Rz_HS50']):
+    for a in (by['HeatsinkPlate'], by['Rw_HS50']):
         for b_ in board_:
             pairs.append((a, b_, 7.5))
     for b_ in blocks_:
@@ -547,6 +563,51 @@ def volumes(objs):
 
 
 # ------------------------------------------------------------------ outputs
+WIRE_COL = {'IN+': 'red', 'IN-': 'black', 'WOOF+': 'red', 'WOOF-': 'black', 'RW': 'alu'}      # the coax's cords: brown
+WIRE_R = 1.35
+
+
+def crossover_as_built(objs):
+    """for the pictures and the GLB: the board and its parts as render_boards draws them (round coils and capacitors, values, joints)
+    in place of the plain solids that checks() measured, and every wire that leaves the board on its modelled run (wire_runs.json,
+    board_wiring.py); wires that share a run lie side by side, 4 mm off its line"""
+    coll = bpy.data.collections.new('crossover_as_built')
+    bpy.context.scene.collection.children.link(coll)
+    rb.build('X', LAY['boards']['X'], coll, stubs=False)
+    bb = B.board_box()
+    place = Matrix.Translation(Vector((bb['x0'], bb['y0'], bb['z_face'])))
+    out = rb.finished(coll)
+    for o in out:
+        o.matrix_world = place @ o.matrix_world
+    runs = [(lab, pts) for rows in json.load(open(os.path.join(HERE, 'wire_runs.json'), encoding='utf-8')).values() for lab, pts in rows]
+    shared = [lab for lab, pts in runs if len(pts) > 2]
+    wires = bpy.data.collections.new('wires')
+    bpy.context.scene.collection.children.link(wires)
+    for lab, pts in runs:
+        if lab in shared:
+            a = 2 * math.pi * shared.index(lab) / len(shared)
+            dx, dy = 4.0 * math.cos(a), 4.0 * math.sin(a)
+            pts = [pts[0]] + [(x + dx, y + dy, z) for x, y, z in pts[1:-1]] + [pts[-1]]
+        c = COL[WIRE_COL[lab]] if lab in WIRE_COL else (0.48, 0.29, 0.16, 1)
+        rb.wire('Wire_' + lab, pts, WIRE_R, rb.mat('run_' + lab, c, 0.0, 0.4), wires)
+    out += rb.finished(wires)
+    for o in out:
+        m = o.data.materials[0].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value
+        link(o, tuple(m), 'crossover')
+    keep = [o for o in objs if o.name != 'Board_X' and not o.name.startswith('Part_X_')]
+    for o in objs:
+        if o not in keep:
+            bpy.data.objects.remove(o)
+    return keep + out
+
+
+def as_it_stands():
+    """the head's frame -> the speaker on its floor: turned back TILT_DEG about the line through the back bolts, z up from the floor"""
+    yb = max(y for _, y in B.feet_xy())
+    return (Matrix.Translation(Vector((0.0, yb, 0.0))) @ Matrix.Rotation(-math.radians(B.TILT_DEG), 4, 'X') @
+            Matrix.Translation(Vector((0.0, -yb, B.stand_h() - B.ZB))))
+
+
 def export_glb(objs, path):
     for o in bpy.context.scene.objects:
         o.select_set(False)
@@ -557,13 +618,13 @@ def export_glb(objs, path):
         mat.diffuse_color = tuple(o.color)
         o.data.materials.clear()
         o.data.materials.append(mat)
-        o.scale = (0.001, 0.001, 0.001)
+        o.matrix_world = Matrix.Scale(0.001, 4) @ o.matrix_world
         o.select_set(True)
     bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_apply=True, export_normals=False,
                               export_texcoords=False, export_materials='EXPORT', export_cameras=False, export_lights=False,
                               export_extras=False, export_yup=True)
     for o in objs:
-        o.scale = (1, 1, 1)
+        o.matrix_world = Matrix.Scale(1000.0, 4) @ o.matrix_world
 
 
 VIEW_MAX_TRIS = 150000                    # binary STL: 84 + 50 bytes a triangle, so about 7.5 MB, under GitHub's 10 MB
@@ -620,9 +681,11 @@ def render(objs):
     sc.collection.objects.link(cam)
     cam_d.type, cam_d.clip_start, cam_d.clip_end = 'ORTHO', 1.0, 20000.0
     sc.camera = cam
-    mid = Vector((0.0, B.Y0 + B.D / 2, B.ZB + B.H / 2 + 115.0))
+    stands = as_it_stands()
+    middle = Vector((0.0, B.Y0 + B.D / 2, B.ZB + B.H / 2 + 115.0))
 
-    def shoot(name, direction, scale, hide=()):
+    def shoot(name, direction, scale, hide=(), at=middle, size=(1100, 1400)):
+        mid = stands @ Vector(at)
         for o in sc.objects:
             if o.type == 'MESH':
                 o.hide_render = o.name in hide
@@ -630,7 +693,7 @@ def render(objs):
         cam.location = mid + dv * 5000.0
         cam.rotation_euler = (-dv).to_track_quat('-Z', 'Y').to_euler()
         cam_d.ortho_scale = scale
-        sc.render.resolution_x, sc.render.resolution_y = 1100, 1400
+        sc.render.resolution_x, sc.render.resolution_y = size
         sc.render.filepath = os.path.join(out, 'assembly_%s.png' % name)
         bpy.ops.render.render(write_still=True)
 
@@ -638,6 +701,10 @@ def render(objs):
     shoot('rear_three_quarter', (-0.8, 1.0, 0.4), 1380.0)
     shoot('cutaway_left_side_off', (-1.0, -0.15, 0.12), 1300.0,
           hide={'MDF_side_left', 'Radiator_left', 'R_diaphragm_left', 'Guard_radiator_left'})
+    bb = B.board_box()
+    shoot('crossover_in_place', (-1.0, -0.1, 0.95), 400.0, at=((bb['x0'] + bb['x1']) / 2, B.Y0 + B.D / 2, bb['z_face'] + 20.0), size=(1500, 1100),
+          hide={'MDF_side_left', 'Radiator_left', 'R_diaphragm_left', 'Guard_radiator_left', 'Brace_lower', 'Brace_upper', 'MDF_top', 'Woofer', 'W_cone',
+                'Radiator_right', 'R_diaphragm_right', 'CH_Head', 'CH_Tail', 'CH_Ring', 'CH_Guard', 'CH_CableGuide', 'CH_CableGuide_inner', 'Coax', 'Coax_cone'})
 
 
 def main():
@@ -667,7 +734,10 @@ def main():
     REPORT['problems'] = bad
     with open(os.path.join(HERE, 'assembly_report.json'), 'w', encoding='utf-8', newline='\n') as fh:
         json.dump(REPORT, fh, indent=1)
-    render(objs)
+    plain = objs
+    stands = as_it_stands()
+    for o in plain:
+        o.matrix_world = stands @ o.matrix_world
     before, written, size = export_view_stl(objs, os.path.join(HERE, 'assembly.stl'))
     REPORT['view_stl'] = dict(triangles_before=before, triangles=written, bytes=size,
                               note='assembly.stl for GitHub\'s 3D viewer (.stl only, up to 10 MB): the outside, decimated')
@@ -675,6 +745,15 @@ def main():
         bad.append('assembly.stl is %d bytes: GitHub shows .stl files only up to 10 MB' % size)
     with open(os.path.join(HERE, 'assembly_report.json'), 'w', encoding='utf-8', newline='\n') as fh:
         json.dump(REPORT, fh, indent=1)
+    solids = [o for o in plain if o.name == 'Board_X' or o.name.startswith('Part_X_')]
+    for o in solids:
+        o.matrix_world = stands.inverted() @ o.matrix_world
+    kept = [o for o in plain if o not in solids]
+    drawn = crossover_as_built(plain)[len(kept):]
+    for o in drawn:
+        o.matrix_world = stands @ o.matrix_world
+    objs = kept + drawn
+    render(objs)
     export_glb(objs, os.path.join(HERE, 'assembly.glb'))
     print('ASSEMBLY', json.dumps({k: REPORT[k] for k in ('tightest', 'volumes_l', 'problems')}))
     if bad:

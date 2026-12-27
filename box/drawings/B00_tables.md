@@ -30,7 +30,7 @@ u from the left edge (seen from the front); v from the front edge.
 | 4 | M6 E-nut for a head stud (drill through CH_DrillGuide) | 8.5 | 15 | 30 | 206.5 |
 | 5 | M6 E-nut for a head stud (drill through CH_DrillGuide) | 8.5 | 15 | 230 | 206.5 |
 
-Screws through this panel (4.0 x 50 chipboard screw, countersunk, pilot Ø3 in the edge, Ø4.5 through this panel, countersunk): 8, at (u, v) (9.5, 110.5), (9.5, 205.8), (9.5, 301), (40, 350.5), (109, 11), (130, 350.5), (151, 11), (220, 350.5).
+Screws through this panel (4.0 x 50 chipboard screw, countersunk, pilot Ø3 in the edge, Ø4.5 through this panel, countersunk): 6, at (u, v) (9.5, 110.5), (9.5, 205.8), (9.5, 301), (40, 350.5), (130, 350.5), (220, 350.5).
 
 The right side's screws through this panel (M4 x 30 countersunk socket screw (ISO 10642), through Ø4.5 countersunk for its Ø9 head, into M4 x 10 inserts in the right side's top edge: the Ø3 pilot drilled at the dry fit, opened with the box apart to Ø6.1 x 13 and the insert set flush (Ø6.1 a start, from Accu-Components' chart, 6.0-6.2: try an insert in an off-cut edge first)): 3, at (u, v) (250.5, 110.5), (250.5, 205.8), (250.5, 301).
 
@@ -53,7 +53,7 @@ u from the left edge (seen from the front); v from the front edge.
 | 11 | foot: turn-stop pin, Ø6 x 16 steel dowel | 6.5 | 11 | 32 | 308 |
 | 12 | foot: turn-stop pin, Ø6 x 16 steel dowel | 6.5 | 11 | 228 | 308 |
 
-Screws through this panel (4.0 x 50 chipboard screw, countersunk, pilot Ø3 in the edge, Ø4.5 through this panel, countersunk): 7, at (u, v) (9.5, 71.5), (9.5, 180), (9.5, 288.5), (71, 11), (71, 350.5), (189, 11), (189, 350.5).
+Screws through this panel (4.0 x 50 chipboard screw, countersunk, pilot Ø3 in the edge, Ø4.5 through this panel, countersunk): 7, at (u, v) (9.5, 71.5), (9.5, 180), (9.5, 288.5), (74, 11), (74, 350.5), (186, 11), (186, 350.5).
 
 The right side's screws through this panel (M4 x 30 countersunk socket screw (ISO 10642), through Ø4.5 countersunk for its Ø9 head, into M4 x 10 inserts in the right side's bottom edge: the Ø3 pilot drilled at the dry fit, opened with the box apart to Ø6.1 x 13 and the insert set flush (Ø6.1 a start, from Accu-Components' chart, 6.0-6.2: try an insert in an off-cut edge first)): 3, at (u, v) (250.5, 71.5), (250.5, 180), (250.5, 288.5).
 
@@ -78,28 +78,29 @@ u from the left edge (seen from the front); v from the bottom edge.
 
 | # | what | Ø | depth | u | v |
 |---|---|---|---|---|---|
-| 1 | woofer cut-out | 205 | through | 130 | 618 |
-| 2 | socket for the woofer guard (drill through BX_WooferTemplate) | 10 | 13 | 130 | 493.5 |
-| 3 | socket for the woofer guard (drill through BX_WooferTemplate) | 10 | 13 | 18.1 | 672.6 |
-| 4 | socket for the woofer guard (drill through BX_WooferTemplate) | 10 | 13 | 241.9 | 672.6 |
-| 5 | woofer screw: M4 T-nut pressed in from behind | 5.6 | through | 88.1 | 516.8 |
-| 6 | woofer screw: M4 T-nut pressed in from behind | 5.6 | through | 171.9 | 516.8 |
-| 7 | woofer screw: M4 T-nut pressed in from behind | 5.6 | through | 28.8 | 576.1 |
-| 8 | woofer screw: M4 T-nut pressed in from behind | 5.6 | through | 231.2 | 576.1 |
-| 9 | woofer screw: M4 T-nut pressed in from behind | 5.6 | through | 28.8 | 659.9 |
-| 10 | woofer screw: M4 T-nut pressed in from behind | 5.6 | through | 231.2 | 659.9 |
-| 11 | woofer screw: M4 T-nut pressed in from behind | 5.6 | through | 88.1 | 719.2 |
-| 12 | woofer screw: M4 T-nut pressed in from behind | 5.6 | through | 171.9 | 719.2 |
+| 1 | woofer recess, for its frame to lie flush: rout it before the cut-out | 235 | 10 | 130 | 618 |
+| 2 | woofer cut-out | 205 | through | 130 | 618 |
+| 3 | socket for the woofer guard (drill through BX_WooferTemplate) | 10 | 13 | 130 | 492.5 |
+| 4 | socket for the woofer guard (drill through BX_WooferTemplate) | 10 | 13 | 17.2 | 673 |
+| 5 | socket for the woofer guard (drill through BX_WooferTemplate) | 10 | 13 | 242.8 | 673 |
+| 6 | woofer screw: M4 T-nut pressed in from behind | 5.6 | through | 88.1 | 516.8 |
+| 7 | woofer screw: M4 T-nut pressed in from behind | 5.6 | through | 171.9 | 516.8 |
+| 8 | woofer screw: M4 T-nut pressed in from behind | 5.6 | through | 28.8 | 576.1 |
+| 9 | woofer screw: M4 T-nut pressed in from behind | 5.6 | through | 231.2 | 576.1 |
+| 10 | woofer screw: M4 T-nut pressed in from behind | 5.6 | through | 28.8 | 659.9 |
+| 11 | woofer screw: M4 T-nut pressed in from behind | 5.6 | through | 231.2 | 659.9 |
+| 12 | woofer screw: M4 T-nut pressed in from behind | 5.6 | through | 88.1 | 719.2 |
+| 13 | woofer screw: M4 T-nut pressed in from behind | 5.6 | through | 171.9 | 719.2 |
 
-Screws through this panel (4.0 x 50 chipboard screw, countersunk, pilot Ø3 in the edge, Ø4.5 through this panel, countersunk): 6, at (u, v) (9.5, 40), (9.5, 160.9), (9.5, 281.8), (9.5, 402.7), (9.5, 523.6), (9.5, 644.5).
+Screws through this panel (4.0 x 50 chipboard screw, countersunk, pilot Ø3 in the edge, Ø4.5 through this panel, countersunk): 6, at (u, v) (9.5, 40), (9.5, 162.6), (9.5, 285.2), (9.5, 407.8), (9.5, 530.4), (9.5, 653).
 
-The right side's screws through this panel (M4 x 30 countersunk socket screw (ISO 10642), through Ø4.5 countersunk for its Ø9 head, into M4 x 10 inserts in the right side's front edge: the Ø3 pilot drilled at the dry fit, opened with the box apart to Ø6.1 x 13 and the insert set flush (Ø6.1 a start, from Accu-Components' chart, 6.0-6.2: try an insert in an off-cut edge first)): 6, at (u, v) (250.5, 40), (250.5, 160.9), (250.5, 281.8), (250.5, 402.7), (250.5, 523.6), (250.5, 644.5).
+The right side's screws through this panel (M4 x 30 countersunk socket screw (ISO 10642), through Ø4.5 countersunk for its Ø9 head, into M4 x 10 inserts in the right side's front edge: the Ø3 pilot drilled at the dry fit, opened with the box apart to Ø6.1 x 13 and the insert set flush (Ø6.1 a start, from Accu-Components' chart, 6.0-6.2: try an insert in an off-cut edge first)): 6, at (u, v) (250.5, 40), (250.5, 162.6), (250.5, 285.2), (250.5, 407.8), (250.5, 530.4), (250.5, 653).
 
 ## baffle, inner face (drawing B04b)
 
 u from the left edge (as B04: the holes are symmetric); v from the bottom edge, the inner floor.
 
-Rz's plate stands on four 10 mm spacers on M4 x 10 threaded inserts (ALL-NUT B063, 304 stainless, hex drive): they are NOT set with the box; mark them at the refit through the plate, while the right side is off (the refit may change Rz), and set them flush; M4 x 20 pan head (ISO 7045, PH2) through the plate and a spacer into each. Ø6.1 x 12: Ø6.1 is a start, from Accu-Components' chart for comparable inserts (6.0-6.2), not the seller's figure: try one in an off-cut first.
+Rw's plate stands on four 10 mm spacers on M4 x 10 threaded inserts (ALL-NUT B063, 304 stainless, hex drive): they are NOT set with the box; mark them at the refit through the plate, while the right side is off (the refit may change Rw), and set them flush; M4 x 20 pan head (ISO 7045, PH2) through the plate and a spacer into each. Ø6.1 x 12: Ø6.1 is a start, from Accu-Components' chart for comparable inserts (6.0-6.2), not the seller's figure: try one in an off-cut first.
 
 | # | what | Ø | depth | u | v |
 |---|---|---|---|---|---|
@@ -127,19 +128,20 @@ u from the front edge; v from the bottom edge.
 
 | # | what | Ø | depth | u | v |
 |---|---|---|---|---|---|
-| 1 | radiator cut-out | 190 | through | 159.5 | 321.5 |
-| 2 | socket for the radiator guard (drill through BX_RadiatorTemplate) | 10 | 13 | 77.1 | 239.1 |
-| 3 | socket for the radiator guard (drill through BX_RadiatorTemplate) | 10 | 13 | 241.9 | 239.1 |
-| 4 | socket for the radiator guard (drill through BX_RadiatorTemplate) | 10 | 13 | 77.1 | 403.9 |
-| 5 | socket for the radiator guard (drill through BX_RadiatorTemplate) | 10 | 13 | 241.9 | 403.9 |
-| 6 | radiator screw: M4 T-nut pressed in from inside | 5.6 | through | 119.9 | 225.9 |
-| 7 | radiator screw: M4 T-nut pressed in from inside | 5.6 | through | 199.1 | 225.9 |
-| 8 | radiator screw: M4 T-nut pressed in from inside | 5.6 | through | 255.1 | 281.9 |
-| 9 | radiator screw: M4 T-nut pressed in from inside | 5.6 | through | 63.9 | 281.9 |
-| 10 | radiator screw: M4 T-nut pressed in from inside | 5.6 | through | 63.9 | 361.1 |
-| 11 | radiator screw: M4 T-nut pressed in from inside | 5.6 | through | 255.1 | 361.1 |
-| 12 | radiator screw: M4 T-nut pressed in from inside | 5.6 | through | 119.9 | 417.1 |
-| 13 | radiator screw: M4 T-nut pressed in from inside | 5.6 | through | 199.1 | 417.1 |
+| 1 | radiator recess, for its frame to lie flush: rout it before the cut-out | 219 | 8 | 159.5 | 321.5 |
+| 2 | radiator cut-out | 190 | through | 159.5 | 321.5 |
+| 3 | socket for the radiator guard (drill through BX_RadiatorTemplate) | 10 | 13 | 76.4 | 238.4 |
+| 4 | socket for the radiator guard (drill through BX_RadiatorTemplate) | 10 | 13 | 242.6 | 238.4 |
+| 5 | socket for the radiator guard (drill through BX_RadiatorTemplate) | 10 | 13 | 76.4 | 404.6 |
+| 6 | socket for the radiator guard (drill through BX_RadiatorTemplate) | 10 | 13 | 242.6 | 404.6 |
+| 7 | radiator screw: M4 T-nut pressed in from inside | 5.6 | through | 119.9 | 225.9 |
+| 8 | radiator screw: M4 T-nut pressed in from inside | 5.6 | through | 199.1 | 225.9 |
+| 9 | radiator screw: M4 T-nut pressed in from inside | 5.6 | through | 255.1 | 281.9 |
+| 10 | radiator screw: M4 T-nut pressed in from inside | 5.6 | through | 63.9 | 281.9 |
+| 11 | radiator screw: M4 T-nut pressed in from inside | 5.6 | through | 63.9 | 361.1 |
+| 12 | radiator screw: M4 T-nut pressed in from inside | 5.6 | through | 255.1 | 361.1 |
+| 13 | radiator screw: M4 T-nut pressed in from inside | 5.6 | through | 119.9 | 417.1 |
+| 14 | radiator screw: M4 T-nut pressed in from inside | 5.6 | through | 199.1 | 417.1 |
 
 The right side's screws through this panel (M4 x 30 countersunk socket screw (ISO 10642), through Ø4.5 countersunk for its Ø9 head, into an M4 x 10 insert in each brace's right end (on the left side these four are chipboard screws, into pilots in the braces' left ends): the Ø3 pilot drilled at the dry fit, opened with the box apart to Ø6.1 x 13 and the insert set flush (Ø6.1 a start, from Accu-Components' chart, 6.0-6.2: try an insert in an off-cut edge first)): 4, at (u, v) (40, 201), (40, 442), (279, 201), (279, 442).
 
@@ -157,7 +159,7 @@ u from the left edge, v from the front edge, both of the brace (222 x 319). Rail
 
 ## Totals
 
-- 4.0 x 50 chipboard screw, countersunk: 35 per box.
+- 4.0 x 50 chipboard screw, countersunk: 33 per box.
 - M4 x 30 countersunk socket screw (ISO 10642): 22 per box, the right side's, into M4 x 10 inserts.
-- Threaded inserts (ALL-NUT B063, 304 stainless, hex drive): M3 x 8, 6 per box (the board's feet); M4 x 10, about 38 per box (the right side's 22, Rz's plate 4, the cable-tie mounts about 12).
+- Threaded inserts (ALL-NUT B063, 304 stainless, hex drive): M3 x 8, 6 per box (the board's feet); M4 x 10, about 38 per box (the right side's 22, Rw's plate 4, the cable-tie mounts about 12).
 - M4 T-nuts: 24 per box (woofer 8, radiators 2 x 8).

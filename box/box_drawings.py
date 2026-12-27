@@ -315,11 +315,11 @@ def sheet_overview(pdf):
         ax.add_patch(Rectangle((B.T, zz(z) - B.BRACE_T), B.IW, B.BRACE_T, facecolor='none', edgecolor=HIDDEN, ls='--', lw=0.7))
     (hx0, hy0, hz0), (hx1, hy1, hz1) = B.heat_sink_box()
     ax.add_patch(Rectangle((B.from_left(hx0), zz(hz0)), hx1 - hx0, hz1 - hz0, facecolor='none', edgecolor=HIDDEN, ls='--', lw=0.7))
-    ax.text(B.W / 2, zz((hz0 + hz1) / 2), "Rz's plate\non the baffle's\ninner face", ha='center', va='center', fontsize=6.5, color=INK2)
+    ax.text(B.W / 2, zz((hz0 + hz1) / 2), "Rw's plate\non the baffle's\ninner face", ha='center', va='center', fontsize=6.5, color=INK2)
     dim(ax, (0, 0), (B.W, 0), 22, side=-1)
     dim(ax, (0, 0), (0, B.H), 30, side=1)
     dim(ax, (B.W, wz), (B.W, B.H), 18, text=fmt(B.H - wz), side=1)
-    ax.text(B.W / 2, wz - 8, 'woofer\ncut-out Ø%g' % B.WOOFER_CUTOUT_D, ha='center', va='top', fontsize=7, color=CUT)
+    ax.text(B.W / 2, wz - 8, 'woofer\ncut-out Ø%g\nrecess Ø%g x %g' % (B.WOOFER_CUTOUT_D, B.WOOFER_RECESS_D, B.WOOFER_RECESS), ha='center', va='top', fontsize=7, color=CUT)
     cut_faces(ax, lambda x, y, z: (B.from_left(x), zz(z)))
     dim(ax, (B.W - B.CUT_LEG, B.H), (B.W, B.H), 10, side=1)
     ax.text(B.W / 2, B.H + 26, 'corner cuts %g x %g x %g, sawn on the glued box' % ((B.CUT_LEG,) * 3), ha='center', fontsize=6.5, color=CUT)
@@ -333,7 +333,7 @@ def sheet_overview(pdf):
     ax.plot([0, B.D], [B.H - B.T, B.H - B.T], color=INK2, lw=0.6)
     ry, rz = B.from_front(B.RADIATOR_Y), zz(B.radiator_z())
     ax.add_patch(Circle((ry, rz), B.RAD_CUTOUT_D / 2, facecolor='white', edgecolor=CUT, lw=1.2))
-    ax.add_patch(Circle((ry, rz), B.RAD_FRAME_D / 2, facecolor='none', edgecolor=HIDDEN, ls='--', lw=0.8))
+    ax.add_patch(Circle((ry, rz), B.RAD_RECESS_D / 2, facecolor='none', edgecolor=CUT, lw=0.8))
     for z in (u1, l1):
         ax.add_patch(Rectangle((B.TB, zz(z) - B.BRACE_T), B.ID, B.BRACE_T, facecolor='none', edgecolor=HIDDEN, ls='--', lw=0.7))
     bb = B.board_box()
@@ -342,14 +342,14 @@ def sheet_overview(pdf):
     ax.text(B.from_front(bb['y0']) + 4, zz(bb['z_parts']) + 4, 'crossover board (parts up to %g above it)' % B.BOARD['parts_h'],
             fontsize=6.5, color=INK2)
     ax.add_patch(Rectangle((B.from_front(hy0), zz(hz0)), hy1 - hy0, hz1 - hz0, facecolor='none', edgecolor=INK2, ls='--', lw=0.7))
-    ax.text(5, -42, "dotted: the crossover board's room; dashed: Rz's plate (edge-on, on the baffle) and the braces; the board lies "
+    ax.text(5, -42, "dotted: the crossover board's room; dashed: Rw's plate (edge-on, on the baffle) and the braces; the board lies "
             'on the blocks.', fontsize=6.5, color=INK2)
     dim(ax, (0, 0), (B.D, 0), 22, side=-1)
     dim(ax, (0, rz), (ry, rz), 0, side=1, fs=7)
     dim(ax, (B.D, 0), (B.D, rz), 14, side=1, text=fmt(rz))
     dim(ax, (B.D, 0), (B.D, zz(l1)), 30, side=1, text=fmt(zz(l1)))
     dim(ax, (B.D, 0), (B.D, zz(u1)), 46, side=1, text=fmt(zz(u1)))
-    ax.text(ry, rz - 8, 'radiator\ncut-out Ø%g' % B.RAD_CUTOUT_D, ha='center', va='top', fontsize=7, color=CUT)
+    ax.text(ry, rz - 8, 'radiator\ncut-out Ø%g\nrecess Ø%g x %g' % (B.RAD_CUTOUT_D, B.RAD_RECESS_D, B.RAD_RECESS), ha='center', va='top', fontsize=7, color=CUT)
     cut_faces(ax, lambda x, y, z: (B.from_front(y), zz(z)), sides=(1,))
     for b in B.CUT_BLOCKS[1:]:                                       # the right one, behind the side
         ax.add_patch(Rectangle((B.from_front(b['y'][0]), zz(b['z'][0])), b['y'][1] - b['y'][0], b['z'][1] - b['z'][0],
@@ -380,7 +380,7 @@ def sheet_overview(pdf):
     fig.text(0.51, 0.49, textwrap.fill('Plan, seen through the top. Dashed: the braces\' four windows (R%g) and the wire hole '
                                        '(Ø%g), the same on the upper and the lower brace. Dotted: the crossover board, %g x %g, on '
                                        'the four corner blocks; its six feet (blue): four over the blocks, two on the floor. Dark '
-                                       'bar at the front: Rz\'s plate, edge-on. B03b draws the floor.' % (
+                                       'bar at the front: Rw\'s plate, edge-on. B03b draws the floor.' % (
                                            B.BRACE_CORNER_R, B.WIRE_HOLE_D, *B.XBOARD['size']), 62), fontsize=7, color=INK2, va='top')
     # section A-A through the middle, seen from the right (front on the left)
     ax = fig.add_axes([0.71, 0.06, 0.28, 0.86])
@@ -395,11 +395,13 @@ def sheet_overview(pdf):
             ax.add_patch(Rectangle((a, zz(z) - B.BRACE_T), b - a, B.BRACE_T, facecolor=BRACE, edgecolor=INK, lw=0.7))
     # woofer: flange, basket outline, motor
     wf = 0.0
-    ax.add_patch(Rectangle((-B.WOOFER_FLANGE_T, wz - B.WOOFER_FRAME_D / 2), B.WOOFER_FLANGE_T, B.WOOFER_FRAME_D, facecolor='#bbbbbb', edgecolor=INK, lw=0.6))
-    yb = B.WOOFER_BEHIND_FLANGE
-    ax.add_patch(Rectangle((yb - sum(l for _, l in B.WOOFER_MOTOR), wz - 60), sum(l for _, l in B.WOOFER_MOTOR), 120, facecolor='#999999', edgecolor=INK, lw=0.6))
-    ax.plot([0, yb - 31.2, yb - 31.2, 0], [wz + B.WOOFER_BASKET_R, wz + 45, wz - 45, wz - B.WOOFER_BASKET_R], color=INK2, lw=0.6)
-    # the crossover board (cut along its middle), the blocks and feet beyond the cut (dashed), Rz on its plate, cable guide, posts
+    ax.add_patch(Rectangle((0, wz - B.WOOFER_RECESS_D / 2), B.WOOFER_RECESS, B.WOOFER_RECESS_D, facecolor='white', edgecolor=INK, lw=0.6))
+    ax.add_patch(Rectangle((B.WOOFER_INSET - B.WOOFER_FLANGE_T, wz - B.WOOFER_FRAME_D / 2), B.WOOFER_FLANGE_T, B.WOOFER_FRAME_D, facecolor='#bbbbbb', edgecolor=INK, lw=0.6))
+    yb = B.WOOFER_INSET + B.WOOFER_BEHIND_FLANGE
+    lm, rm, rb = sum(l for _, l in B.WOOFER_MOTOR), max(r for r, _ in B.WOOFER_MOTOR), B.WOOFER_MOTOR[-1][0]
+    ax.add_patch(Rectangle((yb - lm, wz - rm), lm, 2 * rm, facecolor='#999999', edgecolor=INK, lw=0.6))
+    ax.plot([B.WOOFER_INSET, yb - lm, yb - lm, B.WOOFER_INSET], [wz + B.WOOFER_BASKET_R, wz + rb, wz - rb, wz - B.WOOFER_BASKET_R], color=INK2, lw=0.6)
+    # the crossover board (cut along its middle), the blocks and feet beyond the cut (dashed), Rw on its plate, cable guide, posts
     bb = B.board_box()
     y0, y1 = B.from_front(bb['y0']), B.from_front(bb['y1'])
     ax.add_patch(Rectangle((y0, zz(bb['z_under'])), y1 - y0, B.BOARD['t'], facecolor='#7fb3d5', edgecolor=INK, lw=0.6))
@@ -410,12 +412,12 @@ def sheet_overview(pdf):
         ax.add_patch(Rectangle((B.from_front(y) - B.FOOT['tube_od'] / 2, B.T + (B.BLOCKS_H if on == 'block' else 0.0)), B.FOOT['tube_od'],
                                zz(bb['z_under']) - B.T - (B.BLOCKS_H if on == 'block' else 0.0), facecolor='none', edgecolor=HIDDEN, ls='--', lw=0.6))
     (px0, py0, pz0), (px1, py1, pz1) = B.heat_sink_box()
-    (_, qy0, qz0), (_, qy1, qz1) = B.rz_box()
+    (_, qy0, qz0), (_, qy1, qz1) = B.rw_box()
     ax.add_patch(Rectangle((B.from_front(py0), zz(pz0)), py1 - py0, pz1 - pz0, facecolor='#bfc9ce', edgecolor=INK, lw=0.6))
     ax.add_patch(Rectangle((B.from_front(qy0), zz(qz0)), qy1 - qy0, qz1 - qz0, facecolor='#999999', edgecolor=INK, lw=0.6))
     for z in (pz0 + 10, pz1 - 10):                                    # the plate's spacers (beyond the cut, at its inserts)
         ax.add_patch(Rectangle((B.TB, zz(z) - 4), B.HEATSINK['standoff'], 8, facecolor='none', edgecolor=HIDDEN, ls='--', lw=0.6))
-    ax.text(B.from_front(qy1) + 6, zz(pz1) - 10, "Rz on its plate, on the baffle's inner face\n(%g to %g above the floor)" % (
+    ax.text(B.from_front(qy1) + 6, zz(pz1) - 10, "Rw on its plate, on the baffle's inner face\n(%g to %g above the floor)" % (
         B.HEATSINK['z0_above_floor'], B.HEATSINK['z0_above_floor'] + B.HEATSINK['h']), fontsize=6.5, color=INK2, va='top')
     ax.text((y0 + y1) / 2, zz(bb['z_parts']) - 8, 'crossover board, face up', ha='center', va='top', fontsize=6.5, color=INK2)
     gy = B.from_front(B.L.CABLE_HOLE[1])
@@ -430,7 +432,7 @@ def sheet_overview(pdf):
     dim(ax, (B.D, B.H), (B.D, zz(l1)), 46, side=-1, text=fmt(B.H - zz(l1)))
     dim(ax, (0, B.H), (0, wz), 22, side=1, text=fmt(B.H - wz))
     ax.text(5, -35, textwrap.fill('Heights on the right: below the top face. Woofer centre %s below the top; radiators %s; braces (top '
-                                  'faces) %s and %s. Above the inner floor: the board\'s underside %s, its parts up to %s; Rz\'s plate %g '
+                                  'faces) %s and %s. Above the inner floor: the board\'s underside %s, its parts up to %s; Rw\'s plate %g '
                                   'to %g.' % (fmt(B.H - wz), fmt(B.H - rz), fmt(B.H - zz(u1)), fmt(B.H - zz(l1)),
                                               fmt(bb['z_under'] - B.ZB - B.T), fmt(bb['z_parts'] - B.ZB - B.T), B.HEATSINK['z0_above_floor'],
                                               B.HEATSINK['z0_above_floor'] + B.HEATSINK['h']), 70), fontsize=7, color=INK2, va='top')
@@ -563,8 +565,8 @@ SHEET_NOTES = {'B03b': 'The crossover board\'s six feet stand on M3 x 8 threaded
                            B.INSERT_MAKE, B.BOARD_SCREW['size'], B.BOARD_SCREW['washer'], fmt(B.INSERT['M3']['hole_d']),
                            fmt(B.insert_depth('M3')), fmt(B.INSERT['M3']['hole_d']), '%.1f' % B.INSERT['M3']['chart'][0],
                            '%.1f' % B.INSERT['M3']['chart'][1]),
-               'B04b': 'Rz\'s plate stands on four 10 mm spacers on M4 x 10 threaded inserts (%s): they are NOT set with the box; mark '
-                       'them at the refit through the plate, while the right side is off (the refit may change Rz), and set them flush; '
+               'B04b': 'Rw\'s plate stands on four 10 mm spacers on M4 x 10 threaded inserts (%s): they are NOT set with the box; mark '
+                       'them at the refit through the plate, while the right side is off (the refit may change Rw), and set them flush; '
                        '%s through the plate and a spacer into each. Ø%s x %s: Ø%s is a start, from Accu-Components\' chart for '
                        'comparable inserts (%s-%s), not the seller\'s figure: try one in an off-cut first.' % (
                            B.INSERT_MAKE, B.PLATE_SCREW['size'], fmt(B.INSERT['M4']['hole_d']), fmt(B.insert_depth('M4')),
@@ -627,7 +629,7 @@ def tables_md() -> str:
     c = B.insert_count()
     out += ['', '## Totals', '', '- %s: %d per box.' % (B.SCREW['size'], n['chipboard']),
             '- %s: %d per box, the right side\'s, into M4 x 10 inserts.' % (B.SIDE_SCREW['size'], n['side']),
-            '- Threaded inserts (%s): M3 x 8, %d per box (the board\'s feet); M4 x 10, about %d per box (the right side\'s %d, Rz\'s '
+            '- Threaded inserts (%s): M3 x 8, %d per box (the board\'s feet); M4 x 10, about %d per box (the right side\'s %d, Rw\'s '
             'plate %d, the cable-tie mounts about %d).' % (B.INSERT_MAKE, c['M3']['total'], c['M4']['total'], c['M4']['right_side'],
                                                            c['M4']['plate'], c['M4']['tie_mounts']),
             '- M4 T-nuts: %d per box (woofer %d, radiators 2 x %d).' % (B.WOOFER_BOLTS + 2 * B.RAD_BOLTS, B.WOOFER_BOLTS, B.RAD_BOLTS), '']
@@ -664,7 +666,7 @@ def main():
                 to_view = foot_corners(x, y)
                 for pad in B.foot_pocket_outlines():                  # the two gel pads: the beans, outboard of the bolt, past the side face
                     ax.add_patch(Polygon(to_view(pad), closed=True, facecolor='none', edgecolor=INK2, ls=':', lw=0.9, zorder=3))
-                ax.add_patch(Polygon(to_view(B.foot_top_outline()), closed=True, facecolor='none', edgecolor=INK, lw=0.9, zorder=3))
+                ax.add_patch(Polygon(to_view(B.foot_top_outline(B._is_front(y))), closed=True, facecolor='none', edgecolor=INK, lw=0.9, zorder=3))
             for u, v in ((B.from_left(x), B.from_front(y)) for x, y in B.feet_xy()):
                 ax.plot([u], [v], marker='+', color=INK, ms=7, mew=0.8, zorder=5)
             # each bolt 32 from the faces it is nearest, each beans' outer end 20 past the side face, each pin 20 from its bolt
@@ -682,12 +684,13 @@ def main():
             rows = {r[1]: r[3] for r in B.screw_rows() if r[0] == 'bottom'}
             assert rows['side_left'] == rows['side_right']                                # both kept with the M4 heads
             listed = lambda ps: ', '.join(fmt(p) for p in ps[:-1]) + ' and ' + fmt(ps[-1])
-            legend = ('Solid: each foot\'s top face, a %g x %g square, R%g, %g inside the faces. Dotted: its two gel pads, the outer '
+            legend = ('Solid: each foot\'s top face, R%g, %g inside the front and back faces: a %g square in front, %g wide behind, %g past the side. Dotted: its two gel pads, the outer '
                       'ends %g past the side faces. Dashed: the corner blocks on the inner face (2 x %g mm MDF, %g x %g, glued). '
                       '+ = the bolt. Pins: %g behind the bolt on the front feet, %g in front of it on the back feet. x = the '
                       'bottom\'s screws: %g from the corners on the baffle and back rows, %s from the baffle\'s inner face on the side '
                       'rows, kept clear of the feet with the right side\'s wider heads (purple, M4, Ø%s) (chains outside the panel).' % (
-                          B.FEET['top_side'], B.FEET['top_side'], B.FEET['top_r'], B.FOOT_FROM_END - B.FEET['top_side'] / 2, B.FEET['reach'],
+                          B.FEET['top_r'], B.FOOT_FROM_END - B.FEET['top_side'] / 2, B.FEET['top_side'],
+                          B.FEET['top_in_back'] + B.FEET['top_out_back'], B.FEET['top_out_back'] - B.FOOT_FROM_SIDE, B.FEET['reach'],
                           B.CORNER_BLOCK['t'], B.CORNER_BLOCK['size'], B.CORNER_BLOCK['size'], pin, pin, B.bottom_screw_keep(False),
                           listed(rows['side_left']), fmt(B.SIDE_SCREW['head_d'])))
             ax.text(B.W / 2, B.D / 2, textwrap.fill(legend, 52), ha='center', va='center', fontsize=7, color=INK2)
@@ -706,11 +709,11 @@ def main():
                     '%g from the side faces, the pads reaching %g past the side faces. Glue the corner blocks on first, then drill: Ø%g x %g '
                     'deep (the bore past the E-nut, into the blocks), Ø%g x %g for the E-nut (test one in an off-cut first), and the '
                     'Ø%g x %g pin holes %g from each bolt (behind it on the front feet, in front of it on the back feet; steel dowel pins, '
-                    '%s, glued into the feet first). Bolts %s x %g (back feet) and x %g (front feet) on %s washers, %g Nm. The %g deg '
+                    '%s, glued into the feet first). Bolts %s x %g (back feet) and %s x %g (front feet) on %s washers, %g Nm. The %g deg '
                     'backward tilt is built into the feet: back %.2f mm, front %.2f mm.' % (
                         B.FEET['enut_l'], B.FOOT_FROM_END, B.FOOT_FROM_SIDE, B.FEET['reach'], B.FEET['bore_d'], B.FEET['bore_depth'],
                         B.FEET['enut_drill'], B.FEET['enut_l'], B.FEET['pin_hole_mdf_d'], B.FEET['pin_hole_mdf_depth'], B.FEET['pin_offset'],
-                        B.FEET['pin'], B.FEET['bolt'], B.FEET['bolt_back_l'], B.FEET['bolt_front_l'], B.FEET['washer'], B.FEET['torque_nm'],
+                        B.FEET['pin'], B.FEET['bolt_back'], B.FEET['bolt_back_l'], B.FEET['bolt_front'], B.FEET['bolt_front_l'], B.FEET['washer'], B.FEET['torque_nm'],
                         B.TILT_DEG, B.foot_h(False), B.foot_h(True)),
                     extra=blocks, auto_dims=False, left_off=48, legend_u='from the left edge (seen from the front)', legend_v='from the front edge',
                     file='B03_bottom')
@@ -740,13 +743,13 @@ def main():
                         FELT_HOLE_D, B.FOOT['tube_od']),
                             fontsize=6.5, color=INK2, va='top', ha='left' if x < 0 else 'right')
             (px0, py0, _), (px1, py1, _) = B.heat_sink_box()
-            (qx0, qy0, _), (qx1, qy1, _) = B.rz_box()
+            (qx0, qy0, _), (qx1, qy1, _) = B.rw_box()
             pu, pv = view_uv('bottom', px0, py0, B.ZB)
             ax.add_patch(Rectangle((pu, pv), px1 - px0, py1 - py0, facecolor=INK2, edgecolor=INK, lw=0.6, zorder=4))
             qu, qv = view_uv('bottom', qx0, qy0, B.ZB)
             ax.add_patch(Rectangle((qu, qv), qx1 - qx0, qy1 - qy0, facecolor='#999999', edgecolor=INK, lw=0.6, zorder=4))
             dim(ax, (B.W / 2, qv + (qy1 - qy0)), (B.W / 2, v0), 0, text=fmt(v0 - (qv + qy1 - qy0)), side=-1, fs=7)
-            ax.text(B.W / 2, B.TB / 2, "the baffle (22): Rz's plate stands on its inner face, edge-on (dark, %g x %g); Rz on the plate's back" % (
+            ax.text(B.W / 2, B.TB / 2, "the baffle (22): Rw's plate stands on its inner face, edge-on (dark, %g x %g); Rw on the plate's back" % (
                 B.HEATSINK['w'], B.HEATSINK['t']), ha='center', va='center', fontsize=7, color=INK2)
             # chains: from the left edge to the board and its feet; from the front face to the plate, the board and its feet
             bu = [0, bb['x0'] + B.W / 2, bb['x0'] + B.W / 2 + B.FOOT['inset'], bb['x1'] + B.W / 2 - B.FOOT['inset'], bb['x1'] + B.W / 2, B.W]
@@ -761,9 +764,9 @@ def main():
                     'Seen from above, the front at the bottom of the sheet. The corner blocks (60 x 60, 2 x 19 mm) are glued in the four '
                     'corners; the crossover board lies on them, %g behind the baffle\'s inner face and %g in front of the back\'s, centred '
                     'across, on six grommet feet: four over the blocks, %g in from the board\'s corners, and two on the floor at mid-length, '
-                    'their tubes %g longer. Rz\'s plate stands on the baffle; Rz\'s top is %g from the board\'s front edge.' % (
+                    'their tubes %g longer. Rw\'s plate stands on the baffle; Rw\'s top is %g from the board\'s front edge.' % (
                         B.XBOARD['front_from_baffle'], B.D - B.T - B.from_front(B.board_box()['y1']), B.FOOT['inset'], B.BLOCKS_H,
-                        B.board_box()['y0'] - B.rz_box()[1][1]),
+                        B.board_box()['y0'] - B.rw_box()[1][1]),
                     extra=floor_extra, face='inner', with_screws=False, auto_dims=False, notes=SHEET_NOTES['B03b'],
                     legend_u='from the left edge (seen from above)', legend_v='from the front edge', file='B03b_bottom_inner')
 
@@ -786,7 +789,7 @@ def main():
 
         def baffle_inner_extra(ax):
             (px0, _, pz0), (px1, _, pz1) = B.heat_sink_box()
-            (qx0, _, qz0), (qx1, _, qz1) = B.rz_box()
+            (qx0, _, qz0), (qx1, _, qz1) = B.rw_box()
             u0, v0 = view_uv('baffle', px0, 0, pz0)
             u1, v1 = view_uv('baffle', px1, 0, pz1)
             ax.add_patch(Rectangle((u0, v0), u1 - u0, v1 - v0, facecolor='#cfd8dc', edgecolor=INK, lw=1.1, alpha=0.85))
@@ -795,7 +798,7 @@ def main():
             qu0, qv0 = view_uv('baffle', qx0, 0, qz0)
             qu1, qv1 = view_uv('baffle', qx1, 0, qz1)
             ax.add_patch(Rectangle((qu0, qv0), qu1 - qu0, qv1 - qv0, facecolor='none', edgecolor=INK2, ls=':', lw=0.9))
-            ax.text((qu0 + qu1) / 2, qv1 + 3, 'Rz on its inner face (%g x %g), terminals sideways' % (B.rz_size()['l'], B.rz_size()['w']),
+            ax.text((qu0 + qu1) / 2, qv1 + 3, 'Rw on its inner face (%g x %g), terminals sideways' % (B.rw_size()['l'], B.rw_size()['w']),
                     ha='center', va='bottom', fontsize=6.5, color=INK2)
             c = B.CORNER_BLOCK['size']
             for bx, by in B.corner_blocks_xy():
@@ -821,7 +824,7 @@ def main():
             for a, b in zip(bv, bv[1:]):
                 dim(ax, (0, a), (0, b), 12, side=1)
         sheet_panel(pdf, 'B04b Baffle, inner face (the plate)', 'baffle', B.W, B.IH,
-                    'Seen from inside (the lower part only; the holes are symmetric, so the numbers read as on B04). Rz\'s aluminium '
+                    'Seen from inside (the lower part only; the holes are symmetric, so the numbers read as on B04). Rw\'s aluminium '
                     'plate, %g wide x %g tall x %g, centred across, %g to %g above the inner floor: clear of the front corner blocks '
                     'below (%g) and of the lower brace above. Its four M4 x 10 inserts (Ø%s x %s to start, %g in from the plate\'s corners) '
                     'are set at the refit, marked through the plate, not with the box.' % (

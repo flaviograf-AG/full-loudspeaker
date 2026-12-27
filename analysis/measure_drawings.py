@@ -81,6 +81,23 @@ def sb23():
     return out
 
 
+# From SB's 3D model (SB23MFCL45.step, read as text: circles of the surfaces of revolution, y from the motor's back;
+# sb23mfcl45_4/SOURCES.md): magnets 10.1 to 50.1 (r 65), top plate 50.1 to 58.2 (r 61; the sheet's air gap is 8 mm), the
+# flange 122.2 to 130.7. The same reading of the SB23CACS45-4's model gives 56.2, against 55.28 from its drawing above.
+MFCL = dict(top_plate_y=(50.1, 58.2), flange_y=(122.2, 130.7))
+
+
+def mfcl():
+    front = MFCL['flange_y'][1]
+    a, b = (round(front - y, 2) for y in reversed(MFCL['top_plate_y']))
+    return {'source': "SB's 3D model SB23MFCL45.step (analysis/sb23mfcl45_4/SOURCES.md)",
+            'flange_thickness_mm': round(front - MFCL['flange_y'][0], 2), 'flange_front_to_back_face_mm': round(front, 2),
+            'top_plate_mm_behind_flange_front': [a, b], 'top_plate_thickness_mm': round(b - a, 2),
+            'acoustic_centre_mm_behind_flange_front': round((a + b) / 2, 2),
+            'printed_checks': {'flange 8.5': round(front - MFCL['flange_y'][0], 2), 'flange back to back face 122.1': MFCL['flange_y'][0],
+                               'air gap height 8 (= top plate)': round(b - a, 2)}}
+
+
 SICA_SHEETS = {
     # code: (pdf, printed total depth, column of that dimension's extension lines, printed flange front to motor, model)
     'Z002810': ('Sica_Z002810_2023.pdf', 73.5, 1100, 39.0, '5,5 C 1,5 CP'),
@@ -124,7 +141,7 @@ def sica(code='Z002810'):
 
 if __name__ == '__main__':
     res = {'method': 'acoustic centre = middle of the motor top plate (Elliott, ESP, ac-offset.htm)',
-           'SB23NRXS45-4': sb23(), 'Z002810_LF': sica('Z002810')}
+           'SB23MFCL45-4': mfcl(), 'SB23NRXS45-4': sb23(), 'Z002810_LF': sica('Z002810')}
     with open(os.path.join(HERE, 'driver_depths.json'), 'w') as f:
         json.dump(res, f, indent=1)
     print(json.dumps(res, indent=1))

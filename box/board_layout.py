@@ -1,6 +1,6 @@
 """board_layout.py - the printed crossover board: where each stocked part sits, its outline and its value recessed into
 the board, the cable-tie slots, the wire holes, the feet; and the checks (parts apart, coils apart or at right angles
-and clear of Rz's plate, feet reachable, the board where box_layout.py puts it). Pure Python: build_board.py (Blender)
+and clear of Rw's plate, feet reachable, the board where box_layout.py puts it). Pure Python: build_board.py (Blender)
 makes the solid from box/board_layout.json, which this writes, with box/drawings/B09_boards.png.
 
 Owner (2026-12-23): "design a 3d printed crossover board with embossed component spec and shape indication and with feet
@@ -10,12 +10,12 @@ but embossed under the surface". The parts: analysis/parts_bom.json (stocked val
 One board since 2026-12-26 (docs/superpowers/specs/2026-12-26-crossover-on-the-floor-design.md, 5.2; until then two, the
 woofer's W and the coax's C, on the back panel above the upper brace): board X, face up on the floor of the bottom
 compartment, solder side down, on six feet (four on the corner blocks, two on the floor), put in through the right side
-while it is off. Coils (spec 5.2: placed by hand, turned before anything else; the outline, Rz's plate and the coupling
+while it is off. Coils (spec 5.2: placed by hand, turned before anything else; the outline, Rw's plate and the coupling
 rule are hard limits): any two closer than 100 mm (centres) have their axes at right angles and 15 mm between their
-bodies (Gravesen, coils.htm: no change at 10 cm; stacked coils +15 % / -10 %); 50 mm from the aluminium plate that Rz,
+bodies (Gravesen, coils.htm: no change at 10 cm; stacked coils +15 % / -10 %); 50 mm from the aluminium plate that Rw,
 the 50 W resistor, sits on (same source: a cored coil beside aluminium lost 14.5 %), in 3D: the plate stands on the
 baffle in front of the board's front edge. The iron coils next to feet; the input and the drivers' holes at the back
-edge (the posts, and the wires that come down at x 0), Rz's pair at the front edge.
+edge (the posts, and the wires that come down at x 0), Rw's pair at the front edge.
 The board prints face down (markings on the bed: crisp, no supports); feet and rim rise from the back.
 Text: DejaVu Sans Bold (shipped with matplotlib; Bitstream Vera licence, which allows its use in made things), drawn
 by matplotlib's TextPath and turned into outlines with shapely.
@@ -69,18 +69,16 @@ EDGE = 3.0                    # parts this far inside the board's edge
 # coil, its axis up; 'u' across; 'v' front to back), centre (u, v). The other parts: ('auto', board, anchor (u, v)):
 # placed largest first at the free spot nearest the anchor, along u or v, its outline, slots, lead holes and text clear
 # of everything placed.
-# The coils (2026-12-26, spec 5.2): the woofer's iron ones flat down the left, each next to a foot (L1 48 from the back
-# left one, Lz 47 from the left one on the floor), 108 apart; the coax's air ones down the right, L2 flat at the front
-# (66 from Rz's plate, the nearest coil to it), L3 across, L4 front to back: the two pairs closer than COIL_FAR (L2-L3
-# 75, L3-L4 60) have their axes at right angles and 36 and 38 mm between their bodies. The tallest, the iron coils, 46.
+# The coils (2026-12-26, spec 5.2; Lz gone 2026-12-27 with the compensation network): the woofer's iron one, L1, flat at
+# the back left, 48 from the foot there; the coax's air ones down the right, L2 flat at the front
+# (66 from Rw's plate, the nearest coil to it), L3 across, L4 front to back: the two pairs closer than COIL_FAR (L2-L3
+# 75, L3-L4 60) have their axes at right angles and 36 and 38 mm between their bodies. The tallest, L1, 46.
 PLACE = {
-    'Lz':  ('X', 'n', (43.0, 92.0)),
     'L1':  ('X', 'n', (36.0, 200.0)),
     'L2':  ('X', 'n', (165.0, 65.0)),
     'L3':  ('X', 'u', (170.0, 140.0)),
     'L4':  ('X', 'v', (165.0, 200.0)),
     'C1':  ('auto', 'X', (80.0, 150.0)),
-    'Cz':  ('auto', 'X', (80.0, 45.0)),
     'C2':  ('auto', 'X', (130.0, 100.0)),
     'C3':  ('auto', 'X', (135.0, 160.0)),
     'C4':  ('auto', 'X', (140.0, 190.0)),
@@ -98,17 +96,17 @@ BOARDS = {'X': dict(B.XBOARD, title_at=(52.0, 8.0))}                  # size and
 # sides (M3, T3) go to its - terminals, through the holes W- and T-.
 JOINTS = {
     'X': [('in', ('IN+', 'L1', 'Rm', 'Rt')),
-          ('W-A', ('L1', 'C1', 'Lz', 'WOOF+')), ('W-B', ('Lz', 'Cz')), ('W-C', ('Cz', 'RZ')),
+          ('W1', ('L1', 'RW')), ('W2', ('RW', 'C1', 'WOOF+')),
           ('M1', ('Rm', 'C2')), ('M2', ('C2', 'L2', 'L3')), ('M3', ('L3', 'C3', 'W-')),
           ('T1', ('Rt', 'C4')), ('T2', ('C4', 'L4', 'C5')), ('T3', ('C5', 'T-')),
-          ('gnd', ('C1', 'RZ', 'WOOF-', 'IN-', 'L2', 'C3', 'L4', 'W+', 'T+'))],
+          ('gnd', ('C1', 'WOOF-', 'IN-', 'L2', 'C3', 'L4', 'W+', 'T+'))],
 }
 RESISTOR_RAISE = 6.0          # mm: the 20 W resistors stand off the board on their leads (air under them), no tie
 UNDER_MAX = math.floor(B.BOARD_FEET_STANDOFF - 6.0)   # mm: nothing under the board deeper than this (6 mm clear of the
 #                                                       corner blocks' tops under its ends)
 # The joints' colours on the sheets and in the renders: red and black for the amplifier's + and - sides (the wiring
 # convention), the others the default categorical palette's slots 1-7 in fixed order (the dataviz skill's palette.md; its
-# slot 8 is red). One board has nine such joints: the eighth and ninth take again the slot whose joints lie furthest
+# slot 8 is red). One board has eight such joints: the eighth takes again the slot whose joints lie furthest
 # from theirs (joint_colours); every joint's name is printed beside its runs (label_at; label_lead, where a leader runs
 # from it), so none is told by colour alone
 PLUS_COL, GND_COL = '#d62728', '#1a1a1a'
@@ -143,15 +141,15 @@ def _text_at_origin(s, size, angle):
 # them says the reversal is meant.
 # Where (spec 5.2): the input and the drivers' holes in a strip along the back edge, the six drivers' holes centred on the
 # middle (their wires come down the back wall at x 0) and the input's within 40 of it (the posts are at x -12.5, red +,
-# and +12.5); Rz's pair along the front edge, under its plate. The pairs' order along the back edge (each pair side by
+# and +12.5); Rw's pair along the front edge, under its plate. The pairs' order along the back edge (each pair side by
 # side: one cord or two wires that run together), and which hole of a pair: of the 192 arrangements (the four pairs in
 # any order but with IN's in one of the two inner places, which keeps it within 40 of the middle; either hole of each
-# pair first), each laid out (back_holes, layout) and routed in full (routes), the one whose runs break no rule, cross
-# least, then are shortest (scratch study of 2026-12-26, the 2026-12-25 study's search on the one board: 124 break no
-# rule, 26 break one or two, 42 do not route; of the clean ones four cross twice, none less; this one 1547 mm of runs,
-# against 4 crossings and 1541 mm for the shortest clean one). IN- comes left of IN+: the post pair crosses over once in
-# the air (the red post is on the left).
-BACK_ORDER = ('WOOF+', 'WOOF-', 'IN-', 'IN+', 'T-', 'T+', 'W+', 'W-')
+# pair first), each laid out (back_holes, layout) and routed in full (routes), of those whose runs break no rule and cross
+# least the shortest that keeps the coax's two pairs side by side, over their note (scratch study of 2026-12-27, for the
+# 12-part circuit: 112 break no rule, 20 break one, 32 do not lay out, 28 do not route; of the clean ones five cross twice,
+# none less; this one 1947 mm of runs, the shortest of the five 1859 with IN between T and W). IN+ comes left of IN-, as the
+# red post is left of the black one: the post pair does not cross.
+BACK_ORDER = ('WOOF+', 'WOOF-', 'IN+', 'IN-', 'T+', 'T-', 'W+', 'W-')
 BACK_V, FRONT_V = B.XBOARD['size'][1] - 8.0, 8.0      # the strips' holes: 8 in from the back edge and from the front edge
 HOLE_PITCH, LABEL_GAP = 18.0, 3.0   # neighbouring holes in a strip this far apart, or further where their labels need it
 
@@ -170,11 +168,11 @@ def back_holes(order) -> list:
 
 
 def wires_and_notes(order):
-    """WIRES and NOTES for a back strip order: the back strip; Rz's pair on the middle of the front strip; the note under
+    """WIRES and NOTES for a back strip order: the back strip; Rw's pair on the middle of the front strip; the note under
     the W and T holes' labels, centred on them"""
     back = back_holes(order)
     mid = B.XBOARD['size'][0] / 2
-    wires = [('X', lab, u, BACK_V) for lab, u in back] + [('X', 'RZ', mid - 11.0, FRONT_V), ('X', 'RZ', mid + 11.0, FRONT_V)]
+    wires = [('X', lab, u, BACK_V) for lab, u in back] + [('X', 'RW', mid - 11.0, FRONT_V), ('X', 'RW', mid + 11.0, FRONT_V)]
     wt = [u for lab, u in back if lab in ('W+', 'W-', 'T+', 'T-')]
     return wires, {'X': ('REVERSED ON PURPOSE', ((min(wt) + max(wt)) / 2, BACK_V - 2 * LABEL_OFF), 4.0)}   # text, centre, size
 
@@ -440,7 +438,7 @@ def problems(L=None) -> list:
             if dist < COIL_FAR and (pi['box_axis'] == pj['box_axis'] or box_gap(ci, cj) < COIL_GAP):
                 out.append('coils %s and %s: %.0f mm apart, axes %s/%s, gap %.0f' % (pi['id'], pj['id'], dist, pi['box_axis'],
                                                                                     pj['box_axis'], box_gap(ci, cj)))
-    # where the board sits in the box (clear of the sides, Rz and the posts, room under the lower brace): box_layout.problems()
+    # where the board sits in the box (clear of the sides, Rw and the posts, room under the lower brace): box_layout.problems()
     return out
 
 
@@ -489,7 +487,7 @@ def _assignments(d, b, n=ROUTE_TRIES):
     another joint's hole or through a foot; then the shortest). A joint's points depend only on its own parts' leads and
     holes, so each joint's tree, its runs through feet and its length are found once per choice of its points, and each
     two joints' crossings and runs over the other's holes once per pair of choices; the board's count is their sum (the
-    same count as over all its runs at once: 13 parts on one board are 16 384 assignments)"""
+    same count as over all its runs at once: 11 parts on one board are 2 048 assignments)"""
     import itertools
     import numpy as np
     import shapely
@@ -797,10 +795,13 @@ def _board_problems(b, d, r) -> list:
 NAME_OFF = ((0.0, 10.0), (0.0, -10.0), (12.0, 0.0), (-12.0, 0.0))    # a joint of short runs: its name this far off
 
 
+NAME_CLEAR = 6.0                 # a joint's name off its own solder points, mm
+
+
 def label_spots(d, r) -> dict:
     """where each joint's name goes on the solder side (the sheets and the renders), {name: (spot, lead)}: on a straight
-    stretch of 9 mm or more of its runs, as far as can be from every solder point, tap, crossing, wire hole's tag and name
-    placed before it, lead None. A joint of short runs only (T1, two leads 3.6 mm apart) would have its name on its own
+    stretch of 9 mm or more of its runs and NAME_CLEAR from its own solder points, as far as can be from every solder point, tap, crossing, wire hole's tag and name
+    placed before it, lead None. A joint of short runs only (T1, two leads 11 mm apart) would have its name on its own
     points: there it goes NAME_OFF from the middle of its first run, the offset furthest from all those, and lead is
     that middle, where the consumers draw its leader to"""
     joints = r['joints']
@@ -816,6 +817,8 @@ def label_spots(d, r) -> dict:
                     continue
                 for f in (0.25, 0.5, 0.75):
                     q = (a[0] + f * (c[0] - a[0]), a[1] + f * (c[1] - a[1]))
+                    if min(math.dist(q, z) for _, z in j['points']) < NAME_CLEAR:
+                        continue
                     score = min(math.dist(q, z) for z in busy)
                     if best is None or score > best[0]:
                         best = (score, q)
@@ -946,7 +949,7 @@ def axis_labels(d) -> list:
 
 
 def draw(L, path):
-    """B09: the board seen from above (its face, with the markings), the front at the bottom of the sheet; Rz's plate in
+    """B09: the board seen from above (its face, with the markings), the front at the bottom of the sheet; Rw's plate in
     front of it and the line a coil's body stays behind"""
     import matplotlib
     matplotlib.use('Agg')
@@ -954,14 +957,14 @@ def draw(L, path):
     from matplotlib.patches import Polygon as MPoly, Rectangle, Circle
     b, d, bb = 'X', L['X'], B.board_box()
     (px0, _, _), (px1, py1, _) = B.heat_sink_box()
-    gap, u0, u1 = bb['y0'] - py1, px0 - bb['x0'], px1 - bb['x0']   # the board's front edge to Rz's plate; the plate across
+    gap, u0, u1 = bb['y0'] - py1, px0 - bb['x0'], px1 - bb['x0']   # the board's front edge to Rw's plate; the plate across
     fig, ax = plt.subplots(1, 1, figsize=(11.7, 14.2))
     ax.set_aspect('equal')
     ax.set_xlim(-12, d['w'] + 12)
     ax.set_ylim(-gap - 16, d['h'] + 14)
     ax.axis('off')
     ax.add_patch(Rectangle((u0, -gap - B.HEATSINK['t']), u1 - u0, B.HEATSINK['t'], facecolor='#9aa7b4', edgecolor='none'))
-    ax.text((u0 + u1) / 2, -gap - B.HEATSINK['t'] - 2.0, 'FRONT: Rz\'s plate on the baffle, %g mm in front of the board'
+    ax.text((u0 + u1) / 2, -gap - B.HEATSINK['t'] - 2.0, 'FRONT: Rw\'s plate on the baffle, %g mm in front of the board'
             % round(gap, 1), ha='center', va='top', fontsize=8)
     ax.plot([u0, u1], [ALU_GAP - gap] * 2, color='#8a5a00', lw=0.8, ls=':', zorder=4)
     ax.text(u1 + 1.0, ALU_GAP - gap, 'coils behind:\n%g from the plate' % ALU_GAP, ha='left', va='center', fontsize=6.5,

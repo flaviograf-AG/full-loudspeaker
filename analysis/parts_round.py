@@ -35,16 +35,17 @@ import bass_options as bo                                             # noqa: E4
 import system as sy                                                   # noqa: E402
 import sound_design as sd                                             # noqa: E402
 import xover as xo                                                    # noqa: E402
-from xover import series, shunt, L, C, R, ser                         # noqa: E402
+from xover import series, shunt, L, C, R                         # noqa: E402
 
 CAT = json.load(open(os.path.join(HERE, 'parts_catalogue.json'), encoding='utf-8'))
 
-# the 14 parts of system.networks_a, in its order, with the family each is bought from. Rm and Rt: 20 W (the audit
-# of 2026-12-24 found up to 16 W in them from a 100 W sine), Rz: 50 W on its plate (see test_hot_resistor)
+# the 12 parts of system.networks_a, in its order, with the family each is bought from. Rm and Rt: 20 W (the audit
+# of 2026-12-24 found up to 16 W in them from a 100 W sine), Rw: 50 W on its plate, all the woofer's current runs through
+# it (see test_hot_resistor)
 PARTS = [('L1', 'iron_coil'), ('C1', 'bipolar'), ('C2', 'bipolar'), ('L2', 'air_coil'), ('L3', 'air_coil'), ('C3', 'film'),
          ('Rm', 'resistor_20w'), ('Rt', 'resistor_20w'), ('C4', 'film'), ('L4', 'air_coil'), ('C5', 'film'),
-         ('Rz', 'resistor_50w'), ('Lz', 'iron_coil'), ('Cz', 'bipolar')]
-ORDER = ['Lz', 'L1', 'L2', 'L3', 'L4', 'Cz', 'C1', 'C2', 'C5', 'C3', 'C4', 'Rz', 'Rm', 'Rt']
+         ('Rw', 'resistor_50w')]
+ORDER = ['L1', 'L2', 'L3', 'L4', 'C1', 'C2', 'C5', 'C3', 'C4', 'Rw', 'Rm', 'Rt']
 IDX = {n: i for i, (n, _) in enumerate(PARTS)}
 TIE = 0.02                    # candidates within 2 % of the best fit's cost count as the same sound: the window's rms
                               # moves by about 0.03 dB (scratch study 2026-12-24: 0.3 % EUR 225, 2 % EUR 181 a speaker)
@@ -65,10 +66,9 @@ def net_with(chosen):
         return c['dcr'] if c else k * l
 
     def net(x):
-        l1, c1, c2, l2, l3, c3, rm, rt, c4, l4, c5, rz, lz, cz = x
+        l1, c1, c2, l2, l3, c3, rm, rt, c4, l4, c5, rw = x
         k_i, k_a = sy.K_IRON, sy.K_AIR
-        w = [series(L(l1 * 1e-3, dcr('L1', l1, k_i))), shunt(Cdf(c1 * 1e-6, df)),
-             shunt(ser(R(rz), L(lz * 1e-3, dcr('Lz', lz, k_i)), Cdf(cz * 1e-6, df)))]
+        w = [series(L(l1 * 1e-3, dcr('L1', l1, k_i))), series(R(rw)), shunt(Cdf(c1 * 1e-6, df))]
         m = [series(R(rm)), series(Cdf(c2 * 1e-6, df)), shunt(L(l2 * 1e-3, dcr('L2', l2, k_a))),
              series(L(l3 * 1e-3, dcr('L3', l3, k_a))), shunt(C(c3 * 1e-6))]
         t = [series(R(rt)), series(C(c4 * 1e-6)), shunt(L(l4 * 1e-3, dcr('L4', l4, k_a))), series(C(c5 * 1e-6))]
@@ -193,23 +193,18 @@ def stresses(x, drv, chosen, v_rms=20.0):
     _, zin = sy.transfers(x, drv, net=net_with(chosen))
     vt = v_rms * zin / (zin + 0.1)                 # at the terminals, through the amplifier's 0.1 ohm
     el = dict(w=walk(w, drv['w']['z'], vt), m=walk(m, drv['m']['z'], vt), t=walk(t, drv['t']['z'], vt))
-    l1, c1, c2, l2, l3, c3, rm, rt, c4, l4, c5, rz, lz, cz = x
-    df = CAT['bipolar']['dissipation_factor']
-    zc = lambda c, d=0.0: Cdf(c * 1e-6, d)(sy.F)
-    zl = lambda l, n: 2j * np.pi * sy.F * l * 1e-3 + (chosen[n]['dcr'] if n in chosen else 0.0)
-    comp, notch = el['w'][2]['i'], el['m'][4]['i']
+    l1, c1, c2, l2, l3, c3, rm, rt, c4, l4, c5, rw = x
+    heat = lambda e, r: np.abs(e['i']) ** 2 * r
     parts = {
-        'L1': (el['w'][0]['i'], el['w'][0]['i'] * zl(l1, 'L1'), np.abs(el['w'][0]['i']) ** 2 * chosen.get('L1', {}).get('dcr', 0)),
-        'C1': (el['w'][1]['i'], el['w'][1]['v'], None),
-        'Rz': (comp, comp * rz, np.abs(comp) ** 2 * rz),
-        'Lz': (comp, comp * zl(lz, 'Lz'), np.abs(comp) ** 2 * chosen.get('Lz', {}).get('dcr', 0)),
-        'Cz': (comp, comp * zc(cz, df), None),
-        'Rm': (el['m'][0]['i'], el['m'][0]['v'], np.abs(el['m'][0]['i']) ** 2 * rm),
+        'Rw': (el['w'][1]['i'], el['w'][1]['v'], heat(el['w'][1], rw)),
+        'L1': (el['w'][0]['i'], el['w'][0]['v'], heat(el['w'][0], chosen.get('L1', {}).get('dcr', 0))),
+        'C1': (el['w'][2]['i'], el['w'][2]['v'], None),
+        'Rm': (el['m'][0]['i'], el['m'][0]['v'], heat(el['m'][0], rm)),
         'C2': (el['m'][1]['i'], el['m'][1]['v'], None),
         'L2': (el['m'][2]['i'], el['m'][2]['v'], None),
         'L3': (el['m'][3]['i'], el['m'][3]['v'], None),
-        'C3': (notch, notch * zc(c3), None),
-        'Rt': (el['t'][0]['i'], el['t'][0]['v'], np.abs(el['t'][0]['i']) ** 2 * rt),
+        'C3': (el['m'][4]['i'], el['m'][4]['v'], None),
+        'Rt': (el['t'][0]['i'], el['t'][0]['v'], heat(el['t'][0], rt)),
         'C4': (el['t'][1]['i'], el['t'][1]['v'], None),
         'L4': (el['t'][2]['i'], el['t'][2]['v'], None),
         'C5': (el['t'][3]['i'], el['t'][3]['v'], None)}
@@ -228,25 +223,24 @@ def stresses(x, drv, chosen, v_rms=20.0):
     return out
 
 
-# Jantzen publishes no saturation current for these coils, and no shop does. Jantzen lists L1 (000-5176) and Lz
-# (000-5241) as "Iron Core Wire Coils with Discs" (quint-store: H-Kern; Parts Express: "P-Core"), and with them the
-# 1.0 mH 000-5117: all 1.4 mm wire, all 46 mm tall. The one independent measurement found (MTG Designs, "Inductor
+# Jantzen publishes no saturation current for these coils, and no shop does. Jantzen lists L1's family as "Iron Core
+# Wire Coils with Discs" (quint-store: H-Kern; Parts Express: "P-Core"), and with it the 1.0 mH 000-5117: all 1.4 mm
+# wire, all 46 mm tall. The one independent measurement found (MTG Designs, "Inductor
 # testing", parts 1-3) is of that 1.0 mH coil, bought as a Jantzen "1.0mH 15 gauge P-Core", in series with a 4 ohm load,
 # swept with a sine up to 1200 W: 0.5 % distortion (mostly the 3rd harmonic, the core's hysteresis) at 50.5 V, about
 # 12.3 A rms; high harmonics still low in the 1200 W sweep (67.9 V, 16.6 A rms through 4 + 0.095 ohm), "not really
 # reaching saturation". On one core the flux goes with sqrt(L) x I, so a coil of L mH reaches the same flux at
 # sqrt(1.0 / L) of the current (MTG measured 0.72-0.73 per doubling on one family of steel-cored coils; sqrt(1/2) =
-# 0.71). Not one core, though (corrected 2026-12-24): Jantzen's list gives each coil's iron, 0.252 kg on the measured
-# 1.0 mH (and every value to 4.7 mH but 2.7), 0.325 kg on the 5.6 to 15 mH, L1 and Lz. A wider core of the same
-# material and height reaches the same flux at more current (about 1.2 x for 29 % more iron, if all its widths grow
-# alike), so the scaled figures below should still be lower bounds; that is reasoned, not measured, and the material
-# is assumed unchanged since MTG's test.
+# 0.71). Not always one core (corrected 2026-12-24): Jantzen's list gives each coil's iron, 0.252 kg on the measured
+# 1.0 mH (and every value to 4.7 mH but 2.7), 0.325 kg on the 5.6 to 15 mH. A wider core of the same material and height
+# reaches the same flux at more current, so there the scaled figure should still be a lower bound; that is reasoned, not
+# measured, and the material is assumed unchanged since MTG's test.
 IRON_TEST = dict(source='https://www.mtg-designs.com/tips-tricks-tests/inductor-testing', coil='Jantzen P-core 1.0 mH 15 AWG',
                  mh=1.0, i_no_saturation_a=16.6, i_thd05_a=12.3)
-IRON_PARTS = ('L1', 'Lz')
+IRON_PARTS = ('L1',)
 # where each resistor and iron coil sits in the walked ladders (walk): ladder, element
-RESISTOR_AT = dict(Rz=('w', 2), Rm=('m', 0), Rt=('t', 0))
-COIL_AT = dict(L1=('w', 0), Lz=('w', 2))
+RESISTOR_AT = dict(Rw=('w', 1), Rm=('m', 0), Rt=('t', 0))
+COIL_AT = dict(L1=('w', 0))
 # the sine duty is worked for the ceiling for test tones and sweeps, a 60 W sine into 4 ohm (sound_design.LIMIT_CAP: the
 # owner's choice of 2026-12-26; earlier that day the owner's amplifier's 41.2 V, before it a 200 W amplifier's 28.3 V).
 # cap=sound_design.AMP_CAP gives the duty at the amplifier's full voltage instead. The speaker's power rating is the
@@ -305,7 +299,7 @@ def coil_duty(x, drv, chosen, cap=None):
                       i_no_saturation_a=round(IRON_TEST['i_no_saturation_a'] * s, 2), i_thd05_a=round(IRON_TEST['i_thd05_a'] * s, 2),
                       margin=round(IRON_TEST['i_no_saturation_a'] * s / float(i[k]), 2))
     out['_basis'] = ('sine at each frequency, held to the first driver limit and to %s; A rms unless peak. '
-                     'i_no_saturation_a and i_thd05_a: %s (%s) scaled by sqrt(%.1f mH / L): a lower bound if the larger core (0.325 kg of iron against 0.252) saturates no sooner (parts_round.IRON_TEST)'
+                     'i_no_saturation_a and i_thd05_a: %s (%s) scaled by sqrt(%.1f mH / L); from 5.6 mH up the coil has a larger core (0.325 kg of iron against 0.252): there a lower bound, reasoned (parts_round.IRON_TEST)'
                      % ((cap or sd.LIMIT_CAP)['basis'], IRON_TEST['coil'], IRON_TEST['source'], IRON_TEST['mh']))
     return out
 
@@ -317,14 +311,14 @@ def coil_duty(x, drv, chosen, cap=None):
 # pink-noise method the name refers to). IEC 60268-5's rated noise power states the watts on the rated impedance.
 # Here: pink noise, equal power per octave over sound_design.AES_BAND_HZ (20 Hz-20 kHz; SICA states no band), with
 # SICA's 6 dB crest factor, at the amplifier; the stocked crossover shares it out (walked as held() walks a sine, one
-# volt in). The limits: each driver's terminal rms voltage against its rated power (the woofer against SB's 60 W on
-# 4 ohm, 15.5 V; the coax's mid and tweeter against their shares of SICA's 120 W, sound_design.coax_volts), each
+# volt in). The limits: each driver's terminal rms voltage against its rated power (the woofer against SB's 150 W on
+# 4 ohm, 24.5 V; the coax's mid and tweeter against their shares of SICA's 120 W, sound_design.coax_volts), each
 # resistor's mean heat against its catalogue watts, and (fix round 2 of 2026-12-26) the radiators' peak travel against
 # their published mechanical limit (SB: Xmech +-11 mm, datasheets/passive_radiators.json; the full limit, not the 80 %
 # the bass study counts as usable). The first one reached, in watts on the 4 ohm nominal (V^2 / 4 ohm) rounded down to
 # 10 W, is the most the parts allow; the rating itself is the owner's (RATED_W_4OHM), under it, and every part's share
 # is given at the rating. The woofer's mechanical limit is not published (SB gives its linear coil travel,
-# 13 mm p-p, which is its Xmax), so its travel at the rating is reported, not limited. Beside the rating, not in it:
+# 24 mm p-p, which is its Xmax), so its travel at the rating is reported, not limited. Beside the rating, not in it:
 # the iron coils' peak current against their no-saturation point as a peak (a reasoned bound), the woofer's Xmax and
 # the radiators' usable travel (distortion, not heat), the real power drawn, and the amplifier's clipping with a
 # 6 dB-crest signal. Peaks are taken as twice the rms (PEAKS_NOTE). No library computes a passive network's noise duty
@@ -368,7 +362,7 @@ def noise_limits(x, drv, chosen, band=sd.AES_BAND_HZ):
     first reached first: each driver's and each resistor's heat, and the radiators' published mechanical limit (peak
     travel, NOISE_CREST x its rms); and the noise duty per volt^2 behind them (noise_duty)"""
     d, c = noise_duty(x, drv, chosen, band), sd.coax_volts()
-    of = dict(woofer=('%.0f W on 4 ohm: %.1f V' % (sd.RATED_W['woofer'], bo.V_RATED), bo.V_RATED ** 2, d['v2']['woofer']),
+    of = dict(woofer=('%.0f W on 4 ohm: %.1f V' % (sd.RATED_W['woofer'], sd.WOOFER_V), sd.WOOFER_V ** 2, d['v2']['woofer']),
               mid=('share of SICA\'s %.0f W: %.1f V' % (sd.RATED_W['coax'], c['mid_v']), c['mid_v'] ** 2, d['v2']['mid']),
               tweeter=('share of SICA\'s %.0f W: %.1f V' % (sd.RATED_W['coax'], c['tweeter_v']), c['tweeter_v'] ** 2,
                        d['v2']['tweeter']))
@@ -441,7 +435,7 @@ def power_rating(x, drv, chosen, rated=None):
         travel=dict(from_20hz=travel(sd.AES_BAND_HZ), from_30hz=travel((30.0, sd.AES_BAND_HZ[1])),
                     woofer_at_rating=dict(peak_mm=round(NOISE_CREST * v * math.sqrt(d['travel2']['woofer']), 1),
                                           xmax_mm=d['travel_limit_mm']['woofer'],
-                                          xmech='not published: SB gives the linear coil travel, 13 mm p-p (its Xmax), '
+                                          xmech='not published: SB gives the linear coil travel, 24 mm p-p (its Xmax), '
                                                 'and no mechanical limit'),
                     note='band-limited pink noise of the same rms, its peaks twice the rms: the amplifier voltage and watts '
                          'at which the woofer reaches its Xmax and the radiators their usable travel (80 %% of Xmech, the '
@@ -527,6 +521,19 @@ def chart(drv, best, rounded, chosen, spread, out):
     a2.legend(frameon=False, fontsize=9, loc='upper right', labelcolor=sd.INK)
     fig.tight_layout()
     fig.savefig(os.path.join(HERE, 'charts', '19_stocked_parts.png'), dpi=110)
+    plt.close(fig)
+    circuit(out)
+
+
+def circuit(out):
+    """chart 21: the circuit with the parts to buy, the values printed on the board and on sheet B10"""
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    fig, ax = plt.subplots(figsize=(13, 5.0))
+    sd.schematic(ax, out['rounded'], 'The crossover with the parts to buy (one speaker)', stocked=True)
+    fig.tight_layout()
+    fig.savefig(os.path.join(HERE, 'charts', '21_circuit_to_build.png'), dpi=110)
     plt.close(fig)
 
 

@@ -1,5 +1,21 @@
 {
  "method": "acoustic centre = middle of the motor top plate (Elliott, ESP, ac-offset.htm)",
+ "SB23MFCL45-4": {
+  "source": "SB's 3D model SB23MFCL45.step (analysis/sb23mfcl45_4/SOURCES.md)",
+  "flange_thickness_mm": 8.5,
+  "flange_front_to_back_face_mm": 130.7,
+  "top_plate_mm_behind_flange_front": [
+   72.5,
+   80.6
+  ],
+  "top_plate_thickness_mm": 8.1,
+  "acoustic_centre_mm_behind_flange_front": 76.55,
+  "printed_checks": {
+   "flange 8.5": 8.5,
+   "flange back to back face 122.1": 122.2,
+   "air gap height 8 (= top plate)": 8.1
+  }
+ },
  "SB23NRXS45-4": {
   "source": "datasheets/SB23NRXS45-4_sbacoustics.pdf (SB Acoustics, REV.1 30.04.2026, preliminary data)",
   "px_per_mm": 4.654,

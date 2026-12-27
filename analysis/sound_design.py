@@ -2,16 +2,15 @@
 
 The coax is the owner's SICA 5.5 C 1.5 CP (Z002810, since 2026-12-19); coax_mid: its mid's cone travel at the
 crossover, off axis.
-The woofer is the owner's SB23CACS45-4 (system.PICK; from SB's measured files since 2026-12-23) with two SB20PFCR-00
-radiators in 50 L at the flattest deepest tuning (bass_options.py); the crossover fitted by system.py (220 Hz and
-3 kHz, the woofer's compensation network included). The bass study (chart 11, 'bass') keeps the plan's SB23NRXS45-4
-and the aluminium SB23NBACS45-4 beside it. Then
+The woofer is the owner's SB23MFCL45-4 (system.PICK, since 2026-12-27; from SB's data sheet) with two SB20PFCR-00
+radiators in 50 L, 35 g added to each; the crossover fitted by system.py (220 Hz and 3 kHz, one resistor in series with the
+woofer). The bass study (chart 11, 'bass') keeps the SB23CACS45-4 before it, the plan's SB23NRXS45-4 and the aluminium
+SB23NBACS45-4 beside it. Then
 - the listening window, on axis and off axis to 60 degrees (SICA's polar plots of the coax, one plane: taken for the
   vertical too, the coax being round; times what the printed Q head and the box do at each angle, side, up and down,
   from the boundary-element run, system.head_gain / box_step, since the crossover refit of 2026-12-25);
 - the vertical sum of woofer and coax at the 220 Hz crossover, at 3 m: the woofer system.SPACING_M below and system.WOOFER_BEHIND_M
-  behind, both read from head/layout.py (232 mm and 1.55 mm with the Q head; 287 and 2.8 with the flower head, until the
-  refit of 2026-12-25);
+  behind, both read from head/layout.py (232 mm and 31.4 mm, mounted flush; 1.55 mm with the SB23CACS45-4);
 - the cone travel the woofer and radiators need for LOUD_DB at 20-150 Hz, against their linear travel;
 - the most each part allows (chart 17): cone travel against Xmax and voltage against the rated power, for woofer,
   radiators and the coax's mid and tweeter (each its share of SICA's 120 W for the whole coax), through the crossover,
@@ -45,8 +44,8 @@ BLUES = ['#84b9f3', '#6aabf1', '#519ced', '#338ced', '#257de0', '#1b64be', '#0f4
 PICK = sy.PICK
 LOUD_DB = 95.0            # half space, 1 m: a loud level for the excursion comparison
 COAX_XMAX_MM = 4.0      # SICA's Xmax for the 5.5's mid, defined at 10 % THD (sheet footnote)
-# rated power (data sheets), taken as an rms voltage on the driver: SB "rated power handling" 60 W (IEC 268-5, power on
-# the rated impedance, 4 ohm: 15.5 V, as bass_options.V_RATED). SICA's "Rated Power AES" 120 W (Z002810.pdf page 1: 2 h
+# rated power (data sheets), taken as an rms voltage on the driver: SB "rated power handling" 150 W (power on the rated
+# impedance, 4 ohm: 24.5 V, bass_options.v_rated; the SB23CACS45-4 60 W, 15.5 V). SICA's "Rated Power AES" 120 W (Z002810.pdf page 1: 2 h
 # pink noise, 6 dB crest factor, free air, power on the rated Zmin; Continuous Program Power 240 W) is for the whole
 # coax, cone and tweeter together (owner, 2026-12-26; until then it was read as the cone section's, the tweeter not
 # limited). One test voltage, sqrt(120 W x Zmin), Zmin the cone section's measured impedance's lowest above resonance
@@ -54,7 +53,8 @@ COAX_XMAX_MM = 4.0      # SICA's Xmax for the 5.5's mid, defined at 10 % THD (sh
 # estimate (coax_volts): pink noise over AES_BAND_HZ, the tweeter behind SICA's minimum high-pass (HF recommended
 # crossover 3.0 kHz, 12 dB/oct or steeper: a 2nd-order Butterworth at AES_SPLIT_HZ), the cone behind the matching
 # low-pass; each section's rms share of the test voltage is its limit, on its own terminals.
-RATED_W = {'woofer': 60.0, 'coax': 120.0}
+RATED_W = {'woofer': bp.WOOFERS[PICK]['P_rated_W'], 'coax': 120.0}
+WOOFER_V = bo.v_rated(bp.WOOFERS[PICK])
 AES_BAND_HZ = (20.0, 20000.0)            # the pink noise's band: assumed, SICA states none
 AES_SPLIT_HZ = sy.XO_MIN_HZ              # SICA's minimum crossover for the tweeter, 3.0 kHz, 2nd order (aes_shares)
 # The owner's amplifier (named 2026-12-26): Audiophonics LPA-S400ET, 425 W into 4 ohm at 1 % THD (227 W into 8, 450 W
@@ -67,9 +67,9 @@ AMP_A = math.sqrt(AMP['w_2ohm'] / 2.0)
 # The ceiling for test tones and sweeps: a 60 W sine into 4 ohm, 15.5 V rms at the amplifier (the owner, 2026-12-26:
 # "I don't listen loud, so we can indicate a power limit of our choosing"; the speaker's power rating proper is for
 # pink noise, parts_round.power_rating, from the owner's "for the power rating you need to consider the distribution of
-# wattage as per the power limits imposed by crossover" of the same day). The woofer's own rated power; a steady sine
-# held to it keeps every crossover part inside its rating with margin (Rt, the nearest, passes its 20 W from 70.5 W:
-# test_parts_round.test_the_rating_leaves_margin). It is the cap in limits() and in parts_round's sine duty; the
+# wattage as per the power limits imposed by crossover" of the same day). It was the SB23CACS45-4's rated power; the
+# SB23MFCL45-4 would take 150 W, but the ceiling is the owner's and stays: a steady sine held to it keeps every crossover
+# part inside its rating (test_parts_round.test_the_rating_leaves_margin). It is the cap in limits() and in parts_round's sine duty; the
 # amplifier could give 41.2 V.
 LIMIT = dict(w_4ohm=60.0)
 LIMIT_V = math.sqrt(LIMIT['w_4ohm'] * 4.0)
@@ -92,11 +92,11 @@ def mid_travel(drv, best, coax, level_db):
 
 def cal_db(wn):
     """What to add to bass_pr's T/S model (voice coil Re + s Le) for the real level per volt, half space: for power
-    limits only (travel per dB does not depend on it, see bass_max). The owner's woofer: its level from SB's measured
-    files (system.woofer), 20-100 Hz. The others: the sheet's sensitivity minus the model at 400 Hz, which puts their
+    limits only (travel per dB does not depend on it, see bass_max). The woofers with SB's curves: their level from those
+    (system.woofer), 20-100 Hz. The others: the sheet's sensitivity minus the model at 400 Hz, which puts their
     bass about 1.3 dB too low (Le understates the coil's losses at 400 Hz: test_system)."""
     w = bp.WOOFERS[wn]
-    if wn == PICK:
+    if wn in sy.SB_FILES:
         m = (F > 20) & (F < 100)
         le = bp.simulate(w, 50.0, sy.pr_choice(w), 2, F[m], ql=10.0, volts=2.83)['spl_half_db']
         return float(np.mean(xo.db(sy.woofer(w)['half'][m]) - le))
@@ -112,7 +112,7 @@ def bass_max(b, pr):
     spl = r['spl_half_db']
     caps = {'woofer travel': spl + 20 * np.log10(w['Xmax_mm'] / r['xd_mm']),
             'radiator travel': spl + 20 * np.log10(pr['travel_mm'] / r['xp_mm']),
-            'woofer power': spl + 20 * np.log10(bo.V_RATED / 2.83) + cal_db(b['woofer'])}
+            'woofer power': spl + 20 * np.log10(bo.v_rated(w) / 2.83) + cal_db(b['woofer'])}
     a = np.array(list(caps.values()))
     return a.min(axis=0), np.array(list(caps))[a.argmin(axis=0)]
 
@@ -186,7 +186,7 @@ def limits(drv, best, res_w, net=None, cap=None):
     cap = cap or LIMIT_CAP
     return {'woofer travel (Xmax %.1f mm)' % lw: lw / xw,
             'radiator travel (%.1f mm usable)' % lp: lp / xp,
-            'woofer power (%.0f W on 4 ohm)' % RATED_W['woofer']: bo.V_RATED / hw,
+            'woofer power (%.0f W on 4 ohm)' % RATED_W['woofer']: WOOFER_V / hw,
             'mid travel (Xmax %.1f mm, 10 %% THD)' % lm: lm / xm,
             'mid power (share of %.0f W: %.1f V)' % (RATED_W['coax'], c['mid_v']): c['mid_v'] / hm,
             'tweeter power (share of %.0f W: %.1f V)' % (RATED_W['coax'], c['tweeter_v']): c['tweeter_v'] / ht,
@@ -227,21 +227,21 @@ def forward_di(r):
     return xo.db(r['0']['p']) - xo.db(pw)
 
 
-def comp_power(drv, best, volts):
-    """heat in the compensation network's resistor (W) at an amplifier voltage (rms sine), on F"""
+def rw_power(drv, best, volts):
+    """heat in the woofer's series resistor (W) at an amplifier voltage (rms sine), on F: all the current the woofer's
+    coil L1 carries runs through it"""
+    x = dict(zip(sy.NAMES, best['x']))
     h, _ = sy.transfers(best['x'], drv)
-    rz, lz, cz = (best['x'][sy.NAMES.index(n)] for n in ('Rz ohm', 'Lz mH', 'Cz uF'))
-    z = rz + sy.S * lz * 1e-3 + sy.K_IRON * lz + 1 / (sy.S * cz * 1e-6)
-    return np.abs(h[0] * volts / z) ** 2 * rz
+    i = h[0] * volts * (1 / drv['w']['z'] + sy.S * x['C1 uF'] * 1e-6)
+    return np.abs(i) ** 2 * x['Rw ohm']
 
 
-def parts(x, rz_w=None):
-    l1, c1, c2, l2, l3, c3, rm, rt, c4, l4, c5, rz, lz, cz = x
+def parts(x, rw_w=None):
+    l1, c1, c2, l2, l3, c3, rm, rt, c4, l4, c5, rw = x
     q = lambda v, d=1: round(float(v), d)
-    heat = f', at least {rz_w:.0f} W' if rz_w else ''
-    return dict(woofer=[f'series coil {q(l1, 2)} mH (iron core, about {q(sy.K_IRON * l1, 2)} ohm)', f'shunt capacitor {q(c1, 0)} uF',
-                        f'across the woofer, in series: resistor {q(rz, 2)} ohm{heat}, coil {q(lz, 1)} mH (iron core, about '
-                        f'{q(sy.K_IRON * lz, 2)} ohm), capacitor {q(cz, 0)} uF (non-polar electrolytic)'],
+    heat = f', at least {rw_w:.0f} W' if rw_w else ''
+    return dict(woofer=[f'series coil {q(l1, 2)} mH (iron core, about {q(sy.K_IRON * l1, 2)} ohm)', f'series resistor {q(rw, 2)} ohm{heat}',
+                        f'shunt capacitor {q(c1, 0)} uF'],
                 mid=[f'series resistor {q(rm, 2)} ohm', f'series capacitor {q(c2, 0)} uF', f'shunt coil {q(l2, 2)} mH (air core, about {q(sy.K_AIR * l2, 2)} ohm)',
                      f'series coil {q(l3, 2)} mH (air core, about {q(sy.K_AIR * l3, 2)} ohm)', f'shunt capacitor {q(c3, 2)} uF'],
                 tweeter=[f'series resistor {q(rt, 2)} ohm', f'series capacitor {q(c4, 2)} uF', f'shunt coil {q(l4, 3)} mH (air core)', f'series capacitor {q(c5, 2)} uF'])
@@ -273,7 +273,7 @@ def main():
     out = dict(note='Levels at 2.83 V, 1 m equivalent, free field: full space in the deep bass, half space above the box front\'s '
                     'baffle step (system.baffle_step; the bass table alone is half space, the woofer on an infinite wall). '
                     'The system level is fitted, up to 4 dB under the woofer level, never above. Window = power average 0, 10, 20, 30 degrees. '
-                    'From the makers\' measured files (SB23CACS45-4, SICA Z002810) and data sheets; to be confirmed by measurement.',
+                    'From the makers\' measured files (SICA Z002810), SB\'s sheet for the SB23MFCL45-4 (its curves read off the chart) and data sheets; to be confirmed by measurement.',
                woofers={})
     res = {}
     for wn in (PICK,):
@@ -289,15 +289,15 @@ def main():
         band = (F > 150) & (F < 350)          # the woofer-mid crossover region (above it the coax's own off-axis takes over)
         vdev = {d: round(float(np.abs(xo.db(vert[d][band]) - xo.db(vert[0][band])).max()), 2) for d in (-30, -15, 15, 30)}
         res[wn] = dict(drv=drv, best=best, r=r, lv=lv, win=win, di=di, vert=vert)
-        rz_worst = float(comp_power(drv, best, bo.V_RATED).max())
-        rz_w = next(v for v in RESISTOR_W if v >= rz_worst)
+        rw_worst = float(rw_power(drv, best, LIMIT_V).max())
+        rw_w = next(v for v in RESISTOR_W if v >= rw_worst)
         out['woofers'][wn] = dict(
             level_db=round(best['level'], 1), polarity=dict(woofer='+', mid='+' if best['pol'][1] > 0 else 'reversed',
                                                             tweeter='+' if best['pol'][2] > 0 else 'reversed'),
             window_max_dev_db=sm['window_dev_db'], window_rms_db=sm['window_rms_db'], z_min_ohm=sm['z_min_ohm'],
             z_min_at_hz=round(float(F[np.argmin(np.abs(r['0']['zin']))]), 0),
             woofer_mid_cross_hz=crossings(lv[0], lv[1], 60, 1000), mid_tweeter_cross_hz=crossings(lv[1], lv[2], 800, 8000),
-            parts=parts(best['x'], rz_w=rz_w), part_values=[round(float(v), 3) for v in best['x']], part_names=sy.NAMES,
+            parts=parts(best['x'], rw_w=rw_w), part_values=[round(float(v), 3) for v in best['x']], part_names=sy.NAMES,
             forward_di_db={q: round(float(di[np.argmin(abs(F - q))]), 1) for q in (300, 500, 1000, 2000, 3000, 5000, 8000, 12000)},
             off_axis_db={a: {q: round(float(xo.db(r[a]['p'])[np.argmin(abs(F - q))] - xo.db(r['0']['p'])[np.argmin(abs(F - q))]), 1)
                              for q in (500, 1000, 2000, 3000, 5000, 10000)} for a in ('30', '60')},
@@ -309,7 +309,10 @@ def main():
     bass = []
     for wn, w in bp.WOOFERS.items():
         for model in ('SB15SFCR-00', 'SB20PFCR-00', 'RSS210-PR'):
-            added, e = bo.best_tuning(prs[model], w)
+            if model == sy.PR_MODEL and wn in sy.PR_ADDED_G:
+                added, e = sy.PR_ADDED_G[wn], bo.evaluate(prs[model], sy.PR_ADDED_G[wn], w)
+            else:
+                added, e = bo.best_tuning(prs[model], w)
             bass.append(dict(woofer=wn, pr=model, added=added, e=e))
     for b in bass:
         b['max'], b['limit'] = bass_max(b, prs[b['pr']])
@@ -346,7 +349,7 @@ def main():
                            mid_tweeter_cross_hz=crossings(lv[1], lv[2], 800, 8000),
                            off_axis_db={a: {q: round(float(xo.db(r[a]['p'])[np.argmin(abs(F - q))] - xo.db(r['0']['p'])[np.argmin(abs(F - q))]), 1)
                                             for q in (1000, 2000, 2500, 3000, 4000, 5000)} for a in ('30', '50', '60')})
-    # ---- the most each part allows, and the compensation resistor's heat
+    # ---- the most each part allows, and the woofer's series resistor's heat
     R = res[PICK]
     lim = limits(R['drv'], R['best'], R['drv']['w']['sim'])
     v_env, first = envelope(lim)
@@ -362,8 +365,8 @@ def main():
     top_a, names_a = win + 20 * np.log10(v_amp / 2.83), list(lim_a)
     out['max_level'] = dict(
         note='sine, the first limit reached at each frequency; 1 m equivalent, listening window. Capped by the ceiling for test '
-             'tones and sweeps, %.0f W into 4 ohm as a sine (%.1f V rms at the amplifier; the owner\'s choice, 2026-12-26): the '
-             'woofer\'s own rated power; a steady sine held to it keeps every crossover part inside its rating with margin '
+             'tones and sweeps, %.0f W into 4 ohm as a sine (%.1f V rms at the amplifier; the owner\'s choice, 2026-12-26): '
+             'a steady sine held to it keeps every crossover part inside its rating '
              '(parts_bom.json, resistors and iron_coils). The speaker\'s power rating is for pink noise, from how the crossover '
              'shares it out (parts_bom.json, power_rating). The owner\'s amplifier could give %.1f V; at_amplifier_full gives '
              'what the drivers\' and the coax\'s limits alone would allow. '
@@ -397,38 +400,37 @@ def main():
     i220, i3k = int(np.argmin(abs(F - 220))), int(np.argmin(abs(F - 3000)))
     out['crossover_phase_gap_deg'] = {'woofer_mid_220hz': round(float(gap(0, 1, i220)), 0), 'mid_tweeter_3khz': round(float(gap(1, 2, i3k)), 0),
                                       'note': 'on axis, polarity included: 0 = in step'}
-    rz60 = comp_power(R['drv'], R['best'], bo.V_RATED)
-    rz_env = comp_power(R['drv'], R['best'], v_env)
-    out['compensation_resistor'] = dict(watts_at_2v83=round(float(comp_power(R['drv'], R['best'], 2.83).max()), 2),
-                                        watts_at_woofer_rating=round(float(rz60.max()), 0), at_hz=round(float(F[np.argmax(rz60)]), 0),
-                                        amp_volts_there_at_first_limit=round(float(v_env[np.argmax(rz60)]), 1),
-                                        watts_within_limits=round(float(rz_env.max()), 0), within_at_hz=round(float(F[np.argmax(rz_env)]), 0),
-                                        rating_w=next(v for v in RESISTOR_W if v >= rz60.max()),
-                                        note='sine at 2.83 V; at the woofer\'s rated 60 W on 4 ohm (15.5 V: past the woofer\'s travel '
-                                             'there, so it cannot be played clean); and at the loudest sine within the test-tone '
-                                             'ceiling and the drivers\' limits. '
-                                             'Music heats it far less; it goes on a heat sink sized from its datasheet, clear of the printed board')
+    rw_cap = rw_power(R['drv'], R['best'], LIMIT_V)
+    rw_env = rw_power(R['drv'], R['best'], v_env)
+    out['series_resistor'] = dict(watts_at_2v83=round(float(rw_power(R['drv'], R['best'], 2.83).max()), 2),
+                                  watts_at_test_tone_ceiling=round(float(rw_cap.max()), 0), at_hz=round(float(F[np.argmax(rw_cap)]), 0),
+                                  watts_within_limits=round(float(rw_env.max()), 0), within_at_hz=round(float(F[np.argmax(rw_env)]), 0),
+                                  rating_w=next(v for v in RESISTOR_W if v >= rw_cap.max()),
+                                  note='sine at 2.83 V; at the test-tone ceiling (%.1f V); and at the loudest sine within that ceiling and '
+                                       'the drivers\' limits. Pink noise at the rated 120 W: parts_bom.json, power_rating. It goes on a '
+                                       'heat sink plate, clear of the printed board' % LIMIT_V)
     json.dump(out, open(os.path.join(HERE, 'sound_design.json'), 'w'), indent=1)
 
-    same = 'SB23NBACS45-4 or SB23CACS45-4 (same shape)'
     # chart 11: bass
     fig, ax = plt.subplots(figsize=(9, 4.6))
-    picks = [('SB23NRXS45-4', 'SB15SFCR-00', SLOT[1], 'plan: SB23NRXS45-4 + 2 oval SB15SFCR-00'),
-             ('SB23NRXS45-4', 'SB20PFCR-00', SLOT[0], 'SB23NRXS45-4 + 2 round SB20PFCR-00'),
-             ('SB23NBACS45-4', 'SB20PFCR-00', SLOT[2], same + ' + 2 SB20PFCR-00')]
+    picks = [(PICK, sy.PR_MODEL, SLOT[0], '%s + 2 SB20PFCR-00' % PICK),
+             (sy.CERAMIC, sy.PR_MODEL, SLOT[1], '%s (before) + 2 SB20PFCR-00' % sy.CERAMIC),
+             (PICK, 'RSS210-PR', SLOT[2], '%s + 2 Dayton RSS210-PR' % PICK)]
     for wn, model, col, lab in picks:
         b = [x for x in bass if x['woofer'] == wn and x['pr'] == model][0]
         ax.plot(bo.F, b['e']['rel'], color=col, linewidth=2, label='%s: -3 dB at %.0f Hz' % (lab, b['e']['f3']))
     ax.axhline(-3, color=INK2, linewidth=0.8, linestyle=(0, (4, 3)))
     ax.text(16, -2.6, '-3 dB', color=INK2, fontsize=8)
-    style(ax, 'Bass in the 50 L box, relative to 150 Hz (half space, flattest tuning of each pair)', 'dB', (15, 300), (-24, 4))
+    style(ax, 'Bass in the 50 L box, relative to 150 Hz (half space)', 'dB', (15, 300), (-24, 4))
     ax.legend(frameon=False, fontsize=9, loc='lower right', labelcolor=INK)
     fig.tight_layout(); fig.savefig(os.path.join(CHARTS, '11_bass.png'), dpi=110); plt.close(fig)
 
     # chart 12: cone travel for LOUD_DB
     fig, ax = plt.subplots(figsize=(9, 4.6))
     t = travel[PICK]
-    ax.plot(fx, t['woofer'], color=SLOT[0], linewidth=2, label='woofer %s (the SB23NBACS45-4 the same), %% of Xmax 6.5 mm' % PICK)
+    ax.plot(fx, t['woofer'], color=SLOT[0], linewidth=2, label='woofer %s, %% of Xmax %.0f mm' % (PICK, bp.WOOFERS[PICK]['Xmax_mm']))
+    ax.plot(fx, travel[sy.CERAMIC]['woofer'], color=SLOT[0], linewidth=1.2, linestyle=(0, (4, 3)),
+            label='woofer before, %s, %% of Xmax %.1f mm' % (sy.CERAMIC, bp.WOOFERS[sy.CERAMIC]['Xmax_mm']))
     ax.plot(fx, t['radiator'], color=SLOT[1], linewidth=2, label='each radiator (2x %s), %% of its usable travel' % sy.PR_MODEL)
     ax.axhline(100, color=INK2, linewidth=0.8, linestyle=(0, (4, 3)))
     ax.text(50, 104, 'end of the linear travel: distortion rises fast beyond it', color=INK2, fontsize=8)
@@ -472,10 +474,10 @@ def main():
     # chart 15: impedance
     fig, (ax, a2) = plt.subplots(1, 2, figsize=(13, 4.4))
     zin = R['r']['0']['zin']
-    x_open = R['best']['x'].copy(); x_open[sy.NAMES.index('Cz uF')] = 1e-6
+    x_open = np.array(R['best']['x'], dtype=float); x_open[sy.NAMES.index('Rw ohm')] = 1e-6
     z_open = sy.transfers(x_open, R['drv'])[1]
     ax.plot(F, np.abs(zin), color=SLOT[0], linewidth=2, label='the speaker')
-    ax.plot(F, np.abs(z_open), color=SLOT[1], linewidth=1.4, linestyle=(0, (4, 3)), label='the same parts, compensation network removed')
+    ax.plot(F, np.abs(z_open), color=SLOT[1], linewidth=1.4, linestyle=(0, (4, 3)), label='the same parts without the series resistor Rw')
     style(ax, 'Load on the amplifier', 'ohm', (20, 20000), (0, 30))
     ax.axhline(3.2, color=INK2, linewidth=0.8, linestyle=(0, (4, 3)))
     ax.text(1100, 3.7, '3.2 ohm (80 % of 4 ohm)', color=INK2, fontsize=8)
@@ -557,13 +559,13 @@ def main():
     return out
 
 
-def schematic(ax, best):
+def schematic(ax, best, title='The crossover (values as fitted: round to stocked parts and re-check before buying)', stocked=False):
     """the crossover as a drawing (matplotlib: schemdraw, the usual library, is not installed): one ladder per driver,
     series parts on the top wire, parts to the return wire standing, the driver at the right with its polarity"""
     x = dict(zip(sy.NAMES, best['x']))
-    v = lambda n, d=2: ('%.' + str(d) + 'f') % x[n]
-    rows = [('woofer  %s' % PICK, [('s', 'L1  %s mH\niron core' % v('L1 mH')), ('p', 'C1\n%s uF' % v('C1 uF', 0)),
-                                    ('p', 'Rz %s ohm\nLz %s mH\nCz %s uF' % (v('Rz ohm'), v('Lz mH', 1), v('Cz uF', 0)))], best['pol'][0]),
+    v = lambda n, d=2: '%.3g' % x[n] if stocked else ('%.' + str(d) + 'f') % x[n]
+    rows = [('woofer  %s' % PICK, [('s', 'L1  %s mH\niron core' % v('L1 mH')), ('s', 'Rw  %s ohm\n50 W' % v('Rw ohm')),
+                                    ('p', 'C1\n%s uF' % v('C1 uF', 0))], best['pol'][0]),
             ('mid  (coax)', [('s', 'Rm\n%s ohm' % v('Rm ohm')), ('s', 'C2\n%s uF' % v('C2 uF', 0)), ('p', 'L2\n%s mH' % v('L2 mH')),
                              ('s', 'L3\n%s mH' % v('L3 mH')), ('p', 'C3\n%s uF' % v('C3 uF'))], best['pol'][1]),
             ('tweeter  (coax)', [('s', 'Rt\n%s ohm' % v('Rt ohm')), ('s', 'C4\n%s uF' % v('C4 uF')), ('p', 'L4\n%s mH' % v('L4 mH', 3)),
@@ -598,7 +600,7 @@ def schematic(ax, best):
         ax.text(xe + 0.45, top - 0.35, '+' if pol > 0 else '-', color=INK, fontsize=11, ha='center', va='center')
         ax.text(xe + 0.45, bot + 0.35, '-' if pol > 0 else '+', color=INK, fontsize=11, ha='center', va='center')
         ax.text(xe + 1.1, (top + bot) / 2, name + ('' if pol > 0 else '\nwired reversed'), color=INK, fontsize=9, ha='left', va='center')
-    ax.set_title('The crossover (values as fitted: round to stocked parts and re-check before buying)', color=INK, fontsize=11, loc='left')
+    ax.set_title(title, color=INK, fontsize=11, loc='left')
 
 
 if __name__ == '__main__':
@@ -609,7 +611,7 @@ if __name__ == '__main__':
         print('   DI', v['forward_di_db'], ' off axis', v['off_axis_db'])
         print('   parts', json.dumps(v['parts']))
     print('max level', json.dumps(o['max_level']['at_hz']))
-    print('compensation resistor', json.dumps(o['compensation_resistor']))
+    print('series resistor', json.dumps(o['series_resistor']))
     for b in o['bass']:
         print(b)
     print(json.dumps(o['travel_pct_at_%d_db' % LOUD_DB]))

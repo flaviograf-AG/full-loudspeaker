@@ -99,24 +99,32 @@ def from_left(x: float) -> float:
     return x + W / 2
 
 
-# ---------------------------------------------------------------- the woofer (SB23CACS45-4; the NBACS45-4 is the same frame)
-# Data sheet (datasheets/SB23CACS45-4_sbacoustics.pdf): frame Ø234, flange 8.5, 92.4 overall, 80.7 from the flange's
-# back to the motor's back, cut-out Ø205, magnet Ø120, 8 holes Ø4.3 on Ø219. SB's 3D model (SB23CACS45.step, read as
-# text: circles of the surfaces of revolution, 2026-12-23): motor Ø114 x 5.1 + Ø120 x 20.0 + Ø114 x 6.1 (back plate,
-# magnet, top plate) with a Ø33.1 vent through it; the basket's widest part behind the flange Ø198 (so the Ø205 cut-out
-# leaves 3.5 mm round it); the cone meets the surround at r 74, 3.1 mm in front of the flange's back, and the dust cap at
-# r 28, 20.1 mm behind it, so the cone's dish lies inside the 22 mm baffle (r 67.8 at the baffle face). Surface-mounted:
-# the flange's back on the baffle face (as the head's timing and the T guard assume).
+# ---------------------------------------------------------------- the woofer (SB23MFCL45-4, the owner's since 2026-12-27)
+# Data sheet (datasheets/SB23MFCL45-4_sbacoustics.pdf): frame Ø234, flange 8.5, 137.7 overall, 122.1 from the flange's
+# back to the motor's back, 8 holes Ø4.3 on Ø219: the SB23CACS45-4's frame and cut-out, its motor 41 mm deeper. SB's 3D
+# model (SB23MFCL45.step, read as text: circles of the surfaces of revolution): motor Ø122 x 10.1 + Ø130 x 40.0 + Ø122 x
+# 8.1 (back plate, magnet, top plate; the sheet calls the motor vented,
+# but the model does not settle the vent's depth, so its air, under 0.15 L, is not counted), the basket's widest part behind the flange Ø203 (so the Ø205 cut-out
+# leaves 1 mm round it: cut it to size, no smaller); the cone meets the surround at r 67.4, 2.1 mm in front of the
+# flange's back, and the dust cap at r 30, 26.4 mm behind it, so the cone's dish reaches 4 mm behind the 22 mm baffle
+# (r 64.6 at the flange's
+# back). Flush (owner, 2026-12-27: "I need the woofer mounted flush to baffle"; on the baffle's face until then): the frame lies in
+# a round recess, Ø235 for the sheet's Ø234.25 frame, as deep as the flange and its squeezed foam tape, so 12 mm of the baffle's 22
+# stay behind it. The flange's back is then WOOFER_INSET behind the baffle face (the head's timing takes it: head/layout.py).
 WOOFER_X, WOOFER_Z = 0.0, L.WOOFER_Z
 WOOFER_FRAME_D, WOOFER_FLANGE_T, WOOFER_CUTOUT_D = 234.0, 8.5, 205.0
+WOOFER_INSET = L.WOOFER_INSET          # the flange's back behind the baffle face: the flange's thickness, flush
+WOOFER_TAPE = 1.5                       # the foam tape under the flange, squeezed (3 as bought)
+WOOFER_RECESS_D, WOOFER_RECESS = 235.0, WOOFER_INSET + WOOFER_TAPE
+WOOFER_SURROUND_H = 137.7 - 122.1       # the surround's top in front of the flange's back
 WOOFER_BOLT_PCD, WOOFER_BOLT_D, WOOFER_BOLTS = 219.0, 4.3, 8
-WOOFER_BEHIND_FLANGE = 80.7             # the flange's back to the motor's back
-WOOFER_MOTOR = ((57.0, 5.1), (60.0, 20.0), (57.0, 6.1))   # (radius, length) from the back: back plate, magnet, top plate
-WOOFER_VENT_R = 16.55
-WOOFER_BASKET_R = 99.0
-WOOFER_CONE = dict(r_dustcap=28.0, dustcap_behind_face=20.07, r_at_face=67.8)   # the cone's dish, the baffle face = flange's back
-# Fixing (design §4): M4 T-nuts pressed in from behind (flange at most Ø16, barrel in a Ø5.6 hole through the baffle),
-# M4 x 30 screws; SB's model puts the 8 holes at 0, 45, 90 ... deg, so the woofer is turned 22.5 deg on its axis: no hole
+WOOFER_BEHIND_FLANGE = 122.1            # the flange's back to the motor's back
+WOOFER_MOTOR = ((61.0, 10.1), (65.0, 40.0), (61.0, 8.1))   # (radius, length) from the back: back plate, magnet, top plate
+WOOFER_BASKET_R = 101.5                 # its widest part, 1.5 behind the flange's back, in the cut-out
+WOOFER_BASKET_R_INNER = 100.4           # at the baffle's inner face (13.5 behind the flange's back), read between its ribs' corners, where the T-nuts' flanges sit beside it
+WOOFER_CONE = dict(r_dustcap=30.0, dustcap_behind_face=26.4, r_at_face=64.6)   # the cone's dish; face: the flange's back
+# Fixing (design §4): M4 T-nuts pressed in from behind (flange at most Ø16, barrel in a Ø5.6 hole through the recess's floor),
+# M4 x 20 screws; SB's model puts the 8 holes at 0, 45, 90 ... deg, so the woofer is turned 22.5 deg on its axis: no hole
 # on the level line (there a T-nut's flange would reach the side panel's edge, x 112) and every hole at least 29 mm from
 # the guard's sockets. No chamfer on the cut-out's back edge (the build plan's air relief): the T-nuts' flanges sit there.
 WOOFER_BOLT_ROT = 22.5
@@ -125,12 +133,12 @@ TNUT = dict(thread='M4', hole_d=5.6, flange_d=16.0, barrel=8.0)   # hole: McMast
 
 def woofer_displacement_l() -> dict:
     """Air the woofer takes from the box (+) or gives to it (-), in litres. Inside the box (behind the baffle's inner face):
-    the motor less its vent, and the basket's arms (estimate). In the baffle's cut-out: the air there behind the cone is the
-    box's, so the cut-out gives air, less the cone's dish (a frustum from the dust cap, r 28 at 20.1 mm behind the flange's
-    back, to r 67.8 at the baffle face, read from the 3D model) and the basket's rim in it (estimate)."""
-    motor = sum(math.pi * r * r * l for r, l in WOOFER_MOTOR) - math.pi * WOOFER_VENT_R ** 2 * sum(l for _, l in WOOFER_MOTOR)
+    the motor, and the basket's arms (estimate). In the baffle's cut-out: the air there behind the cone is the
+    box's, so the cut-out gives air, less the cone's dish (a frustum from the dust cap, r 30 at 26.4 mm behind the flange's
+    back, to r 64.6 at that back, read from the 3D model) and the basket's rim in it (estimate)."""
+    motor = sum(math.pi * r * r * l for r, l in WOOFER_MOTOR)
     arms = 40e3                                                       # estimate: arms, spider, terminals, 40 cm3
-    hole = math.pi * (WOOFER_CUTOUT_D / 2) ** 2 * TB
+    hole = math.pi * (WOOFER_CUTOUT_D / 2) ** 2 * (TB - WOOFER_INSET)         # behind the flange, which fills the recess
     h = WOOFER_CONE['dustcap_behind_face']
     r1, r2 = WOOFER_CONE['r_dustcap'], WOOFER_CONE['r_at_face']
     dish = math.pi * h / 3 * (r1 * r1 + r1 * r2 + r2 * r2)
@@ -146,7 +154,13 @@ def woofer_displacement_l() -> dict:
 # mass bolted at the rear (M6).
 RAD_FRAME_D, RAD_CUTOUT_D, RAD_BASKET_D = 218.0, 190.0, 187.0
 RAD_BOLT_PCD, RAD_BOLT_D, RAD_BOLTS = 207.0, 4.3, 8
-RAD_BEHIND_OUTER = 62.7 - 15.3           # 47.4 behind the panel's outer face
+# Flush (owner, 2026-12-27: "I also want the passive radiators flush"; on the panel's face until then): the frame lies in a round
+# recess, as the woofer's, its flange level with the side's face; the frame's back is then RAD_INSET behind that face.
+RAD_FLANGE_T = 6.5
+RAD_INSET, RAD_TAPE = RAD_FLANGE_T, 1.5  # the tape under the flange, squeezed
+RAD_RECESS_D, RAD_RECESS = 219.0, RAD_INSET + RAD_TAPE       # 11 of the side's 19 mm stay behind it
+RAD_SURROUND_H = 15.3                    # the surround's top in front of the flange's back
+RAD_BEHIND_OUTER = 62.7 - RAD_SURROUND_H + RAD_INSET          # 53.9 behind the panel's outer face
 RAD_XMECH, RAD_MASS_DEPTH = 11.0, 10.0   # inward travel; the added mass's stack at the rear (M6 bolt + washers, estimate)
 RAD_KEEP_R = RAD_CUTOUT_D / 2 + 10.0     # inside: nothing within this of the radiator's axis on the panel
 RAD_BOLT_ROT = 22.5                      # as the woofer: M4 T-nuts from inside, holes midway between the guard's sockets (45 deg)
@@ -159,9 +173,10 @@ def radiator_reach() -> float:
 
 def radiator_displacement_l() -> dict:
     """per radiator. The flat cone sits about level with the flange (its surround stands 8.8 mm above the flange): the
-    cut-out through the 19 mm panel is the box's air, less the basket, spider and mass inside (estimate, 0.12 L). Where
-    the cone sits is not on the sheet: if it sat 8 mm deeper the radiator would give 0.2 L less (stated in the design)."""
-    hole = math.pi * (RAD_CUTOUT_D / 2) ** 2 * T * 1e-6
+    cut-out through the 19 mm panel is the box's air (Ø187 inside the flange, Ø190 behind it), less the basket, spider and mass
+    inside (estimate, 0.12 L). Where the cone sits is not on the sheet: if it sat 8 mm deeper the radiator would give 0.2 L less
+    (stated in the design). On the panel's face the frame held some 0.2 L more than this counted; flush, nothing is left over."""
+    hole = math.pi * ((RAD_BASKET_D / 2) ** 2 * RAD_INSET + (RAD_CUTOUT_D / 2) ** 2 * (T - RAD_INSET)) * 1e-6
     return dict(cutout_l=round(hole, 3), parts_l=0.12, net_l=round(0.12 - hole, 3))
 
 
@@ -418,7 +433,7 @@ def mdf_behind_cut(side: int = 0) -> float:
 # One printed board (board_layout.py has the parts on it; it replaced boards W and C, which stood on the back panel above the
 # upper brace) lies face up on the floor of the bottom compartment, solder side down. It goes in through the right side, which
 # stays off until the refit (spec 5.1). Centred across; its front edge front_from_baffle behind the baffle's inner face (room for
-# Rz on its plate), its back edge clear of the binding posts' studs. Sizes from analysis/parts_bom.json when present
+# Rw on its plate), its back edge clear of the binding posts' studs. Sizes from analysis/parts_bom.json when present
 # (box/build_board.py); these are the bounds the box is checked against.
 BOARD = dict(t=4.0, rim_h=8.0, parts_h=70.0)          # plate, ribs under it, the tallest part allowed off it
 XBOARD = dict(title='CROSSOVER', size=(210.0, 250.0), front_from_baffle=36.0)   # size: across, front to back
@@ -458,12 +473,12 @@ def board_foot_tube(on: str) -> float:
     return FOOT['above_tab'] + {'block': 0.0, 'floor': BLOCKS_H}[on]
 
 
-# Rz, the 50 W resistor, on an aluminium plate on the baffle's inner face in the bottom compartment, centred across: the one wall
+# Rw, the 50 W resistor, on an aluminium plate on the baffle's inner face in the bottom compartment, centred across: the one wall
 # there with room, and beside the board rather than under it, so its heat rises past the board. Over the front corner blocks and
-# under the lower brace; four 10 mm spacers, their pilots drilled at the refit through the plate (the refit may change Rz). Rz on
+# under the lower brace; four 10 mm spacers, their pilots drilled at the refit through the plate (the refit may change Rw). Rw on
 # the plate's inner face, length across (terminals sideways). Until 2026-12-26 it stood on the right side's top section.
 HEATSINK = dict(w=140.0, h=135.0, t=3.0, standoff=10.0, wall='baffle', z0_above_floor=45.0)
-RZ_FALLBACK = dict(l=72.5, w=29.7, h=14.8)            # the Arcol HS50's body, as analysis/parts_bom.json gives it
+RW_FALLBACK = dict(l=72.5, w=29.7, h=14.8)            # the Arcol HS50's body, as analysis/parts_bom.json gives it
 BOM_PATH = os.path.join(HERE, '..', 'analysis', 'parts_bom.json')
 
 
@@ -476,27 +491,27 @@ def _parts_bom():
 
 
 def heat_sink_box() -> tuple:
-    """Rz's plate, ((x0, y0, z0), (x1, y1, z1)) in head coordinates: y0 its face towards the baffle, on the spacers; measured from
+    """Rw's plate, ((x0, y0, z0), (x1, y1, z1)) in head coordinates: y0 its face towards the baffle, on the spacers; measured from
     the inner floor, so a change of height leaves it where it is above the floor"""
     hs = HEATSINK
     y0, z0 = Y0 + TB + hs['standoff'], ZB + T + hs['z0_above_floor']
     return (-hs['w'] / 2, y0, z0), (hs['w'] / 2, y0 + hs['t'], z0 + hs['h'])
 
 
-def rz_size() -> dict:
-    """Rz's body, dict(l along its terminals, w, h off its mounting face), from analysis/parts_bom.json (the 50 W resistor), else
-    RZ_FALLBACK"""
+def rw_size() -> dict:
+    """Rw's body, dict(l along its terminals, w, h off its mounting face), from analysis/parts_bom.json (the 50 W resistor), else
+    RW_FALLBACK"""
     b = _parts_bom()
     for p in (b or {}).get('parts', []):
         if p['family'] == 'resistor_50w':
             return dict(p['items'][0]['size'])
-    return dict(RZ_FALLBACK)
+    return dict(RW_FALLBACK)
 
 
-def rz_box() -> tuple:
-    """Rz, ((x0, y0, z0), (x1, y1, z1)) in head coordinates: on the plate's inner face, centred on it, its length across"""
+def rw_box() -> tuple:
+    """Rw, ((x0, y0, z0), (x1, y1, z1)) in head coordinates: on the plate's inner face, centred on it, its length across"""
     (x0, _, z0), (x1, y1, z1) = heat_sink_box()
-    s = rz_size()
+    s = rw_size()
     xc, zc = (x0 + x1) / 2, (z0 + z1) / 2
     return (xc - s['l'] / 2, y1, zc - s['w'] / 2), (xc + s['l'] / 2, y1 + s['h'], zc + s['w'] / 2)
 
@@ -533,22 +548,27 @@ POST_STUD, POST_INSIDE = 32.0, 32.0 - T                           # the posts' s
 # A"): bolts FOOT_FROM_END from the front and back faces and FOOT_FROM_SIDE from the sides; the top face a `top_side` square with
 # `top_r` corners, 2.0 inside the box's edges; the beans' outer ends `reach` past the side faces (pad_offset(): their waist moves
 # outboard of the bolt), so a left foot is the mirror image of a right one; the beans' ends `pad_gap_ends` apart, which keeps the
-# counterbore's wall to the pockets at their new place; `h_back` 25.17 keeps the tweeter at 906 on the 774 box. The foot's own
+# counterbore's wall to the pockets at their new place; `h_back` 26 (25.17 at the 2 degree tilt) keeps the back feet's flare inside 45 degrees
+# at 4 degrees, the squash recipe's 25.5 included (superseded the same day, below). The foot's own
 # frame (foot_top_outline(), foot_pocket_outlines()): origin on the bolt's axis at the box's underside, +x outboard (towards the
 # nearer side face), +y towards the box's back.
+# Since 2026-12-27, later (owner: "I was assuming you wouldn't increase the front feet but shorten the rear ones"): the front feet keep
+# the 35.5 they had at 2 degrees and the back ones are 14.8. So low, the flare from a 60 square out to the beans would lie 31 degrees
+# off the bed: a back foot's top face reaches `top_in_back` inboard and `top_out_back` outboard of the bolt instead (10 past the side
+# face), and its bolt has the low DIN 7984 head in a counterbore 8.5 deep, which leaves 6.3 of plastic under the washer.
 FEET = dict(model='printed pedestal, PETG', pad='bean gel pad (head/layout.py)', pads_per_foot=2, pad_gap_ends=15.4, reach=20.0,
-            pocket=1.0, h_back=25.17, top_side=60.0, top_r=6.0, wall=2.0,
-            cbore_d=25.0, cbore_depth=11.25, hole_d=8.5,
-            bolt='ISO 4762 M8', bolt_head_d=13.0, bolt_head_h=8.0, washer='DIN 9021 M8', washer_d=24.0, washer_t=2.0,
-            bolt_back_l=40.0, bolt_front_l=50.0, torque_nm=1.5, core_d=29.0,
+            pocket=1.0, h_back=14.8, top_side=60.0, top_r=6.0, top_in_back=33.0, top_out_back=42.0, wall=2.0,
+            cbore_d=25.0, cbore_front=11.5, cbore_back=8.5, hole_d=8.5,
+            bolt_front='ISO 4762 M8', bolt_back='DIN 7984 M8', bolt_head_d=13.0, head_h_front=8.0, head_h_back=5.0, washer='DIN 9021 M8', washer_d=24.0, washer_t=2.0,
+            bolt_back_l=30.0, bolt_front_l=50.0, torque_nm=1.5, core_d=29.0,
             pin='ISO 8734 6 x 16', pin_d=6.0, pin_l=16.0, pin_in_foot=8.0, pin_offset=20.0,
             pin_hole_foot_d=6.1, pin_hole_mdf_d=6.5, pin_hole_mdf_depth=11.0,     # 9 until the final review: no room for the point
             enut_l=20.0, enut_drill=11.0, bore_d=9.0, bore_depth=32.0)
 FEET['pad_out'] = L.PAD_T - FEET['pocket']   # a pad's stand-out, derived: the squash recipe (guide, section 12) edits pocket and h_back
 FOOT_FROM_END = 32.0                  # bolt to the box's front or back face (spec 5.5, 2026-12-26; on the corner blocks' centres until then)
 FOOT_FROM_SIDE = 32.0                 # bolt to the box's side face (spec 8.2, 2026-12-26; 51 from 2026-12-25, the cones' 28)
-TILT_DEG = 2.0                        # owner, 2026-12-24: backward; since 2026-12-25 built into the feet (the front ones taller)
-TWEETER_ABOVE_FLOOR = 906.0           # owner, 2026-12-24: "tweeter stays at 906mm"
+TILT_DEG = 4.0                        # owner, 2026-12-27: "if possible 4 degrees" backward (2 from 2026-12-24); built into the feet
+TWEETER_ABOVE_FLOOR = 905.38          # 906 at 2 degrees (owner, 2026-12-24); 4 degrees on the low back feet put it 0.6 under that
 CORNER_BLOCK = dict(size=60.0, layers=2, t=19.0)                    # per inner corner of the floor, glued before assembly
 BLOCKS_H = CORNER_BLOCK['layers'] * CORNER_BLOCK['t']               # the corner blocks' height above the inner floor
 STUD_INSERT_D, STUD_INSERT_DEPTH = 8.5, 15.0                         # the head's M6 E-nuts (head/README: at most 15 deep)
@@ -596,7 +616,23 @@ def stand_h() -> float:
 def bolt_past_foot(front: bool) -> float:
     """what a foot's bolt has beyond the plastic: its length less the washer less the plastic above the counterbore's seat"""
     bolt = FEET['bolt_front_l'] if front else FEET['bolt_back_l']
-    return bolt - FEET['washer_t'] - (foot_h(front) - FEET['cbore_depth'])
+    return bolt - FEET['washer_t'] - (foot_h(front) - foot_cbore(front))
+
+
+def foot_cbore(front: bool) -> float:
+    """the counterbore's depth from the foot's bottom face, along the bolt's axis"""
+    return FEET['cbore_front'] if front else FEET['cbore_back']
+
+
+def foot_head_h(front: bool) -> float:
+    """the height of a foot's bolt head"""
+    return FEET['head_h_front'] if front else FEET['head_h_back']
+
+
+def foot_top_x(front: bool) -> tuple:
+    """the foot's top face across the box, in its own frame: (inboard edge, outboard edge) from the bolt"""
+    h = FEET['top_side'] / 2
+    return (-h, h) if front else (-FEET['top_in_back'], FEET['top_out_back'])
 
 
 def pin_offset_y(front: bool) -> float:
@@ -621,12 +657,14 @@ def foot_tip_x() -> float:
     return abs(feet_xy()[0][0]) + pad_offset() + L.BEAN_L / 2
 
 
-def foot_top_outline(n: int = 12) -> np.ndarray:
-    """the foot's top face in its own frame (FEET's note): the top_side square with top_r corners, centred on and square to the
+def foot_top_outline(front: bool, n: int = 12) -> np.ndarray:
+    """the foot's top face in its own frame (FEET's note): foot_top_x() across, top_side front to back, top_r corners, square to the
     bolt, counter-clockwise, (n, 2) with n edges on each corner's quarter circle"""
     h, r = FEET['top_side'] / 2 - FEET['top_r'], FEET['top_r']
+    lo, hi = foot_top_x(front)
+    lo, hi = lo + r, hi - r
     arcs = []
-    for k, (cx, cy) in enumerate(((h, -h), (h, h), (-h, h), (-h, -h))):     # from the front outboard corner, counter-clockwise
+    for k, (cx, cy) in enumerate(((hi, -h), (hi, h), (lo, h), (lo, -h))):     # from the front outboard corner, counter-clockwise
         a = np.linspace((k - 1) * math.pi / 2, k * math.pi / 2, n + 1)
         arcs.append(np.c_[cx + r * np.cos(a), cy + r * np.sin(a)])
     return np.vstack(arcs)
@@ -662,18 +700,21 @@ def pocket_wall() -> float:
 
 def foot_top_gap(x: float, y: float) -> float:
     """the least distance from (x, y) on the box's underside to the nearest foot's top face, negative inside one: the signed
-    distance to a rounded rectangle (Quilez's 2-D distance functions, sdRoundedBox), each square square to the box"""
+    distance to a rounded rectangle (Quilez's 2-D distance functions, sdRoundedBox), each square to the box"""
     h, r = FEET['top_side'] / 2 - FEET['top_r'], FEET['top_r']
     out = math.inf
     for fx, fy in feet_xy():
-        qx, qy = abs(x - fx) - h, abs(y - fy) - h
+        lo, hi = foot_top_x(_is_front(fy))
+        qx = abs(math.copysign(1.0, fx) * (x - fx) - (lo + hi) / 2) - ((hi - lo) / 2 - r)
+        qy = abs(y - fy) - h
         out = min(out, math.hypot(max(qx, 0.0), max(qy, 0.0)) + min(max(qx, qy), 0.0) - r)
     return out
 
 
 def bolt_head_inside() -> float:
-    """the bolt head's rim to the bottom face at its nearest, the bottom face leaning TILT_DEG to the counterbore's seat"""
-    return (FEET['cbore_depth'] - FEET['washer_t'] - FEET['bolt_head_h']
+    """the bolt head's rim to the bottom face at its nearest (front and back feet), the bottom face leaning TILT_DEG to the
+    counterbore's seat"""
+    return (min(foot_cbore(f) - foot_head_h(f) for f in (True, False)) - FEET['washer_t']
             - FEET['bolt_head_d'] / 2 * math.tan(math.radians(TILT_DEG)))
 
 
@@ -701,7 +742,7 @@ GUIDE_LIP_D = L.CABLE_GUIDE['lip_d']
 # Owner: "I prefer not to insert screws directly onto mdf but via wood inserts like these" (an AliExpress listing of zinc
 # flanged inserts, https://de.aliexpress.com/item/32867372203.html, M4 and up), then the inserts chosen: ALL-NUT B063, 304
 # stainless, hex drive, for wood, M3x6 to M10x26 (https://de.aliexpress.com/item/1005007131126638.html). Where, the owner's
-# answers: the board's six feet, Rz's plate, the cable-tie mounts and the right side's 22 screws ("Also the right side's 22");
+# answers: the board's six feet, Rw's plate, the cable-tie mounts and the right side's 22 screws ("Also the right side's 22");
 # the board stays as printed, its M3 grommets kept ("M3 inserts elsewhere"). The other 35 joint screws stay chipboard screws in
 # pilots; the drivers, the feet and the head were on T-nuts and E-nuts already.
 # hole_d is a START, not the seller's figure: neither listing gives a hole or an outside diameter. Accu-Components' pilot-hole
@@ -719,9 +760,9 @@ REACH_MIN = 0.5         # "most of the insert": each screw reaches through more 
 # so the guide tells the builder to check it on the inserts they get before choosing the screw length (fix round 1, 2026-12-26).
 # - the board's feet: an ISO 7045 M3 pan head (cross recess PH1, head dk 6.0) on an ISO 7089 M3 washer (0.5 thick, Ø7, inside the
 #   foot's Ø8 tube), through the grommet (2 + 1.6 + 3): M3 x 14 reaches 6.9 into the 8 mm insert, its tip inside it
-# - Rz's plate: an ISO 7045 M4 pan head (PH2) through the plate (3) and a spacer (10): M4 x 20 reaches 7 into the 10 mm insert
+# - Rw's plate: an ISO 7045 M4 pan head (PH2) through the plate (3) and a spacer (10): M4 x 20 reaches 7 into the 10 mm insert
 # - the tie mounts: an ISO 7045 M4 pan head through the mount's base, whose thickness is the mount's: the base + 7 to 10 (`reach`;
-#   7 at least, as Rz's plate screw, so that one socket depth, insert_socket_max(), holds for every screw: fix round 1)
+#   7 at least, as Rw's plate screw, so that one socket depth, insert_socket_max(), holds for every screw: fix round 1)
 # - the right side's 22: ISO 10642 M4 countersunk socket screws (2.5 mm key, head Ø8.96) through the Ø4.5 countersunk holes, one
 #   length for all: M4 x 30 reaches 8 into the insert through the 22 mm baffle and through all 10 through a 19 mm panel, its tip
 #   11 into the edge, so all 22 holes are 13 deep (side_insert_depth()). Their heads, wider than the chipboard screws' 8, keep the
@@ -746,7 +787,7 @@ NUT_H = {'M3': 2.4, 'M4': 3.2}
 
 def insert_socket_max() -> float:
     """the deepest unthreaded socket an insert may have with these screw lengths: each screw's reach less a nut's height of
-    thread (NUT_H), the least over the board's feet, Rz's plate, the tie mounts (their shortest) and the right side's two reaches"""
+    thread (NUT_H), the least over the board's feet, Rw's plate, the tie mounts (their shortest) and the right side's two reaches"""
     reaches = [(board_screw_reach(), 'M3'), (plate_screw_reach(), 'M4'), (TIE_SCREW['reach'][0], 'M4')] + [
         (si['reach'], 'M4') for si in side_inserts()]
     return round(min(r - NUT_H[size] for r, size in reaches), 2)
@@ -759,7 +800,7 @@ def board_screw_reach() -> float:
 
 
 def plate_screw_reach() -> float:
-    """how far Rz's plate's screw reaches into its insert: its length less the plate and the spacer"""
+    """how far Rw's plate's screw reaches into its insert: its length less the plate and the spacer"""
     return PLATE_SCREW['l'] - HEATSINK['t'] - HEATSINK['standoff']
 
 
@@ -772,6 +813,8 @@ def holes() -> list:
     out.append(Hole('top', 'cable hole (the two coax cords; a printed guide glued on each face)', L.CABLE_HOLE_D, 0.0, cx, cy, ZT))
     # baffle: the woofer's cut-out, its 8 inserts (marked from the woofer), the T guard's 3 sockets
     out.append(Hole('baffle', 'woofer cut-out', WOOFER_CUTOUT_D, 0.0, WOOFER_X, Y0, WOOFER_Z))
+    out.append(Hole('baffle', 'woofer recess, for its frame to lie flush: rout it before the cut-out', WOOFER_RECESS_D, WOOFER_RECESS,
+                    WOOFER_X, Y0, WOOFER_Z))
     for k in range(WOOFER_BOLTS):
         a = math.radians(WOOFER_BOLT_ROT + 360.0 * k / WOOFER_BOLTS)
         out.append(Hole('baffle', 'woofer screw: M4 T-nut pressed in from behind', TNUT['hole_d'], 0.0,
@@ -783,6 +826,8 @@ def holes() -> list:
     for side, sx in (('side_left', -1), ('side_right', 1)):
         xs = sx * W / 2
         out.append(Hole(side, 'radiator cut-out', RAD_CUTOUT_D, 0.0, xs, RADIATOR_Y, radiator_z()))
+        out.append(Hole(side, 'radiator recess, for its frame to lie flush: rout it before the cut-out', RAD_RECESS_D, RAD_RECESS,
+                        xs, RADIATOR_Y, radiator_z()))
         for k in range(RAD_BOLTS):
             a = math.radians(RAD_BOLT_ROT + 360.0 * k / RAD_BOLTS)
             out.append(Hole(side, 'radiator screw: M4 T-nut pressed in from inside', TNUT['hole_d'], 0.0, xs,
@@ -793,7 +838,7 @@ def holes() -> list:
     # back: the binding posts (red, + on the right seen from behind = on the left seen from the front)
     for sx in (-1, 1):
         out.append(Hole('back', 'binding post', POST_HOLE_D, 0.0, sx * POST_SPACING / 2, Y0 + D, ZB + POST_FROM_BOTTOM))
-    # baffle, inner face: Rz's plate, four M4 x 10 inserts 10 in from its corners, set at the refit, marked through the plate (spec
+    # baffle, inner face: Rw's plate, four M4 x 10 inserts 10 in from its corners, set at the refit, marked through the plate (spec
     # 2026-12-26, 5.3; inserts, owner 2026-12-26: wood screws in Ø3 x 12 pilots until then)
     (px0, _, pz0), (px1, _, pz1) = heat_sink_box()
     for x in (px0 + 10, px1 - 10):
@@ -825,7 +870,7 @@ def guards() -> dict:
                 flange_d=r['socket']['flange_d'])
 
 
-GUARD_FRAME_MIN = 0.4                   # the woofer guard's socket flanges off its frame: build_guards ANCHOR_GAP leaves 0.5, its report
+GUARD_FRAME_MIN = 0.4                   # the woofer guard's socket flanges off its frame: build_guards WOOFER_ANCHOR_GAP leaves 1.5, its report
                                         # gives the positions to 0.001 mm
 
 
@@ -847,6 +892,10 @@ SCREW = dict(size='4.0 x 50 chipboard screw, countersunk', pilot=3.0, clearance=
 # The bottom's screws keep their heads this far off every foot's top face (spec 2026-12-26, 5.5 and 8.2: the square tops reach
 # over where the rows used to start); problems() checks every one
 FOOT_SCREW_CLEAR = 5.0
+# The baffle's top pair keeps this from where the corner cut crosses its line, not SCREW['edge']: 35 above the woofer's level line,
+# so that 3.5 mm of MDF stay between the screws' heads and the woofer's recess (0.9 at 40; 2026-12-27)
+BAFFLE_TOP_KEEP = 31.5
+RECESS_WEB_MIN = 3.0       # mm of MDF between the recess and any screw head or socket hole in the baffle's face
 
 
 def screw_kind(through: str, into: str) -> str:
@@ -868,9 +917,9 @@ def bottom_row_head(end: bool) -> float:
 
 def bottom_screw_keep(end: bool) -> float:
     """how far the bottom's rows keep their first screw from the box's faces: the side rows from the front and back faces (end),
-    the baffle's and back's rows from the side faces; the foot's place, half its top face, the clearance and the rows' screw head
-    (bottom_row_head())"""
-    return (FOOT_FROM_END if end else FOOT_FROM_SIDE) + FEET['top_side'] / 2 + FOOT_SCREW_CLEAR + bottom_row_head(end) / 2
+    the baffle's and back's rows from the side faces; the foot's place, its top face's reach, the clearance and the rows' screw head
+    (bottom_row_head()). Both rows across keep to the back feet's wider top"""
+    return (FOOT_FROM_END + FEET['top_side'] / 2 if end else FOOT_FROM_SIDE + FEET['top_in_back']) + FOOT_SCREW_CLEAR + bottom_row_head(end) / 2
 
 
 def uncut_along(origin, direction, length: float) -> tuple:
@@ -910,13 +959,17 @@ def screw_rows() -> list:
         if cap == 'bottom':
             k_side, k_end = bottom_screw_keep(False), bottom_screw_keep(True)
             across, along = (k_side, k_side), (k_end - TB, k_end - T)
-        rows.append((cap, 'baffle', 'width', spaced(W, ((-W / 2, Y0 + TB / 2, zf), (1, 0, 0)), *across)))
+        if cap == 'bottom':                                           # none through the top into the baffle's top edge: there the
+            # woofer's cut-out leaves 16 to 18 mm of MDF and its recess 0.5 to 2.4 (glue and clamps, and the backing blocks). Until
+            # 2026-12-27 two 4 x 50 screws went there: since the woofer moved up (2026-12-25) they would have come out in the cut-out
+            rows.append((cap, 'baffle', 'width', spaced(W, ((-W / 2, Y0 + TB / 2, zf), (1, 0, 0)), *across)))
         rows.append((cap, 'back', 'width', spaced(W, ((-W / 2, Y0 + D - T / 2, zf), (1, 0, 0)), *across)))
         rows.append((cap, 'side_left', 'depth', spaced(ID, ((-W / 2 + T / 2, Y0 + TB, zf), (0, 1, 0)), *along)))
         rows.append((cap, 'side_right', 'depth', spaced(ID, ((W / 2 - T / 2, Y0 + TB, zf), (0, 1, 0)), *along)))
     for face, yf in (('baffle', Y0), ('back', Y0 + D)):
-        rows.append((face, 'side_left', 'height', spaced(IH, ((-W / 2 + T / 2, yf, ZB + T), (0, 0, 1)))))
-        rows.append((face, 'side_right', 'height', spaced(IH, ((W / 2 - T / 2, yf, ZB + T), (0, 0, 1)))))
+        ends = (SCREW['edge'], BAFFLE_TOP_KEEP if face == 'baffle' else SCREW['edge'])
+        rows.append((face, 'side_left', 'height', spaced(IH, ((-W / 2 + T / 2, yf, ZB + T), (0, 0, 1)), *ends)))
+        rows.append((face, 'side_right', 'height', spaced(IH, ((W / 2 - T / 2, yf, ZB + T), (0, 0, 1)), *ends)))
     # the braces: glued on all four edges, pulled tight by two screws through each side and two through the back (none
     # through the baffle, the show face: glue and clamps there). Positions along the brace's edge, at its mid-thickness.
     for brace in ('upper', 'lower'):
@@ -1082,15 +1135,29 @@ def panel_spans() -> list:
 
 
 # ---------------------------------------------------------------- checks
+# The net air may miss 50 L by this: the deeper, flush woofer leaves 49.45 at the owner's height (774; the tweeter 905.4 above the
+# floor), which moves the tuning by under 0.1 Hz (docs/sound-design.md, section 3). 0.3 until 2026-12-27
+NET_TOL_L = 0.6
+
+
 def problems() -> list:
     out = []
     (_, u1, u0), (_, l1, l0) = braces()
-    if abs(net_air_l() - 50.0) > 0.3:
+    if abs(net_air_l() - 50.0) > NET_TOL_L:
         out.append('net air %.2f L, 50.0 wanted (height for 50 L: %.1f mm)' % (net_air_l(), height_for()))
     # the woofer's cut-out above the upper brace, which no longer follows it (UPPER_BRACE_TOP)
     cut_bot = WOOFER_Z - WOOFER_CUTOUT_D / 2
     if cut_bot - u1 < 5.0:
         out.append('the woofer\'s cut-out %.1f mm above the upper brace (5 wanted)' % (cut_bot - u1))
+    # the woofer's recess: MDF left behind it for the T-nuts' barrels, and between it and every screw head and socket in the face
+    if TB - WOOFER_RECESS < TNUT['barrel'] + 2.0:
+        out.append('%.1f mm of MDF behind the woofer\'s recess (%.0f wanted)' % (TB - WOOFER_RECESS, TNUT['barrel'] + 2.0))
+    face = [(h.x, h.z, h.d) for h in holes() if h.panel == 'baffle' and h.face == 'outer' and 'socket' in h.what]
+    face += [(sx * (W / 2 - T / 2), ZB + T + p, screw_head_d(th, into)) for th, into, _, pos in screw_rows() if th == 'baffle'
+             for sx in (-1, 1) for p in pos]
+    web = min(math.hypot(x - WOOFER_X, z - WOOFER_Z) - d / 2 for x, z, d in face) - WOOFER_RECESS_D / 2
+    if web < RECESS_WEB_MIN - 1e-6:
+        out.append('%.2f mm of MDF between the woofer\'s recess and a screw or socket (%.0f wanted)' % (web, RECESS_WEB_MIN))
     # the corner cuts (spec section 6): clear of the woofer's frame, MDF behind every cut face, the backing blocks clear of the
     # woofer's cut-out and T-nuts
     if cut_to_woofer_frame() < CUT_FRAME_MIN:
@@ -1114,20 +1181,26 @@ def problems() -> list:
     if IW - 2 * radiator_reach() < 100.0:
         out.append('the radiators reach within %.0f mm of each other' % (IW - 2 * radiator_reach()))
     # the radiator's frame on the outside: inside the side panel's own face (not over the baffle's or back's edges)
-    if RADIATOR_Y - RAD_FRAME_D / 2 < Y0 + TB or RADIATOR_Y + RAD_FRAME_D / 2 > Y0 + D - T:
+    if RADIATOR_Y - RAD_RECESS_D / 2 < Y0 + TB or RADIATOR_Y + RAD_RECESS_D / 2 > Y0 + D - T:
         out.append('radiator frame over a joint')
+    # its recess: MDF behind it for the T-nuts' barrels, and between it and the guard's sockets
+    if T - RAD_RECESS < TNUT['barrel'] + 2.0:
+        out.append('%.1f mm of MDF behind the radiators\' recesses (%.0f wanted)' % (T - RAD_RECESS, TNUT['barrel'] + 2.0))
+    web = min(math.hypot(h.y - RADIATOR_Y, h.z - rz) - h.d / 2 for h in holes() if h.panel.startswith('side') and 'socket' in h.what) - RAD_RECESS_D / 2
+    if web < RECESS_WEB_MIN - 1e-3:
+        out.append('%.2f mm of MDF between a radiator\'s recess and a guard socket (%.0f wanted)' % (web, RECESS_WEB_MIN))
     # the braces' wire hole: what passes it fills at most half of it (spec 2026-12-26, 5.2)
     hole_a = math.pi * (WIRE_HOLE_D / 2) ** 2
     if sum(WIRE_BUNDLE.values()) > 0.5 * hole_a:
         out.append('the braces\' wire hole Ø%g is %.0f %% full (50 wanted at most)' % (WIRE_HOLE_D, 100 * sum(WIRE_BUNDLE.values()) / hole_a))
-    # the board on the floor (spec 2026-12-26, 5.2): clear of the sides, of Rz and of the posts' studs, room under the lower brace;
+    # the board on the floor (spec 2026-12-26, 5.2): clear of the sides, of Rw and of the posts' studs, room under the lower brace;
     # its feet on the corner blocks well inside them, those on the floor clear of them
     c, stack = CORNER_BLOCK['size'] / 2, T + BLOCKS_H                # the corner blocks' half size; their tops above the bottom face
     bb = board_box()
     if IW / 2 - max(-bb['x0'], bb['x1']) < 5.0:
         out.append('the board %.1f mm from a side (5 wanted)' % (IW / 2 - max(-bb['x0'], bb['x1'])))
-    if bb['y0'] - rz_box()[1][1] < 8.0:
-        out.append('the board\'s front edge %.1f mm past Rz\'s top (8 wanted)' % (bb['y0'] - rz_box()[1][1]))
+    if bb['y0'] - rw_box()[1][1] < 8.0:
+        out.append('the board\'s front edge %.1f mm past Rw\'s top (8 wanted)' % (bb['y0'] - rw_box()[1][1]))
     if (Y0 + D - T) - bb['y1'] < POST_INSIDE + 10.0:
         out.append('the board\'s back edge %.1f mm from the back (%.0f wanted: the posts\' studs and nuts)' % (
             (Y0 + D - T) - bb['y1'], POST_INSIDE + 10.0))
@@ -1142,17 +1215,18 @@ def problems() -> list:
             off = min(_rect_to_point(bx - c, bx + c, by - c, by + c, x, y) for bx, by in corner_blocks_xy()) - FOOT['tube_od'] / 2
             if off < 3.0:
                 out.append('a board foot on the floor %.1f mm off a corner block (3 wanted)' % off)
-    # Rz's plate on the baffle (spec 2026-12-26, 5.3): over the front corner blocks, under the lower brace, clear of the sides
+    # Rw's plate on the baffle (spec 2026-12-26, 5.3): over the front corner blocks, under the lower brace, clear of the sides
     (hx0, _, hz0), (hx1, _, hz1) = heat_sink_box()
     if hz0 - (ZB + stack) < 5.0 or l0 - hz1 < 5.0:
-        out.append('Rz\'s plate %.1f mm above the corner blocks and %.1f mm under the lower brace (5 wanted)' % (hz0 - (ZB + stack), l0 - hz1))
+        out.append('Rw\'s plate %.1f mm above the corner blocks and %.1f mm under the lower brace (5 wanted)' % (hz0 - (ZB + stack), l0 - hz1))
     if max(-hx0, hx1) > IW / 2 - 10.0:
-        out.append('Rz\'s plate %.1f mm from a side (10 wanted)' % (IW / 2 - max(-hx0, hx1)))
+        out.append('Rw\'s plate %.1f mm from a side (10 wanted)' % (IW / 2 - max(-hx0, hx1)))
     # feet: each foot's top face inside the box's edges (the beans reach past the side faces by design), its E-nut and pin over its
     # corner block, the bottom's screws clear of every foot, the bolt's thread in the E-nut and its tip inside the bore, the
     # pockets' wall, the bolt head off the floor
     for (x, y), (px, py), (bx, by) in zip(feet_xy(), pin_xy(), corner_blocks_xy()):
-        edge = min(W / 2 - abs(x), y - Y0, Y0 + D - y) - FEET['top_side'] / 2   # the square is square to the box
+        ends = min(y - Y0, Y0 + D - y) - FEET['top_side'] / 2          # the top is square to the box; a back foot's reaches past
+        edge = min(ends, W / 2 - abs(x) - foot_top_x(True)[1]) if _is_front(y) else ends          # the side face by design
         if edge < 2.0:
             out.append('a foot\'s top face %.1f mm from the box edge (2 wanted)' % edge)
         if max(abs(x - bx), abs(y - by)) > c - FEET['enut_drill'] / 2 - 3.0:
@@ -1194,20 +1268,20 @@ def problems() -> list:
     pz = ZB + POST_FROM_BOTTOM
     if l0 - pz < 40.0:
         out.append('binding posts %.0f mm under the lower brace' % (l0 - pz))
-    # T-nuts: the woofer's flanges inside x 112 (the side panels' edges) and clear of its basket (r 99); the radiators'
+    # T-nuts: the woofer's flanges inside x 112 (the side panels' edges) and clear of its basket there; the radiators'
     # flanges clear of their cut-outs
     for h in holes():
         if 'woofer screw' in h.what:
             if abs(h.x) + TNUT['flange_d'] / 2 > IW / 2:
                 out.append('woofer T-nut flange over the side panel edge: x %.1f' % h.x)
-            if math.hypot(h.x - WOOFER_X, h.z - WOOFER_Z) - TNUT['flange_d'] / 2 < WOOFER_BASKET_R + 1.0:
+            if math.hypot(h.x - WOOFER_X, h.z - WOOFER_Z) - TNUT['flange_d'] / 2 < WOOFER_BASKET_R_INNER + 1.0:
                 out.append('woofer T-nut flange against the basket')
         if 'radiator screw' in h.what:
             if math.hypot(h.y - RADIATOR_Y, h.z - radiator_z()) - TNUT['flange_d'] / 2 < RAD_CUTOUT_D / 2:
                 out.append('radiator T-nut flange over the cut-out')
     # the threaded inserts (owner, 2026-12-26): each screw reaching through most of its insert (REACH_MIN), its tip inside the insert
     # or clear of the hole's bottom by INSERT_PAST; the board's washer and screw head down the foot's tube; no hole through its panel
-    for name, reach, size in (('the board\'s foot screw', board_screw_reach(), 'M3'), ('Rz\'s plate screw', plate_screw_reach(), 'M4')):
+    for name, reach, size in (('the board\'s foot screw', board_screw_reach(), 'M3'), ('Rw\'s plate screw', plate_screw_reach(), 'M4')):
         if not REACH_MIN * INSERT[size]['l'] < reach <= INSERT[size]['l']:
             out.append('%s reaches %.1f mm into its %s x %g insert (through more than half, tip inside, wanted)' % (
                 name, reach, size, INSERT[size]['l']))
@@ -1286,8 +1360,8 @@ def report() -> dict:
                    parts_under_lower_brace_mm=round(l0 - bb['z_parts'], 2),
                    feet=[dict(from_left=round(from_left(x), 1), from_baffle=round(y - yi0, 1), on=on, tube=board_foot_tube(on))
                          for x, y, on in board_feet()]),
-        heatsink=dict(HEATSINK, box=rnd(heat_sink_box()), rz_size=rz_size(), rz_box=rnd(rz_box()),
-                      rz_top_from_baffle=round(rz_box()[1][1] - yi0, 2), board_past_rz_mm=round(bb['y0'] - rz_box()[1][1], 2)),
+        heatsink=dict(HEATSINK, box=rnd(heat_sink_box()), rw_size=rw_size(), rw_box=rnd(rw_box()),
+                      rz_top_from_baffle=round(rw_box()[1][1] - yi0, 2), board_past_rz_mm=round(bb['y0'] - rw_box()[1][1], 2)),
         feet=dict(FEET, at_from_left_front=[(round(from_left(x), 1), round(from_front(y), 1)) for x, y in feet_xy()],
                   pins_at_from_left_front=[(round(from_left(x), 1), round(from_front(y), 1)) for x, y in pin_xy()],
                   pin_offset_y=[pin_offset_y(_is_front(y)) for _, y in feet_xy()],

@@ -1,7 +1,7 @@
 """bass_options.py - which passive radiators, how many, how heavy: the woofer box options compared.
 
-For every woofer in bass_pr.WOOFERS (the plan's SB23NRXS45-4; SB23NBACS45-4 and SB23CACS45-4, the owner's
-alternatives) and every radiator with complete maker data (datasheets/passive_radiators.json), two radiators go in the
+For every woofer in bass_pr.WOOFERS (the owner's SB23MFCL45-4; the plan's SB23NRXS45-4; SB23NBACS45-4 and SB23CACS45-4,
+the owner's before it) and every radiator with complete maker data (datasheets/passive_radiators.json), two radiators go in the
 50 L box. Their added mass is swept; the mass kept is the one giving the deepest bass whose response nowhere rises more
 than HUMP_DB above its level at 150 Hz (a flat alignment, no bass hump). Then, for that tuning: the -3/-6/-10 dB
 points, and the loudest the box can play at each frequency before the woofer reaches its Xmax, a radiator reaches its
@@ -23,9 +23,13 @@ import bass_pr as bp
 ROOT = os.path.dirname(HERE)
 VB_L, N_PR, QL = 50.0, 2, 10.0
 HUMP_DB = 0.5
-V_RATED = math.sqrt(bp.WOOFER['P_rated_W'] * 4.0)       # 60 W into the nominal 4 ohm: 15.5 V rms
 F = np.logspace(math.log10(10), math.log10(300), 600)
 USABLE_OF_XMECH = 0.8
+
+
+def v_rated(drv):
+    """a woofer's rated power on the nominal 4 ohm as a voltage, rms: 60 W 15.5 V, 150 W 24.5 V"""
+    return math.sqrt(drv['P_rated_W'] * 4.0)
 
 
 def radiators():
@@ -64,9 +68,10 @@ def evaluate(pr, added_g, drv=bp.WOOFER):
     r = bp.simulate(drv, VB_L, prm, N_PR, F, ql=QL, volts=2.83)
     ref = float(np.interp(150.0, F, r['spl_half_db']))
     rel = r['spl_half_db'] - ref
-    k = np.minimum.reduce([np.full(F.shape, V_RATED / 2.83), drv['Xmax_mm'] / r['xd_mm'],
+    k_p = v_rated(drv) / 2.83
+    k = np.minimum.reduce([np.full(F.shape, k_p), drv['Xmax_mm'] / r['xd_mm'],
                            pr['travel_mm'] / r['xp_mm']])
-    limit = np.select([k == V_RATED / 2.83, k == drv['Xmax_mm'] / r['xd_mm']], ['power', 'woofer'], 'radiator')
+    limit = np.select([k == k_p, k == drv['Xmax_mm'] / r['xd_mm']], ['power', 'woofer'], 'radiator')
     return dict(r=r, rel=rel, ref=ref, hump=float(rel[F < 150].max()), f3=edge(F, rel, -3), f6=edge(F, rel, -6),
                 f10=edge(F, rel, -10), max_spl=r['spl_half_db'] + 20 * np.log10(k), limit=limit, fb=r['fb'],
                 mmp_g=pr['mms0_g'] + added_g)
@@ -84,7 +89,7 @@ def best_tuning(pr, drv=bp.WOOFER):
 def sealed(drv=bp.WOOFER):
     r = bp.simulate(drv, VB_L, None, 0, F, ql=QL, volts=2.83)
     rel = r['spl_half_db'] - float(np.interp(150.0, F, r['spl_half_db']))
-    k = np.minimum(V_RATED / 2.83, drv['Xmax_mm'] / r['xd_mm'])
+    k = np.minimum(v_rated(drv) / 2.83, drv['Xmax_mm'] / r['xd_mm'])
     return dict(r=r, rel=rel, f3=edge(F, rel, -3), f6=edge(F, rel, -6), f10=edge(F, rel, -10),
                 max_spl=r['spl_half_db'] + 20 * np.log10(k))
 
@@ -118,7 +123,7 @@ def main():
                              hump_db=round(e['hump'], 2), qms=pr['qms'], qms_assumed=pr['qms_assumed'],
                              max_spl_db={q: round(at(e['max_spl'], q) + cal, 1) for q in (25, 30, 40, 50, 80)},
                              limited_by=lim, price=pr['price']))
-    json.dump(dict(box_l=VB_L, n_pr=N_PR, ql=QL, hump_db=HUMP_DB, v_rated=round(V_RATED, 2),
+    json.dump(dict(box_l=VB_L, n_pr=N_PR, ql=QL, hump_db=HUMP_DB, v_rated={n: round(v_rated(d), 2) for n, d in bp.WOOFERS.items()},
                    note='max_spl_db: half space, 1 m, levels calibrated to each data sheet\'s measured sensitivity', rows=rows),
               open(os.path.join(HERE, 'bass_options.json'), 'w'), indent=1)
     for r in rows:

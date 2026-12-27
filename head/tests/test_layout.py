@@ -203,10 +203,12 @@ def test_oring_gland_tolerates_print_error():                   # review focus 3
 
 def test_timing_and_box():
     # coax: driver front -114.4544 + 43.06 (its drawing, analysis/driver_depths.json) = -71.3944;
-    # woofer: BAFFLE - 8.60 + 55.28 = -69.8395 -> 1.555 mm behind, 0.36 deg at 220 Hz (Q's baffle 1.262 mm forward: was 2.817 and 0.650)
+    # woofer (SB23MFCL45-4, SB's 3D model): BAFFLE + 76.55 = -39.9695, flush in the baffle -> 31.425 mm behind, 7.26 deg at 220 Hz; the
+    # SB23CACS45-4 before it: BAFFLE - 8.60 + 55.28 = -69.8395 -> 1.555 mm
     assert L.coax_ac_y() == pytest.approx(-71.394, abs=0.005)
-    assert L.acoustic_offset_mm() == pytest.approx(1.555, abs=0.005)
-    assert L.phase_deg(220.0) == pytest.approx(0.359, abs=0.005)
+    assert L.acoustic_offset_mm() == pytest.approx(31.425, abs=0.005)
+    assert L.acoustic_offset_mm('SB23CACS45-4') == pytest.approx(1.555, abs=0.005)
+    assert L.phase_deg(220.0) == pytest.approx(7.256, abs=0.02)
     # SICA 5.5 sheet: Vas 5.4 L, Qts 0.31, Fs 62.0 Hz: 0.31 sqrt(1 + 5.4 / 14.3), 62.0 sqrt(...)
     assert L.qtc(14.3) == pytest.approx(0.3639, abs=0.0005)
     assert L.fc(14.3) == pytest.approx(72.77, abs=0.01)

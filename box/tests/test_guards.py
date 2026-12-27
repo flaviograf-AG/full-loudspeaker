@@ -24,20 +24,21 @@ def test_woofer_guard_is_a_T_on_three_anchors(rep):
     straight up, clear of the upper front corner cuts; 55 deg, with the woofer 55 mm lower, until then)"""
     w = rep['woofer']
     assert w['azimuths_deg'] == [-64.0, 64.0, 180.0]
-    assert w['anchor_r'] == pytest.approx(124.5)
+    assert w['anchor_r'] == pytest.approx(125.5)
     got = sorted((round(x, 1), round(z, 1)) for x, z in w['anchors_xz'])
-    assert got == [(-111.9, 300.2), (0.0, 121.1), (111.9, 300.2)]
+    assert got == [(-112.8, 300.6), (0.0, 120.1), (112.8, 300.6)]
 
 
 def test_radiator_guard_is_an_X_on_four_anchors(rep):
     r = rep['radiator']
     assert r['azimuths_deg'] == [45.0, 135.0, 225.0, 315.0]
-    assert r['anchor_r'] == pytest.approx(116.5)
+    assert r['anchor_r'] == pytest.approx(117.5)                       # 116.5 until the radiators went flush (2026-12-27)
     for x, y in r['anchors_xy']:
-        assert abs(x) == pytest.approx(116.5 / math.sqrt(2), abs=0.01) and abs(y) == pytest.approx(116.5 / math.sqrt(2), abs=0.01)
+        assert abs(x) == pytest.approx(117.5 / math.sqrt(2), abs=0.01) and abs(y) == pytest.approx(117.5 / math.sqrt(2), abs=0.01)
+    assert r['socket_hole_to_recess_mm'] >= 3.0 - 0.01
 
 
-@pytest.mark.parametrize('key, moving', [('woofer', 26.7), ('radiator', 26.3)])
+@pytest.mark.parametrize('key, moving', [('woofer', 25.1), ('radiator', 19.8)])
 def test_arms_clear_the_moving_parts(rep, key, moving):
     g = rep[key]
     assert g['moving_front_mm'] == pytest.approx(moving)
@@ -63,20 +64,21 @@ def test_woofer_holes_inside_the_baffle(rep):
     w = rep['woofer']
     # 5.0 with 18 mm sides; 4.0 with the owner's 19 mm. The box's baffle covers the sides' edges, so the 13 mm hole in the
     # 22 mm baffle never meets a side (the 5 mm rule was for a baffle between the sides: build_guards.BAFFLE_BETWEEN_SIDES)
-    # (-5.90 since the arms turned to 64 deg, ruling R33: the hole lies over the side's front edge, 9 mm of baffle behind it)
-    assert w['hole_edge_to_side_panel_inner_face_mm'] == pytest.approx(-5.90, abs=0.01)
+    # (-5.90 since the arms turned to 64 deg, ruling R33, -6.80 round the woofer's recess: the hole lies over the side's front edge, 9 mm of baffle behind it)
+    assert w['hole_edge_to_side_panel_inner_face_mm'] == pytest.approx(-6.80, abs=0.01)
     assert rep['socket']['hole_depth'] < 22.0                          # blind in the baffle
-    assert w['flange_to_box_edge_mm'] == pytest.approx(11.10, abs=0.01)   # FLANGE_EDGE_MIN 10 (21.02 at 55 deg)
+    assert w['flange_to_box_edge_mm'] == pytest.approx(10.20, abs=0.01)   # FLANGE_EDGE_MIN 10 (21.02 at 55 deg)
 
 
 def test_woofer_flanges_clear_the_corner_cuts(rep):
-    """ruling R33: the T's upper flanges 7.51 mm off the corner cuts' edges on the baffle face, measured on the cut's plane
-    (head/layout.py corner_cut); build_guards.FLANGE_CUT_EDGE_MIN 7. At 55 deg they came 2.62 mm off, and their holes left
+    """ruling R33: the T's upper flanges 6.57 mm (7.51 until the woofer's recess) off the corner cuts' edges on the baffle face, measured on the cut's plane
+    (head/layout.py corner_cut); build_guards.FLANGE_CUT_EDGE_MIN 6.5. At 55 deg they came 2.62 mm off, and their holes left
     5.7 mm of MDF behind the cut face"""
     w = rep['woofer']
-    assert w['flange_to_cut_edge_mm'] == pytest.approx(7.51, abs=0.01)
+    assert w['flange_to_cut_edge_mm'] == pytest.approx(6.57, abs=0.01)
+    assert w['socket_hole_to_recess_mm'] >= 3.0 - 0.01                 # MDF left between a socket and the woofer's recess
     src = open(os.path.join(HERE, 'build_guards.py'), encoding='utf-8').read()
-    assert float(re.search(r'^FLANGE_CUT_EDGE_MIN = ([\d.]+)', src, re.M).group(1)) == 7.0
+    assert float(re.search(r'^FLANGE_CUT_EDGE_MIN = ([\d.]+)', src, re.M).group(1)) == 6.5
     assert B.mdf_behind_cut() == pytest.approx(18 / math.sqrt(3), abs=0.01)     # set by the backing block, not the sockets
 
 
@@ -122,7 +124,9 @@ def test_templates_put_the_holes_on_the_anchors(rep, key, n):
     assert len(t['bores']) == n
     assert max(t['bore_error_mm']) <= 0.01
     assert t['bore_d'] == pytest.approx(10.2, abs=0.01)
-    assert t['ring_inner_r'] == pytest.approx(t['frame_r'] + 0.2)
+    # the lip drops into the driver's empty recess, 0.2 of play, and stops short of its floor (2026-12-27: flush frames)
+    recess_d, deep = (B.WOOFER_RECESS_D, B.WOOFER_RECESS) if key == 'woofer_template' else (B.RAD_RECESS_D, B.RAD_RECESS)
+    assert t['lip_r'] == pytest.approx(recess_d / 2 - 0.2, abs=0.01) and 3.0 <= t['lip_h'] < deep - 1.0
 
 
 def test_stl_files():

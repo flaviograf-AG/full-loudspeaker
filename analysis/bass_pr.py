@@ -41,7 +41,11 @@ WOOFER_NBAC = ts_driver('SB23NBACS45-4', Fs=23.0, Re=3.3, Qes=0.35, Qms=5.4, Vas
 # (datasheets/SB23CACS45-4_sbacoustics.pdf; owner's second alternative, 2026-12-18). Sheet: Mms 33 g, Bl 6.7, Cms 1.43.
 WOOFER_CAC = ts_driver('SB23CACS45-4', Fs=23.0, Re=3.3, Qes=0.35, Qms=6.0, Vas_L=95.0, Sd_cm2=216.0, Le=0.27,
                        Xmax_mm=6.5, P_rated_W=60.0, sens_2v83_db=90.0)
-WOOFERS = {'SB23NRXS45-4': WOOFER, 'SB23NBACS45-4': WOOFER_NBAC, 'SB23CACS45-4': WOOFER_CAC}
+# SB23MFCL45-4 (mineral-filled polypropylene cone, longer coil and motor), data sheet REV.5 04.05.2026
+# (datasheets/SB23MFCL45-4_sbacoustics.pdf; the owner's woofer since 2026-12-27). Sheet: Mms 59 g, Bl 9.6, Cms 0.59.
+WOOFER_MFCL = ts_driver('SB23MFCL45-4', Fs=27.0, Re=3.3, Qes=0.36, Qms=7.7, Vas_L=37.0, Sd_cm2=210.0, Le=0.73,
+                        Xmax_mm=12.0, P_rated_W=150.0, sens_2v83_db=87.5)
+WOOFERS = {'SB23MFCL45-4': WOOFER_MFCL, 'SB23NRXS45-4': WOOFER, 'SB23NBACS45-4': WOOFER_NBAC, 'SB23CACS45-4': WOOFER_CAC}
 
 
 def _pr_mech(pr):
